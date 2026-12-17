@@ -1,0 +1,874 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "filmdigitv",
+  "jurabk": "FilmDigitV",
+  "batch_id": "filmdigitv_w1",
+  "wave": 1,
+  "domain_id": "admin_data_env",
+  "xml_sha256": "ba6baa3053c61c61713e65e7ed7c92e284b270b2c97a0625c3a1e855967310e9",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [],
+  "norms": [
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "unit_slug": "s3_zuwendungsempfaenger",
+      "citation": "FilmDigitV § 3",
+      "byte_start": 2836,
+      "byte_end": 3839,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Filmtheater erfüllt die Förderkriterien für die Betriebsstätte.",
+        "consequence_en": "The cinema satisfies the funding criteria for this site."
+      },
+      "elements": [
+        {
+          "id": "cinema",
+          "kind": "BOOL",
+          "label_de": "Filmtheater je Betriebsstätte",
+          "label_en": "Cinema",
+          "xml_anchor": "Filmtheater",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "domestic",
+          "kind": "BOOL",
+          "label_de": "Sitz in der Bundesrepublik Deutschland",
+          "label_en": "Domestic",
+          "xml_anchor": "Sitz in der Bundesrepublik Deutschland",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "screens",
+          "kind": "COUNT",
+          "label_de": "Leinwände der Betriebsstätte",
+          "label_en": "Screens",
+          "xml_anchor": "Leinwände",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000
+        },
+        {
+          "id": "residents",
+          "kind": "COUNT",
+          "label_de": "Einwohnerzahl des Orts",
+          "label_en": "Residents",
+          "xml_anchor": "Einwohnern",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "years",
+          "kind": "YEARS",
+          "label_de": "Anzahl unmittelbar vor Antrag berücksichtigter Kalenderjahre",
+          "label_en": "Years",
+          "xml_anchor": "letzten drei Kalenderjahren",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 130
+        },
+        {
+          "id": "units",
+          "kind": "COUNT",
+          "label_de": "Summe der jährlichen Leinwandzahlen dieser Betriebsstätte über den Zeitraum",
+          "label_en": "Units",
+          "xml_anchor": "pro Leinwand und Jahr",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 3000
+        },
+        {
+          "id": "revenue",
+          "kind": "EUR_CENTS",
+          "label_de": "Nettokartenumsatz der Betriebsstätte im Zeitraum in Cent",
+          "label_en": "Revenue",
+          "xml_anchor": "Gesamtnettokartenumsatzes",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "visitors",
+          "kind": "COUNT",
+          "label_de": "Besucher der Betriebsstätte im Zeitraum",
+          "label_en": "Visitors",
+          "xml_anchor": "Gesamtbesucherzahl",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        }
+      ],
+      "trigger": {
+        "var": "cinema"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "domestic"
+          },
+          {
+            "gt": [
+              {
+                "var": "screens"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "le": [
+                  {
+                    "var": "screens"
+                  },
+                  {
+                    "int": 6
+                  }
+                ]
+              },
+              {
+                "lt": [
+                  {
+                    "var": "residents"
+                  },
+                  {
+                    "int": 50000
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "eq": [
+              {
+                "var": "years"
+              },
+              {
+                "int": 3
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "units"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "revenue"
+              },
+              {
+                "mul": [
+                  {
+                    "int": 26000000
+                  },
+                  {
+                    "var": "units"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "ge": [
+                  {
+                    "var": "revenue"
+                  },
+                  {
+                    "mul": [
+                      {
+                        "int": 4000000
+                      },
+                      {
+                        "var": "units"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "ge": [
+                  {
+                    "var": "visitors"
+                  },
+                  {
+                    "mul": [
+                      {
+                        "int": 8000
+                      },
+                      {
+                        "var": "units"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "cinema": {
+              "de": "Welche Belege legen Sie hierzu vor (Filmtheater je Betriebsstätte)?",
+              "en": "What evidence supports your statement regarding Cinema?"
+            },
+            "domestic": {
+              "de": "Welche Belege legen Sie hierzu vor (Sitz in der Bundesrepublik Deutschland)?",
+              "en": "What evidence supports your statement regarding Domestic?"
+            },
+            "screens": {
+              "de": "Welche Belege legen Sie hierzu vor (Leinwände der Betriebsstätte)?",
+              "en": "What evidence supports your statement regarding Screens?"
+            },
+            "residents": {
+              "de": "Welche Belege legen Sie hierzu vor (Einwohnerzahl des Orts)?",
+              "en": "What evidence supports your statement regarding Residents?"
+            },
+            "years": {
+              "de": "Welche Belege legen Sie hierzu vor (Anzahl unmittelbar vor Antrag berücksichtigter Kalenderjahre)?",
+              "en": "What evidence supports your statement regarding Years?"
+            },
+            "units": {
+              "de": "Welche Belege legen Sie hierzu vor (Summe der jährlichen Leinwandzahlen dieser Betriebsstätte über den Zeitraum)?",
+              "en": "What evidence supports your statement regarding Units?"
+            },
+            "revenue": {
+              "de": "Welche Belege legen Sie hierzu vor (Nettokartenumsatz der Betriebsstätte im Zeitraum in Cent)?",
+              "en": "What evidence supports your statement regarding Revenue?"
+            },
+            "visitors": {
+              "de": "Welche Belege legen Sie hierzu vor (Besucher der Betriebsstätte im Zeitraum)?",
+              "en": "What evidence supports your statement regarding Visitors?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "cinema": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Filmtheater je Betriebsstätte)?",
+              "en": "What contrary evidence does the opposing record contain regarding Cinema?"
+            },
+            "domestic": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Sitz in der Bundesrepublik Deutschland)?",
+              "en": "What contrary evidence does the opposing record contain regarding Domestic?"
+            },
+            "screens": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Leinwände der Betriebsstätte)?",
+              "en": "What contrary evidence does the opposing record contain regarding Screens?"
+            },
+            "residents": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Einwohnerzahl des Orts)?",
+              "en": "What contrary evidence does the opposing record contain regarding Residents?"
+            },
+            "years": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Anzahl unmittelbar vor Antrag berücksichtigter Kalenderjahre)?",
+              "en": "What contrary evidence does the opposing record contain regarding Years?"
+            },
+            "units": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Summe der jährlichen Leinwandzahlen dieser Betriebsstätte über den Zeitraum)?",
+              "en": "What contrary evidence does the opposing record contain regarding Units?"
+            },
+            "revenue": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Nettokartenumsatz der Betriebsstätte im Zeitraum in Cent)?",
+              "en": "What contrary evidence does the opposing record contain regarding Revenue?"
+            },
+            "visitors": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Besucher der Betriebsstätte im Zeitraum)?",
+              "en": "What contrary evidence does the opposing record contain regarding Visitors?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "unit_slug": "s4_art_umfang_hoehe_zuwendung",
+      "citation": "FilmDigitV § 4",
+      "byte_start": 4096,
+      "byte_end": 5693,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die einmalige Förderung ist ohne Rechtsanspruch möglich, die Zweckbindung ist ordnungsgemäß oder die anteilige Rückzahlung ist geboten bzw. ordnungsgemäß bemessen.",
+        "consequence_en": "Discretionary grant conditions, earmarking or repayment duty are established for the selected inquiry."
+      },
+      "elements": [
+        {
+          "id": "equipment",
+          "kind": "BOOL",
+          "label_de": "Digitale Projektionstechnik je Leinwand",
+          "label_en": "Equipment",
+          "xml_anchor": "digitale Projektionstechnik",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stage",
+          "kind": "ENUM",
+          "label_de": "1 Bewilligung, 2 Zweckbindung, 3 Rückzahlungspflicht, 4 Bemessung der Rückzahlung",
+          "label_en": "Award, earmarking, repayment duty or repayment assessment",
+          "xml_anchor": "Zuschuss",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 4
+        },
+        {
+          "id": "application",
+          "kind": "BOOL",
+          "label_de": "Antrag gestellt",
+          "label_en": "Application",
+          "xml_anchor": "auf Antrag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "once",
+          "kind": "BOOL",
+          "label_de": "Einmalige Gewährung",
+          "label_en": "Once",
+          "xml_anchor": "einmalig",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "funds",
+          "kind": "BOOL",
+          "label_de": "Filmförderungsanstalt vergibt im Haushaltsrahmen nach § 68 Abs. 1 Nr. 5 FFG",
+          "label_en": "Funds",
+          "xml_anchor": "zur Verfügung stehenden Mittel",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "budget",
+          "kind": "BOOL",
+          "label_de": "§§ 23 und 44 BHO samt Verwaltungsvorschriften gewahrt",
+          "label_en": "Budget",
+          "xml_anchor": "Bundeshaushaltsordnung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aid",
+          "kind": "BOOL",
+          "label_de": "De-minimis nach Verordnung (EG) 1998/2006",
+          "label_en": "Aid",
+          "xml_anchor": "De-minimis-Beihilfe",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "costs",
+          "kind": "EUR_CENTS",
+          "label_de": "Förderfähige Investitionskosten pro Leinwand in Cent",
+          "label_en": "Costs",
+          "xml_anchor": "förderfähigen Investitionskosten",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "grant",
+          "kind": "EUR_CENTS",
+          "label_de": "Zuschuss je Leinwand in Cent",
+          "label_en": "Grant",
+          "xml_anchor": "15 Prozent",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "own",
+          "kind": "EUR_CENTS",
+          "label_de": "Eigenanteil an förderfähigen Kosten dieser Leinwand in Cent",
+          "label_en": "Own",
+          "xml_anchor": "Eigenbeteiligung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "section",
+          "kind": "BOOL",
+          "label_de": "Zweckbindung gemäß § 14 FFG",
+          "label_en": "Section",
+          "xml_anchor": "§ 14",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "term",
+          "kind": "YEARS",
+          "label_de": "Dauer der Zweckbindung in Jahren",
+          "label_en": "Term",
+          "xml_anchor": "fünf Jahre",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 130
+        },
+        {
+          "id": "sale",
+          "kind": "BOOL",
+          "label_de": "Veräußerung geförderter Technik",
+          "label_en": "Sale",
+          "xml_anchor": "veräußert",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stopped",
+          "kind": "BOOL",
+          "label_de": "Spielbetrieb dieser Leinwand eingestellt",
+          "label_en": "Stopped",
+          "xml_anchor": "Spielbetrieb",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "elapsed",
+          "kind": "YEARS",
+          "label_de": "Volle Jahre bis Veräußerung oder Einstellung",
+          "label_en": "Elapsed",
+          "xml_anchor": "vor Ablauf",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 130
+        },
+        {
+          "id": "proceeds",
+          "kind": "BOOL",
+          "label_de": "Erlös berücksichtigt",
+          "label_en": "Proceeds",
+          "xml_anchor": "Veräußerungserlös",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "duration",
+          "kind": "BOOL",
+          "label_de": "Zweckentsprechende Nutzungsdauer berücksichtigt",
+          "label_en": "Duration",
+          "xml_anchor": "Dauer der zweckentsprechenden Nutzung",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "partial",
+          "kind": "BOOL",
+          "label_de": "Zumindest anteilige Rückzahlung an die Filmförderungsanstalt vorgesehen",
+          "label_en": "Partial",
+          "xml_anchor": "zumindest anteilig",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "equipment"
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "stage"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "var": "application"
+              },
+              {
+                "var": "once"
+              },
+              {
+                "var": "funds"
+              },
+              {
+                "var": "budget"
+              },
+              {
+                "var": "aid"
+              },
+              {
+                "gt": [
+                  {
+                    "var": "costs"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              },
+              {
+                "gt": [
+                  {
+                    "var": "grant"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "mul": [
+                      {
+                        "var": "grant"
+                      },
+                      {
+                        "int": 100
+                      }
+                    ]
+                  },
+                  {
+                    "mul": [
+                      {
+                        "int": 15
+                      },
+                      {
+                        "var": "costs"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "grant"
+                  },
+                  {
+                    "int": 1000000
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "own"
+                  },
+                  {
+                    "var": "costs"
+                  }
+                ]
+              },
+              {
+                "ge": [
+                  {
+                    "mul": [
+                      {
+                        "var": "own"
+                      },
+                      {
+                        "int": 100
+                      }
+                    ]
+                  },
+                  {
+                    "mul": [
+                      {
+                        "int": 20
+                      },
+                      {
+                        "var": "costs"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "stage"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "var": "section"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "term"
+                  },
+                  {
+                    "int": 5
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "stage"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "var": "sale"
+                  },
+                  {
+                    "var": "stopped"
+                  }
+                ]
+              },
+              {
+                "lt": [
+                  {
+                    "var": "elapsed"
+                  },
+                  {
+                    "int": 5
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "stage"
+                  },
+                  {
+                    "int": 4
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "var": "sale"
+                  },
+                  {
+                    "var": "stopped"
+                  }
+                ]
+              },
+              {
+                "lt": [
+                  {
+                    "var": "elapsed"
+                  },
+                  {
+                    "int": 5
+                  }
+                ]
+              },
+              {
+                "var": "proceeds"
+              },
+              {
+                "var": "duration"
+              },
+              {
+                "var": "partial"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "equipment": {
+              "de": "Welche Belege legen Sie hierzu vor (Digitale Projektionstechnik je Leinwand)?",
+              "en": "What evidence supports your statement regarding Equipment?"
+            },
+            "stage": {
+              "de": "Welche Belege legen Sie hierzu vor (1 Bewilligung, 2 Zweckbindung, 3 Rückzahlungspflicht, 4 Bemessung der Rückzahlung)?",
+              "en": "What evidence supports your statement regarding Award, earmarking, repayment duty or repayment assessment?"
+            },
+            "application": {
+              "de": "Welche Belege legen Sie hierzu vor (Antrag gestellt)?",
+              "en": "What evidence supports your statement regarding Application?"
+            },
+            "once": {
+              "de": "Welche Belege legen Sie hierzu vor (Einmalige Gewährung)?",
+              "en": "What evidence supports your statement regarding Once?"
+            },
+            "funds": {
+              "de": "Welche Belege legen Sie hierzu vor (Filmförderungsanstalt vergibt im Haushaltsrahmen nach § 68 Abs. 1 Nr. 5 FFG)?",
+              "en": "What evidence supports your statement regarding Funds?"
+            },
+            "budget": {
+              "de": "Welche Belege legen Sie hierzu vor (§§ 23 und 44 BHO samt Verwaltungsvorschriften gewahrt)?",
+              "en": "What evidence supports your statement regarding Budget?"
+            },
+            "aid": {
+              "de": "Welche Belege legen Sie hierzu vor (De-minimis nach Verordnung (EG) 1998/2006)?",
+              "en": "What evidence supports your statement regarding Aid?"
+            },
+            "costs": {
+              "de": "Welche Belege legen Sie hierzu vor (Förderfähige Investitionskosten pro Leinwand in Cent)?",
+              "en": "What evidence supports your statement regarding Costs?"
+            },
+            "grant": {
+              "de": "Welche Belege legen Sie hierzu vor (Zuschuss je Leinwand in Cent)?",
+              "en": "What evidence supports your statement regarding Grant?"
+            },
+            "own": {
+              "de": "Welche Belege legen Sie hierzu vor (Eigenanteil an förderfähigen Kosten dieser Leinwand in Cent)?",
+              "en": "What evidence supports your statement regarding Own?"
+            },
+            "section": {
+              "de": "Welche Belege legen Sie hierzu vor (Zweckbindung gemäß § 14 FFG)?",
+              "en": "What evidence supports your statement regarding Section?"
+            },
+            "term": {
+              "de": "Welche Belege legen Sie hierzu vor (Dauer der Zweckbindung in Jahren)?",
+              "en": "What evidence supports your statement regarding Term?"
+            },
+            "sale": {
+              "de": "Welche Belege legen Sie hierzu vor (Veräußerung geförderter Technik)?",
+              "en": "What evidence supports your statement regarding Sale?"
+            },
+            "stopped": {
+              "de": "Welche Belege legen Sie hierzu vor (Spielbetrieb dieser Leinwand eingestellt)?",
+              "en": "What evidence supports your statement regarding Stopped?"
+            },
+            "elapsed": {
+              "de": "Welche Belege legen Sie hierzu vor (Volle Jahre bis Veräußerung oder Einstellung)?",
+              "en": "What evidence supports your statement regarding Elapsed?"
+            },
+            "proceeds": {
+              "de": "Welche Belege legen Sie hierzu vor (Erlös berücksichtigt)?",
+              "en": "What evidence supports your statement regarding Proceeds?"
+            },
+            "duration": {
+              "de": "Welche Belege legen Sie hierzu vor (Zweckentsprechende Nutzungsdauer berücksichtigt)?",
+              "en": "What evidence supports your statement regarding Duration?"
+            },
+            "partial": {
+              "de": "Welche Belege legen Sie hierzu vor (Zumindest anteilige Rückzahlung an die Filmförderungsanstalt vorgesehen)?",
+              "en": "What evidence supports your statement regarding Partial?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "equipment": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Digitale Projektionstechnik je Leinwand)?",
+              "en": "What contrary evidence does the opposing record contain regarding Equipment?"
+            },
+            "stage": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (1 Bewilligung, 2 Zweckbindung, 3 Rückzahlungspflicht, 4 Bemessung der Rückzahlung)?",
+              "en": "What contrary evidence does the opposing record contain regarding Award, earmarking, repayment duty or repayment assessment?"
+            },
+            "application": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Antrag gestellt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Application?"
+            },
+            "once": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Einmalige Gewährung)?",
+              "en": "What contrary evidence does the opposing record contain regarding Once?"
+            },
+            "funds": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Filmförderungsanstalt vergibt im Haushaltsrahmen nach § 68 Abs. 1 Nr. 5 FFG)?",
+              "en": "What contrary evidence does the opposing record contain regarding Funds?"
+            },
+            "budget": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (§§ 23 und 44 BHO samt Verwaltungsvorschriften gewahrt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Budget?"
+            },
+            "aid": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (De-minimis nach Verordnung (EG) 1998/2006)?",
+              "en": "What contrary evidence does the opposing record contain regarding Aid?"
+            },
+            "costs": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Förderfähige Investitionskosten pro Leinwand in Cent)?",
+              "en": "What contrary evidence does the opposing record contain regarding Costs?"
+            },
+            "grant": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Zuschuss je Leinwand in Cent)?",
+              "en": "What contrary evidence does the opposing record contain regarding Grant?"
+            },
+            "own": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Eigenanteil an förderfähigen Kosten dieser Leinwand in Cent)?",
+              "en": "What contrary evidence does the opposing record contain regarding Own?"
+            },
+            "section": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Zweckbindung gemäß § 14 FFG)?",
+              "en": "What contrary evidence does the opposing record contain regarding Section?"
+            },
+            "term": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Dauer der Zweckbindung in Jahren)?",
+              "en": "What contrary evidence does the opposing record contain regarding Term?"
+            },
+            "sale": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Veräußerung geförderter Technik)?",
+              "en": "What contrary evidence does the opposing record contain regarding Sale?"
+            },
+            "stopped": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Spielbetrieb dieser Leinwand eingestellt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Stopped?"
+            },
+            "elapsed": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Volle Jahre bis Veräußerung oder Einstellung)?",
+              "en": "What contrary evidence does the opposing record contain regarding Elapsed?"
+            },
+            "proceeds": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Erlös berücksichtigt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Proceeds?"
+            },
+            "duration": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Zweckentsprechende Nutzungsdauer berücksichtigt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Duration?"
+            },
+            "partial": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Zumindest anteilige Rückzahlung an die Filmförderungsanstalt vorgesehen)?",
+              "en": "What contrary evidence does the opposing record contain regarding Partial?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
