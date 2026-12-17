@@ -1,0 +1,4034 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "bgb",
+  "jurabk": "BGB",
+  "batch_id": "bgb_w2_p43",
+  "wave": 2,
+  "domain_id": "civil_commercial",
+  "xml_sha256": "a23b44376676f54567a3e219d5c188b3fdcb7b5acc1408a43cdfcff4a7fe503c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Batch Agent",
+  "norms": [
+    {
+      "norm_id": "s2025",
+      "enbez": "§ 2025",
+      "unit_slug": "s2025_haftung_unerlaubter_handlung",
+      "citation": "BGB § 2025",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 2283318,
+      "byte_end": 2283766,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Erbschaftsbesitzer haftet dem Erben nach den Vorschriften über den Schadensersatz wegen unerlaubter Handlungen (bei gutgläubigem Besitz wegen verbotener Eigenmacht jedoch nur nach vorheriger tatsächlicher Besitzergreifung durch den Erben, § 2025).",
+        "consequence_en": "The estate possessor is liable to the heir under tortious-damages rules where the item was obtained by criminal offense or unlawful interference (for good-faith possession via unlawful interference, however, only if the heir had already taken actual possession, § 2025)."
+      },
+      "elements": [
+        {
+          "id": "erbschaftsbesitz_begruendet",
+          "kind": "BOOL",
+          "label_de": "Der Anspruchsgegner ist Erbschaftsbesitzer (§ 2025)",
+          "label_en": "The respondent is an estate possessor (§ 2025)",
+          "xml_anchor": "Hat der Erbschaftsbesitzer",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erlangung_durch_straftat_s1",
+          "kind": "BOOL",
+          "label_de": "Der Erbschaftsgegenstand wurde durch eine Straftat erlangt (§ 2025 S. 1 Alt. 1)",
+          "label_en": "The estate item was obtained through a criminal offense (§ 2025 s. 1 alt. 1)",
+          "xml_anchor": "einen Erbschaftsgegenstand durch eine Straftat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erlangung_durch_verbotene_eigenmacht_s1",
+          "kind": "BOOL",
+          "label_de": "Eine zur Erbschaft gehörende Sache wurde durch verbotene Eigenmacht erlangt (§ 2025 S. 1 Alt. 2)",
+          "label_en": "A thing belonging to the estate was obtained through unlawful interference with possession (§ 2025 s. 1 alt. 2)",
+          "xml_anchor": "eine zur Erbschaft gehörende Sache durch verbotene Eigenmacht erlangt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gutglaeubiger_erbschaftsbesitzer_s2",
+          "kind": "BOOL",
+          "label_de": "Der Erbschaftsbesitzer war bei der Erlangung gutgläubig (§ 2025 S. 2)",
+          "label_en": "The estate possessor acted in good faith at acquisition (§ 2025 s. 2)",
+          "xml_anchor": "Ein gutgläubiger Erbschaftsbesitzer",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erbe_hatte_besitz_tatsaechlich_ergriffen_s2",
+          "kind": "BOOL",
+          "label_de": "Der Erbe hatte den Besitz der Sache bereits tatsächlich ergriffen (§ 2025 S. 2)",
+          "label_en": "The heir had already taken actual possession of the thing (§ 2025 s. 2)",
+          "xml_anchor": "wenn der Erbe den Besitz der Sache bereits tatsächlich ergriffen hatte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schadensersatz_delikt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Nach Deliktsrecht zu ersetzender Schaden in Cent (§ 2025 S. 1)",
+          "label_en": "Tortious damages recoverable in cents (§ 2025 s. 1)",
+          "xml_anchor": "nach den Vorschriften über den Schadensersatz wegen unerlaubter Handlungen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        }
+      ],
+      "trigger": {
+        "var": "erbschaftsbesitz_begruendet"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "erbschaftsbesitz_begruendet"
+          },
+          {
+            "any": [
+              {
+                "var": "erlangung_durch_straftat_s1"
+              },
+              {
+                "all": [
+                  {
+                    "var": "erlangung_durch_verbotene_eigenmacht_s1"
+                  },
+                  {
+                    "any": [
+                      {
+                        "not": {
+                          "var": "gutglaeubiger_erbschaftsbesitzer_s2"
+                        }
+                      },
+                      {
+                        "var": "erbe_hatte_besitz_tatsaechlich_ergriffen_s2"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "schadensersatz_delikt_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "wahrer_erbe",
+          "role_de": "Wahrer Erbe",
+          "role_en": "True heir",
+          "questions": {
+            "erbschaftsbesitz_begruendet": {
+              "de": "Hält der Anspruchsgegner Gegenstände als Erbschaftsbesitzer?",
+              "en": "Does the respondent hold items as an estate possessor?"
+            },
+            "erlangung_durch_straftat_s1": {
+              "de": "Hat der Erbschaftsbesitzer den Nachlassgegenstand durch eine Straftat erlangt?",
+              "en": "Did the estate possessor obtain the estate item by a criminal offense?"
+            },
+            "erlangung_durch_verbotene_eigenmacht_s1": {
+              "de": "Wurde mir eine Nachlasssache durch verbotene Eigenmacht entzogen?",
+              "en": "Was an estate object taken from me by unlawful interference?"
+            },
+            "gutglaeubiger_erbschaftsbesitzer_s2": {
+              "de": "War der Erbschaftsbesitzer hinsichtlich seines Erbrechts gutgläubig?",
+              "en": "Was the estate possessor in good faith as to their heirship?"
+            },
+            "erbe_hatte_besitz_tatsaechlich_ergriffen_s2": {
+              "de": "Hatte ich vor dem Eingriff bereits tatsächlich Besitz an der Sache ergriffen?",
+              "en": "Had I already taken actual possession of the item prior to the interference?"
+            },
+            "schadensersatz_delikt_cents": {
+              "de": "Welcher ersatzfähige deliktische Schaden in Cent ist entstanden?",
+              "en": "What recoverable tortious damage in cents arose?"
+            }
+          }
+        },
+        {
+          "party_id": "erbschaftsbesitzer",
+          "role_de": "Erbschaftsbesitzer",
+          "role_en": "Estate possessor",
+          "questions": {
+            "erbschaftsbesitz_begruendet": {
+              "de": "Bin ich Erbschaftsbesitzer im Sinne des Erbschaftsanspruchs?",
+              "en": "Am I an estate possessor under the inheritance claim?"
+            },
+            "erlangung_durch_straftat_s1": {
+              "de": "Liegt eine objektive und subjektive Straftat bei der Erlangung vor?",
+              "en": "Did acquisition involve a criminal offense?"
+            },
+            "erlangung_durch_verbotene_eigenmacht_s1": {
+              "de": "Liegt verbotene Eigenmacht an einer Nachlasssache vor?",
+              "en": "Did unlawful interference with possession occur?"
+            },
+            "gutglaeubiger_erbschaftsbesitzer_s2": {
+              "de": "War ich bei der Besitznahme gutgläubiger Erbschaftsbesitzer?",
+              "en": "Was I in good faith at the time of taking possession?"
+            },
+            "erbe_hatte_besitz_tatsaechlich_ergriffen_s2": {
+              "de": "Hatte der Erbe bereits tatsächlichen Besitz (nicht bloß § 857 BGB) erlangt?",
+              "en": "Had the heir already taken actual possession rather than mere § 857 possession?"
+            },
+            "schadensersatz_delikt_cents": {
+              "de": "Welcher Schaden in Cent ist nach Deliktsrecht nachgewiesen?",
+              "en": "What damage in cents is substantiated under tort rules?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "deliktischer_schadensersatz_erbschaftsbesitzer_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Schadensersatz des Erben wegen unerlaubter Erlangung eines Nachlassgegenstands (§ 2025 BGB)",
+          "label_en": "Heir's tortious damages for unlawful acquisition of an estate asset (§ 2025 BGB)",
+          "xml_anchor": "nach den Vorschriften über den Schadensersatz wegen unerlaubter Handlungen",
+          "when_holds": {
+            "var": "schadensersatz_delikt_cents"
+          }
+        }
+      ],
+      "defeater_note": "Sentence 2 restricts tortious liability of a good-faith estate possessor for verbotene Eigenmacht to items of which the heir had already taken actual possession."
+    },
+    {
+      "norm_id": "s2027",
+      "enbez": "§ 2027",
+      "unit_slug": "s2027_auskunftspflicht_erbschaftsbesitzers",
+      "citation": "BGB § 2027 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 2284525,
+      "byte_end": 2284887,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Erbschaftsbesitzer (Abs. 1) sowie jeder sonstige Besitzer, der vor tatsächlicher Besitzergreifung durch den Erben eine Nachlasssache an sich nimmt (Abs. 2), ist verpflichtet, dem Erben Auskunft über Bestand der Erbschaft und Verbleib der Erbschaftsgegenstände zu erteilen (§ 2027).",
+        "consequence_en": "The estate possessor (Abs. 1) as well as anyone else who takes possession of an estate item before the heir has taken actual possession (Abs. 2) is obliged to provide the heir information on the estate's inventory and the whereabouts of estate items (§ 2027)."
+      },
+      "elements": [
+        {
+          "id": "auskunft_bestand_verbleib_verlangt_abs1_2",
+          "kind": "BOOL",
+          "label_de": "Der Erbe verlangt Auskunft über den Bestand der Erbschaft und den Verbleib der Gegenstände (§ 2027 Abs. 1–2)",
+          "label_en": "The heir demands information on the estate's inventory and the whereabouts of estate items (§ 2027(1)–(2))",
+          "xml_anchor": "über den Bestand der Erbschaft und über den Verbleib der Erbschaftsgegenstände Auskunft zu erteilen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verpflichteter_ist_erbschaftsbesitzer_abs1",
+          "kind": "BOOL",
+          "label_de": "Der Verpflichtete ist Erbschaftsbesitzer (§ 2027 Abs. 1)",
+          "label_en": "The obliged party is an estate possessor (§ 2027(1))",
+          "xml_anchor": "Der Erbschaftsbesitzer ist verpflichtet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nicht_erbschaftsbesitzer_inbesitznahme_abs2",
+          "kind": "BOOL",
+          "label_de": "Person nimmt eine Sache aus dem Nachlass in Besitz, ohne Erbschaftsbesitzer zu sein (§ 2027 Abs. 2)",
+          "label_en": "Person takes possession of an item from the estate without being an estate possessor (§ 2027(2))",
+          "xml_anchor": "ohne Erbschaftsbesitzer zu sein, eine Sache aus dem Nachlass in Besitz nimmt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bevor_erbe_besitz_tatsaechlich_ergriffen_abs2",
+          "kind": "BOOL",
+          "label_de": "Die Inbesitznahme geschah, bevor der Erbe den Besitz tatsächlich ergriffen hat (§ 2027 Abs. 2)",
+          "label_en": "Possession was taken before the heir actually took possession (§ 2027(2))",
+          "xml_anchor": "bevor der Erbe den Besitz tatsächlich ergriffen hat",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "auskunft_bestand_verbleib_verlangt_abs1_2"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "auskunft_bestand_verbleib_verlangt_abs1_2"
+          },
+          {
+            "any": [
+              {
+                "var": "verpflichteter_ist_erbschaftsbesitzer_abs1"
+              },
+              {
+                "all": [
+                  {
+                    "var": "nicht_erbschaftsbesitzer_inbesitznahme_abs2"
+                  },
+                  {
+                    "var": "bevor_erbe_besitz_tatsaechlich_ergriffen_abs2"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "wahrer_erbe",
+          "role_de": "Wahrer Erbe",
+          "role_en": "True heir",
+          "questions": {
+            "auskunft_bestand_verbleib_verlangt_abs1_2": {
+              "de": "Fordere ich vom Besitzer Auskunft über Bestand der Erbschaft und Verbleib der Gegenstände?",
+              "en": "Am I demanding information on estate inventory and item whereabouts?"
+            },
+            "verpflichteter_ist_erbschaftsbesitzer_abs1": {
+              "de": "Hält der Gegner Nachlassgegenstände unter Berufung auf ein Erbrecht (Abs. 1)?",
+              "en": "Does the respondent hold items claiming an inheritance right (Abs. 1)?"
+            },
+            "nicht_erbschaftsbesitzer_inbesitznahme_abs2": {
+              "de": "Hat jemand ohne angemaßtes Erbrecht eine Sache aus dem Nachlass an sich genommen (Abs. 2)?",
+              "en": "Did someone take an item from the estate without claiming heirship (Abs. 2)?"
+            },
+            "bevor_erbe_besitz_tatsaechlich_ergriffen_abs2": {
+              "de": "Erfolgte diese Inbesitznahme noch bevor ich tatsächlichen Besitz ergriffen hatte?",
+              "en": "Did that taking of possession happen before I took actual possession?"
+            }
+          }
+        },
+        {
+          "party_id": "auskunftspflichtiger",
+          "role_de": "Erbschaftsbesitzer / Besitzer nach Abs. 2",
+          "role_en": "Estate possessor / Possessor under Abs. 2",
+          "questions": {
+            "auskunft_bestand_verbleib_verlangt_abs1_2": {
+              "de": "Verlangt der Erbe ein Verzeichnis von Bestand und Verbleib?",
+              "en": "Is the heir demanding disclosure of inventory and whereabouts?"
+            },
+            "verpflichteter_ist_erbschaftsbesitzer_abs1": {
+              "de": "Bin ich Erbschaftsbesitzer nach Absatz 1?",
+              "en": "Am I an estate possessor under Abs. 1?"
+            },
+            "nicht_erbschaftsbesitzer_inbesitznahme_abs2": {
+              "de": "Habe ich eine Nachlasssache ohne Erbschaftsbesitz an mich genommen?",
+              "en": "Did I take possession of an estate item without being an estate possessor?"
+            },
+            "bevor_erbe_besitz_tatsaechlich_ergriffen_abs2": {
+              "de": "War der Erbe mir mit tatsächlicher Besitzergreifung noch nicht zuvorgekommen?",
+              "en": "Had the heir not yet taken actual possession before me?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s2028",
+      "enbez": "§ 2028",
+      "unit_slug": "s2028_auskunftspflicht_hausgenossen",
+      "citation": "BGB § 2028 Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 2285153,
+      "byte_end": 2285850,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der zur Zeit des Erbfalls in häuslicher Gemeinschaft mit dem Erblasser lebende Hausgenosse ist auf Verlangen des Erben verpflichtet, Auskunft über geführte erbschaftliche Geschäfte und bekannten Verbleib der Erbschaftsgegenstände zu erteilen (Abs. 1) und diese ggf. an Eides statt zu versichern (Abs. 2; §§ 259 Abs. 3, 261 anwendbar nach Abs. 3).",
+        "consequence_en": "A household member living in domestic community with the decedent at succession is obliged upon the heir's demand to disclose estate transactions conducted and known whereabouts of estate items (Abs. 1), and to affirm them under oath if grounds exist to doubt due care (Abs. 2; §§ 259(3), 261 apply under Abs. 3)."
+      },
+      "elements": [
+        {
+          "id": "haeusliche_gemeinschaft_erbfall_abs1",
+          "kind": "BOOL",
+          "label_de": "Der Verpflichtete befand sich zur Zeit des Erbfalls mit dem Erblasser in häuslicher Gemeinschaft (§ 2028 Abs. 1)",
+          "label_en": "The obliged person lived in domestic community with the decedent at the time of succession (§ 2028(1))",
+          "xml_anchor": "zur Zeit des Erbfalls mit dem Erblasser in häuslicher Gemeinschaft befunden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "auskunft_vom_erben_verlangt_abs1",
+          "kind": "BOOL",
+          "label_de": "Der Erbe verlangt vom Hausgenossen Auskunft (§ 2028 Abs. 1)",
+          "label_en": "The heir demands disclosure from the household member (§ 2028(1))",
+          "xml_anchor": "dem Erben auf Verlangen Auskunft darüber zu erteilen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erbschaftliche_geschaefte_oder_verbleib_gegenstaende_abs1",
+          "kind": "BOOL",
+          "label_de": "Auskunft betrifft geführte erbschaftliche Geschäfte und Kenntnisse zum Verbleib von Erbschaftsgegenständen (§ 2028 Abs. 1)",
+          "label_en": "Disclosure concerns estate affairs conducted and knowledge regarding whereabouts of estate items (§ 2028(1))",
+          "xml_anchor": "welche erbschaftlichen Geschäfte er geführt hat und was ihm über den Verbleib der Erbschaftsgegenstände bekannt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eidesstattliche_versicherung_verlangt_abs2",
+          "kind": "BOOL",
+          "label_de": "Der Erbe verlangt zu Protokoll Abgabe einer Versicherung an Eides statt (§ 2028 Abs. 2)",
+          "label_en": "The heir demands formal affirmation in lieu of an oath on record (§ 2028(2))",
+          "xml_anchor": "auf Verlangen des Erben zu Protokoll an Eides statt zu versichern",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "grund_annahme_fehlende_sorgfalt_abs2",
+          "kind": "BOOL",
+          "label_de": "Es besteht Grund zu der Annahme, dass die Auskunft nicht mit der erforderlichen Sorgfalt erteilt worden ist (§ 2028 Abs. 2)",
+          "label_en": "Reason exists to assume the disclosure was not made with the requisite care (§ 2028(2))",
+          "xml_anchor": "dass die Auskunft nicht mit der erforderlichen Sorgfalt erteilt worden ist",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Anhaltspunkte für Lückenhaftigkeit oder mangelnde Sorgfalt der Auskunft eines Hausgenossen."
+        }
+      ],
+      "trigger": {
+        "var": "haeusliche_gemeinschaft_erbfall_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "haeusliche_gemeinschaft_erbfall_abs1"
+          },
+          {
+            "var": "auskunft_vom_erben_verlangt_abs1"
+          },
+          {
+            "var": "erbschaftliche_geschaefte_oder_verbleib_gegenstaende_abs1"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "eidesstattliche_versicherung_verlangt_abs2"
+                }
+              },
+              {
+                "var": "grund_annahme_fehlende_sorgfalt_abs2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "erbe",
+          "role_de": "Erbe",
+          "role_en": "Heir",
+          "questions": {
+            "haeusliche_gemeinschaft_erbfall_abs1": {
+              "de": "Lebte der Anspruchsgegner beim Erbfall mit dem Erblasser in häuslicher Gemeinschaft?",
+              "en": "Did the respondent live in domestic community with the decedent at succession?"
+            },
+            "auskunft_vom_erben_verlangt_abs1": {
+              "de": "Habe ich Auskunft über Nachlassgeschäfte und Gegenstände verlangt?",
+              "en": "Did I demand disclosure regarding estate affairs and items?"
+            },
+            "erbschaftliche_geschaefte_oder_verbleib_gegenstaende_abs1": {
+              "de": "Bezieht sich das Auskunftsverlangen auf geführte erbschaftliche Geschäfte oder den Verbleib?",
+              "en": "Does the request target estate transactions conducted or item whereabouts?"
+            },
+            "eidesstattliche_versicherung_verlangt_abs2": {
+              "de": "Verlange ich zudem eine eidesstattliche Versicherung nach Absatz 2?",
+              "en": "Am I also demanding an affirmation in lieu of oath under Abs. 2?"
+            },
+            "grund_annahme_fehlende_sorgfalt_abs2": {
+              "de": "Liegen Indizien vor, dass die bisherige Auskunft nicht sorgfältig war?",
+              "en": "Are there grounds to believe the prior disclosure lacked due care?"
+            }
+          }
+        },
+        {
+          "party_id": "hausgenosse",
+          "role_de": "Hausgenosse",
+          "role_en": "Household member",
+          "questions": {
+            "haeusliche_gemeinschaft_erbfall_abs1": {
+              "de": "Bestand im Zeitpunkt des Erbfalls eine gemeinsame Haushaltsführung?",
+              "en": "Did domestic community exist at the time of death?"
+            },
+            "auskunft_vom_erben_verlangt_abs1": {
+              "de": "Hat der Erbe ein Auskunftsverlangen gestellt?",
+              "en": "Did the heir demand information?"
+            },
+            "erbschaftliche_geschaefte_oder_verbleib_gegenstaende_abs1": {
+              "de": "Umfasst die Pflicht alle geführten Geschäfte und Kenntnisse zum Verbleib?",
+              "en": "Does the duty cover conducted estate transactions and known whereabouts?"
+            },
+            "eidesstattliche_versicherung_verlangt_abs2": {
+              "de": "Wird eine förmliche Versicherung an Eides statt gefordert?",
+              "en": "Is a formal affirmation in lieu of oath requested?"
+            },
+            "grund_annahme_fehlende_sorgfalt_abs2": {
+              "de": "Bestehen objektive Anhaltspunkte für mangelnde Sorgfalt meiner bisherigen Auskunft?",
+              "en": "Do objective grounds exist to doubt the due care of my disclosure?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s259",
+          "relation": "requires",
+          "xml_anchor": "§ 259 Abs. 3",
+          "note": "Ausschluss der eidesstattlichen Versicherung in Angelegenheiten von geringer Bedeutung (§ 259 Abs. 3 BGB)."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s261",
+          "relation": "requires",
+          "xml_anchor": "des § 261",
+          "note": "Gerichtliche Änderung und Kostentragung bei der eidesstattlichen Versicherung (§ 261 BGB)."
+        }
+      ]
+    },
+    {
+      "norm_id": "s2031",
+      "enbez": "§ 2031",
+      "unit_slug": "s2031_herausgabeanspruch_tot_erklaerten",
+      "citation": "BGB § 2031 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 2287060,
+      "byte_end": 2287749,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Überlebt eine für tot erklärte oder zu Unrecht als tot angenommene Person den Todeszeitpunkt, kann sie die Herausgabe ihres Vermögens nach den Vorschriften für den Erbschaftsanspruch verlangen; die Verjährung endet nicht vor Ablauf eines Jahres ab Kenntnis der Todeserklärung (§ 2031 Abs. 1–2).",
+        "consequence_en": "If a person declared dead or erroneously presumed dead survives the presumed time of death, they may demand surrender of their property under inheritance-claim rules; limitation does not expire before one year after acquiring knowledge of the declaration of death (§ 2031(1)–(2))."
+      },
+      "elements": [
+        {
+          "id": "person_ueberlebt_todeszeitpunkt_abs1_2",
+          "kind": "BOOL",
+          "label_de": "Die betroffene Person überlebt den als Zeitpunkt ihres Todes geltenden bzw. angenommenen Zeitpunkt (§ 2031 Abs. 1–2)",
+          "label_en": "The person survives the presumed or declared time of death (§ 2031(1)–(2))",
+          "xml_anchor": "Überlebt eine Person",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fuer_tot_erklaert_oder_todeszeit_abs1",
+          "kind": "BOOL",
+          "label_de": "Die Person wurde für tot erklärt oder ihre Todeszeit nach Verschollenheitsgesetz festgestellt (§ 2031 Abs. 1 S. 1)",
+          "label_en": "The person was declared dead or time of death fixed under the Missing Persons Act (§ 2031(1) s. 1)",
+          "xml_anchor": "die für tot erklärt oder deren Todeszeit nach den Vorschriften des Verschollenheitsgesetzes festgestellt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tod_ohne_erklaerung_unrecht_angenommen_abs2",
+          "kind": "BOOL",
+          "label_de": "Der Tod der Person wurde ohne Todeserklärung oder Todeszeitfeststellung zu Unrecht angenommen (§ 2031 Abs. 2)",
+          "label_en": "The person's death was erroneously assumed without formal declaration or time-of-death order (§ 2031(2))",
+          "xml_anchor": "wenn der Tod einer Person ohne Todeserklärung oder Feststellung der Todeszeit mit Unrecht angenommen worden ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "regulaere_verjaehrung_abgelaufen_abs1_s2",
+          "kind": "BOOL",
+          "label_de": "Die reguläre Verjährungsfrist wäre rechnerisch bereits abgelaufen (§ 2031 Abs. 1 S. 2)",
+          "label_en": "The ordinary limitation period would otherwise have expired (§ 2031(1) s. 2)",
+          "xml_anchor": "wird die Verjährung ihres Anspruchs nicht vor dem Ablauf eines Jahres",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jahre_seit_kenntnis_todeserklaerung_abs1_s2",
+          "kind": "YEARS",
+          "label_de": "Verstrichene volle Jahre seit Kenntniserlangung von Todeserklärung bzw. Todeszeitfeststellung (§ 2031 Abs. 1 S. 2: Sperrfrist 1 Jahr)",
+          "label_en": "Full years elapsed since acquiring knowledge of the death declaration or time-of-death order (§ 2031(1) s. 2: 1-year grace)",
+          "xml_anchor": "vor dem Ablauf eines Jahres nach dem Zeitpunkt vollendet, in welchem sie von der Todeserklärung oder der Feststellung der Todeszeit Kenntnis erlangt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 50
+        }
+      ],
+      "trigger": {
+        "var": "person_ueberlebt_todeszeitpunkt_abs1_2"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "person_ueberlebt_todeszeitpunkt_abs1_2"
+          },
+          {
+            "any": [
+              {
+                "var": "fuer_tot_erklaert_oder_todeszeit_abs1"
+              },
+              {
+                "var": "tod_ohne_erklaerung_unrecht_angenommen_abs2"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "regulaere_verjaehrung_abgelaufen_abs1_s2"
+                }
+              },
+              {
+                "lt": [
+                  {
+                    "var": "jahre_seit_kenntnis_todeserklaerung_abs1_s2"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "ueberlebender",
+          "role_de": "Für tot Erklärter / Überlebender",
+          "role_en": "Person wrongly declared/presumed dead",
+          "questions": {
+            "person_ueberlebt_todeszeitpunkt_abs1_2": {
+              "de": "Habe ich den vermeintlichen Todeszeitpunkt überlebt und lebe noch?",
+              "en": "Did I survive the presumed date of death and remain alive?"
+            },
+            "fuer_tot_erklaert_oder_todeszeit_abs1": {
+              "de": "Wurde ich formell für tot erklärt oder meine Todeszeit festgestellt?",
+              "en": "Was I formally declared dead or was my time of death fixed?"
+            },
+            "tod_ohne_erklaerung_unrecht_angenommen_abs2": {
+              "de": "Wurde mein Tod ohne formelles Verfahren zu Unrecht angenommen?",
+              "en": "Was my death erroneously assumed without a formal declaration?"
+            },
+            "regulaere_verjaehrung_abgelaufen_abs1_s2": {
+              "de": "Beruft sich der Besitzer auf den Ablauf der allgemeinen Verjährungsfrist?",
+              "en": "Is the possessor invoking expiry of the ordinary limitation period?"
+            },
+            "jahre_seit_kenntnis_todeserklaerung_abs1_s2": {
+              "de": "Wie viele volle Jahre sind seit meiner Kenntnis von der Todeserklärung vergangen?",
+              "en": "How many full years have elapsed since I learned of the death declaration?"
+            }
+          }
+        },
+        {
+          "party_id": "vermoegensbesitzer",
+          "role_de": "Scheinerbe / Vermögensbesitzer",
+          "role_en": "Apparent heir / Property possessor",
+          "questions": {
+            "person_ueberlebt_todeszeitpunkt_abs1_2": {
+              "de": "Steht fest, dass die als verstorben behandelte Person noch lebt?",
+              "en": "Is it established that the presumed decedent survived and lives?"
+            },
+            "fuer_tot_erklaert_oder_todeszeit_abs1": {
+              "de": "Beruhte die Vermögensübernahme auf einer Todeserklärung?",
+              "en": "Did possession follow a formal declaration of death?"
+            },
+            "tod_ohne_erklaerung_unrecht_angenommen_abs2": {
+              "de": "Beruhte die Inbesitznahme auf sonstiger irrtümlicher Todesannahme?",
+              "en": "Did possession rest on an erroneous assumption of death without declaration?"
+            },
+            "regulaere_verjaehrung_abgelaufen_abs1_s2": {
+              "de": "Greift meine Verjährungseinrede oder gilt noch die einjährige Ablaufhemmung?",
+              "en": "Is the claim time-barred or saved by the one-year expiry suspension?"
+            },
+            "jahre_seit_kenntnis_todeserklaerung_abs1_s2": {
+              "de": "Sind seit Kenntnis von der Todeserklärung schon mindestens ein Jahr vergangen?",
+              "en": "Has at least one year passed since knowledge of the death declaration?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s2036",
+      "enbez": "§ 2036",
+      "unit_slug": "s2036_haftung_erbteilkaeufers",
+      "citation": "BGB § 2036",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 2291039,
+      "byte_end": 2291377,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Mit der Übertragung des gekauften Erbteils auf die Miterben wird der Käufer grundsätzlich von der Haftung für Nachlassverbindlichkeiten frei, bleibt jedoch nach §§ 1978–1980 verantwortlich unter entsprechender Anwendung der §§ 1990, 1991 (§ 2036).",
+        "consequence_en": "Upon transfer of the purchased inheritance share to the co-heirs, the buyer is freed from liability for estate debts, except insofar as liable to estate creditors under §§ 1978–1980 with §§ 1990, 1991 applying correspondingly (§ 2036)."
+      },
+      "elements": [
+        {
+          "id": "erbteil_uebertragung_auf_miterben",
+          "kind": "BOOL",
+          "label_de": "Der erworbene Erbteil wurde auf die Miterben übertragen (§ 2036 S. 1)",
+          "label_en": "The purchased inheritance share has been transferred to the co-heirs (§ 2036 s. 1)",
+          "xml_anchor": "Mit der Übertragung des Anteils auf die Miterben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nachlassverbindlichkeit_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Betrag der gegen den Erbteilkäufer geltend gemachten Nachlassverbindlichkeit in Cent (§ 2036 S. 1)",
+          "label_en": "Amount of the estate liability asserted against the inheritance-share buyer in cents (§ 2036 s. 1)",
+          "xml_anchor": "von der Haftung für die Nachlassverbindlichkeiten frei",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "verantwortlich_1978_bis_1980_s2",
+          "kind": "BOOL",
+          "label_de": "Der Käufer bleibt den Nachlassgläubigern wegen Pflichtverletzung nach §§ 1978–1980 verantwortlich (§ 2036 S. 2 Halbs. 1)",
+          "label_en": "The buyer remains responsible to estate creditors under §§ 1978–1980 (§ 2036 s. 2 clause 1)",
+          "xml_anchor": "soweit er den Nachlassgläubigern nach den §§ 1978 bis 1980 verantwortlich ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "duerftigkeitseinrede_1990_1991_s2",
+          "kind": "BOOL",
+          "label_de": "Der Käufer beruft sich entsprechend §§ 1990, 1991 auf Unzulänglichkeit/Erschöpfung des Nachlasses (§ 2036 S. 2 Halbs. 2)",
+          "label_en": "The buyer invokes insufficiency of the estate correspondingly under §§ 1990, 1991 (§ 2036 s. 2 clause 2)",
+          "xml_anchor": "die Vorschriften der §§ 1990, 1991 finden entsprechende Anwendung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verbleibende_haftung_1978_1980_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Betrag der nach §§ 1978–1980 verbleibenden Verantwortlichkeit in Cent (§ 2036 S. 2)",
+          "label_en": "Remaining liability amount under §§ 1978–1980 in cents (§ 2036 s. 2)",
+          "xml_anchor": "Seine Haftung bleibt jedoch bestehen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        }
+      ],
+      "trigger": {
+        "var": "erbteil_uebertragung_auf_miterben"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "erbteil_uebertragung_auf_miterben"
+          },
+          {
+            "gt": [
+              {
+                "var": "nachlassverbindlichkeit_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "verantwortlich_1978_bis_1980_s2"
+                }
+              },
+              {
+                "all": [
+                  {
+                    "gt": [
+                      {
+                        "var": "verbleibende_haftung_1978_1980_cents"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "var": "duerftigkeitseinrede_1990_1991_s2"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "erbteilkaeufer",
+          "role_de": "Erbteilkäufer",
+          "role_en": "Inheritance-share buyer",
+          "questions": {
+            "erbteil_uebertragung_auf_miterben": {
+              "de": "Wurde der gekaufte Erbteil mittlerweile dinglich auf die Miterben übertragen?",
+              "en": "Has the purchased inheritance share been transferred to the co-heirs?"
+            },
+            "nachlassverbindlichkeit_cents": {
+              "de": "Wie hoch ist die gegen mich verfolgte Nachlassverbindlichkeit in Cent?",
+              "en": "What estate liability in cents is pursued against me?"
+            },
+            "verantwortlich_1978_bis_1980_s2": {
+              "de": "Trifft mich aus eigener Nachlassverwaltung eine Pflichtverletzung nach §§ 1978–1980?",
+              "en": "Am I personally liable under §§ 1978–1980 for administration breaches?"
+            },
+            "duerftigkeitseinrede_1990_1991_s2": {
+              "de": "Kann ich mich entsprechend §§ 1990, 1991 auf fehlende Masse berufen?",
+              "en": "Can I raise the §§ 1990, 1991 estate-insufficiency defense?"
+            },
+            "verbleibende_haftung_1978_1980_cents": {
+              "de": "Welcher Haftungsbetrag in Cent bliebe nach §§ 1978–1980 offen?",
+              "en": "What liability amount in cents remains under §§ 1978–1980?"
+            }
+          }
+        },
+        {
+          "party_id": "nachlassglaeubiger",
+          "role_de": "Nachlassgläubiger",
+          "role_en": "Estate creditor",
+          "questions": {
+            "erbteil_uebertragung_auf_miterben": {
+              "de": "Hat der Käufer seinen Anteil bereits auf die Miterben weiterübertragen?",
+              "en": "Has the buyer already transferred the share onto the co-heirs?"
+            },
+            "nachlassverbindlichkeit_cents": {
+              "de": "Welche Nachlassforderung in Cent mache ich geltend?",
+              "en": "What estate claim in cents am I asserting?"
+            },
+            "verantwortlich_1978_bis_1980_s2": {
+              "de": "Besteht eine fortbestehende Eigenverantwortlichkeit nach §§ 1978–1980?",
+              "en": "Does continuing liability under §§ 1978–1980 exist?"
+            },
+            "duerftigkeitseinrede_1990_1991_s2": {
+              "de": "Greift dem Käufer gegenüber die Dürftigkeitseinrede nach §§ 1990, 1991 durch?",
+              "en": "Does a §§ 1990, 1991 insufficiency defense block enforcement?"
+            },
+            "verbleibende_haftung_1978_1980_cents": {
+              "de": "Wie hoch ist der fortbestehende Haftungsanspruch in Cent?",
+              "en": "What is the remaining recoverable amount in cents?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1978",
+          "relation": "requires",
+          "xml_anchor": "§§ 1978 bis 1980",
+          "note": "Fortbestehende Rechenschafts-/Verwaltungshaftung des Erbteilkäufers nach § 1978 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1980",
+          "relation": "requires",
+          "xml_anchor": "§§ 1978 bis 1980",
+          "note": "Fortbestehende Insolvenzantragshaftung nach § 1980 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1990",
+          "relation": "modifies",
+          "xml_anchor": "§§ 1990, 1991",
+          "note": "Entsprechende Anwendung der Dürftigkeitseinrede (§ 1990 BGB) zugunsten des Käufers."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1991",
+          "relation": "modifies",
+          "xml_anchor": "§§ 1990, 1991",
+          "note": "Entsprechende Anwendung des § 1991 BGB."
+        }
+      ]
+    },
+    {
+      "norm_id": "s2039",
+      "enbez": "§ 2039",
+      "unit_slug": "s2039_nachlassforderungen",
+      "citation": "BGB § 2039",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 2292954,
+      "byte_end": 2293353,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei einem zum Nachlass gehörenden Anspruch kann der Verpflichtete nur an alle Erben gemeinschaftlich leisten und jeder Miterbe nur Leistung an alle Erben (bzw. Hinterlegung oder Ablieferung an einen gerichtlich bestellten Verwahrer) fordern (§ 2039).",
+        "consequence_en": "Where a claim belongs to the estate, the obligor may perform only to all heirs jointly and each co-heir may demand performance only to all heirs (or deposit for all heirs, or delivery to a court-appointed custodian if unsuitable for deposit) (§ 2039)."
+      },
+      "elements": [
+        {
+          "id": "anspruch_gehoert_zum_nachlass_s1",
+          "kind": "BOOL",
+          "label_de": "Der geltend gemachte Anspruch gehört zum gemeinschaftlichen Nachlass (§ 2039 S. 1)",
+          "label_en": "The asserted claim belongs to the undivided estate (§ 2039 s. 1)",
+          "xml_anchor": "Gehört ein Anspruch zum Nachlass",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "leistung_an_alle_erben_gefordert_s1",
+          "kind": "BOOL",
+          "label_de": "Leistung wird an alle Miterben gemeinschaftlich erbracht bzw. gefordert (§ 2039 S. 1)",
+          "label_en": "Performance is rendered or demanded jointly to all co-heirs (§ 2039 s. 1)",
+          "xml_anchor": "nur an alle Erben gemeinschaftlich leisten und jeder Miterbe nur die Leistung an alle Erben fordern",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hinterlegung_fuer_alle_erben_verlangt_s2",
+          "kind": "BOOL",
+          "label_de": "Ein Miterbe verlangt Hinterlegung der zu leistenden Sache für alle Erben (§ 2039 S. 2 Alt. 1)",
+          "label_en": "A co-heir demands deposit of the deliverable item for all heirs (§ 2039 s. 2 alt. 1)",
+          "xml_anchor": "die zu leistende Sache für alle Erben hinterlegt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sache_zur_hinterlegung_geeignet_s2",
+          "kind": "BOOL",
+          "label_de": "Die zu leistende Sache eignet sich zur öffentlichen Hinterlegung (§ 2039 S. 2)",
+          "label_en": "The deliverable item is suitable for official deposit (§ 2039 s. 2)",
+          "xml_anchor": "wenn sie sich nicht zur Hinterlegung eignet",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Hinterlegungsfähigkeit des Leistungsgegenstands nach Hinterlegungsrecht."
+        },
+        {
+          "id": "ablieferung_an_gerichtlichen_verwahrer_s2",
+          "kind": "BOOL",
+          "label_de": "Miterbe verlangt Ablieferung an einen gerichtlich zu bestellenden Verwahrer (§ 2039 S. 2 Alt. 2)",
+          "label_en": "Co-heir demands delivery to a court-appointed custodian (§ 2039 s. 2 alt. 2)",
+          "xml_anchor": "an einen gerichtlich zu bestellenden Verwahrer abliefert",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "anspruch_gehoert_zum_nachlass_s1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "anspruch_gehoert_zum_nachlass_s1"
+          },
+          {
+            "any": [
+              {
+                "var": "leistung_an_alle_erben_gefordert_s1"
+              },
+              {
+                "all": [
+                  {
+                    "var": "hinterlegung_fuer_alle_erben_verlangt_s2"
+                  },
+                  {
+                    "var": "sache_zur_hinterlegung_geeignet_s2"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "sache_zur_hinterlegung_geeignet_s2"
+                    }
+                  },
+                  {
+                    "var": "ablieferung_an_gerichtlichen_verwahrer_s2"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "miterbe",
+          "role_de": "Einzelner Miterbe",
+          "role_en": "Individual co-heir",
+          "questions": {
+            "anspruch_gehoert_zum_nachlass_s1": {
+              "de": "Gehört die eingeklagte Forderung zum gesamthänderischen Nachlass?",
+              "en": "Does the asserted claim belong to the joint estate?"
+            },
+            "leistung_an_alle_erben_gefordert_s1": {
+              "de": "Mache ich allein Leistung an alle Miterben gemeinschaftlich geltend?",
+              "en": "Am I demanding performance jointly to all co-heirs?"
+            },
+            "hinterlegung_fuer_alle_erben_verlangt_s2": {
+              "de": "Verlange ich statt direkter Leistung die Hinterlegung für alle Erben?",
+              "en": "Am I demanding deposit for all heirs instead?"
+            },
+            "sache_zur_hinterlegung_geeignet_s2": {
+              "de": "Handelt es sich um Geld, Wertpapiere oder sonstige hinterlegungsfähige Sachen?",
+              "en": "Is the object suitable for official deposit?"
+            },
+            "ablieferung_an_gerichtlichen_verwahrer_s2": {
+              "de": "Begehre ich bei Nichthinterlegungsfähigkeit Ablieferung an einen gerichtlichen Verwahrer?",
+              "en": "If unsuitable for deposit, am I demanding delivery to a court-appointed custodian?"
+            }
+          }
+        },
+        {
+          "party_id": "nachlassschuldner",
+          "role_de": "Nachlassschuldner",
+          "role_en": "Estate debtor",
+          "questions": {
+            "anspruch_gehoert_zum_nachlass_s1": {
+              "de": "Steht der Anspruch einer ungeteilten Erbengemeinschaft zu?",
+              "en": "Is the claim vested in an undivided community of heirs?"
+            },
+            "leistung_an_alle_erben_gefordert_s1": {
+              "de": "Werde ich mit befreiender Wirkung an alle Erben gemeinschaftlich leisten?",
+              "en": "Will performance be made jointly to all co-heirs?"
+            },
+            "hinterlegung_fuer_alle_erben_verlangt_s2": {
+              "de": "Muss ich auf Verlangen eines Miterben für alle Erben hinterlegen?",
+              "en": "Must I deposit for all heirs upon a co-heir's demand?"
+            },
+            "sache_zur_hinterlegung_geeignet_s2": {
+              "de": "Eignet sich der Leistungsgegenstand gesetzlich zur Hinterlegung?",
+              "en": "Is the item legally suitable for deposit?"
+            },
+            "ablieferung_an_gerichtlichen_verwahrer_s2": {
+              "de": "Muss ich an einen gerichtlich bestellten Verwahrer herausgeben?",
+              "en": "Must I deliver the item to a court-appointed custodian?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s2042",
+      "enbez": "§ 2042",
+      "unit_slug": "s2042_auseinandersetzung",
+      "citation": "BGB § 2042 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 2294792,
+      "byte_end": 2295040,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Jeder Miterbe kann jederzeit die Auseinandersetzung des Nachlasses verlangen, soweit sich nicht aus §§ 2043–2045 oder anwendbaren Teilungsvorschriften (§§ 749 Abs. 2, 3, 750–758) ein anderes ergibt (§ 2042 Abs. 1–2).",
+        "consequence_en": "Each co-heir may demand partition of the estate at any time unless otherwise provided by §§ 2043–2045 or applicable co-ownership rules (§§ 749(2)–(3), 750–758) (§ 2042(1)–(2))."
+      },
+      "elements": [
+        {
+          "id": "erbengemeinschaft_besteht_abs1",
+          "kind": "BOOL",
+          "label_de": "Es besteht eine noch nicht auseinandergesetzte Erbengemeinschaft (§ 2042 Abs. 1)",
+          "label_en": "An unpartitioned community of co-heirs exists (§ 2042(1))",
+          "xml_anchor": "Jeder Miterbe kann jederzeit die Auseinandersetzung verlangen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "miterbe_verlangt_auseinandersetzung_abs1",
+          "kind": "BOOL",
+          "label_de": "Mindestens ein Miterbe verlangt die Auseinandersetzung des Nachlasses (§ 2042 Abs. 1)",
+          "label_en": "At least one co-heir demands partition of the estate (§ 2042(1))",
+          "xml_anchor": "die Auseinandersetzung verlangen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hindernis_nach_2043_unbestimmt_abs1",
+          "kind": "BOOL",
+          "label_de": "Die Auseinandersetzung ist wegen Unbestimmtheit der Erbteile nach § 2043 gehemmt (§ 2042 Abs. 1)",
+          "label_en": "Partition is blocked due to undetermined shares under § 2043 (§ 2042(1))",
+          "xml_anchor": "soweit sich nicht aus den §§ 2043 bis 2045 ein anderes ergibt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hindernis_nach_2044_2045_aufschub_abs1",
+          "kind": "BOOL",
+          "label_de": "Ein Erblasserverbot (§ 2044) oder Aufgebotsaufschub (§ 2045) steht entgegen (§ 2042 Abs. 1)",
+          "label_en": "A testamentary prohibition (§ 2044) or notice-procedure postponement (§ 2045) bars partition (§ 2042(1))",
+          "xml_anchor": "aus den §§ 2043 bis 2045",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vereinbarung_ausschluss_749_750_entgegenstehend_abs2",
+          "kind": "BOOL",
+          "label_de": "Ein wirksamer Ausschluss durch Vereinbarung nach §§ 749 Abs. 2, 3, 750 ff. steht entgegen (§ 2042 Abs. 2)",
+          "label_en": "An effective partition-exclusion agreement under §§ 749(2)–(3), 750 et seq. bars partition (§ 2042(2))",
+          "xml_anchor": "Die Vorschriften des § 749 Abs. 2, 3 und der §§ 750 bis 758 finden Anwendung",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "erbengemeinschaft_besteht_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "erbengemeinschaft_besteht_abs1"
+          },
+          {
+            "var": "miterbe_verlangt_auseinandersetzung_abs1"
+          },
+          {
+            "not": {
+              "var": "hindernis_nach_2043_unbestimmt_abs1"
+            }
+          },
+          {
+            "not": {
+              "var": "hindernis_nach_2044_2045_aufschub_abs1"
+            }
+          },
+          {
+            "not": {
+              "var": "vereinbarung_ausschluss_749_750_entgegenstehend_abs2"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "teilungsberechtigter_miterbe",
+          "role_de": "Teilungsbegehrender Miterbe",
+          "role_en": "Partition-seeking co-heir",
+          "questions": {
+            "erbengemeinschaft_besteht_abs1": {
+              "de": "Besteht zwischen uns noch eine ungeteilte Erbengemeinschaft?",
+              "en": "Does an undivided community of heirs still exist between us?"
+            },
+            "miterbe_verlangt_auseinandersetzung_abs1": {
+              "de": "Habe ich die Auseinandersetzung des Nachlasses verlangt?",
+              "en": "Have I demanded partition of the estate?"
+            },
+            "hindernis_nach_2043_unbestimmt_abs1": {
+              "de": "Ist eine Erbteilsquote noch nach § 2043 unbestimmt (z. B. Geburt)?",
+              "en": "Are inheritance shares still undetermined under § 2043?"
+            },
+            "hindernis_nach_2044_2045_aufschub_abs1": {
+              "de": "Sperrt eine letztwillige Teilungsanordnung (§ 2044) oder ein Aufgebotsaufschub (§ 2045)?",
+              "en": "Does a § 2044 prohibition or § 2045 postponement block partition?"
+            },
+            "vereinbarung_ausschluss_749_750_entgegenstehend_abs2": {
+              "de": "Steht eine wirksame Teilungsausschlussvereinbarung ohne wichtigen Grund entgegen?",
+              "en": "Does a binding exclusion agreement without good cause bar partition?"
+            }
+          }
+        },
+        {
+          "party_id": "uebrige_miterben",
+          "role_de": "Übrige Miterben",
+          "role_en": "Other co-heirs",
+          "questions": {
+            "erbengemeinschaft_besteht_abs1": {
+              "de": "Ist die Erbengemeinschaft noch ungeteilt?",
+              "en": "Is the community of heirs still unpartitioned?"
+            },
+            "miterbe_verlangt_auseinandersetzung_abs1": {
+              "de": "Hat ein Miterbe die Teilung gegenüber den übrigen verlangt?",
+              "en": "Has a co-heir demanded estate partition?"
+            },
+            "hindernis_nach_2043_unbestimmt_abs1": {
+              "de": "Steht der Teilung derzeit eine § 2043-Unbestimmtheit entgegen?",
+              "en": "Does § 2043 share uncertainty bar immediate partition?"
+            },
+            "hindernis_nach_2044_2045_aufschub_abs1": {
+              "de": "Können wir Aufschub nach § 2044 oder § 2045 einwenden?",
+              "en": "Can we raise a § 2044 or § 2045 postponement defense?"
+            },
+            "vereinbarung_ausschluss_749_750_entgegenstehend_abs2": {
+              "de": "Schließt eine Vereinbarung nach §§ 749 Abs. 2, 750 ff. die Teilung vorübergehend aus?",
+              "en": "Does an agreement under §§ 749(2), 750 et seq. bar partition?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s2043",
+          "relation": "modifies",
+          "xml_anchor": "§§ 2043 bis 2045",
+          "note": "Ausschluss der Auseinandersetzung bei noch unbestimmten Erbteilen (§ 2043 BGB)."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s2045",
+          "relation": "modifies",
+          "xml_anchor": "§§ 2043 bis 2045",
+          "note": "Aufschub der Auseinandersetzung während Aufgebots-/Anmeldungsfrist (§ 2045 BGB)."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s749",
+          "relation": "requires",
+          "xml_anchor": "§ 749 Abs. 2, 3",
+          "note": "Anwendbarkeit der Gemeinschaftsaufhebungsschranken (§ 749 Abs. 2, 3 BGB) auf die Erbengemeinschaft."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s750",
+          "relation": "requires",
+          "xml_anchor": "§§ 750 bis 758",
+          "note": "Wirkung von Teilungsausschlussvereinbarungen im Todesfall (§ 750 BGB)."
+        }
+      ]
+    },
+    {
+      "norm_id": "s2043",
+      "enbez": "§ 2043",
+      "unit_slug": "s2043_aufschub_auseinandersetzung",
+      "citation": "BGB § 2043 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 2295304,
+      "byte_end": 2295786,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die Auseinandersetzung des Nachlasses ist bis zur Hebung der Unbestimmtheit der Erbteile ausgeschlossen (§ 2043 Abs. 1–2).",
+        "consequence_en": "Partition of the estate is barred and excluded until uncertainty regarding the inheritance shares is resolved (§ 2043(1)–(2))."
+      },
+      "elements": [
+        {
+          "id": "auseinandersetzung_begehrt_abs1_2",
+          "kind": "BOOL",
+          "label_de": "Die Auseinandersetzung des Nachlasses unter Miterben steht an (§ 2043 Abs. 1–2)",
+          "label_en": "Partition of the estate among co-heirs is sought (§ 2043(1)–(2))",
+          "xml_anchor": "ist die Auseinandersetzung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geburt_miterbe_erwartet_abs1",
+          "kind": "BOOL",
+          "label_de": "Erbteile sind wegen der zu erwartenden Geburt eines Miterben noch unbestimmt (§ 2043 Abs. 1)",
+          "label_en": "Inheritance shares remain undetermined owing to the expected birth of a co-heir (§ 2043(1))",
+          "xml_anchor": "wegen der zu erwartenden Geburt eines Miterben noch unbestimmt sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "annahme_kind_oder_aufhebung_ausstehend_abs2",
+          "kind": "BOOL",
+          "label_de": "Entscheidung über Antrag auf Annahme als Kind oder Aufhebung des Annahmeverhältnisses steht noch aus (§ 2043 Abs. 2 Alt. 1)",
+          "label_en": "Decision on an adoption application or annulment of adoption is still pending (§ 2043(2) alt. 1)",
+          "xml_anchor": "über einen Antrag auf Annahme als Kind, über die Aufhebung des Annahmeverhältnisses",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stiftung_anerkennung_ausstehend_abs2",
+          "kind": "BOOL",
+          "label_de": "Entscheidung über Anerkennung einer vom Erblasser errichteten Stiftung als rechtsfähig steht noch aus (§ 2043 Abs. 2 Alt. 2)",
+          "label_en": "Decision on legal recognition of a foundation established by the decedent is still pending (§ 2043(2) alt. 2)",
+          "xml_anchor": "über die Anerkennung einer vom Erblasser errichteten Stiftung als rechtsfähig noch aussteht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unbestimmtheit_noch_nicht_behoben_abs1",
+          "kind": "BOOL",
+          "label_de": "Die Unbestimmtheit der Erbteile wurde noch nicht behoben (§ 2043 Abs. 1)",
+          "label_en": "Uncertainty of the inheritance shares has not yet been resolved (§ 2043(1))",
+          "xml_anchor": "bis zur Hebung der Unbestimmtheit ausgeschlossen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "auseinandersetzung_begehrt_abs1_2"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "auseinandersetzung_begehrt_abs1_2"
+          },
+          {
+            "var": "unbestimmtheit_noch_nicht_behoben_abs1"
+          },
+          {
+            "any": [
+              {
+                "var": "geburt_miterbe_erwartet_abs1"
+              },
+              {
+                "var": "annahme_kind_oder_aufhebung_ausstehend_abs2"
+              },
+              {
+                "var": "stiftung_anerkennung_ausstehend_abs2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "blockierender_miterbe",
+          "role_de": "Miterbe / Pfleger",
+          "role_en": "Co-heir / Curator",
+          "questions": {
+            "auseinandersetzung_begehrt_abs1_2": {
+              "de": "Wird derzeit eine Nachlassteilung unter den Miterben betrieben?",
+              "en": "Is estate partition currently being pursued?"
+            },
+            "geburt_miterbe_erwartet_abs1": {
+              "de": "Wird die Geburt eines bereits gezeugten möglichen Miterben erwartet?",
+              "en": "Is the birth of a conceived prospective co-heir awaited?"
+            },
+            "annahme_kind_oder_aufhebung_ausstehend_abs2": {
+              "de": "Schwebt ein Adoptions- oder Adoptionsaufhebungsverfahren mit Einfluss auf Erbteile?",
+              "en": "Is an adoption or adoption-annulment decision still pending?"
+            },
+            "stiftung_anerkennung_ausstehend_abs2": {
+              "de": "Schwebt noch das Anerkennungsverfahren für eine Erblasser-Stiftung?",
+              "en": "Is recognition of a testamentary foundation still pending?"
+            },
+            "unbestimmtheit_noch_nicht_behoben_abs1": {
+              "de": "Dauert der ungewisse Status der Erbquoten gegenwärtig noch an?",
+              "en": "Does uncertainty regarding the shares still persist?"
+            }
+          }
+        },
+        {
+          "party_id": "teilungsbegehrender_miterbe",
+          "role_de": "Teilungsbegehrender Miterbe",
+          "role_en": "Partition-seeking co-heir",
+          "questions": {
+            "auseinandersetzung_begehrt_abs1_2": {
+              "de": "Steht mein Auseinandersetzungsanspruch im Raum?",
+              "en": "Is my partition demand at issue?"
+            },
+            "geburt_miterbe_erwartet_abs1": {
+              "de": "Hängt mein Erbteil vom Ausgang einer erwarteten Geburt ab?",
+              "en": "Does share certainty depend on an expected birth?"
+            },
+            "annahme_kind_oder_aufhebung_ausstehend_abs2": {
+              "de": "Steht eine familiengerichtliche Entscheidung über Kindesannahme aus?",
+              "en": "Is a court ruling on adoption pending?"
+            },
+            "stiftung_anerkennung_ausstehend_abs2": {
+              "de": "Steht die staatliche Stiftungsanerkennung noch aus?",
+              "en": "Is official foundation recognition still pending?"
+            },
+            "unbestimmtheit_noch_nicht_behoben_abs1": {
+              "de": "Ist diese rechtliche Schwebelage bereits durch Geburt oder Beschluss behoben?",
+              "en": "Is the uncertainty still unresolved?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s2045",
+      "enbez": "§ 2045",
+      "unit_slug": "s2045_aufschub_auseinandersetzung",
+      "citation": "BGB § 2045",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 2297192,
+      "byte_end": 2297685,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Jeder Miterbe kann verlangen, dass die Auseinandersetzung bis zur Beendigung des nach § 1970 zulässigen Aufgebotsverfahrens oder bis zum Ablauf der Anmeldungsfrist des § 2061 aufgeschoben wird, sofern Antrag bzw. Aufforderung unverzüglich gestellt/erlassen werden (§ 2045).",
+        "consequence_en": "Each co-heir may demand postponement of partition until conclusion of a § 1970 creditor public-notice procedure or expiration of the § 2061 filing period, provided that if not yet initiated, the petition or public notice is issued without undue delay (§ 2045)."
+      },
+      "elements": [
+        {
+          "id": "aufschub_von_miterbe_verlangt_s1",
+          "kind": "BOOL",
+          "label_de": "Ein Miterbe verlangt den Aufschub der Auseinandersetzung (§ 2045 S. 1)",
+          "label_en": "A co-heir demands postponement of estate partition (§ 2045 s. 1)",
+          "xml_anchor": "Jeder Miterbe kann verlangen, dass die Auseinandersetzung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufgebotsverfahren_1970_noch_nicht_beendet_s1",
+          "kind": "BOOL",
+          "label_de": "Ein nach § 1970 zulässiges Aufgebotsverfahren läuft oder soll eingeleitet werden und ist noch nicht beendet (§ 2045 S. 1 Alt. 1)",
+          "label_en": "A § 1970 public-notice proceeding is running or contemplated and not yet concluded (§ 2045 s. 1 alt. 1)",
+          "xml_anchor": "bis zur Beendigung des nach § 1970 zulässigen Aufgebotsverfahrens",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anmeldungsfrist_2061_noch_nicht_abgelaufen_s1",
+          "kind": "BOOL",
+          "label_de": "Die in § 2061 bestimmte Anmeldungsfrist läuft noch oder soll durch öffentliche Aufforderung ausgelöst werden (§ 2045 S. 1 Alt. 2)",
+          "label_en": "The § 2061 filing deadline is running or contemplated via public invitation (§ 2045 s. 1 alt. 2)",
+          "xml_anchor": "bis zum Ablauf der in § 2061 bestimmten Anmeldungsfrist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "antrag_oder_aufforderung_bereits_erfolgt_s2",
+          "kind": "BOOL",
+          "label_de": "Antrag auf Einleitung des Aufgebotsverfahrens bzw. öffentliche Aufforderung nach § 2061 ist bereits gestellt/erlassen (§ 2045 S. 2)",
+          "label_en": "The petition for public-notice proceedings or the § 2061 public invitation has already been made (§ 2045 s. 2)",
+          "xml_anchor": "Ist der Antrag auf Einleitung des Aufgebotsverfahrens noch nicht gestellt oder die öffentliche Aufforderung nach § 2061 noch nicht erlassen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "antrag_oder_aufforderung_unverzueglich_nachgeholt_s2",
+          "kind": "BOOL",
+          "label_de": "Der noch fehlende Antrag oder die öffentliche Aufforderung wird unverzüglich gestellt bzw. erlassen (§ 2045 S. 2)",
+          "label_en": "The outstanding petition or public invitation is made without undue delay (§ 2045 s. 2)",
+          "xml_anchor": "wenn unverzüglich der Antrag gestellt oder die Aufforderung erlassen wird",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Unverzüglichkeit ohne schuldhaftes Zögern bei Nachholung des Aufgebotsantrags oder der § 2061-Aufforderung."
+        }
+      ],
+      "trigger": {
+        "var": "aufschub_von_miterbe_verlangt_s1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "aufschub_von_miterbe_verlangt_s1"
+          },
+          {
+            "any": [
+              {
+                "var": "aufgebotsverfahren_1970_noch_nicht_beendet_s1"
+              },
+              {
+                "var": "anmeldungsfrist_2061_noch_nicht_abgelaufen_s1"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "antrag_oder_aufforderung_bereits_erfolgt_s2"
+              },
+              {
+                "var": "antrag_oder_aufforderung_unverzueglich_nachgeholt_s2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "aufschub_verlangender_miterbe",
+          "role_de": "Aufschub begehrender Miterbe",
+          "role_en": "Postponement-seeking co-heir",
+          "questions": {
+            "aufschub_von_miterbe_verlangt_s1": {
+              "de": "Verlange ich den Aufschub der Erbauseinandersetzung zum Gläubigerschutz?",
+              "en": "Am I demanding postponement of partition to ascertain creditors?"
+            },
+            "aufgebotsverfahren_1970_noch_nicht_beendet_s1": {
+              "de": "Läuft ein gerichtliches Aufgebot nach § 1970 oder ist es eingeleitet?",
+              "en": "Is a § 1970 public-notice proceeding pending or initiated?"
+            },
+            "anmeldungsfrist_2061_noch_nicht_abgelaufen_s1": {
+              "de": "Läuft noch eine öffentliche Anmeldefrist nach § 2061?",
+              "en": "Is a § 2061 public invitation filing period running?"
+            },
+            "antrag_oder_aufforderung_bereits_erfolgt_s2": {
+              "de": "Wurden Antrag bzw. öffentliche Aufforderung schon vor dem Verlangen gestellt?",
+              "en": "Were the petition or public invitation already filed beforehand?"
+            },
+            "antrag_oder_aufforderung_unverzueglich_nachgeholt_s2": {
+              "de": "Habe ich Antrag bzw. Aufforderung nun unverzüglich gestellt/erlassen?",
+              "en": "Did I submit the petition or public invitation without undue delay?"
+            }
+          }
+        },
+        {
+          "party_id": "uebrige_miterben",
+          "role_de": "Übrige Miterben",
+          "role_en": "Other co-heirs",
+          "questions": {
+            "aufschub_von_miterbe_verlangt_s1": {
+              "de": "Beruft sich ein Miterbe auf § 2045 gegen die sofortige Teilung?",
+              "en": "Is a co-heir invoking § 2045 against immediate partition?"
+            },
+            "aufgebotsverfahren_1970_noch_nicht_beendet_s1": {
+              "de": "Dauert das Aufgebotsverfahren nach § 1970 noch an?",
+              "en": "Is the § 1970 proceeding still ongoing?"
+            },
+            "anmeldungsfrist_2061_noch_nicht_abgelaufen_s1": {
+              "de": "Steht noch der Ablauf der § 2061-Frist aus?",
+              "en": "Is the § 2061 period still unexpired?"
+            },
+            "antrag_oder_aufforderung_bereits_erfolgt_s2": {
+              "de": "Lag das Verfahren schon vorher rechtshängig vor?",
+              "en": "Was the procedure already pending?"
+            },
+            "antrag_oder_aufforderung_unverzueglich_nachgeholt_s2": {
+              "de": "Wird das Verfahren ohne schuldhafte Verzögerung unverzüglich eingeleitet?",
+              "en": "Is initiation carried out promptly without undue delay?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1970",
+          "relation": "requires",
+          "xml_anchor": "nach § 1970",
+          "note": "Verweist auf das gerichtliche Aufgebotsverfahren zur Nachlassgläubigerermittlung (§ 1970 BGB)."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s2061",
+          "relation": "requires",
+          "xml_anchor": "in § 2061",
+          "note": "Verweist auf die 6-monatige öffentliche Gläubigeraufforderung durch Miterben (§ 2061 BGB)."
+        }
+      ]
+    },
+    {
+      "norm_id": "s2046",
+      "enbez": "§ 2046",
+      "unit_slug": "s2046_berichtigung_nachlassverbindlichkeiten",
+      "citation": "BGB § 2046 Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 2297959,
+      "byte_end": 2298468,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Vor der Teilung des Nachlasses sind zunächst die Nachlassverbindlichkeiten zu berichtigen (bei noch nicht fälligen oder streitigen Schulden durch Zurückbehaltung des Erforderlichen, Abs. 1; bei Sonderschulden nur aus dem Erbteil der belasteten Miterben, Abs. 2; ggf. durch Versilberung, Abs. 3) (§ 2046).",
+        "consequence_en": "Prior to partition, estate liabilities must first be settled out of the estate (reserving what is needed for unmatured or disputed debts, Abs. 1; charging liabilities borne only by specific co-heirs solely to their share, Abs. 2; converting estate assets into money insofar as necessary, Abs. 3) (§ 2046)."
+      },
+      "elements": [
+        {
+          "id": "auseinandersetzung_nachlass_angestrebt_abs1",
+          "kind": "BOOL",
+          "label_de": "Die Auseinandersetzung des Nachlasses unter den Miterben findet statt (§ 2046 Abs. 1)",
+          "label_en": "Partition of the estate among co-heirs is being carried out (§ 2046(1))",
+          "xml_anchor": "Aus dem Nachlass sind zunächst die Nachlassverbindlichkeiten zu berichtigen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nachlassverbindlichkeiten_cents_abs1",
+          "kind": "EUR_CENTS",
+          "label_de": "Betrag der vorab zu berichtigenden Nachlassverbindlichkeiten in Cent (§ 2046 Abs. 1)",
+          "label_en": "Amount of estate liabilities to be settled upfront in cents (§ 2046(1))",
+          "xml_anchor": "die Nachlassverbindlichkeiten zu berichtigen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "nicht_faellig_oder_streitig_rueckbehaltung_abs1_s2",
+          "kind": "BOOL",
+          "label_de": "Verbindlichkeit ist noch nicht fällig oder streitig, sodass das zur Berichtigung Erforderliche zurückzubehalten ist (§ 2046 Abs. 1 S. 2)",
+          "label_en": "Liability is not yet due or is disputed so what is required for settlement must be reserved (§ 2046(1) s. 2)",
+          "xml_anchor": "noch nicht fällig oder ist sie streitig, so ist das zur Berichtigung Erforderliche zurückzubehalten",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Bemessung der angemessenen Rücklage für betagte, bedingte oder bestrittene Nachlassschulden."
+        },
+        {
+          "id": "schuld_faellt_nur_einigen_miterben_zur_last_abs2",
+          "kind": "BOOL",
+          "label_de": "Die Verbindlichkeit fällt im Innenverhältnis nur einigen Miterben zur Last (§ 2046 Abs. 2)",
+          "label_en": "The liability falls only on particular co-heirs (§ 2046(2))",
+          "xml_anchor": "Fällt eine Nachlassverbindlichkeit nur einigen Miterben zur Last",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "versilberung_nachlass_erforderlich_abs3",
+          "kind": "BOOL",
+          "label_de": "Die Umsetzung von Nachlassgegenständen in Geld ist zur Schuldenberichtigung erforderlich (§ 2046 Abs. 3)",
+          "label_en": "Conversion of estate assets into cash is required to settle estate debts (§ 2046(3))",
+          "xml_anchor": "Zur Berichtigung ist der Nachlass, soweit erforderlich, in Geld umzusetzen",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Erforderlichkeit der Versilberung einzelner Nachlassgegenstände mangels liquider Mittel."
+        }
+      ],
+      "trigger": {
+        "var": "auseinandersetzung_nachlass_angestrebt_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "auseinandersetzung_nachlass_angestrebt_abs1"
+          },
+          {
+            "gt": [
+              {
+                "var": "nachlassverbindlichkeiten_cents_abs1"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "schuld_faellt_nur_einigen_miterben_zur_last_abs2"
+                }
+              },
+              {
+                "var": "nicht_faellig_oder_streitig_rueckbehaltung_abs1_s2"
+              },
+              {
+                "var": "versilberung_nachlass_erforderlich_abs3"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "miterbe_schuldenregulierung",
+          "role_de": "Schuldenregulierender Miterbe",
+          "role_en": "Co-heir enforcing settlement",
+          "questions": {
+            "auseinandersetzung_nachlass_angestrebt_abs1": {
+              "de": "Steht eine Auseinandersetzung des Nachlasses bevor?",
+              "en": "Is an estate partition pending?"
+            },
+            "nachlassverbindlichkeiten_cents_abs1": {
+              "de": "Wie hoch sind die offenen Nachlassverbindlichkeiten in Cent?",
+              "en": "What is the amount of outstanding estate liabilities in cents?"
+            },
+            "nicht_faellig_oder_streitig_rueckbehaltung_abs1_s2": {
+              "de": "Muss für noch nicht fällige oder bestrittene Schulden eine Rücklage gebildet werden?",
+              "en": "Must a reserve be withheld for unmatured or disputed debts?"
+            },
+            "schuld_faellt_nur_einigen_miterben_zur_last_abs2": {
+              "de": "Belastet diese Verbindlichkeit ausnahmsweise nur einzelne Miterben?",
+              "en": "Does this debt fall solely on particular co-heirs?"
+            },
+            "versilberung_nachlass_erforderlich_abs3": {
+              "de": "Fehlt es an Bargeld, sodass Nachlassgegenstände veräußert werden müssen?",
+              "en": "Is cash insufficient, requiring conversion of estate items into money?"
+            }
+          }
+        },
+        {
+          "party_id": "uebrige_miterben",
+          "role_de": "Übrige Miterben",
+          "role_en": "Other co-heirs",
+          "questions": {
+            "auseinandersetzung_nachlass_angestrebt_abs1": {
+              "de": "Wird vor Verteilung die Schuldenbereinigung verlangt?",
+              "en": "Is debt settlement demanded prior to distribution?"
+            },
+            "nachlassverbindlichkeiten_cents_abs1": {
+              "de": "Sind die Nachlassschulden in Cent der Höhe nach belegt?",
+              "en": "Are the estate debts substantiated in cents?"
+            },
+            "nicht_faellig_oder_streitig_rueckbehaltung_abs1_s2": {
+              "de": "Welcher Rückbehalt ist zur Deckung streitiger Schulden geboten?",
+              "en": "What reserve is required for disputed or unmatured claims?"
+            },
+            "schuld_faellt_nur_einigen_miterben_zur_last_abs2": {
+              "de": "Darf Berichtigung nur aus dem Auseinandersetzungsanteil bestimmter Miterben erfolgen?",
+              "en": "May payment only be taken from specific co-heirs' partition shares?"
+            },
+            "versilberung_nachlass_erforderlich_abs3": {
+              "de": "Ist die Versilberung von Nachlassgegenständen mangels Barbestand unumgänglich?",
+              "en": "Is liquidating assets necessary to satisfy estate debts?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "vorab_zu_berichtigende_nachlassschulden_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Vorab aus dem Nachlass zu berichtigende bzw. zurückzubehaltende Verbindlichkeiten (§ 2046 Abs. 1 BGB)",
+          "label_en": "Estate liabilities to be settled or reserved prior to distribution (§ 2046(1) BGB)",
+          "xml_anchor": "die Nachlassverbindlichkeiten zu berichtigen",
+          "when_holds": {
+            "var": "nachlassverbindlichkeiten_cents_abs1"
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s2048",
+      "enbez": "§ 2048",
+      "unit_slug": "s2048_teilungsanordnungen_erblassers",
+      "citation": "BGB § 2048",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 2299332,
+      "byte_end": 2299759,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Eine letztwillige Teilungsanordnung des Erblassers ist für die Auseinandersetzung verbindlich; ordnet sie Teilung nach billigem Ermessen eines Dritten an, ist dessen Bestimmung maßgeblich, es sei denn sie ist offenbar unbillig (dann Bestimmung durch Urteil) (§ 2048).",
+        "consequence_en": "A testator's testamentary partition directive binds co-heirs; where partition is entrusted to a third party's equitable discretion, the third party's determination binds the heirs unless manifestly inequitable, in which case determination is made by court judgment (§ 2048)."
+      },
+      "elements": [
+        {
+          "id": "letztwillige_teilungsanordnung_s1",
+          "kind": "BOOL",
+          "label_de": "Der Erblasser hat durch letztwillige Verfügung eine Anordnung für die Auseinandersetzung getroffen (§ 2048 S. 1)",
+          "label_en": "The testator made a directive for estate partition by testamentary disposition (§ 2048 s. 1)",
+          "xml_anchor": "durch letztwillige Verfügung Anordnungen für die Auseinandersetzung treffen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "billiges_ermessen_dritten_angeordnet_s2",
+          "kind": "BOOL",
+          "label_de": "Der Erblasser hat angeordnet, dass die Auseinandersetzung nach billigem Ermessen eines Dritten erfolgt (§ 2048 S. 2)",
+          "label_en": "The testator directed that partition follow the equitable discretion of a third party (§ 2048 s. 2)",
+          "xml_anchor": "nach dem billigen Ermessen eines Dritten erfolgen soll",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Konkretisierung billigen Ermessens eines Dritten innerhalb des Erblasserplans."
+        },
+        {
+          "id": "bestimmung_durch_dritten_getroffen_s3",
+          "kind": "BOOL",
+          "label_de": "Der Dritte hat auf Grund der Anordnung eine Teilungsbestimmung getroffen (§ 2048 S. 3)",
+          "label_en": "The third party made a partition determination based on the directive (§ 2048 s. 3)",
+          "xml_anchor": "Die von dem Dritten auf Grund der Anordnung getroffene Bestimmung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bestimmung_offenbar_unbillig_s3",
+          "kind": "BOOL",
+          "label_de": "Die vom Dritten getroffene Bestimmung ist offenbar unbillig (§ 2048 S. 3 Halbs. 1)",
+          "label_en": "The third party's determination is manifestly inequitable (§ 2048 s. 3 clause 1)",
+          "xml_anchor": "wenn sie offenbar unbillig ist",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Evidente Verletzung von Treu und Glauben bzw. grobe Verfehlung des Teilungszwecks."
+        },
+        {
+          "id": "bestimmung_durch_urteil_s3",
+          "kind": "BOOL",
+          "label_de": "Es erfolgt eine gerichtliche Ersatzbestimmung durch Urteil (§ 2048 S. 3 Halbs. 2)",
+          "label_en": "A substitute determination is made by court judgment (§ 2048 s. 3 clause 2)",
+          "xml_anchor": "die Bestimmung erfolgt in diesem Falle durch Urteil",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "letztwillige_teilungsanordnung_s1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "letztwillige_teilungsanordnung_s1"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "billiges_ermessen_dritten_angeordnet_s2"
+                }
+              },
+              {
+                "all": [
+                  {
+                    "var": "bestimmung_durch_dritten_getroffen_s3"
+                  },
+                  {
+                    "any": [
+                      {
+                        "not": {
+                          "var": "bestimmung_offenbar_unbillig_s3"
+                        }
+                      },
+                      {
+                        "var": "bestimmung_durch_urteil_s3"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "miterbe_anfechtend",
+          "role_de": "Miterbe / Gestaltungsgläubiger",
+          "role_en": "Co-heir / Challenging party",
+          "questions": {
+            "letztwillige_teilungsanordnung_s1": {
+              "de": "Hat der Erblasser im Testament oder Erbvertrag Teilungsanordnungen getroffen?",
+              "en": "Did the testator make partition directives by will or inheritance contract?"
+            },
+            "billiges_ermessen_dritten_angeordnet_s2": {
+              "de": "Soll ein benannter Dritter die Aufteilung nach billigem Ermessen bestimmen?",
+              "en": "Was a designated third party entrusted with determining partition equitably?"
+            },
+            "bestimmung_durch_dritten_getroffen_s3": {
+              "de": "Hat der Dritte bereits einen Teilungsplan vorgelegt?",
+              "en": "Has the third party already issued a partition determination?"
+            },
+            "bestimmung_offenbar_unbillig_s3": {
+              "de": "Weicht der Plan des Dritten grob und offenbar unbillig vom Gerechtigkeitsmaßstab ab?",
+              "en": "Is the third party's determination manifestly inequitable?"
+            },
+            "bestimmung_durch_urteil_s3": {
+              "de": "Wird eine gerichtliche Ersatzbestimmung durch Gestaltungsurteil begehrt?",
+              "en": "Is substitute determination by court judgment requested?"
+            }
+          }
+        },
+        {
+          "party_id": "miterbe_verteidigend",
+          "role_de": "Begünstigter Miterbe / Dritter",
+          "role_en": "Beneficiary co-heir / Third party",
+          "questions": {
+            "letztwillige_teilungsanordnung_s1": {
+              "de": "Liegt eine wirksame letztwillige Teilungsanordnung vor?",
+              "en": "Is there a valid testamentary partition directive?"
+            },
+            "billiges_ermessen_dritten_angeordnet_s2": {
+              "de": "Überträgt die Verfügung die Ausgestaltung einem Dritten?",
+              "en": "Does the disposition delegate partition details to a third party?"
+            },
+            "bestimmung_durch_dritten_getroffen_s3": {
+              "de": "Wurde die Entscheidung des Dritten den Erben gegenüber erklärt?",
+              "en": "Was the third party's determination communicated to the heirs?"
+            },
+            "bestimmung_offenbar_unbillig_s3": {
+              "de": "Hält sich das Ergebnis noch innerhalb des Ermessensspielraums?",
+              "en": "Does the determination stay within equitable bounds rather than being manifestly unfair?"
+            },
+            "bestimmung_durch_urteil_s3": {
+              "de": "Greift ersatzweise die gerichtliche Teilungsbestimmung durch Urteil ein?",
+              "en": "Must the court determine the partition by judgment?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Sentence 3 renders a third-party partition determination non-binding if it is manifestly inequitable (offenbar unbillig), substituting determination by court judgment."
+    },
+    {
+      "norm_id": "s2050",
+      "enbez": "§ 2050",
+      "unit_slug": "s2050_ausgleichungspflicht_abkoemmlinge_als_gesetzliche",
+      "citation": "BGB § 2050 Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 2300749,
+      "byte_end": 2301530,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Als gesetzliche Erben berufene Abkömmlinge haben bei der Auseinandersetzung untereinander empfangene Ausstattungen (soweit nicht anders angeordnet, Abs. 1), das den Vermögensverhältnissen des Erblassers übersteigende Maß an Einkünfte-Zuschüssen/Berufsvorbildung (Abs. 2) sowie sonstige angeordnete Zuwendungen unter Lebenden (Abs. 3) zur Ausgleichung zu bringen (§ 2050).",
+        "consequence_en": "Descendants inheriting as statutory heirs must bring into collation among themselves advancements received during the decedent's lifetime (unless otherwise directed, Abs. 1), income-allowances and vocational-training outlays exceeding what corresponded to the decedent's financial circumstances (Abs. 2), and other inter-vivos gifts where collation was ordered at the time of gift (Abs. 3) (§ 2050)."
+      },
+      "elements": [
+        {
+          "id": "abkoemmling_gesetzlicher_erbe_abs1",
+          "kind": "BOOL",
+          "label_de": "Abkömmlinge gelangen als gesetzliche Erben gemeinsam zur Erbfolge (§ 2050 Abs. 1)",
+          "label_en": "Descendants inherit together as statutory heirs (§ 2050(1))",
+          "xml_anchor": "Abkömmlinge, die als gesetzliche Erben zur Erbfolge gelangen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausstattung_erhalten_cents_abs1",
+          "kind": "EUR_CENTS",
+          "label_de": "Wert der vom Erblasser zu Lebzeiten als Ausstattung erhaltenen Zuwendung in Cent (§ 2050 Abs. 1)",
+          "label_en": "Value of lifetime advancement (Ausstattung) received from the decedent in cents (§ 2050(1))",
+          "xml_anchor": "was sie von dem Erblasser bei dessen Lebzeiten als Ausstattung erhalten haben",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "erblasser_anders_angeordnet_abs1",
+          "kind": "BOOL",
+          "label_de": "Der Erblasser hat bei der Zuwendung der Ausstattung ein anderes (Nichtausgleichung) angeordnet (§ 2050 Abs. 1 Halbs. 2)",
+          "label_en": "The decedent directed otherwise (no collation) at the time of the advancement (§ 2050(1) clause 2)",
+          "xml_anchor": "soweit nicht der Erblasser bei der Zuwendung ein anderes angeordnet hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zuschuesse_vorbildung_uebermaessig_cents_abs2",
+          "kind": "EUR_CENTS",
+          "label_de": "Das Vermögensmaß des Erblassers übersteigender Anteil von Einkünfte-Zuschüssen oder Berufsvorbildung in Cent (§ 2050 Abs. 2)",
+          "label_en": "Portion of income allowances or vocational-training outlays exceeding decedent's financial circumstances in cents (§ 2050(2))",
+          "xml_anchor": "als sie das den Vermögensverhältnissen des Erblassers entsprechende Maß überstiegen haben",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "andere_zuwendung_ausgleichung_angeordnet_abs3",
+          "kind": "BOOL",
+          "label_de": "Bei anderen Zuwendungen unter Lebenden hat der Erblasser bei der Zuwendung die Ausgleichung angeordnet (§ 2050 Abs. 3)",
+          "label_en": "For other inter-vivos gifts, the decedent ordered collation at the time of the gift (§ 2050(3))",
+          "xml_anchor": "wenn der Erblasser bei der Zuwendung die Ausgleichung angeordnet hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "andere_zuwendung_wert_cents_abs3",
+          "kind": "EUR_CENTS",
+          "label_de": "Wert der nach Absatz 3 ausgleichungspflichtigen sonstigen Zuwendungen in Cent (§ 2050 Abs. 3)",
+          "label_en": "Value of other collation-subject inter-vivos gifts under Abs. 3 in cents (§ 2050(3))",
+          "xml_anchor": "Andere Zuwendungen unter Lebenden sind zur Ausgleichung zu bringen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        }
+      ],
+      "trigger": {
+        "var": "abkoemmling_gesetzlicher_erbe_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "abkoemmling_gesetzlicher_erbe_abs1"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "gt": [
+                      {
+                        "var": "ausstattung_erhalten_cents_abs1"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "var": "erblasser_anders_angeordnet_abs1"
+                    }
+                  }
+                ]
+              },
+              {
+                "gt": [
+                  {
+                    "var": "zuschuesse_vorbildung_uebermaessig_cents_abs2"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "andere_zuwendung_ausgleichung_angeordnet_abs3"
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "andere_zuwendung_wert_cents_abs3"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "benachteiligter_abkoemmling",
+          "role_de": "Ausgleichung fordernder Miterbe",
+          "role_en": "Collation-demanding co-heir",
+          "questions": {
+            "abkoemmling_gesetzlicher_erbe_abs1": {
+              "de": "Erben die Abkömmlinge nach gesetzlicher Erbfolge (oder § 2052)?",
+              "en": "Are the descendants inheriting as statutory heirs?"
+            },
+            "ausstattung_erhalten_cents_abs1": {
+              "de": "Welchen Wert in Cent hatte eine einem Miterben gewährte Ausstattung?",
+              "en": "What value in cents did an advancement (Ausstattung) to a co-heir have?"
+            },
+            "erblasser_anders_angeordnet_abs1": {
+              "de": "Hat der Erblasser bei Ausstattungsgewährung ausdrücklich Ausgleichungsfreiheit angeordnet?",
+              "en": "Did the decedent explicitly dispense with collation upon giving the advancement?"
+            },
+            "zuschuesse_vorbildung_uebermaessig_cents_abs2": {
+              "de": "Welcher Übermaßbetrag in Cent bei Zuschüssen/Vorbildung überstieg die Verhältnisse des Erblassers?",
+              "en": "What excess amount in cents for allowances/training exceeded the decedent's means?"
+            },
+            "andere_zuwendung_ausgleichung_angeordnet_abs3": {
+              "de": "Wurde bei sonstigen Schenkungen spätestens bei Zuwendung die Ausgleichung angeordnet?",
+              "en": "Was collation ordered at the time of gift for other transfers?"
+            },
+            "andere_zuwendung_wert_cents_abs3": {
+              "de": "Wie hoch war der Wert sonstiger ausgleichungspflichtiger Schenkungen in Cent?",
+              "en": "What was the value in cents of other collation-ordered gifts?"
+            }
+          }
+        },
+        {
+          "party_id": "beguenstigter_abkoemmling",
+          "role_de": "Empfänger-Abkömmling",
+          "role_en": "Recipient descendant",
+          "questions": {
+            "abkoemmling_gesetzlicher_erbe_abs1": {
+              "de": "Steht überhaupt eine gesetzliche Erbfolge von Abkömmlingen in Rede?",
+              "en": "Is statutory succession among descendants at issue?"
+            },
+            "ausstattung_erhalten_cents_abs1": {
+              "de": "Handelte es sich rechtlich um eine Ausstattung (§ 1624) und in welcher Höhe?",
+              "en": "Was the gift legally an advancement and in what amount in cents?"
+            },
+            "erblasser_anders_angeordnet_abs1": {
+              "de": "Hat mir der Erblasser bei der Ausstattung Erlass der Ausgleichung erklärt?",
+              "en": "Did the decedent direct non-collation when granting the advancement?"
+            },
+            "zuschuesse_vorbildung_uebermaessig_cents_abs2": {
+              "de": "Lagen Zuschüsse/Ausbildungskosten noch im Rahmen des elterlichen Vermögens?",
+              "en": "Did support/training outlays stay within the decedent's financial circumstances?"
+            },
+            "andere_zuwendung_ausgleichung_angeordnet_abs3": {
+              "de": "Fehlte bei der sonstigen Zuwendung eine rechtzeitige Ausgleichungsanordnung?",
+              "en": "Was a timely collation directive missing for other lifetime gifts?"
+            },
+            "andere_zuwendung_wert_cents_abs3": {
+              "de": "Welcher Zuwendungswert in Cent unterliegt Absatz 3?",
+              "en": "What gift value in cents falls under Abs. 3?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "ausgleichungspflichtiger_zuwendungsbetrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Zur Ausgleichung zu bringender Gesamtzuwendungsbetrag unter Abkömmlingen (§ 2050 BGB)",
+          "label_en": "Total lifetime-transfer value subject to collation among descendants (§ 2050 BGB)",
+          "xml_anchor": "bei der Auseinandersetzung untereinander zur Ausgleichung zu bringen",
+          "when_holds": {
+            "add": [
+              {
+                "var": "ausstattung_erhalten_cents_abs1"
+              },
+              {
+                "add": [
+                  {
+                    "var": "zuschuesse_vorbildung_uebermaessig_cents_abs2"
+                  },
+                  {
+                    "var": "andere_zuwendung_wert_cents_abs3"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "defeater_note": "Abs. 1 Halbs. 2 defeats collation of an Ausstattung where the decedent ordered otherwise at the time of transfer; Abs. 2 limits collation of support/training outlays to amounts exceeding the decedent's financial means."
+    },
+    {
+      "norm_id": "s2053",
+      "enbez": "§ 2053",
+      "unit_slug": "s2053_zuwendung_an_entfernteren_oder",
+      "citation": "BGB § 2053 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 2303283,
+      "byte_end": 2303833,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die Ausgleichungspflicht für die Zuwendung ist ausgeschlossen bzw. entfällt (nicht zur Ausgleichung zu bringen), es sei denn der Erblasser hat bei der Zuwendung die Ausgleichung angeordnet (§ 2053 Abs. 1–2).",
+        "consequence_en": "Collation of the lifetime transfer is barred and excluded (need not be brought into collation), unless the decedent ordered collation at the time of the transfer (§ 2053(1)–(2))."
+      },
+      "elements": [
+        {
+          "id": "auseinandersetzung_mit_ausgleichung",
+          "kind": "BOOL",
+          "label_de": "Es findet eine Auseinandersetzung zwischen Abkömmlingen mit Prüfung einer Ausgleichungspflicht statt (§ 2053 Abs. 1–2)",
+          "label_en": "An estate partition among descendants with collation assessment is taking place (§ 2053(1)–(2))",
+          "xml_anchor": "ist nicht zur Ausgleichung zu bringen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "entfernterer_abkoemmling_vor_wegfall_abs1",
+          "kind": "BOOL",
+          "label_de": "Zuwendung an einen entfernteren Abkömmling erfolgte vor dem Wegfall des ihn ausschließenden näheren Abkömmlings (§ 2053 Abs. 1 Alt. 1)",
+          "label_en": "Transfer to a remoter descendant occurred prior to the elimination of the closer descendant (§ 2053(1) alt. 1)",
+          "xml_anchor": "ein entfernterer Abkömmling vor dem Wegfall des ihn von der Erbfolge ausschließenden näheren Abkömmlings",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ersatzerbe_abkoemmling_abs1",
+          "kind": "BOOL",
+          "label_de": "Zuwendung an einen an die Stelle eines Abkömmlings als Ersatzerbe tretenden Abkömmling (§ 2053 Abs. 1 Alt. 2)",
+          "label_en": "Transfer to a descendant stepping in as substitute heir for another descendant (§ 2053(1) alt. 2)",
+          "xml_anchor": "ein an die Stelle eines Abkömmlings als Ersatzerbe tretender Abkömmling",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zuwendung_vor_stellung_als_abkoemmling_abs2",
+          "kind": "BOOL",
+          "label_de": "Zuwendung erfolgte, bevor der Empfänger die rechtliche Stellung eines Abkömmlings erlangt hatte (§ 2053 Abs. 2)",
+          "label_en": "Transfer occurred before the recipient acquired the legal status of a descendant (§ 2053(2))",
+          "xml_anchor": "bevor er die rechtliche Stellung eines solchen erlangt hatte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausgleichung_bei_zuwendung_angeordnet_abs1",
+          "kind": "BOOL",
+          "label_de": "Der Erblasser hat bei der Zuwendung ausdrücklich die Ausgleichung angeordnet (§ 2053 Abs. 1 Halbs. 2)",
+          "label_en": "The decedent ordered collation at the time of the transfer (§ 2053(1) clause 2)",
+          "xml_anchor": "es sei denn, dass der Erblasser bei der Zuwendung die Ausgleichung angeordnet hat",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "auseinandersetzung_mit_ausgleichung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "auseinandersetzung_mit_ausgleichung"
+          },
+          {
+            "any": [
+              {
+                "var": "entfernterer_abkoemmling_vor_wegfall_abs1"
+              },
+              {
+                "var": "ersatzerbe_abkoemmling_abs1"
+              },
+              {
+                "var": "zuwendung_vor_stellung_als_abkoemmling_abs2"
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "ausgleichung_bei_zuwendung_angeordnet_abs1"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "empfaenger_abkoemmling",
+          "role_de": "Bedachter entfernterer/angenommener Abkömmling",
+          "role_en": "Recipient remoter/adopted descendant",
+          "questions": {
+            "auseinandersetzung_mit_ausgleichung": {
+              "de": "Verlangen Miterben von mir die Ausgleichung einer früheren Zuwendung?",
+              "en": "Are co-heirs demanding collation of a prior lifetime transfer from me?"
+            },
+            "entfernterer_abkoemmling_vor_wegfall_abs1": {
+              "de": "Erhielt ich als Enkel die Zuwendung noch vor dem Wegfall meines Elternteils?",
+              "en": "Did I receive the transfer as grandchild before my parent dropped out of succession?"
+            },
+            "ersatzerbe_abkoemmling_abs1": {
+              "de": "Trete ich nur als Ersatzerbe an die Stelle eines anderen Abkömmlings?",
+              "en": "Am I stepping in solely as substitute heir for another descendant?"
+            },
+            "zuwendung_vor_stellung_als_abkoemmling_abs2": {
+              "de": "Erfolgte die Zuwendung bereits vor meiner Adoption bzw. Statuserlangung?",
+              "en": "Did the transfer occur before I obtained descendant status?"
+            },
+            "ausgleichung_bei_zuwendung_angeordnet_abs1": {
+              "de": "Hat der Erblasser bei der damaligen Zuwendung die Ausgleichung angeordnet?",
+              "en": "Did the decedent direct collation at the time of that transfer?"
+            }
+          }
+        },
+        {
+          "party_id": "uebrige_abkoemmlinge",
+          "role_de": "Übrige Miterben-Abkömmlinge",
+          "role_en": "Other co-heir descendants",
+          "questions": {
+            "auseinandersetzung_mit_ausgleichung": {
+              "de": "Steht eine Ausgleichungsberechnung unter Abkömmlingen an?",
+              "en": "Is a collation calculation among descendants underway?"
+            },
+            "entfernterer_abkoemmling_vor_wegfall_abs1": {
+              "de": "War zum Zuwendungszeitpunkt noch ein näherer Abkömmling vorberufen?",
+              "en": "Was a closer descendant still blocking the recipient at transfer time?"
+            },
+            "ersatzerbe_abkoemmling_abs1": {
+              "de": "Beruht die Erbenstellung auf einer Ersatzerbeneinsetzung?",
+              "en": "Does heirship rest on substitution for another descendant?"
+            },
+            "zuwendung_vor_stellung_als_abkoemmling_abs2": {
+              "de": "Fehlte zum Zuwendungszeitpunkt noch die Abkömmlingsstellung?",
+              "en": "Did descendant status not yet exist at the time of the gift?"
+            },
+            "ausgleichung_bei_zuwendung_angeordnet_abs1": {
+              "de": "Liegt eine ausnahmsweise Ausgleichungsanordnung des Erblassers bei Zuwendung vor?",
+              "en": "Did the decedent make an exceptional collation directive at transfer?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Abs. 1 Halbs. 2 ('es sei denn') overrides the collation exemption whenever the decedent expressly ordered collation at the time of the transfer."
+    },
+    {
+      "norm_id": "s2055",
+      "enbez": "§ 2055",
+      "unit_slug": "s2055_durchfuehrung_ausgleichung",
+      "citation": "BGB § 2055 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 2304874,
+      "byte_end": 2305316,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei der Auseinandersetzung wird jedem Miterben der Wert seiner ausgleichungspflichtigen Zuwendung (bemessen nach dem Zeitpunkt der Zuwendung, Abs. 2) auf seinen Erbteil angerechnet, während der Gesamtwert sämtlicher Ausgleichungszuwendungen dem den beteiligten Miterben zukommenden Nachlass hinzugerechnet wird (Abs. 1) (§ 2055).",
+        "consequence_en": "Upon partition, each co-heir's collation-subject gift (valued as of the time of transfer, Abs. 2) is credited against their inheritance share, while the total value of all collation gifts is added to the portion of the estate passing to the participating co-heirs (Abs. 1) (§ 2055)."
+      },
+      "elements": [
+        {
+          "id": "ausgleichung_unter_miterben_stattfindend_abs1",
+          "kind": "BOOL",
+          "label_de": "Es findet eine Auseinandersetzung mit Ausgleichung unter beteiligten Miterben statt (§ 2055 Abs. 1)",
+          "label_en": "A partition with collation among participating co-heirs takes place (§ 2055(1))",
+          "xml_anchor": "unter denen die Ausgleichung stattfindet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigen_ausgleichungszuwendung_cents_abs1",
+          "kind": "EUR_CENTS",
+          "label_de": "Wert der vom jeweiligen Miterben zur Ausgleichung zu bringenden Zuwendung in Cent (§ 2055 Abs. 1 S. 1)",
+          "label_en": "Value of the individual co-heir's collation gift in cents (§ 2055(1) s. 1)",
+          "xml_anchor": "der Wert der Zuwendung, die er zur Ausgleichung zu bringen hat",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "saemtliche_zuwendungen_cents_abs1",
+          "kind": "EUR_CENTS",
+          "label_de": "Gesamtwert sämtlicher zur Ausgleichung zu bringenden Zuwendungen in Cent (§ 2055 Abs. 1 S. 2)",
+          "label_en": "Total value of all gifts subject to collation in cents (§ 2055(1) s. 2)",
+          "xml_anchor": "Der Wert der sämtlichen Zuwendungen, die zur Ausgleichung zu bringen sind",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "nachlass_fuer_ausgleichungserben_cents_abs1",
+          "kind": "EUR_CENTS",
+          "label_de": "Wert des den ausgleichungsbeteiligten Miterben zukommenden Nachlasses in Cent (§ 2055 Abs. 1 S. 2)",
+          "label_en": "Value of the estate accruing to the collation-participating co-heirs in cents (§ 2055(1) s. 2)",
+          "xml_anchor": "soweit dieser den Miterben zukommt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "wert_stichtag_zuwendungszeit_abs2",
+          "kind": "BOOL",
+          "label_de": "Der Wert bestimmt sich nach der Zeit, zu der die Zuwendung erfolgt ist (§ 2055 Abs. 2)",
+          "label_en": "Value is determined as of the time at which the transfer occurred (§ 2055(2))",
+          "xml_anchor": "Der Wert bestimmt sich nach der Zeit, zu der die Zuwendung erfolgt ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "ausgleichung_unter_miterben_stattfindend_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "ausgleichung_unter_miterben_stattfindend_abs1"
+          },
+          {
+            "var": "wert_stichtag_zuwendungszeit_abs2"
+          },
+          {
+            "gt": [
+              {
+                "var": "saemtliche_zuwendungen_cents_abs1"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "saemtliche_zuwendungen_cents_abs1"
+              },
+              {
+                "var": "eigen_ausgleichungszuwendung_cents_abs1"
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "nachlass_fuer_ausgleichungserben_cents_abs1"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "ausgleichungsberechtigter_miterbe",
+          "role_de": "Ausgleichungsberechtigter Miterbe",
+          "role_en": "Collation-entitled co-heir",
+          "questions": {
+            "ausgleichung_unter_miterben_stattfindend_abs1": {
+              "de": "Nehmen alle beteiligten Abkömmlinge an der Ausgleichung teil?",
+              "en": "Are the co-heirs conducting statutory collation?"
+            },
+            "eigen_ausgleichungszuwendung_cents_abs1": {
+              "de": "Welchen anrechenbaren Vorempfang in Cent habe ich selbst erhalten?",
+              "en": "What collation gift in cents did I myself receive?"
+            },
+            "saemtliche_zuwendungen_cents_abs1": {
+              "de": "Wie hoch ist die Gesamtsumme aller ausgleichungspflichtigen Zuwendungen in Cent?",
+              "en": "What is the combined sum of all collation gifts in cents?"
+            },
+            "nachlass_fuer_ausgleichungserben_cents_abs1": {
+              "de": "Welcher Teilungsnachlass in Cent steht den ausgleichungsbeteiligten Erben zu?",
+              "en": "What estate value in cents passes to the participating co-heirs?"
+            },
+            "wert_stichtag_zuwendungszeit_abs2": {
+              "de": "Wurde der Zuwendungswert auf den Zeitpunkt der Schenkung bzw. Ausstattung bemessen?",
+              "en": "Was each gift valued as of the time of transfer?"
+            }
+          }
+        },
+        {
+          "party_id": "vorausbeguenstigter_miterbe",
+          "role_de": "Vorausbegünstigter Miterbe",
+          "role_en": "Pre-gifted co-heir",
+          "questions": {
+            "ausgleichung_unter_miterben_stattfindend_abs1": {
+              "de": "Findet eine Ausgleichung unter diesen Miterben statt?",
+              "en": "Does collation occur among these co-heirs?"
+            },
+            "eigen_ausgleichungszuwendung_cents_abs1": {
+              "de": "Welcher Vorempfang in Cent wird auf meinen Erbteil angerechnet?",
+              "en": "What prior gift in cents is credited against my inheritance share?"
+            },
+            "saemtliche_zuwendungen_cents_abs1": {
+              "de": "Welche Gesamtsumme in Cent erhöht den rechnerischen Teilungsnachlass?",
+              "en": "What total sum in cents is added to the estate?"
+            },
+            "nachlass_fuer_ausgleichungserben_cents_abs1": {
+              "de": "Wie hoch ist der real vorhandene Nachlassanteil in Cent?",
+              "en": "What is the actual estate value in cents for the participating co-heirs?"
+            },
+            "wert_stichtag_zuwendungszeit_abs2": {
+              "de": "Gilt statt des Erbfallwerts der Wert bei Zuwendung (ggf. kaufkraftbereinigt)?",
+              "en": "Does valuation follow the date of transfer rather than the date of death?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "ausgleichungs_hinzurechnung_nachlass_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Dem Teilungsnachlass hinzuzurechnende Gesamtsumme aller Ausgleichungszuwendungen (§ 2055 Abs. 1 S. 2 BGB)",
+          "label_en": "Total collation gifts added to the partition estate mass (§ 2055(1) s. 2 BGB)",
+          "xml_anchor": "wird dem Nachlass hinzugerechnet",
+          "when_holds": {
+            "var": "saemtliche_zuwendungen_cents_abs1"
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s2057",
+      "enbez": "§ 2057",
+      "unit_slug": "s2057_auskunftspflicht",
+      "citation": "BGB § 2057",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 2306168,
+      "byte_end": 2306506,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Jeder Miterbe ist den übrigen Erben auf Verlangen zur Auskunft über nach §§ 2050–2053 ausgleichungspflichtige Zuwendungen und nach Maßgabe der §§ 260, 261 zur Abgabe der eidesstattlichen Versicherung verpflichtet (§ 2057).",
+        "consequence_en": "Each co-heir is obliged upon demand to disclose to the other heirs any lifetime transfers subject to collation under §§ 2050–2053, and §§ 260, 261 apply correspondingly as to affirmation in lieu of an oath (§ 2057)."
+      },
+      "elements": [
+        {
+          "id": "miterbe_ausgleichungsbereich_2050_2053_s1",
+          "kind": "BOOL",
+          "label_de": "Miterbe gehört zum Kreis potenziell nach §§ 2050–2053 ausgleichungspflichtiger Miterben (§ 2057 S. 1)",
+          "label_en": "Co-heir falls within the class potentially subject to collation under §§ 2050–2053 (§ 2057 s. 1)",
+          "xml_anchor": "die er nach den §§ 2050 bis 2053 zur Ausgleichung zu bringen hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "auskunft_von_uebrigen_erben_verlangt_s1",
+          "kind": "BOOL",
+          "label_de": "Die übrigen Erben verlangen Auskunft über ausgleichungspflichtige Zuwendungen (§ 2057 S. 1)",
+          "label_en": "The other heirs demand disclosure regarding collation-subject lifetime transfers (§ 2057 s. 1)",
+          "xml_anchor": "den übrigen Erben auf Verlangen Auskunft über die Zuwendungen zu erteilen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bestandsverzeichnis_260_vorzulegen_s2",
+          "kind": "BOOL",
+          "label_de": "Es ist ein schriftliches Bestandsverzeichnis der Zuwendungen nach § 260 vorzulegen (§ 2057 S. 2)",
+          "label_en": "A written inventory of transfers must be presented under § 260 (§ 2057 s. 2)",
+          "xml_anchor": "Die Vorschriften der §§ 260, 261",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eidesstattliche_versicherung_260_261_s2",
+          "kind": "BOOL",
+          "label_de": "Bei Zweifeln greift die Pflicht zur Versicherung an Eides statt nach §§ 260, 261 (§ 2057 S. 2)",
+          "label_en": "Where doubts exist, the duty to affirm in lieu of an oath applies under §§ 260, 261 (§ 2057 s. 2)",
+          "xml_anchor": "über die Verpflichtung zur Abgabe der eidesstattlichen Versicherung",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "miterbe_ausgleichungsbereich_2050_2053_s1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "miterbe_ausgleichungsbereich_2050_2053_s1"
+          },
+          {
+            "var": "auskunft_von_uebrigen_erben_verlangt_s1"
+          },
+          {
+            "any": [
+              {
+                "var": "bestandsverzeichnis_260_vorzulegen_s2"
+              },
+              {
+                "var": "eidesstattliche_versicherung_260_261_s2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "auskunft_verlangender_miterbe",
+          "role_de": "Auskunft verlangender Miterbe",
+          "role_en": "Disclosure-demanding co-heir",
+          "questions": {
+            "miterbe_ausgleichungsbereich_2050_2053_s1": {
+              "de": "Besteht zwischen uns potenziell eine Ausgleichungspflicht nach §§ 2050–2053?",
+              "en": "Does a potential collation relationship exist under §§ 2050–2053?"
+            },
+            "auskunft_von_uebrigen_erben_verlangt_s1": {
+              "de": "Habe ich als Miterbe Auskunft über lebzeitige Zuwendungen verlangt?",
+              "en": "Have I demanded disclosure of lifetime gifts?"
+            },
+            "bestandsverzeichnis_260_vorzulegen_s2": {
+              "de": "Kann ich ein geordnetes Bestandsverzeichnis nach § 260 verlangen?",
+              "en": "Can I require an inventory under § 260?"
+            },
+            "eidesstattliche_versicherung_260_261_s2": {
+              "de": "Besteht Grund für eine eidesstattliche Versicherung nach §§ 260, 261?",
+              "en": "Are grounds met for an affirmation in lieu of oath under §§ 260, 261?"
+            }
+          }
+        },
+        {
+          "party_id": "auskunftspflichtiger_miterbe",
+          "role_de": "Auskunftspflichtiger Miterbe",
+          "role_en": "Obliged co-heir",
+          "questions": {
+            "miterbe_ausgleichungsbereich_2050_2053_s1": {
+              "de": "Unterliege ich dem Kreis der §§ 2050–2053?",
+              "en": "Do I fall under the scope of §§ 2050–2053?"
+            },
+            "auskunft_von_uebrigen_erben_verlangt_s1": {
+              "de": "Hat ein anderer Miterbe Auskunft gefordert?",
+              "en": "Has another co-heir requested disclosure?"
+            },
+            "bestandsverzeichnis_260_vorzulegen_s2": {
+              "de": "Muss ich ein geordnetes Verzeichnis aller Zuwendungen vorlegen?",
+              "en": "Must I submit a structured list of lifetime transfers?"
+            },
+            "eidesstattliche_versicherung_260_261_s2": {
+              "de": "Muss ich bei Zweifeln zusätzlich an Eides statt versichern?",
+              "en": "Must I also give an affirmation in lieu of oath if doubts exist?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s2050",
+          "relation": "requires",
+          "xml_anchor": "§§ 2050 bis 2053",
+          "note": "Gegenstand des Auskunftsanspruchs sind Zuwendungen i. S. d. § 2050 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s2053",
+          "relation": "requires",
+          "xml_anchor": "§§ 2050 bis 2053",
+          "note": "Erstreckung/Abgrenzung der Auskunft zu Zuwendungen nach § 2053 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s260",
+          "relation": "requires",
+          "xml_anchor": "§§ 260, 261",
+          "note": "Verzeichnisvorlage und eidesstattliche Versicherung nach § 260 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s261",
+          "relation": "requires",
+          "xml_anchor": "§§ 260, 261",
+          "note": "Verfahren und Kosten der eidesstattlichen Versicherung nach § 261 BGB."
+        }
+      ]
+    },
+    {
+      "norm_id": "s2057a",
+      "enbez": "§ 2057a",
+      "unit_slug": "s2057a_ausgleichungspflicht_besonderen_leistungen_eines",
+      "citation": "BGB § 2057a Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 2306802,
+      "byte_end": 2308182,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Ein Abkömmling, der durch längere Mitarbeit, erhebliche Geldleistungen oder längere Pflege in besonderem Maße zur Erhaltung oder Vermehrung des Erblasservermögens beigetragen hat (ohne angemessenes Entgelt oder sonstigen Rechtsgrundanspruch, Abs. 2), kann bei der Auseinandersetzung unter Abkömmlingen eine der Billigkeit entsprechende Ausgleichung verlangen (Abs. 3–4) (§ 2057a).",
+        "consequence_en": "A descendant who contributed substantially over an extended period through work in household/profession/business, considerable monetary contributions, or long-term care to preserving or increasing the decedent's assets (absent adequate remuneration or another legal claim, Abs. 2) may demand an equitable collation upon partition among descendants (Abs. 3–4) (§ 2057a)."
+      },
+      "elements": [
+        {
+          "id": "abkoemmling_gesetzlicher_erbe_2052_abs1",
+          "kind": "BOOL",
+          "label_de": "Abkömmling gelangt mit weiteren Abkömmlingen als gesetzlicher Erbe (oder nach § 2052) zur Erbfolge (§ 2057a Abs. 1)",
+          "label_en": "Descendant inherits alongside other descendants as statutory heir (or under § 2052) (§ 2057a(1))",
+          "xml_anchor": "eine Ausgleichung unter den Abkömmlingen verlangen, die mit ihm als gesetzliche Erben zur Erbfolge gelangen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mitarbeit_geldleistung_oder_pflege_besonders_abs1",
+          "kind": "BOOL",
+          "label_de": "Besonderer Beitrag durch längere Mitarbeit, erhebliche Geldleistungen oder längere Pflege des Erblassers (§ 2057a Abs. 1)",
+          "label_en": "Special contribution via extended work, considerable monetary transfers, or extended care of the decedent (§ 2057a(1))",
+          "xml_anchor": "durch Mitarbeit im Haushalt, Beruf oder Geschäft des Erblassers während längerer Zeit, durch erhebliche Geldleistungen oder in anderer Weise in besonderem Maße",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Dauer, Umfang und Übermaß einer unentgeltlichen Pflege-, Arbeits- oder Geldleistung eines Abkömmlings."
+        },
+        {
+          "id": "vermoegen_erhalten_vermehrt_oder_pflege_abs1",
+          "kind": "BOOL",
+          "label_de": "Der Beitrag hat das Erblasservermögen erhalten oder vermehrt bzw. bestand in längerer Pflege (§ 2057a Abs. 1 S. 1–2)",
+          "label_en": "The contribution preserved or increased the decedent's assets or consisted in extended care (§ 2057a(1) s. 1–2)",
+          "xml_anchor": "dass das Vermögen des Erblassers erhalten oder vermehrt wurde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "angemessenes_entgelt_gewaehrt_vereinbart_abs2",
+          "kind": "BOOL",
+          "label_de": "Für die Leistungen wurde bereits ein angemessenes Entgelt gewährt oder vereinbart (§ 2057a Abs. 2 S. 1 Alt. 1)",
+          "label_en": "Adequate remuneration was granted or agreed for the services (§ 2057a(2) s. 1 alt. 1)",
+          "xml_anchor": "wenn für die Leistungen ein angemessenes Entgelt gewährt oder vereinbart worden ist",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Vergleichbarkeit erhaltener Gegenleistungen/Zuwendungen mit einem markt- und billigkeitsgerechten Entgelt."
+        },
+        {
+          "id": "anspruch_aus_anderem_rechtsgrund_abs2",
+          "kind": "BOOL",
+          "label_de": "Dem Abkömmling steht wegen seiner Leistungen ein Anspruch aus anderem Rechtsgrund zu (§ 2057a Abs. 2 S. 1 Alt. 2)",
+          "label_en": "The descendant holds a claim on another legal ground for those services (§ 2057a(2) s. 1 alt. 2)",
+          "xml_anchor": "dem Abkömmling wegen seiner Leistungen ein Anspruch aus anderem Rechtsgrund zusteht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "billiger_ausgleichungsbetrag_cents_abs3_4",
+          "kind": "EUR_CENTS",
+          "label_de": "Nach Dauer, Umfang und Nachlasswert der Billigkeit entsprechender Ausgleichungsbetrag in Cent (§ 2057a Abs. 3–4)",
+          "label_en": "Equitable collation amount based on duration, scope, and estate value in cents (§ 2057a(3)–(4))",
+          "xml_anchor": "wie es mit Rücksicht auf die Dauer und den Umfang der Leistungen und auf den Wert des Nachlasses der Billigkeit entspricht",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        }
+      ],
+      "trigger": {
+        "var": "abkoemmling_gesetzlicher_erbe_2052_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "abkoemmling_gesetzlicher_erbe_2052_abs1"
+          },
+          {
+            "var": "mitarbeit_geldleistung_oder_pflege_besonders_abs1"
+          },
+          {
+            "var": "vermoegen_erhalten_vermehrt_oder_pflege_abs1"
+          },
+          {
+            "not": {
+              "var": "angemessenes_entgelt_gewaehrt_vereinbart_abs2"
+            }
+          },
+          {
+            "not": {
+              "var": "anspruch_aus_anderem_rechtsgrund_abs2"
+            }
+          },
+          {
+            "gt": [
+              {
+                "var": "billiger_ausgleichungsbetrag_cents_abs3_4"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "leistender_abkoemmling",
+          "role_de": "Pflegender / Mitwirkender Abkömmling",
+          "role_en": "Contributing / Caring descendant",
+          "questions": {
+            "abkoemmling_gesetzlicher_erbe_2052_abs1": {
+              "de": "Erbe ich zusammen mit anderen Abkömmlingen nach Gesetz oder § 2052?",
+              "en": "Do I inherit alongside other descendants by law or under § 2052?"
+            },
+            "mitarbeit_geldleistung_oder_pflege_besonders_abs1": {
+              "de": "Habe ich über längere Zeit in besonderem Maß mitgearbeitet, Geld geleistet oder gepflegt?",
+              "en": "Did I contribute substantially over an extended period via work, funds, or care?"
+            },
+            "vermoegen_erhalten_vermehrt_oder_pflege_abs1": {
+              "de": "Wurde dadurch Erblasservermögen erhalten/vermehrt oder langjährige Pflege geleistet?",
+              "en": "Did this preserve/increase estate assets or provide extended care?"
+            },
+            "angemessenes_entgelt_gewaehrt_vereinbart_abs2": {
+              "de": "Blieben meine Leistungen ohne angemessene Vergütung?",
+              "en": "Did my contributions lack adequate remuneration?"
+            },
+            "anspruch_aus_anderem_rechtsgrund_abs2": {
+              "de": "Steht mir kein vorrangiger Anspruch (z. B. Arbeitsvertrag, Gesellschaft) zu?",
+              "en": "Do I lack a claim on any other legal ground?"
+            },
+            "billiger_ausgleichungsbetrag_cents_abs3_4": {
+              "de": "Welcher billige Ausgleichungsbetrag in Cent entspricht Dauer, Umfang und Nachlasswert?",
+              "en": "What equitable collation amount in cents reflects duration, scope, and estate value?"
+            }
+          }
+        },
+        {
+          "party_id": "uebrige_abkoemmlinge",
+          "role_de": "Übrige Miterben-Abkömmlinge",
+          "role_en": "Other co-heir descendants",
+          "questions": {
+            "abkoemmling_gesetzlicher_erbe_2052_abs1": {
+              "de": "Besteht eine Ausgleichungsgemeinschaft unter Abkömmlingen?",
+              "en": "Does a collation group of descendants exist?"
+            },
+            "mitarbeit_geldleistung_oder_pflege_besonders_abs1": {
+              "de": "Überstieg die Hilfeleistung das übliche familiäre Maß erheblich und dauerhaft?",
+              "en": "Did the contribution clearly exceed ordinary family support over a long time?"
+            },
+            "vermoegen_erhalten_vermehrt_oder_pflege_abs1": {
+              "de": "Führte der Beitrag nachweislich zu Vermögenserhalt, -mehrung oder Pflegeersparnis?",
+              "en": "Did the contribution preserve/increase assets or save care costs?"
+            },
+            "angemessenes_entgelt_gewaehrt_vereinbart_abs2": {
+              "de": "Wurde etwa ein angemessenes Entgelt, Wohnrecht oder Schenkung als Ausgleich gewährt?",
+              "en": "Was adequate remuneration or compensation granted or agreed?"
+            },
+            "anspruch_aus_anderem_rechtsgrund_abs2": {
+              "de": "Besteht bereits ein anderer vertraglicher oder gesetzlicher Zahlungsanspruch?",
+              "en": "Does another contractual or statutory claim already exist?"
+            },
+            "billiger_ausgleichungsbetrag_cents_abs3_4": {
+              "de": "Welcher Betrag in Cent ist im Rahmen des Nachlasswerts billig?",
+              "en": "What amount in cents is equitable given the net estate?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "ausgleichungsbetrag_besonderer_leistungen_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Dem Erbteil hinzuzurechnender und vom Nachlass abzuziehender Ausgleichungsbetrag (§ 2057a Abs. 3–4 BGB)",
+          "label_en": "Equitable collation amount added to claimant's share and deducted from estate (§ 2057a(3)–(4) BGB)",
+          "xml_anchor": "wird der Ausgleichungsbetrag dem Erbteil des ausgleichungsberechtigten Miterben hinzugerechnet",
+          "when_holds": {
+            "var": "billiger_ausgleichungsbetrag_cents_abs3_4"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s2052",
+          "relation": "modifies",
+          "xml_anchor": "§ 2052 gilt entsprechend",
+          "note": "Gilt entsprechend bei testamentarischer Einsetzung auf gesetzliche Erbteile (§ 2052 BGB)."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1619",
+          "relation": "modifies",
+          "xml_anchor": "nach den §§ 1619, 1620",
+          "note": "Dienste nach § 1619 BGB stehen der Ausgleichungspflicht nicht entgegen (Abs. 2 S. 2)."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1620",
+          "relation": "modifies",
+          "xml_anchor": "§§ 1619, 1620",
+          "note": "Haushaltsaufwendungen nach § 1620 BGB hindern Ausgleichung nicht (Abs. 2 S. 2)."
+        }
+      ],
+      "defeater_note": "Abs. 2 sentence 1 excludes collation where adequate remuneration was granted or agreed, or insofar as another legal ground grants a claim; Abs. 2 sentence 2 preserves collation despite §§ 1619, 1620."
+    },
+    {
+      "norm_id": "s2059",
+      "enbez": "§ 2059",
+      "unit_slug": "s2059_haftung_bis_teilung",
+      "citation": "BGB § 2059 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 2309259,
+      "byte_end": 2309780,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bis zur Teilung des Nachlasses kann jeder Miterbe die Berichtigung von Nachlassverbindlichkeiten aus seinem Eigenvermögen außer dem Nachlassanteil verweigern (bei unbeschränkter Haftung jedoch nicht hinsichtlich seines Erbteilanteils an der Schuld, Abs. 1); das Zugriffsrecht der Gläubiger auf den ungeteilten Nachlass gegen alle Miterben bleibt unberührt (Abs. 2) (§ 2059).",
+        "consequence_en": "Prior to estate partition, each co-heir may refuse satisfaction of estate debts out of personal assets outside their share in the estate (except as to their fractional share if subject to unlimited liability, Abs. 1); creditors' right to demand satisfaction from the undivided estate against all co-heirs remains unaffected (Abs. 2) (§ 2059)."
+      },
+      "elements": [
+        {
+          "id": "nachlass_noch_ungeteilt_abs1",
+          "kind": "BOOL",
+          "label_de": "Der Nachlass ist unter den Miterben noch nicht geteilt (§ 2059 Abs. 1 S. 1)",
+          "label_en": "The estate has not yet been partitioned among the co-heirs (§ 2059(1) s. 1)",
+          "xml_anchor": "Bis zur Teilung des Nachlasses",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zugriff_auf_eigenvermoegen_verlangt_abs1",
+          "kind": "BOOL",
+          "label_de": "Der Gläubiger verlangt Berichtigung aus dem Eigenvermögen des Miterben außerhalb seines Nachlassanteils (§ 2059 Abs. 1 S. 1)",
+          "label_en": "The creditor demands settlement out of the co-heir's personal assets outside their estate share (§ 2059(1) s. 1)",
+          "xml_anchor": "aus dem Vermögen, das er außer seinem Anteil an dem Nachlass hat, verweigern",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "miterbe_haftet_unbeschraenkt_abs1_s2",
+          "kind": "BOOL",
+          "label_de": "Der Miterbe haftet für die Nachlassverbindlichkeit unbeschränkt (§ 2059 Abs. 1 S. 2)",
+          "label_en": "The co-heir is subject to unlimited liability for the estate obligation (§ 2059(1) s. 2)",
+          "xml_anchor": "Haftet er für eine Nachlassverbindlichkeit unbeschränkt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erbteil_quote_bps_abs1_s2",
+          "kind": "BPS",
+          "label_de": "Dem Erbteil entsprechender Anteil an der Verbindlichkeit in Basispunkten (§ 2059 Abs. 1 S. 2: 1–10000 bps)",
+          "label_en": "Fractional share of the debt corresponding to the co-heir's inheritance share in basis points (§ 2059(1) s. 2)",
+          "xml_anchor": "in Ansehung des seinem Erbteil entsprechenden Teils der Verbindlichkeit",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 10000
+        },
+        {
+          "id": "glaeubiger_klagt_gegen_ungeteilten_nachlass_abs2",
+          "kind": "BOOL",
+          "label_de": "Der Nachlassgläubiger verlangt lediglich Gesamthands-Befriedigung aus dem ungeteilten Nachlass gegen alle Miterben (§ 2059 Abs. 2)",
+          "label_en": "The estate creditor merely seeks satisfaction out of the undivided estate against all co-heirs (§ 2059(2))",
+          "xml_anchor": "die Befriedigung aus dem ungeteilten Nachlass von sämtlichen Miterben zu verlangen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "nachlass_noch_ungeteilt_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "nachlass_noch_ungeteilt_abs1"
+          },
+          {
+            "var": "zugriff_auf_eigenvermoegen_verlangt_abs1"
+          },
+          {
+            "not": {
+              "var": "glaeubiger_klagt_gegen_ungeteilten_nachlass_abs2"
+            }
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "miterbe_haftet_unbeschraenkt_abs1_s2"
+                }
+              },
+              {
+                "lt": [
+                  {
+                    "var": "erbteil_quote_bps_abs1_s2"
+                  },
+                  {
+                    "int": 10000
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "miterbe",
+          "role_de": "In Anspruch genommener Miterbe",
+          "role_en": "Pursued co-heir",
+          "questions": {
+            "nachlass_noch_ungeteilt_abs1": {
+              "de": "Ist die Erbengemeinschaft im Wesentlichen noch ungeteilt?",
+              "en": "Is the estate still unpartitioned?"
+            },
+            "zugriff_auf_eigenvermoegen_verlangt_abs1": {
+              "de": "Greift der Gläubiger auf mein Privatvermögen außerhalb meines Erbanteils zu?",
+              "en": "Is the creditor pursuing my personal assets outside my estate share?"
+            },
+            "miterbe_haftet_unbeschraenkt_abs1_s2": {
+              "de": "Hafte ich für diese Nachlassschuld etwa bereits unbeschränkt?",
+              "en": "Am I subject to unlimited liability for this estate debt?"
+            },
+            "erbteil_quote_bps_abs1_s2": {
+              "de": "Wie hoch ist meine Erbquote in Basispunkten (übersteigt der Zugriff sie)?",
+              "en": "What is my inheritance share in basis points?"
+            },
+            "glaeubiger_klagt_gegen_ungeteilten_nachlass_abs2": {
+              "de": "Geht der Gläubiger nur mit Gesamthandsklage gegen den ungeteilten Nachlass vor?",
+              "en": "Is the creditor suing solely against the undivided estate?"
+            }
+          }
+        },
+        {
+          "party_id": "nachlassglaeubiger",
+          "role_de": "Nachlassgläubiger",
+          "role_en": "Estate creditor",
+          "questions": {
+            "nachlass_noch_ungeteilt_abs1": {
+              "de": "Dauert die ungeteilte Erbengemeinschaft noch an?",
+              "en": "Does the undivided community of heirs still exist?"
+            },
+            "zugriff_auf_eigenvermoegen_verlangt_abs1": {
+              "de": "Verlange ich Vollstreckung ins Eigenvermögen eines einzelnen Miterben?",
+              "en": "Am I seeking enforcement against an individual co-heir's personal assets?"
+            },
+            "miterbe_haftet_unbeschraenkt_abs1_s2": {
+              "de": "Hat der Miterbe seine Haftungsbeschränkungsmöglichkeit verloren?",
+              "en": "Has the co-heir forfeited limited liability?"
+            },
+            "erbteil_quote_bps_abs1_s2": {
+              "de": "Welchem Quotenanteil in Basispunkten entspricht sein Erbteil (bei Satz 2)?",
+              "en": "What share in basis points corresponds to their inheritance share?"
+            },
+            "glaeubiger_klagt_gegen_ungeteilten_nachlass_abs2": {
+              "de": "Verfolge ich statt Eigenvermögen nur die Gesamthandsklage gegen alle Miterben?",
+              "en": "Am I instead pursuing all co-heirs out of the undivided estate?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s2062",
+      "enbez": "§ 2062",
+      "unit_slug": "s2062_antrag_nachlassverwaltung",
+      "citation": "BGB § 2062",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 2312351,
+      "byte_end": 2312528,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die Anordnung einer Nachlassverwaltung ist ausgeschlossen bzw. unzulässig, wenn der Antrag nicht von allen Miterben gemeinschaftlich gestellt wird oder wenn der Nachlass bereits geteilt ist (§ 2062).",
+        "consequence_en": "Ordering estate administration is barred and excluded unless applied for jointly by all co-heirs, and is barred once the estate has been partitioned (§ 2062)."
+      },
+      "elements": [
+        {
+          "id": "antrag_nachlassverwaltung_gestellt",
+          "kind": "BOOL",
+          "label_de": "Es wird ein Antrag auf Anordnung einer Nachlassverwaltung gestellt (§ 2062 Halbs. 1)",
+          "label_en": "An application to order estate administration is submitted (§ 2062 clause 1)",
+          "xml_anchor": "Die Anordnung einer Nachlassverwaltung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mehrere_erben_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Es sind mehrere Miterben als Erbengemeinschaft berufen (§ 2062 Halbs. 1)",
+          "label_en": "Multiple co-heirs form a community of heirs (§ 2062 clause 1)",
+          "xml_anchor": "von den Erben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "antrag_gemeinschaftlich_von_allen_erben",
+          "kind": "BOOL",
+          "label_de": "Der Antrag wird von sämtlichen Miterben gemeinschaftlich gestellt (§ 2062 Halbs. 1)",
+          "label_en": "The application is filed jointly by all co-heirs (§ 2062 clause 1)",
+          "xml_anchor": "nur gemeinschaftlich beantragt werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nachlass_bereits_geteilt",
+          "kind": "BOOL",
+          "label_de": "Der Nachlass ist bereits unter den Miterben geteilt (§ 2062 Halbs. 2)",
+          "label_en": "The estate has already been partitioned among the co-heirs (§ 2062 clause 2)",
+          "xml_anchor": "wenn der Nachlass geteilt ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "antrag_nachlassverwaltung_gestellt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "antrag_nachlassverwaltung_gestellt"
+          },
+          {
+            "var": "mehrere_erben_vorhanden"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "antrag_gemeinschaftlich_von_allen_erben"
+                }
+              },
+              {
+                "var": "nachlass_bereits_geteilt"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "nachlassgericht_oder_miterbe",
+          "role_de": "Nachlassgericht / Widersprechender Miterbe",
+          "role_en": "Probate court / Objecting co-heir",
+          "questions": {
+            "antrag_nachlassverwaltung_gestellt": {
+              "de": "Liegt ein Antrag auf Anordnung einer Nachlassverwaltung vor?",
+              "en": "Is an application for estate administration pending?"
+            },
+            "mehrere_erben_vorhanden": {
+              "de": "Besteht der Erbfall aus mehreren Miterben?",
+              "en": "Are there multiple co-heirs?"
+            },
+            "antrag_gemeinschaftlich_von_allen_erben": {
+              "de": "Haben alle Miterben den Antrag gemeinschaftlich gestellt?",
+              "en": "Did all co-heirs file the application jointly?"
+            },
+            "nachlass_bereits_geteilt": {
+              "de": "Wurde der Nachlass bereits unter den Miterben geteilt?",
+              "en": "Has the estate already been partitioned?"
+            }
+          }
+        },
+        {
+          "party_id": "antragstellender_miterbe",
+          "role_de": "Antragstellender Miterbe",
+          "role_en": "Applying co-heir",
+          "questions": {
+            "antrag_nachlassverwaltung_gestellt": {
+              "de": "Beantrage ich die gerichtliche Nachlassverwaltung?",
+              "en": "Am I applying for court-ordered estate administration?"
+            },
+            "mehrere_erben_vorhanden": {
+              "de": "Teile ich die Erbenstellung mit weiteren Miterben?",
+              "en": "Do I share heirship with other co-heirs?"
+            },
+            "antrag_gemeinschaftlich_von_allen_erben": {
+              "de": "Stimmen alle Miterben meinem Antrag gemeinschaftlich zu?",
+              "en": "Do all co-heirs jointly join my application?"
+            },
+            "nachlass_bereits_geteilt": {
+              "de": "Ist der Nachlass trotz Teilungsvereinbarung noch nicht endgültig geteilt?",
+              "en": "Has the estate already been partitioned?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s2063",
+      "enbez": "§ 2063",
+      "unit_slug": "s2063_errichtung_eines_inventars_haftungsbeschraenkung",
+      "citation": "BGB § 2063 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 2312809,
+      "byte_end": 2313200,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Errichtung des Inventars durch einen Miterben kommt auch den übrigen Erben zustatten, soweit nicht deren Haftung bereits unbeschränkt ist (Abs. 1); zudem kann sich ein Miterbe den übrigen Erben gegenüber auf die Haftungsbeschränkung berufen, selbst wenn er anderen Nachlassgläubigern gegenüber unbeschränkt haftet (Abs. 2) (§ 2063).",
+        "consequence_en": "Preparation of the estate inventory by one co-heir also benefits the remaining heirs unless their liability is already unlimited (Abs. 1); moreover, a co-heir may invoke limitation of liability against the other co-heirs even if subject to unlimited liability toward outside estate creditors (Abs. 2) (§ 2063)."
+      },
+      "elements": [
+        {
+          "id": "miterbengemeinschaft_vorhanden_abs1_2",
+          "kind": "BOOL",
+          "label_de": "Es besteht eine Mehrheit von Erben / Miterben (§ 2063 Abs. 1–2)",
+          "label_en": "A plurality of co-heirs exists (§ 2063(1)–(2))",
+          "xml_anchor": "durch einen Miterben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "inventar_durch_miterben_errichtet_abs1",
+          "kind": "BOOL",
+          "label_de": "Ein Miterbe hat ein wirksames Nachlassinventar errichtet (§ 2063 Abs. 1)",
+          "label_en": "One co-heir has validly prepared an estate inventory (§ 2063(1))",
+          "xml_anchor": "Die Errichtung des Inventars durch einen Miterben kommt auch den übrigen Erben zustatten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "uebrige_erben_haften_unbeschraenkt_abs1",
+          "kind": "BOOL",
+          "label_de": "Die Haftung der übrigen Erben für Nachlassverbindlichkeiten ist bereits unbeschränkt (§ 2063 Abs. 1 Halbs. 2)",
+          "label_en": "The remaining heirs' liability for estate obligations is already unlimited (§ 2063(1) clause 2)",
+          "xml_anchor": "soweit nicht ihre Haftung für die Nachlassverbindlichkeiten unbeschränkt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "berufung_gegenueber_miterben_abs2",
+          "kind": "BOOL",
+          "label_de": "Ein Miterbe beruft sich den übrigen Erben gegenüber auf Beschränkung seiner Haftung (§ 2063 Abs. 2)",
+          "label_en": "A co-heir invokes limitation of liability against the other co-heirs (§ 2063(2))",
+          "xml_anchor": "den übrigen Erben gegenüber auf die Beschränkung seiner Haftung auch dann berufen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unbeschraenkte_haftung_nur_gegen_andere_glaeubiger_abs2",
+          "kind": "BOOL",
+          "label_de": "Dieser Miterbe haftet anderen Nachlassgläubigern gegenüber unbeschränkt (§ 2063 Abs. 2)",
+          "label_en": "That co-heir bears unlimited liability toward other estate creditors (§ 2063(2))",
+          "xml_anchor": "wenn er den anderen Nachlassgläubigern gegenüber unbeschränkt haftet",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "miterbengemeinschaft_vorhanden_abs1_2"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "miterbengemeinschaft_vorhanden_abs1_2"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "inventar_durch_miterben_errichtet_abs1"
+                  },
+                  {
+                    "not": {
+                      "var": "uebrige_erben_haften_unbeschraenkt_abs1"
+                    }
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "berufung_gegenueber_miterben_abs2"
+                  },
+                  {
+                    "var": "unbeschraenkte_haftung_nur_gegen_andere_glaeubiger_abs2"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beguenstigter_miterbe",
+          "role_de": "Begünstigter Miterbe",
+          "role_en": "Beneficiary co-heir",
+          "questions": {
+            "miterbengemeinschaft_vorhanden_abs1_2": {
+              "de": "Besteht eine Miterbengemeinschaft?",
+              "en": "Does a community of co-heirs exist?"
+            },
+            "inventar_durch_miterben_errichtet_abs1": {
+              "de": "Hat ein anderer Miterbe ein formgerechtes Inventar eingereicht?",
+              "en": "Did another co-heir submit a valid estate inventory?"
+            },
+            "uebrige_erben_haften_unbeschraenkt_abs1": {
+              "de": "Hafte ich nicht schon aus eigenem Verwirkungsgrund unbeschränkt?",
+              "en": "Am I free from prior unlimited liability?"
+            },
+            "berufung_gegenueber_miterben_abs2": {
+              "de": "Berufe ich mich im Innenausgleich gegen Miterben auf Haftungsbeschränkung?",
+              "en": "Am I invoking limited liability against fellow co-heirs?"
+            },
+            "unbeschraenkte_haftung_nur_gegen_andere_glaeubiger_abs2": {
+              "de": "Besteht meine unbeschränkte Haftung bloß gegenüber außenstehenden Nachlassgläubigern?",
+              "en": "Does my unlimited liability exist solely toward outside creditors?"
+            }
+          }
+        },
+        {
+          "party_id": "glaeubiger_oder_miterbe",
+          "role_de": "Nachlassgläubiger / Miterbe",
+          "role_en": "Estate creditor / Co-heir",
+          "questions": {
+            "miterbengemeinschaft_vorhanden_abs1_2": {
+              "de": "Liegt eine Mehrheit von Erben vor?",
+              "en": "Are multiple heirs involved?"
+            },
+            "inventar_durch_miterben_errichtet_abs1": {
+              "de": "Liegt ein wirksames Miterben-Inventar vor?",
+              "en": "Was a valid inventory prepared by a co-heir?"
+            },
+            "uebrige_erben_haften_unbeschraenkt_abs1": {
+              "de": "Haften die übrigen Erben bereits unbeschränkt (Abs. 1 Halbs. 2)?",
+              "en": "Are the other heirs already subject to unlimited liability?"
+            },
+            "berufung_gegenueber_miterben_abs2": {
+              "de": "Macht der Miterbe die Haftungsbeschränkung mir gegenüber als Miterbe geltend?",
+              "en": "Is the co-heir asserting limitation against me as co-heir?"
+            },
+            "unbeschraenkte_haftung_nur_gegen_andere_glaeubiger_abs2": {
+              "de": "Schadet die unbeschränkte Haftung gegenüber anderen Gläubigern im Innenverhältnis?",
+              "en": "Does unlimited liability toward third-party creditors leave internal limitation intact?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Abs. 1 Halbs. 2 excludes co-heir inventory benefit insofar as the other heirs are already subject to unlimited liability."
+    },
+    {
+      "norm_id": "s2066",
+      "enbez": "§ 2066",
+      "unit_slug": "s2066_gesetzliche_erben_erblassers",
+      "citation": "BGB § 2066",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 2315192,
+      "byte_end": 2315799,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Hat der Erblasser seine gesetzlichen Erben ohne nähere Bestimmung bedacht, gelten im Zweifel diejenigen nach dem Verhältnis ihrer gesetzlichen Erbteile als bedacht, die zur Zeit des Erbfalls (bzw. bei aufschiebender Bedingung oder Anfangstermin nach Erbfall: zum Zeitpunkt deren Eintritts) seine gesetzlichen Erben sein würden (§ 2066).",
+        "consequence_en": "Where the testator has benefited their statutory heirs without further specification, those who would be statutory heirs at succession (or, for a post-succession condition precedent or start date, as if the testator had died at its occurrence) are deemed benefited in proportion to their statutory shares (§ 2066)."
+      },
+      "elements": [
+        {
+          "id": "gesetzliche_erben_ohne_bestimmung_bedacht_s1",
+          "kind": "BOOL",
+          "label_de": "Der Erblasser hat seine gesetzlichen Erben ohne nähere Bestimmung letztwillig bedacht (§ 2066 S. 1)",
+          "label_en": "The testator benefited their statutory heirs without closer specification (§ 2066 s. 1)",
+          "xml_anchor": "seine gesetzlichen Erben ohne nähere Bestimmung bedacht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kein_abweichender_erblasserwille_s2",
+          "kind": "BOOL",
+          "label_de": "Es ergibt sich kein abweichender Wille gegen die gesetzliche Zweifelsauslegung (§ 2066 S. 2)",
+          "label_en": "No contrary testamentary intent displaces the statutory rule of doubt (§ 2066 s. 2)",
+          "xml_anchor": "so sind im Zweifel diejenigen als bedacht anzusehen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zuwendung_aufschiebend_bedingung_oder_termin_s2",
+          "kind": "BOOL",
+          "label_de": "Die Zuwendung ist unter einer aufschiebenden Bedingung oder Anfangstermin gemacht (§ 2066 S. 2)",
+          "label_en": "The gift is subject to a condition precedent or initial date (§ 2066 s. 2)",
+          "xml_anchor": "unter einer aufschiebenden Bedingung oder unter Bestimmung eines Anfangstermins gemacht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bedingung_oder_termin_nach_erbfall_s2",
+          "kind": "BOOL",
+          "label_de": "Die Bedingung oder der Anfangstermin tritt erst nach dem Erbfall ein (§ 2066 S. 2)",
+          "label_en": "The condition or initial date occurs only after succession (§ 2066 s. 2)",
+          "xml_anchor": "tritt die Bedingung oder der Termin erst nach dem Erbfall ein",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gesetzlicher_erbe_zum_stichtag_s1_2",
+          "kind": "BOOL",
+          "label_de": "Die Person wäre zum maßgeblichen Stichtag (Erbfall bzw. Bedingungs-/Termineintritt) gesetzlicher Erbe des Erblassers (§ 2066 S. 1–2)",
+          "label_en": "The person would be statutory heir of the testator on the relevant reference date (§ 2066 s. 1–2)",
+          "xml_anchor": "welche zur Zeit des Erbfalls seine gesetzlichen Erben sein würden",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "gesetzliche_erben_ohne_bestimmung_bedacht_s1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "gesetzliche_erben_ohne_bestimmung_bedacht_s1"
+          },
+          {
+            "var": "kein_abweichender_erblasserwille_s2"
+          },
+          {
+            "var": "gesetzlicher_erbe_zum_stichtag_s1_2"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "zuwendung_aufschiebend_bedingung_oder_termin_s2"
+                }
+              },
+              {
+                "var": "bedingung_oder_termin_nach_erbfall_s2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "ansprechender_erbe",
+          "role_de": "Potenziell Bedachter",
+          "role_en": "Prospective beneficiary",
+          "questions": {
+            "gesetzliche_erben_ohne_bestimmung_bedacht_s1": {
+              "de": "Spricht das Testament pauschal von 'meinen gesetzlichen Erben' ohne Namensnennung?",
+              "en": "Does the will refer generally to 'my statutory heirs' without further detail?"
+            },
+            "kein_abweichender_erblasserwille_s2": {
+              "de": "Fehlt ein Anhaltspunkt für eine abweichende Auslegung des Testaments?",
+              "en": "Is there no contrary indication defeating the statutory presumption?"
+            },
+            "zuwendung_aufschiebend_bedingung_oder_termin_s2": {
+              "de": "Steht die Zuwendung unter aufschiebender Bedingung oder einem Anfangstermin?",
+              "en": "Is the gift subject to a condition precedent or initial date?"
+            },
+            "bedingung_oder_termin_nach_erbfall_s2": {
+              "de": "Tritt die Bedingung bzw. der Termin erst nach dem Erbfall ein?",
+              "en": "Does the condition or start date occur only after death?"
+            },
+            "gesetzlicher_erbe_zum_stichtag_s1_2": {
+              "de": "Wäre ich zum maßgeblichen Stichtag (Erbfall oder Ereignis) gesetzlicher Erbe gewesen?",
+              "en": "Would I be a statutory heir on the relevant reference date?"
+            }
+          }
+        },
+        {
+          "party_id": "nachlassbeteiligter",
+          "role_de": "Konkurrierender Erbprätendent",
+          "role_en": "Competing claimant",
+          "questions": {
+            "gesetzliche_erben_ohne_bestimmung_bedacht_s1": {
+              "de": "Ist die Erbenbezeichnung im Testament tatsächlich unbestimmt?",
+              "en": "Is the testamentary designation genuinely unspecific?"
+            },
+            "kein_abweichender_erblasserwille_s2": {
+              "de": "Greift die Zweifelsregel des § 2066 durch?",
+              "en": "Does the § 2066 rule of doubt apply?"
+            },
+            "zuwendung_aufschiebend_bedingung_oder_termin_s2": {
+              "de": "Verschiebt eine Bedingung oder ein Anfangstermin den Anfall?",
+              "en": "Does a condition or start date defer vesting?"
+            },
+            "bedingung_oder_termin_nach_erbfall_s2": {
+              "de": "Fällt der Eintritt in die Zeit nach dem Tod des Erblassers?",
+              "en": "Does occurrence fall after the testator's death?"
+            },
+            "gesetzlicher_erbe_zum_stichtag_s1_2": {
+              "de": "War der Prätendent zum maßgeblichen Stichtag (S. 1 oder S. 2) gesetzlich erbberechtigt?",
+              "en": "Was the claimant a statutory heir on the relevant date under s. 1 or s. 2?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s2070",
+      "enbez": "§ 2070",
+      "unit_slug": "s2070_abkoemmlinge_eines_dritten",
+      "citation": "BGB § 2070",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 2317808,
+      "byte_end": 2318285,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die Abkömmlinge eines Dritten, die zur maßgeblichen Zeit (Erbfall bzw. späterer Bedingungs-/Termineintritt) noch nicht gezeugt sind, sind im Zweifel von der Zuwendung ausgeschlossen bzw. nicht bedacht (§ 2070).",
+        "consequence_en": "Descendants of a third party who are not yet conceived at the relevant time (succession, or later occurrence of condition precedent/start date) are barred and deemed not benefited in case of doubt (§ 2070)."
+      },
+      "elements": [
+        {
+          "id": "abkoemmlinge_dritten_ohne_bestimmung_bedacht",
+          "kind": "BOOL",
+          "label_de": "Der Erblasser hat die Abkömmlinge eines Dritten ohne nähere Bestimmung bedacht (§ 2070)",
+          "label_en": "The testator benefited the descendants of a third party without closer specification (§ 2070)",
+          "xml_anchor": "die Abkömmlinge eines Dritten ohne nähere Bestimmung bedacht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "keine_gegenauslegung_gegen_zweifelsregel",
+          "kind": "BOOL",
+          "label_de": "Kein abweichender Erblasserwille widerspricht der Zweifelsregel (§ 2070)",
+          "label_en": "No contrary testamentary intent overrides the rule of doubt (§ 2070)",
+          "xml_anchor": "so ist im Zweifel anzunehmen, dass diejenigen Abkömmlinge nicht bedacht sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bedingung_oder_termin_nach_erbfall",
+          "kind": "BOOL",
+          "label_de": "Zuwendung ist unter aufschiebender Bedingung oder Anfangstermin gemacht und dieser tritt erst nach Erbfall ein (§ 2070 Alt. 2)",
+          "label_en": "Gift is subject to a condition precedent or start date occurring after succession (§ 2070 alt. 2)",
+          "xml_anchor": "unter einer aufschiebenden Bedingung oder unter Bestimmung eines Anfangstermins gemacht ist und die Bedingung oder der Termin erst nach dem Erbfall eintritt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bei_erbfall_noch_nicht_gezeugt",
+          "kind": "BOOL",
+          "label_de": "Der Abkömmling war zur Zeit des Erbfalls noch nicht gezeugt (§ 2070 Alt. 1)",
+          "label_en": "The descendant was not yet conceived at the time of succession (§ 2070 alt. 1)",
+          "xml_anchor": "welche zur Zeit des Erbfalls",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bei_bedingung_termin_noch_nicht_gezeugt",
+          "kind": "BOOL",
+          "label_de": "Der Abkömmling war zur Zeit des Eintritts der Bedingung oder des Termins noch nicht gezeugt (§ 2070 Alt. 2)",
+          "label_en": "The descendant was not yet conceived at the time the condition or date occurred (§ 2070 alt. 2)",
+          "xml_anchor": "zur Zeit des Eintritts der Bedingung oder des Termins noch nicht gezeugt sind",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "abkoemmlinge_dritten_ohne_bestimmung_bedacht"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "abkoemmlinge_dritten_ohne_bestimmung_bedacht"
+          },
+          {
+            "var": "keine_gegenauslegung_gegen_zweifelsregel"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "bedingung_oder_termin_nach_erbfall"
+                    }
+                  },
+                  {
+                    "var": "bei_erbfall_noch_nicht_gezeugt"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "bedingung_oder_termin_nach_erbfall"
+                  },
+                  {
+                    "var": "bei_bedingung_termin_noch_nicht_gezeugt"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "bereits_vorhandene_abkoemmlinge",
+          "role_de": "Bereits gezeugte Abkömmlinge / Erben",
+          "role_en": "Already conceived descendants / Heirs",
+          "questions": {
+            "abkoemmlinge_dritten_ohne_bestimmung_bedacht": {
+              "de": "Sind pauschal die 'Abkömmlinge' eines Dritten ohne Einzelbenennung bedacht?",
+              "en": "Are a third party's 'descendants' generally benefited without closer specification?"
+            },
+            "keine_gegenauslegung_gegen_zweifelsregel": {
+              "de": "Greift mangels anderweitigen Hinweises die Zweifelsvermutung?",
+              "en": "Does the statutory presumption apply absent contrary intent?"
+            },
+            "bedingung_oder_termin_nach_erbfall": {
+              "de": "Ist die Zuwendung bedingt oder betagt auf einen Zeitpunkt nach dem Erbfall?",
+              "en": "Is the gift deferred by a post-succession condition or initial date?"
+            },
+            "bei_erbfall_noch_nicht_gezeugt": {
+              "de": "War der spätere Abkömmling im Todeszeitpunkt noch nicht gezeugt?",
+              "en": "Was the later descendant not yet conceived at succession?"
+            },
+            "bei_bedingung_termin_noch_nicht_gezeugt": {
+              "de": "War der Abkömmling auch beim späteren Bedingungs-/Termineintritt noch nicht gezeugt?",
+              "en": "Was the descendant still unconceived at occurrence of condition or date?"
+            }
+          }
+        },
+        {
+          "party_id": "nachgeborener_abkoemmling",
+          "role_de": "Später geborener Abkömmling",
+          "role_en": "Later-born descendant",
+          "questions": {
+            "abkoemmlinge_dritten_ohne_bestimmung_bedacht": {
+              "de": "Bezieht sich die Verfügung allgemein auf die Abkömmlinge eines Dritten?",
+              "en": "Does the testamentary gift cover a third party's descendants generally?"
+            },
+            "keine_gegenauslegung_gegen_zweifelsregel": {
+              "de": "Fehlt ein Anhaltspunkt dafür, dass der Erblasser auch Ungezeugte einschließen wollte?",
+              "en": "Is evidence lacking that the testator meant to include future unconceived descendants?"
+            },
+            "bedingung_oder_termin_nach_erbfall": {
+              "de": "Verschiebt eine Bedingung oder ein Anfangstermin den maßgeblichen Zeitpunkt?",
+              "en": "Does a condition or initial date shift the cutoff time?"
+            },
+            "bei_erbfall_noch_nicht_gezeugt": {
+              "de": "War ich beim Tod des Erblassers noch nicht gezeugt?",
+              "en": "Was I not yet conceived at the decedent's death?"
+            },
+            "bei_bedingung_termin_noch_nicht_gezeugt": {
+              "de": "War ich auch bei Bedingungseintritt bzw. Anfangstermin noch nicht gezeugt?",
+              "en": "Was I still unconceived when the condition or initial date arrived?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s2074",
+      "enbez": "§ 2074",
+      "unit_slug": "s2074_aufschiebende_bedingung",
+      "citation": "BGB § 2074",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 2320151,
+      "byte_end": 2320387,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Eine unter aufschiebender Bedingung gemachte letztwillige Zuwendung gilt im Zweifel nur, wenn der Bedachte den Eintritt der Bedingung erlebt (§ 2074).",
+        "consequence_en": "Where a testamentary gift is made under a condition precedent, it is deemed in case of doubt to take effect only if the beneficiary survives to see the condition occur (§ 2074)."
+      },
+      "elements": [
+        {
+          "id": "zuwendung_unter_aufschiebender_bedingung",
+          "kind": "BOOL",
+          "label_de": "Der Erblasser hat eine letztwillige Zuwendung unter einer aufschiebenden Bedingung gemacht (§ 2074)",
+          "label_en": "The testator made a testamentary gift subject to a condition precedent (§ 2074)",
+          "xml_anchor": "eine letztwillige Zuwendung unter einer aufschiebenden Bedingung gemacht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bedingung_eingetreten",
+          "kind": "BOOL",
+          "label_de": "Die aufschiebende Bedingung ist tatsächlich eingetreten (§ 2074)",
+          "label_en": "The condition precedent has actually occurred (§ 2074)",
+          "xml_anchor": "den Eintritt der Bedingung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bedachter_erlebt_bedingungseintritt",
+          "kind": "BOOL",
+          "label_de": "Der Bedachte erlebt den Eintritt der Bedingung lebend (§ 2074)",
+          "label_en": "The beneficiary is alive at the occurrence of the condition (§ 2074)",
+          "xml_anchor": "wenn der Bedachte den Eintritt der Bedingung erlebt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kein_gegenwille_zur_zweifelsregel",
+          "kind": "BOOL",
+          "label_de": "Es liegt kein abweichender Wille gegen die Zweifelsregel der Unvererblichkeit vor (§ 2074)",
+          "label_en": "No contrary testamentary intent displaces the rule of doubt (§ 2074)",
+          "xml_anchor": "so ist im Zweifel anzunehmen, dass die Zuwendung nur gelten soll",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "zuwendung_unter_aufschiebender_bedingung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "zuwendung_unter_aufschiebender_bedingung"
+          },
+          {
+            "var": "bedingung_eingetreten"
+          },
+          {
+            "var": "bedachter_erlebt_bedingungseintritt"
+          },
+          {
+            "var": "kein_gegenwille_zur_zweifelsregel"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "bedachter",
+          "role_de": "Bedachter / Erben des Bedachten",
+          "role_en": "Beneficiary / Beneficiary's heirs",
+          "questions": {
+            "zuwendung_unter_aufschiebender_bedingung": {
+              "de": "Steht die Erbeinsetzung oder das Vermächtnis unter einer aufschiebenden Bedingung?",
+              "en": "Is the testamentary gift subject to a condition precedent?"
+            },
+            "bedingung_eingetreten": {
+              "de": "Ist das bedingende Ereignis mittlerweile eingetreten?",
+              "en": "Has the triggering condition occurred?"
+            },
+            "bedachter_erlebt_bedingungseintritt": {
+              "de": "Hat der Bedachte selbst den Eintritt der Bedingung erlebt?",
+              "en": "Did the beneficiary survive to the occurrence of the condition?"
+            },
+            "kein_gegenwille_zur_zweifelsregel": {
+              "de": "Ist Vererblichkeit der Anwartschaft nicht abweichend angeordnet?",
+              "en": "Does no contrary testamentary intent override the survival requirement?"
+            }
+          }
+        },
+        {
+          "party_id": "beschwerter_erbe",
+          "role_de": "Beschwerter / Ersatzerbe",
+          "role_en": "Burdened heir / Substitute heir",
+          "questions": {
+            "zuwendung_unter_aufschiebender_bedingung": {
+              "de": "Liegt eine echte aufschiebende Bedingung im Testament vor?",
+              "en": "Is there a genuine condition precedent in the will?"
+            },
+            "bedingung_eingetreten": {
+              "de": "Ist die Bedingung eingetreten?",
+              "en": "Has the condition occurred?"
+            },
+            "bedachter_erlebt_bedingungseintritt": {
+              "de": "Lebte der Bedachte im Moment des Bedingungseintritts noch?",
+              "en": "Was the beneficiary still living at condition occurrence?"
+            },
+            "kein_gegenwille_zur_zweifelsregel": {
+              "de": "Greift die Auslegungsregel des § 2074 mangels Gegenwillens ein?",
+              "en": "Does § 2074 apply absent contrary intent?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s2075",
+      "enbez": "§ 2075",
+      "unit_slug": "s2075_aufloesende_bedingung",
+      "citation": "BGB § 2075",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 2320640,
+      "byte_end": 2321095,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Steht eine auf ein Unterlassen oder fortgesetztes Tun von unbestimmter Dauer gerichtete Bedingung allein in der Willkür des Bedachten, gilt die Zuwendung im Zweifel als auflösend bedingt durch die Vornahme der Handlung bzw. Unterlassung des Tuns (§ 2075).",
+        "consequence_en": "Where a testamentary gift is conditioned on refraining from or continuously performing something for an indefinite period solely within the beneficiary's discretion, the gift is deemed in case of doubt subject to a condition subsequent upon performing the act or ceasing the conduct (§ 2075)."
+      },
+      "elements": [
+        {
+          "id": "bedingung_unterlassen_oder_fortgesetztes_tun",
+          "kind": "BOOL",
+          "label_de": "Letztwillige Zuwendung unter der Bedingung, während unbestimmter Dauer etwas zu unterlassen oder fortgesetzt zu tun (§ 2075)",
+          "label_en": "Testamentary gift conditioned on refraining from or continuously doing something for an indefinite time (§ 2075)",
+          "xml_anchor": "während eines Zeitraums von unbestimmter Dauer etwas unterlässt oder fortgesetzt tut",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verhalten_allein_in_willkuer_des_bedachten",
+          "kind": "BOOL",
+          "label_de": "Das Unterlassen oder fortgesetzte Tun liegt lediglich in der Willkür des Bedachten (§ 2075)",
+          "label_en": "The forbearance or continuous conduct rests solely within the beneficiary's discretion (§ 2075)",
+          "xml_anchor": "wenn das Unterlassen oder das Tun lediglich in der Willkür des Bedachten liegt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kein_gegenwille_gegen_aufloesende_bedingung",
+          "kind": "BOOL",
+          "label_de": "Kein abweichender Erblasserwille widerspricht der Zweifelsdeutung als auflösende Bedingung (§ 2075)",
+          "label_en": "No contrary testamentary intent displaces construing the clause as a condition subsequent (§ 2075)",
+          "xml_anchor": "im Zweifel anzunehmen, dass die Zuwendung von der auflösenden Bedingung abhängig sein soll",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bedachter_nimmt_handlung_vor",
+          "kind": "BOOL",
+          "label_de": "Der Bedachte nimmt die zu unterlassende Handlung vor (Eintritt der auflösenden Bedingung, § 2075 Alt. 1)",
+          "label_en": "The beneficiary performs the prohibited act (triggering the condition subsequent, § 2075 alt. 1)",
+          "xml_anchor": "dass der Bedachte die Handlung vornimmt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bedachter_unterlaesst_gefordertes_tun",
+          "kind": "BOOL",
+          "label_de": "Der Bedachte unterlässt das fortgesetzte Tun (Eintritt der auflösenden Bedingung, § 2075 Alt. 2)",
+          "label_en": "The beneficiary ceases the continuous conduct (triggering the condition subsequent, § 2075 alt. 2)",
+          "xml_anchor": "oder das Tun unterlässt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "bedingung_unterlassen_oder_fortgesetztes_tun"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "bedingung_unterlassen_oder_fortgesetztes_tun"
+          },
+          {
+            "var": "verhalten_allein_in_willkuer_des_bedachten"
+          },
+          {
+            "var": "kein_gegenwille_gegen_aufloesende_bedingung"
+          },
+          {
+            "any": [
+              {
+                "var": "bedachter_nimmt_handlung_vor"
+              },
+              {
+                "var": "bedachter_unterlaesst_gefordertes_tun"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "nachberufener_oder_beschwerter",
+          "role_de": "Ersatzerbe / Beschwerter",
+          "role_en": "Substitute heir / Burdened party",
+          "questions": {
+            "bedingung_unterlassen_oder_fortgesetztes_tun": {
+              "de": "Verknüpft das Testament die Zuwendung mit einem unbefristeten Unterlassen oder Dauertun?",
+              "en": "Does the will condition the gift on indefinite forbearance or continuous conduct?"
+            },
+            "verhalten_allein_in_willkuer_des_bedachten": {
+              "de": "Steht die Erfüllung bzw. Nichterfüllung allein im freien Willen des Bedachten?",
+              "en": "Does compliance rest solely in the beneficiary's discretion?"
+            },
+            "kein_gegenwille_gegen_aufloesende_bedingung": {
+              "de": "Greift mangels Gegenwillens die Deutung als auflösende Bedingung (§ 2075)?",
+              "en": "Does construction as a condition subsequent apply absent contrary intent?"
+            },
+            "bedachter_nimmt_handlung_vor": {
+              "de": "Hat der Bedachte das zu unterlassende Verhalten nunmehr begangen?",
+              "en": "Has the beneficiary performed the prohibited act?"
+            },
+            "bedachter_unterlaesst_gefordertes_tun": {
+              "de": "Hat der Bedachte das geforderte fortgesetzte Verhalten eingestellt?",
+              "en": "Has the beneficiary ceased the continuous conduct?"
+            }
+          }
+        },
+        {
+          "party_id": "bedachter",
+          "role_de": "Bedachter",
+          "role_en": "Beneficiary",
+          "questions": {
+            "bedingung_unterlassen_oder_fortgesetztes_tun": {
+              "de": "Bezieht sich die Klausel auf ein Dauerverhalten ohne Endtermin?",
+              "en": "Does the condition target indefinite continuous conduct or forbearance?"
+            },
+            "verhalten_allein_in_willkuer_des_bedachten": {
+              "de": "Hängt der Bedingungseintritt ausschließlich von meinem Verhalten ab?",
+              "en": "Is compliance entirely within my control?"
+            },
+            "kein_gegenwille_gegen_aufloesende_bedingung": {
+              "de": "Wollte der Erblasser stattdessen eine echte aufschiebende Befristung?",
+              "en": "Did the testator intend a condition subsequent rather than suspensive deferral?"
+            },
+            "bedachter_nimmt_handlung_vor": {
+              "de": "Liegt eine Vornahme der untersagten Handlung vor?",
+              "en": "Did I commit the prohibited act?"
+            },
+            "bedachter_unterlaesst_gefordertes_tun": {
+              "de": "Habe ich das geforderte Dauertun abgebrochen?",
+              "en": "Did I discontinue the required conduct?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s2076",
+      "enbez": "§ 2076",
+      "unit_slug": "s2076_bedingung_vorteil_eines_dritten",
+      "citation": "BGB § 2076",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 2321362,
+      "byte_end": 2321613,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bezweckt die Bedingung einer letztwilligen Zuwendung den Vorteil eines Dritten, so gilt sie im Zweifel als eingetreten, wenn der Dritte die zum Eintritt der Bedingung erforderliche Mitwirkung verweigert (§ 2076).",
+        "consequence_en": "Where the condition attached to a testamentary gift aims at the benefit of a third party, it is deemed fulfilled in case of doubt if the third party refuses the cooperation required for the condition to occur (§ 2076)."
+      },
+      "elements": [
+        {
+          "id": "letztwillige_zuwendung_unter_bedingung",
+          "kind": "BOOL",
+          "label_de": "Eine letztwillige Zuwendung wurde unter einer Bedingung gemacht (§ 2076)",
+          "label_en": "A testamentary gift was made subject to a condition (§ 2076)",
+          "xml_anchor": "unter der eine letztwillige Zuwendung gemacht ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bedingung_bezweckt_vorteil_dritten",
+          "kind": "BOOL",
+          "label_de": "Die Bedingung bezweckt den Vorteil eines Dritten (§ 2076)",
+          "label_en": "The condition is aimed at the benefit of a third party (§ 2076)",
+          "xml_anchor": "Bezweckt die Bedingung, unter der eine letztwillige Zuwendung gemacht ist, den Vorteil eines Dritten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bedachter_mitwirkungsbereit",
+          "kind": "BOOL",
+          "label_de": "Der Bedachte ist seinerseits zum Eintritt der Bedingung bereit (§ 2076)",
+          "label_en": "The beneficiary is willing to fulfill their part toward the condition (§ 2076)",
+          "xml_anchor": "zum Eintritt der Bedingung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "dritter_verweigert_erforderliche_mitwirkung",
+          "kind": "BOOL",
+          "label_de": "Der Dritte verweigert die zum Eintritt der Bedingung erforderliche Mitwirkung (§ 2076)",
+          "label_en": "The third party refuses the cooperation required for the condition to occur (§ 2076)",
+          "xml_anchor": "wenn der Dritte die zum Eintritt der Bedingung erforderliche Mitwirkung verweigert",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Ob die Mitwirkung des Dritten objektiv für den Bedingungseintritt erforderlich ist und verweigert wird."
+        },
+        {
+          "id": "kein_gegenwille_zur_eintrittsfiktion",
+          "kind": "BOOL",
+          "label_de": "Kein abweichender Erblasserwille steht der Zweifelsfiktion des Bedingungseintritts entgegen (§ 2076)",
+          "label_en": "No contrary testamentary intent displaces the deemed fulfillment in case of doubt (§ 2076)",
+          "xml_anchor": "so gilt sie im Zweifel als eingetreten",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "letztwillige_zuwendung_unter_bedingung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "letztwillige_zuwendung_unter_bedingung"
+          },
+          {
+            "var": "bedingung_bezweckt_vorteil_dritten"
+          },
+          {
+            "var": "bedachter_mitwirkungsbereit"
+          },
+          {
+            "var": "dritter_verweigert_erforderliche_mitwirkung"
+          },
+          {
+            "var": "kein_gegenwille_zur_eintrittsfiktion"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "bedachter",
+          "role_de": "Bedachter",
+          "role_en": "Beneficiary",
+          "questions": {
+            "letztwillige_zuwendung_unter_bedingung": {
+              "de": "Steht mir eine bedingte letztwillige Zuwendung zu?",
+              "en": "Was I granted a conditional testamentary gift?"
+            },
+            "bedingung_bezweckt_vorteil_dritten": {
+              "de": "Soll die Bedingung (z. B. Heirat, Pflege, Übergabe) einen Vorteil für einen Dritten bewirken?",
+              "en": "Does the condition aim to benefit a third party?"
+            },
+            "bedachter_mitwirkungsbereit": {
+              "de": "War ich selbst zur Erfüllung der Bedingung bereit und imstande?",
+              "en": "Was I myself ready and willing to perform my part?"
+            },
+            "dritter_verweigert_erforderliche_mitwirkung": {
+              "de": "Hat der Dritte die zum Eintritt notwendige Mitwirkung verweigert?",
+              "en": "Did the third party refuse the cooperation needed for fulfillment?"
+            },
+            "kein_gegenwille_zur_eintrittsfiktion": {
+              "de": "Wollte der Erblasser den Bedachten im Zweifel nicht an der Verweigerung scheitern lassen?",
+              "en": "Is no contrary testamentary intent present against deemed fulfillment?"
+            }
+          }
+        },
+        {
+          "party_id": "beschwerter_erbe",
+          "role_de": "Beschwerter / Dritter",
+          "role_en": "Burdened heir / Third party",
+          "questions": {
+            "letztwillige_zuwendung_unter_bedingung": {
+              "de": "Liegt eine bedingte testamentarische Zuwendung vor?",
+              "en": "Does a conditional testamentary gift exist?"
+            },
+            "bedingung_bezweckt_vorteil_dritten": {
+              "de": "Dient die Bedingung dem Vorteil eines Dritten?",
+              "en": "Is the condition intended to benefit a third party?"
+            },
+            "bedachter_mitwirkungsbereit": {
+              "de": "Hat der Bedachte selbst alles seinerseits Erforderliche angeboten?",
+              "en": "Did the beneficiary offer their own required performance?"
+            },
+            "dritter_verweigert_erforderliche_mitwirkung": {
+              "de": "Beruht der Nichteintritt auf der Mitwirkungsverweigerung des Dritten?",
+              "en": "Did failure result from the third party's refusal of required cooperation?"
+            },
+            "kein_gegenwille_zur_eintrittsfiktion": {
+              "de": "Greift die Zweifelsregel des § 2076 mangels Gegenwillens ein?",
+              "en": "Does § 2076 apply absent contrary testamentary intent?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s2077",
+      "enbez": "§ 2077",
+      "unit_slug": "s2077_unwirksamkeit_letztwilliger_verfuegungen_aufloesung",
+      "citation": "BGB § 2077 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 2321923,
+      "byte_end": 2322790,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Eine letztwillige Verfügung zugunsten des Ehegatten oder Verlobten ist unwirksam, wenn die Ehe oder das Verlöbnis vor dem Tode aufgelöst wurde (oder der Erblasser begründete Scheidung beantragt/zugestimmt bzw. berechtigte Eheaufhebung beantragt hatte), es sei denn der Erblasser hätte sie auch für einen solchen Fall getroffen (§ 2077 Abs. 1–3).",
+        "consequence_en": "A testamentary disposition in favor of the testator's spouse or fiancé(e) is void if the marriage or engagement was dissolved before the testator's death (or divorce grounds existed with the testator having petitioned/consented, or annulment grounds existed with petition filed), unless it is to be assumed the testator would have made it even for such a case (§ 2077(1)–(3))."
+      },
+      "elements": [
+        {
+          "id": "verfuegung_zugunsten_ehegatte_oder_verlobter_abs1_2",
+          "kind": "BOOL",
+          "label_de": "Letztwillige Verfügung bedenkt den Ehegatten oder Verlobten des Erblassers (§ 2077 Abs. 1–2)",
+          "label_en": "Testamentary disposition benefits the testator's spouse or fiancé(e) (§ 2077(1)–(2))",
+          "xml_anchor": "Eine letztwillige Verfügung, durch die der Erblasser seinen Ehegatten bedacht hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ehe_vor_tod_aufgeloest_abs1_s1",
+          "kind": "BOOL",
+          "label_de": "Die Ehe wurde vor dem Tode des Erblassers aufgelöst (§ 2077 Abs. 1 S. 1)",
+          "label_en": "The marriage was dissolved prior to the testator's death (§ 2077(1) s. 1)",
+          "xml_anchor": "wenn die Ehe vor dem Tode des Erblassers aufgelöst worden ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "scheidungsantrag_oder_zustimmung_vor_tod_abs1_s2",
+          "kind": "BOOL",
+          "label_de": "Scheidungsvoraussetzungen lagen bei Tod vor und Erblasser hatte Scheidung beantragt oder zugestimmt (§ 2077 Abs. 1 S. 2)",
+          "label_en": "Divorce requirements were met at death and the testator had petitioned for or consented to divorce (§ 2077(1) s. 2)",
+          "xml_anchor": "die Voraussetzungen für die Scheidung der Ehe gegeben waren und der Erblasser die Scheidung beantragt oder ihr zugestimmt hatte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufhebungsantrag_ehe_vor_tod_abs1_s3",
+          "kind": "BOOL",
+          "label_de": "Erblasser war bei Tod zur Eheaufhebung berechtigt und hatte Antrag gestellt (§ 2077 Abs. 1 S. 3)",
+          "label_en": "Testator was entitled at death to petition for marriage annulment and had filed the petition (§ 2077(1) s. 3)",
+          "xml_anchor": "berechtigt war, die Aufhebung der Ehe zu beantragen, und den Antrag gestellt hatte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verloebnis_vor_tod_aufgeloest_abs2",
+          "kind": "BOOL",
+          "label_de": "Das Verlöbnis wurde vor dem Tode des Erblassers aufgelöst (§ 2077 Abs. 2)",
+          "label_en": "The engagement was dissolved prior to the testator's death (§ 2077(2))",
+          "xml_anchor": "wenn das Verlöbnis vor dem Tode des Erblassers aufgelöst worden ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fortgeltungswille_auch_fuer_diesen_fall_abs3",
+          "kind": "BOOL",
+          "label_de": "Es ist anzunehmen, dass der Erblasser die Verfügung auch für einen solchen Fall getroffen haben würde (§ 2077 Abs. 3)",
+          "label_en": "It is to be assumed the testator would have made the disposition even for such an event (§ 2077(3))",
+          "xml_anchor": "wenn anzunehmen ist, dass der Erblasser sie auch für einen solchen Fall getroffen haben würde",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "verfuegung_zugunsten_ehegatte_oder_verlobter_abs1_2"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "verfuegung_zugunsten_ehegatte_oder_verlobter_abs1_2"
+          },
+          {
+            "any": [
+              {
+                "var": "ehe_vor_tod_aufgeloest_abs1_s1"
+              },
+              {
+                "var": "scheidungsantrag_oder_zustimmung_vor_tod_abs1_s2"
+              },
+              {
+                "var": "aufhebungsantrag_ehe_vor_tod_abs1_s3"
+              },
+              {
+                "var": "verloebnis_vor_tod_aufgeloest_abs2"
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "fortgeltungswille_auch_fuer_diesen_fall_abs3"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "gesetzlicher_oder_ersatzerbe",
+          "role_de": "Gesetzlicher Erbe / Ersatzerbe",
+          "role_en": "Statutory heir / Substitute heir",
+          "questions": {
+            "verfuegung_zugunsten_ehegatte_oder_verlobter_abs1_2": {
+              "de": "Begünstigt das Testament oder der Erbvertrag den früheren Ehegatten oder Verlobten?",
+              "en": "Does the will benefit the testator's former spouse or fiancé(e)?"
+            },
+            "ehe_vor_tod_aufgeloest_abs1_s1": {
+              "de": "Wurde die Ehe vor dem Tod rechtskräftig geschieden oder aufgehoben?",
+              "en": "Was the marriage finally dissolved before death?"
+            },
+            "scheidungsantrag_oder_zustimmung_vor_tod_abs1_s2": {
+              "de": "Lagen bei Tod alle Scheidungsvoraussetzungen nebst Antrag oder Zustimmung des Erblassers vor?",
+              "en": "Were divorce grounds met at death with the testator's petition or consent?"
+            },
+            "aufhebungsantrag_ehe_vor_tod_abs1_s3": {
+              "de": "Hatte der Erblasser einen begründeten Eheaufhebungsantrag gestellt?",
+              "en": "Had the testator filed a justified marriage-annulment petition?"
+            },
+            "verloebnis_vor_tod_aufgeloest_abs2": {
+              "de": "Wurde das Verlöbnis vor dem Todesfall beendet?",
+              "en": "Was the engagement dissolved before death?"
+            },
+            "fortgeltungswille_auch_fuer_diesen_fall_abs3": {
+              "de": "Fehlt ein hypothetischer Fortgeltungswille des Erblassers nach Abs. 3?",
+              "en": "Would the testator have kept the disposition in force regardless (Abs. 3)?"
+            }
+          }
+        },
+        {
+          "party_id": "ex_ehegatte_oder_verlobter",
+          "role_de": "Geschiedener Ehegatte / Ex-Verlobter",
+          "role_en": "Former spouse / Former fiancé(e)",
+          "questions": {
+            "verfuegung_zugunsten_ehegatte_oder_verlobter_abs1_2": {
+              "de": "Wurde ich als Ehegatte oder Verlobter letztwillig bedacht?",
+              "en": "Was I benefited as spouse or fiancé(e)?"
+            },
+            "ehe_vor_tod_aufgeloest_abs1_s1": {
+              "de": "War die Ehe bereits vor dem Tod rechtskräftig aufgelöst?",
+              "en": "Was the marriage already finally dissolved before death?"
+            },
+            "scheidungsantrag_oder_zustimmung_vor_tod_abs1_s2": {
+              "de": "Lagen bei Tod die Scheidungsvoraussetzungen (z. B. Trennungsjahr) nebst Antrag/Zustimmung vor?",
+              "en": "Were all divorce conditions plus petition/consent fulfilled at death?"
+            },
+            "aufhebungsantrag_ehe_vor_tod_abs1_s3": {
+              "de": "Bestand ein Aufhebungsrecht und ein entsprechender Antrag?",
+              "en": "Did an annulment right and petition exist?"
+            },
+            "verloebnis_vor_tod_aufgeloest_abs2": {
+              "de": "Bestand das Verlöbnis entgegen Behauptung etwa bis zum Tod fort?",
+              "en": "Was the engagement dissolved prior to death?"
+            },
+            "fortgeltungswille_auch_fuer_diesen_fall_abs3": {
+              "de": "Hätte der Erblasser mich ungeachtet der Trennung/Auflösung begünstigen wollen?",
+              "en": "Would the testator have made the disposition even for such a case (Abs. 3)?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Abs. 3 preserves validity despite dissolution of marriage/engagement if it is to be assumed that the testator would have made the disposition even for such a case."
+    }
+  ]
+}
