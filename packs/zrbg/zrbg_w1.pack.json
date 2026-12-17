@@ -1,0 +1,193 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "zrbg",
+  "jurabk": "ZRBG",
+  "batch_id": "zrbg_w1",
+  "domain_id": "social_labor",
+  "wave": 1,
+  "xml_sha256": "b655ee45adf6354f7ae8a1c6516242281348a288248daf381e7322e55f43bac8",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "unit_slug": "s3_rentenbeginn_fiktion_1997_neufeststellung_ohne_sgb10_44_zrbg",
+      "citation": "ZRBG § 3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 4111,
+      "byte_end": 5682,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Rentenantrag nach dem ZRBG gilt als am 18. Juni 1997 (bei Hinterbliebenen frühestens ab Todestag nach dem 17. Juni 1997) gestellt ohne Begrenzung durch § 44 Abs. 4 SGB X, mit Wartezeiterfüllungsfiktion bei Vollendung des 65. Lebensjahres für den Zugangsfaktor und Pflicht zur Neufeststellung ab frühestmöglichem Rentenbeginn (bei Aufrechnung von Überzahlungen und Informationspflicht des Trägers) nach § 3 ZRBG.",
+        "consequence_en": "A pension application with ZRBG ghetto-work periods is deemed filed on 18 June 1997 (or earliest death date if decedent died after 17 June 1997), disapplying § 44(4) SGB X four-year caps, deeming waiting periods satisfied at age 65 for the access factor, and mandating retroactive recalculation from earliest pension start on request under § 3 ZRBG."
+      },
+      "elements": [
+        {
+          "id": "zrbg_zeiten_rentenanspruch",
+          "kind": "BOOL",
+          "label_de": "Anspruch auf gesetzliche Rente mit Zeiten nach dem ZRBG sowie bei Altfällen vor 01.08.2014 Antrag auf Neufeststellung unter Aufrechnung etwaiger Überzahlungen (§ 3 Abs. 1, 3–7)",
+          "label_en": "Statutory pension entitlement with ZRBG ghetto-work periods and, for pre-2014-08-01 awards, recalculation request with overpayment set-off (§ 3(1), (3)–(7))",
+          "xml_anchor": "Auf Renten mit Zeiten nach diesem Gesetz ist § 44 Absatz 4",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "hinterbliebenenrente_todestag_iso",
+          "kind": "ISO_DATE",
+          "label_de": "Maßgeblicher Todestag bei Hinterbliebenenrente bzw. Antragsfiktions-Stichtag (18.06.1997 = 19970618, oder späterer Todestag > 19970617, § 3 Abs. 1)",
+          "label_en": "Governing deemed filing date (1997-06-18) or survivor-pension death date (> 1997-06-17 = 19970617, § 3(1))",
+          "xml_anchor": "gilt als am 18. Juni 1997 gestellt",
+          "min": 19900101,
+          "max": 20301231,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wartezeit_zugangsfaktor_alter_jahre",
+          "kind": "YEARS",
+          "label_de": "Für den Zugangsfaktor maßgebliches Referenzalter der Wartezeiterfüllungsfiktion in Jahren (Vollendung des 65. Lebensjahres, § 3 Abs. 2)",
+          "label_en": "Reference age at which waiting period is deemed met for access-factor calculation in years (age 65, § 3(2))",
+          "xml_anchor": "mit Vollendung des 65. Lebensjahres erfüllt",
+          "min": 0,
+          "max": 90,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "keine_sgb10_44_4_kappung_und_info_traeger",
+          "kind": "BOOL",
+          "label_de": "Nichtanwendung der Vierjahreskappung des § 44 Abs. 4 SGB X sowie individuelle Information der Berechtigten durch den Rentenversicherungsträger (§ 3 Abs. 3, 7)",
+          "label_en": "Disapplication of § 44(4) SGB X 4-year retroactivity bar plus pension carrier's individual information duty (§ 3(3), (7))",
+          "xml_anchor": "über die Möglichkeit der Neufeststellung auf Antrag",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "zrbg_zeiten_rentenanspruch"
+          },
+          {
+            "ge": [
+              {
+                "var": "hinterbliebenenrente_todestag_iso"
+              },
+              {
+                "int": 19970618
+              }
+            ]
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "zrbg_zeiten_rentenanspruch"
+          },
+          {
+            "ge": [
+              {
+                "var": "hinterbliebenenrente_todestag_iso"
+              },
+              {
+                "int": 19970618
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "wartezeit_zugangsfaktor_alter_jahre"
+              },
+              {
+                "int": 65
+              }
+            ]
+          },
+          {
+            "var": "keine_sgb10_44_4_kappung_und_info_traeger"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "zugangsfaktor_referenzalter_jahre",
+          "kind": "YEARS",
+          "label_de": "Fiktives Alter der Wartezeiterfüllung für die Zugangsfaktorermittlung in Jahren (65 Jahre, § 3 Abs. 2)",
+          "label_en": "Deemed waiting-period completion age for access factor in years (65 years, § 3(2))",
+          "xml_anchor": "65. Lebensjahres",
+          "when_holds": {
+            "int": 65
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "sgb_10",
+          "target_norm_id": "s44",
+          "relation": "excludes",
+          "xml_anchor": "§ 44 Absatz 4 des Zehnten Buches Sozialgesetzbuch nicht anzuwenden"
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "rentenberechtigter_s3",
+          "role_de": "Verfolgter / Hinterbliebener",
+          "role_en": "Persecuted Insured / Survivor",
+          "questions": {
+            "zrbg_zeiten_rentenanspruch": {
+              "de": "Liegt ein Antrag auf erstmalige Feststellung oder Neufeststellung ab frühestmöglichem Rentenbeginn vor?",
+              "en": "Is there an initial claim or recalculation request from earliest pension start?"
+            },
+            "hinterbliebenenrente_todestag_iso": {
+              "de": "Gilt der 18. Juni 1997 (bzw. bei Tod nach 17. Juni 1997 der Todestag) als Antragsdatum?",
+              "en": "Does 18 June 1997 (or post-17 June 1997 death date) serve as deemed filing date?"
+            },
+            "wartezeit_zugangsfaktor_alter_jahre": {
+              "de": "Wurde beim Zugangsfaktor die Fiktion der Wartezeiterfüllung mit 65 Jahren angesetzt?",
+              "en": "Was age-65 waiting-period completion fiction applied for the access factor?"
+            },
+            "keine_sgb10_44_4_kappung_und_info_traeger": {
+              "de": "Blieb die Rentennachzahlung frei von der § 44 Abs. 4 SGB X-Beschränkung?",
+              "en": "Was back-pay calculated free of § 44(4) SGB X limitation?"
+            }
+          }
+        },
+        {
+          "party_id": "rentenversicherungstraeger_s3",
+          "role_de": "Zuständiger Rentenversicherungsträger",
+          "role_en": "Statutory Pension Carrier",
+          "questions": {
+            "zrbg_zeiten_rentenanspruch": {
+              "de": "Sind im Fall einer Neufeststellung nach Abs. 4–6 verminderte Alt-Überzahlungen aufzurechnen?",
+              "en": "Must prior overpayments from reduced monthly rates be set off against back-pay under (6)?"
+            },
+            "hinterbliebenenrente_todestag_iso": {
+              "de": "Liegt der Todestag eines Hinterbliebenenfalls nach dem 17. Juni 1997?",
+              "en": "Did decedent die after 17 June 1997 in a survivor-pension case?"
+            },
+            "wartezeit_zugangsfaktor_alter_jahre": {
+              "de": "Wurde die Rente bis zum Rentenbeginn als nicht in Anspruch genommen behandelt?",
+              "en": "Was old-age pension treated as unclaimed until pension commencement?"
+            },
+            "keine_sgb10_44_4_kappung_und_info_traeger": {
+              "de": "Wurden die Berechtigten individuell über Folgen einer Neufeststellung informiert?",
+              "en": "Were eligible persons informed individually of recalculation impacts under (7)?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
