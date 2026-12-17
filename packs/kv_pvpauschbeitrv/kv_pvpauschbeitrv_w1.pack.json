@@ -1,0 +1,1371 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "kv_pvpauschbeitrv",
+  "jurabk": "KV/PVPauschBeitrV",
+  "batch_id": "kv_pvpauschbeitrv_w1",
+  "wave": 1,
+  "domain_id": "social_labor",
+  "xml_sha256": "4d571a03a5523912aea9773958b56b33d0071d549586baf5d50db584e1e0a828",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "reason": "procedural_housekeeping"
+    }
+  ],
+  "norms": [
+    {
+      "norm_id": "s2",
+      "enbez": "§ 2",
+      "unit_slug": "s2_beitragsberechnung",
+      "citation": "KV/PVPauschBeitrV § 2",
+      "byte_start": 3489,
+      "byte_end": 4192,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Jahresbeitrag entspricht einem Zehntel des Produkts geteilt durch die Zahl der Kalendertage.",
+        "consequence_en": "The annual contribution equals one tenth of the product divided by the calendar day count."
+      },
+      "elements": [
+        {
+          "id": "yearly",
+          "kind": "BOOL",
+          "label_de": "kalenderjährlich",
+          "label_en": "Yearly",
+          "xml_anchor": "kalenderjährlich",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "health",
+          "kind": "BOOL",
+          "label_de": "Geprüfter Beitrag ist Krankenversicherung",
+          "label_en": "Health",
+          "xml_anchor": "gesetzlichen Krankenversicherung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "care",
+          "kind": "BOOL",
+          "label_de": "Sonst Pflegeversicherung",
+          "label_en": "Care",
+          "xml_anchor": "sozialen Pflegeversicherung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "leap",
+          "kind": "BOOL",
+          "label_de": "Schaltjahren",
+          "label_en": "Leap",
+          "xml_anchor": "Schaltjahren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "days",
+          "kind": "COUNT",
+          "label_de": "Jahresdivisor",
+          "label_en": "Days",
+          "xml_anchor": "365",
+          "epistemic": "tier1_fact",
+          "min": 365,
+          "max": 366
+        },
+        {
+          "id": "base",
+          "kind": "EUR_CENTS",
+          "label_de": "Jährliche Bemessungsgrundlage in Cent",
+          "label_en": "Base",
+          "xml_anchor": "Beitragsbemessungsgrundlage",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 5000000
+        },
+        {
+          "id": "general",
+          "kind": "BPS",
+          "label_de": "Allgemeiner KV-Satz in Basispunkten",
+          "label_en": "General",
+          "xml_anchor": "allgemeinem Beitragssatz",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 3000
+        },
+        {
+          "id": "rate",
+          "kind": "BPS",
+          "label_de": "PV-Satz in Basispunkten",
+          "label_en": "Rate",
+          "xml_anchor": "Beitragssatz",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 3000
+        },
+        {
+          "id": "service",
+          "kind": "COUNT",
+          "label_de": "Gesamtzahl beitragspflichtiger Diensttage",
+          "label_en": "Service",
+          "xml_anchor": "Diensttage",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 300000000
+        },
+        {
+          "id": "amount",
+          "kind": "EUR_CENTS",
+          "label_de": "Pauschalbeitrag in Cent ohne zusätzliche Rundungsannahme",
+          "label_en": "Amount",
+          "xml_anchor": "Beiträge",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 200000000000
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "yearly"
+          },
+          {
+            "any": [
+              {
+                "var": "health"
+              },
+              {
+                "var": "care"
+              }
+            ]
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "leap"
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "days"
+                      },
+                      {
+                        "int": 366
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "leap"
+                    }
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "days"
+                      },
+                      {
+                        "int": 365
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "health"
+                  },
+                  {
+                    "eq": [
+                      {
+                        "mul": [
+                          {
+                            "mul": [
+                              {
+                                "mul": [
+                                  {
+                                    "var": "amount"
+                                  },
+                                  {
+                                    "int": 10
+                                  }
+                                ]
+                              },
+                              {
+                                "int": 10000
+                              }
+                            ]
+                          },
+                          {
+                            "var": "days"
+                          }
+                        ]
+                      },
+                      {
+                        "mul": [
+                          {
+                            "mul": [
+                              {
+                                "var": "base"
+                              },
+                              {
+                                "var": "general"
+                              }
+                            ]
+                          },
+                          {
+                            "var": "service"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "health"
+                    }
+                  },
+                  {
+                    "var": "care"
+                  },
+                  {
+                    "eq": [
+                      {
+                        "mul": [
+                          {
+                            "mul": [
+                              {
+                                "mul": [
+                                  {
+                                    "var": "amount"
+                                  },
+                                  {
+                                    "int": 10
+                                  }
+                                ]
+                              },
+                              {
+                                "int": 10000
+                              }
+                            ]
+                          },
+                          {
+                            "var": "days"
+                          }
+                        ]
+                      },
+                      {
+                        "mul": [
+                          {
+                            "mul": [
+                              {
+                                "var": "base"
+                              },
+                              {
+                                "var": "rate"
+                              }
+                            ]
+                          },
+                          {
+                            "var": "service"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "yearly": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (kalenderjährlich)?",
+              "en": "Which documents substantiate this part of your submission (Yearly)?"
+            },
+            "health": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Geprüfter Beitrag ist Krankenversicherung)?",
+              "en": "Which documents substantiate this part of your submission (Health)?"
+            },
+            "care": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Sonst Pflegeversicherung)?",
+              "en": "Which documents substantiate this part of your submission (Care)?"
+            },
+            "leap": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Schaltjahren)?",
+              "en": "Which documents substantiate this part of your submission (Leap)?"
+            },
+            "days": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Jahresdivisor)?",
+              "en": "Which documents substantiate this part of your submission (Days)?"
+            },
+            "base": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Jährliche Bemessungsgrundlage in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Base)?"
+            },
+            "general": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Allgemeiner KV-Satz in Basispunkten)?",
+              "en": "Which documents substantiate this part of your submission (General)?"
+            },
+            "rate": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (PV-Satz in Basispunkten)?",
+              "en": "Which documents substantiate this part of your submission (Rate)?"
+            },
+            "service": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Gesamtzahl beitragspflichtiger Diensttage)?",
+              "en": "Which documents substantiate this part of your submission (Service)?"
+            },
+            "amount": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Pauschalbeitrag in Cent ohne zusätzliche Rundungsannahme)?",
+              "en": "Which documents substantiate this part of your submission (Amount)?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "yearly": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (kalenderjährlich)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Yearly?"
+            },
+            "health": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Geprüfter Beitrag ist Krankenversicherung)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Health?"
+            },
+            "care": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Sonst Pflegeversicherung)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Care?"
+            },
+            "leap": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Schaltjahren)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Leap?"
+            },
+            "days": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Jahresdivisor)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Days?"
+            },
+            "base": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Jährliche Bemessungsgrundlage in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Base?"
+            },
+            "general": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Allgemeiner KV-Satz in Basispunkten)?",
+              "en": "What contrary evidence did your review of the case file establish regarding General?"
+            },
+            "rate": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (PV-Satz in Basispunkten)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Rate?"
+            },
+            "service": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Gesamtzahl beitragspflichtiger Diensttage)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Service?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Pauschalbeitrag in Cent ohne zusätzliche Rundungsannahme)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Amount?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s5",
+      "enbez": "§ 5",
+      "unit_slug": "s5_zahlung_beitraege",
+      "citation": "KV/PVPauschBeitrV § 5",
+      "byte_start": 7307,
+      "byte_end": 9259,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die geprüfte Zahlungs-, Vorschuss-, Ausgleichs- oder Korrekturpflicht ist erfüllt.",
+        "consequence_en": "The selected payment, advance, balancing or correction duty is met."
+      },
+      "elements": [
+        {
+          "id": "issue",
+          "kind": "ENUM",
+          "label_de": "1 Zahlung, 2 Vorschuss, 3 Ausgleich, 4 Änderung",
+          "label_en": "Issue assessed in statutory order",
+          "xml_anchor": "Beiträge",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 4
+        },
+        {
+          "id": "defense",
+          "kind": "BOOL",
+          "label_de": "Bundesamt für Wehrverwaltung",
+          "label_en": "Defense",
+          "xml_anchor": "Bundesamt für Wehrverwaltung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "civil",
+          "kind": "BOOL",
+          "label_de": "Bundesamt für den Zivildienst",
+          "label_en": "Civil",
+          "xml_anchor": "Bundesamt für den Zivildienst",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "year",
+          "kind": "COUNT",
+          "label_de": "Abrechnungsjahr",
+          "label_en": "Year",
+          "xml_anchor": "Jahr",
+          "epistemic": "tier1_fact",
+          "min": 1900,
+          "max": 2100
+        },
+        {
+          "id": "annual",
+          "kind": "BOOL",
+          "label_de": "jährlich nachträglich",
+          "label_en": "Annual",
+          "xml_anchor": "jährlich nachträglich",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "health",
+          "kind": "BOOL",
+          "label_de": "Allgemeine KV",
+          "label_en": "Health",
+          "xml_anchor": "gesetzlichen Krankenversicherung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fund",
+          "kind": "BOOL",
+          "label_de": "Zahlung an Fonds",
+          "label_en": "Fund",
+          "xml_anchor": "Gesundheitsfonds",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "agricultural",
+          "kind": "BOOL",
+          "label_de": "landwirtschaftlichen Krankenversicherung",
+          "label_en": "Agricultural",
+          "xml_anchor": "landwirtschaftlichen Krankenversicherung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "body",
+          "kind": "BOOL",
+          "label_de": "An SVLFG",
+          "label_en": "Body",
+          "xml_anchor": "Landwirtschaft, Forsten und Gartenbau",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "care",
+          "kind": "BOOL",
+          "label_de": "§ 2 Nr. 2",
+          "label_en": "Care",
+          "xml_anchor": "sozialen Pflegeversicherung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "single",
+          "kind": "BOOL",
+          "label_de": "einer Summe",
+          "label_en": "Single",
+          "xml_anchor": "einer Summe",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "separate",
+          "kind": "BOOL",
+          "label_de": "PV-Betrag gesondert ausgewiesen",
+          "label_en": "Separate",
+          "xml_anchor": "betragsmäßig",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "day",
+          "kind": "DAYS",
+          "label_de": "Zahlungstag im jeweiligen Quartal",
+          "label_en": "Day",
+          "xml_anchor": "zehnten Tag",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 92
+        },
+        {
+          "id": "previous",
+          "kind": "EUR_CENTS",
+          "label_de": "Letzter pauschaler Jahresbeitrag in Cent",
+          "label_en": "Previous",
+          "xml_anchor": "zuletzt ermittelten",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "expected",
+          "kind": "EUR_CENTS",
+          "label_de": "Erwarteter Jahresbeitrag in Cent",
+          "label_en": "Expected",
+          "xml_anchor": "zu erwarten",
+          "epistemic": "tier2_penumbra",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "advance",
+          "kind": "COUNT",
+          "label_de": "Je Quartal in Viertelcent",
+          "label_en": "Advance",
+          "xml_anchor": "Vorschüsse",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "adjusted",
+          "kind": "BOOL",
+          "label_de": "Prozentsatz entsprechend der Prognose angepasst",
+          "label_en": "Adjusted",
+          "xml_anchor": "entsprechend",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "offset",
+          "kind": "BOOL",
+          "label_de": "verrechnen",
+          "label_en": "Offset",
+          "xml_anchor": "verrechnen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "next_advance",
+          "kind": "BOOL",
+          "label_de": "folgenden Vorschußzahlungen",
+          "label_en": "Next advance",
+          "xml_anchor": "folgenden Vorschußzahlungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "date",
+          "kind": "COUNT",
+          "label_de": "Zahlung oder Rückforderung im Fälligkeitsjahr MMТT",
+          "label_en": "Date",
+          "xml_anchor": "10. Juli",
+          "epistemic": "tier1_fact",
+          "min": 101,
+          "max": 1231
+        },
+        {
+          "id": "paid",
+          "kind": "EUR_CENTS",
+          "label_de": "Summe in Cent",
+          "label_en": "Paid",
+          "xml_anchor": "Vorschüsse",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "due",
+          "kind": "EUR_CENTS",
+          "label_de": "Beitragsschuld in Cent",
+          "label_en": "Due",
+          "xml_anchor": "Beiträge",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "payment",
+          "kind": "BOOL",
+          "label_de": "Nachzahlung",
+          "label_en": "Payment",
+          "xml_anchor": "Restbeträge",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "claim",
+          "kind": "BOOL",
+          "label_de": "Rückforderung",
+          "label_en": "Claim",
+          "xml_anchor": "zurückzufordern",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "association",
+          "kind": "BOOL",
+          "label_de": "Zahlung an oder Rückforderung vom Spitzenverband",
+          "label_en": "Association",
+          "xml_anchor": "Spitzenverband Bund der Krankenkassen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "balance",
+          "kind": "EUR_CENTS",
+          "label_de": "Differenzbetrag in Cent",
+          "label_en": "Balance",
+          "xml_anchor": "Ausgleichsbeträge",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "later",
+          "kind": "BOOL",
+          "label_de": "Diensttage nachträglich korrigiert",
+          "label_en": "Later",
+          "xml_anchor": "Nachträglich",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "original",
+          "kind": "BOOL",
+          "label_de": "Zugehöriges Abrechnungsjahr",
+          "label_en": "Original",
+          "xml_anchor": "Berechnungsgrößen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "next_bill",
+          "kind": "BOOL",
+          "label_de": "Dann berücksichtigt",
+          "label_en": "Next bill",
+          "xml_anchor": "nächsten Abrechnung",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "defense"
+          },
+          {
+            "var": "civil"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "annual"
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "var": "health"
+                          },
+                          {
+                            "var": "fund"
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "var": "agricultural"
+                          },
+                          {
+                            "var": "body"
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "var": "care"
+                          },
+                          {
+                            "var": "fund"
+                          },
+                          {
+                            "var": "single"
+                          },
+                          {
+                            "var": "separate"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "le": [
+                      {
+                        "var": "day"
+                      },
+                      {
+                        "int": 10
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "le": [
+                              {
+                                "mul": [
+                                  {
+                                    "var": "previous"
+                                  },
+                                  {
+                                    "int": 95
+                                  }
+                                ]
+                              },
+                              {
+                                "mul": [
+                                  {
+                                    "var": "expected"
+                                  },
+                                  {
+                                    "int": 100
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "le": [
+                              {
+                                "mul": [
+                                  {
+                                    "var": "expected"
+                                  },
+                                  {
+                                    "int": 100
+                                  }
+                                ]
+                              },
+                              {
+                                "mul": [
+                                  {
+                                    "var": "previous"
+                                  },
+                                  {
+                                    "int": 105
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              {
+                                "var": "advance"
+                              },
+                              {
+                                "var": "previous"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "any": [
+                              {
+                                "gt": [
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "previous"
+                                      },
+                                      {
+                                        "int": 95
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "expected"
+                                      },
+                                      {
+                                        "int": 100
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "gt": [
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "expected"
+                                      },
+                                      {
+                                        "int": 100
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "previous"
+                                      },
+                                      {
+                                        "int": 105
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "var": "adjusted"
+                          },
+                          {
+                            "eq": [
+                              {
+                                "var": "advance"
+                              },
+                              {
+                                "var": "expected"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "var": "offset"
+                          },
+                          {
+                            "var": "next_advance"
+                          },
+                          {
+                            "ne": [
+                              {
+                                "var": "year"
+                              },
+                              {
+                                "int": 2008
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "le": [
+                              {
+                                "var": "date"
+                              },
+                              {
+                                "int": 710
+                              }
+                            ]
+                          },
+                          {
+                            "any": [
+                              {
+                                "all": [
+                                  {
+                                    "lt": [
+                                      {
+                                        "var": "paid"
+                                      },
+                                      {
+                                        "var": "due"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "var": "payment"
+                                  }
+                                ]
+                              },
+                              {
+                                "all": [
+                                  {
+                                    "gt": [
+                                      {
+                                        "var": "paid"
+                                      },
+                                      {
+                                        "var": "due"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "var": "claim"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "any": [
+                              {
+                                "ne": [
+                                  {
+                                    "var": "year"
+                                  },
+                                  {
+                                    "int": 2008
+                                  }
+                                ]
+                              },
+                              {
+                                "var": "association"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "lt": [
+                              {
+                                "var": "paid"
+                              },
+                              {
+                                "var": "due"
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              {
+                                "add": [
+                                  {
+                                    "var": "paid"
+                                  },
+                                  {
+                                    "var": "balance"
+                                  }
+                                ]
+                              },
+                              {
+                                "var": "due"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "gt": [
+                              {
+                                "var": "paid"
+                              },
+                              {
+                                "var": "due"
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              {
+                                "add": [
+                                  {
+                                    "var": "due"
+                                  },
+                                  {
+                                    "var": "balance"
+                                  }
+                                ]
+                              },
+                              {
+                                "var": "paid"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 4
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "later"
+                  },
+                  {
+                    "var": "original"
+                  },
+                  {
+                    "var": "next_bill"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "issue": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (1 Zahlung, 2 Vorschuss, 3 Ausgleich, 4 Änderung)?",
+              "en": "Which documents substantiate this part of your submission (Issue assessed in statutory order)?"
+            },
+            "defense": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Bundesamt für Wehrverwaltung)?",
+              "en": "Which documents substantiate this part of your submission (Defense)?"
+            },
+            "civil": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Bundesamt für den Zivildienst)?",
+              "en": "Which documents substantiate this part of your submission (Civil)?"
+            },
+            "year": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Abrechnungsjahr)?",
+              "en": "Which documents substantiate this part of your submission (Year)?"
+            },
+            "annual": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (jährlich nachträglich)?",
+              "en": "Which documents substantiate this part of your submission (Annual)?"
+            },
+            "health": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Allgemeine KV)?",
+              "en": "Which documents substantiate this part of your submission (Health)?"
+            },
+            "fund": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Zahlung an Fonds)?",
+              "en": "Which documents substantiate this part of your submission (Fund)?"
+            },
+            "agricultural": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (landwirtschaftlichen Krankenversicherung)?",
+              "en": "Which documents substantiate this part of your submission (Agricultural)?"
+            },
+            "body": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (An SVLFG)?",
+              "en": "Which documents substantiate this part of your submission (Body)?"
+            },
+            "care": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (§ 2 Nr. 2)?",
+              "en": "Which documents substantiate this part of your submission (Care)?"
+            },
+            "single": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (einer Summe)?",
+              "en": "Which documents substantiate this part of your submission (Single)?"
+            },
+            "separate": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (PV-Betrag gesondert ausgewiesen)?",
+              "en": "Which documents substantiate this part of your submission (Separate)?"
+            },
+            "day": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Zahlungstag im jeweiligen Quartal)?",
+              "en": "Which documents substantiate this part of your submission (Day)?"
+            },
+            "previous": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Letzter pauschaler Jahresbeitrag in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Previous)?"
+            },
+            "expected": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Erwarteter Jahresbeitrag in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Expected)?"
+            },
+            "advance": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Je Quartal in Viertelcent)?",
+              "en": "Which documents substantiate this part of your submission (Advance)?"
+            },
+            "adjusted": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Prozentsatz entsprechend der Prognose angepasst)?",
+              "en": "Which documents substantiate this part of your submission (Adjusted)?"
+            },
+            "offset": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (verrechnen)?",
+              "en": "Which documents substantiate this part of your submission (Offset)?"
+            },
+            "next_advance": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (folgenden Vorschußzahlungen)?",
+              "en": "Which documents substantiate this part of your submission (Next advance)?"
+            },
+            "date": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Zahlung oder Rückforderung im Fälligkeitsjahr MMТT)?",
+              "en": "Which documents substantiate this part of your submission (Date)?"
+            },
+            "paid": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Summe in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Paid)?"
+            },
+            "due": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Beitragsschuld in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Due)?"
+            },
+            "payment": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Nachzahlung)?",
+              "en": "Which documents substantiate this part of your submission (Payment)?"
+            },
+            "claim": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Rückforderung)?",
+              "en": "Which documents substantiate this part of your submission (Claim)?"
+            },
+            "association": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Zahlung an oder Rückforderung vom Spitzenverband)?",
+              "en": "Which documents substantiate this part of your submission (Association)?"
+            },
+            "balance": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Differenzbetrag in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Balance)?"
+            },
+            "later": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Diensttage nachträglich korrigiert)?",
+              "en": "Which documents substantiate this part of your submission (Later)?"
+            },
+            "original": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Zugehöriges Abrechnungsjahr)?",
+              "en": "Which documents substantiate this part of your submission (Original)?"
+            },
+            "next_bill": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Dann berücksichtigt)?",
+              "en": "Which documents substantiate this part of your submission (Next bill)?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "issue": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (1 Zahlung, 2 Vorschuss, 3 Ausgleich, 4 Änderung)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Issue assessed in statutory order?"
+            },
+            "defense": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Bundesamt für Wehrverwaltung)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Defense?"
+            },
+            "civil": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Bundesamt für den Zivildienst)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Civil?"
+            },
+            "year": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Abrechnungsjahr)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Year?"
+            },
+            "annual": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (jährlich nachträglich)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Annual?"
+            },
+            "health": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Allgemeine KV)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Health?"
+            },
+            "fund": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Zahlung an Fonds)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Fund?"
+            },
+            "agricultural": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (landwirtschaftlichen Krankenversicherung)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Agricultural?"
+            },
+            "body": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (An SVLFG)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Body?"
+            },
+            "care": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (§ 2 Nr. 2)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Care?"
+            },
+            "single": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (einer Summe)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Single?"
+            },
+            "separate": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (PV-Betrag gesondert ausgewiesen)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Separate?"
+            },
+            "day": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Zahlungstag im jeweiligen Quartal)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Day?"
+            },
+            "previous": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Letzter pauschaler Jahresbeitrag in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Previous?"
+            },
+            "expected": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Erwarteter Jahresbeitrag in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Expected?"
+            },
+            "advance": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Je Quartal in Viertelcent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Advance?"
+            },
+            "adjusted": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Prozentsatz entsprechend der Prognose angepasst)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Adjusted?"
+            },
+            "offset": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (verrechnen)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Offset?"
+            },
+            "next_advance": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (folgenden Vorschußzahlungen)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Next advance?"
+            },
+            "date": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Zahlung oder Rückforderung im Fälligkeitsjahr MMТT)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Date?"
+            },
+            "paid": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Summe in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Paid?"
+            },
+            "due": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Beitragsschuld in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Due?"
+            },
+            "payment": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Nachzahlung)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Payment?"
+            },
+            "claim": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Rückforderung)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Claim?"
+            },
+            "association": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Zahlung an oder Rückforderung vom Spitzenverband)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Association?"
+            },
+            "balance": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Differenzbetrag in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Balance?"
+            },
+            "later": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Diensttage nachträglich korrigiert)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Later?"
+            },
+            "original": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Zugehöriges Abrechnungsjahr)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Original?"
+            },
+            "next_bill": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Dann berücksichtigt)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Next bill?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
