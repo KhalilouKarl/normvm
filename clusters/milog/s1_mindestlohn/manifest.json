@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "milog_s1_mindestlohn",
+  "law_slug": "milog",
+  "sinneinheit_slug": "s1_mindestlohn",
+  "statutory_citation": "MiLoG § 1 Abs. 3 Satz 1",
+  "jurisdiction": "Bund",
+  "domain_id": "social_labor",
+  "xml_sha256": "f9133387b010444d85b54e6473e3f5d57aab3553cc2125422aa2da49cbde51f3",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "arbeitgeber",
+      "path": "seats/arbeitgeber.json"
+    },
+    {
+      "party_id": "arbeitnehmer",
+      "path": "seats/arbeitnehmer.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "MiLoG § 1 Abs. 3 (precedence of sector minimum wages)",
+    "title_de": "MiLoG § 1 Abs. 3 (Vorrang von Branchenmindestlöhnen)",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s1-mindestlohn",
+    "inputs": [
+      {
+        "name": "entsende_ueberlassungsrecht",
+        "unit_kind": "BOOL",
+        "label_en": "Rule of the AEntG, the AÜG or an ordinance based on them sets a sector minimum wage (trigger)",
+        "label_de": "Regelung des AEntG, des AÜG oder darauf beruhende Rechtsverordnung setzt einen Branchenmindestlohn fest (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "branchenlohn_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Level of the set sector minimum wage per hour (cents)",
+        "label_de": "Höhe des festgesetzten Branchenmindestlohns je Zeitstunde (Cent)",
+        "default": 0
+      },
+      {
+        "name": "mindestlohn_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Minimum wage in force per hour (cents)",
+        "label_de": "Geltende Höhe des Mindestlohns je Zeitstunde (Cent)",
+        "default": 0
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.MilogS1.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "entsende_ueberlassungsrecht",
+        "kind": "BOOL",
+        "label_de": "Regelung des AEntG, des AÜG oder darauf beruhende Rechtsverordnung setzt einen Branchenmindestlohn fest (Auslöser)",
+        "label_en": "Rule of the AEntG, the AÜG or an ordinance based on them sets a sector minimum wage (trigger)"
+      },
+      {
+        "id": "branchenlohn_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000,
+        "label_de": "Höhe des festgesetzten Branchenmindestlohns je Zeitstunde (Cent)",
+        "label_en": "Level of the set sector minimum wage per hour (cents)"
+      },
+      {
+        "id": "mindestlohn_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000,
+        "label_de": "Geltende Höhe des Mindestlohns je Zeitstunde (Cent)",
+        "label_en": "Minimum wage in force per hour (cents)"
+      }
+    ],
+    "trigger": {
+      "var": "entsende_ueberlassungsrecht"
+    },
+    "holds": {
+      "ge": [
+        {
+          "sub": [
+            {
+              "var": "branchenlohn_cents"
+            },
+            {
+              "var": "mindestlohn_cents"
+            }
+          ]
+        },
+        {
+          "int": 0
+        }
+      ]
+    }
+  }
+}
