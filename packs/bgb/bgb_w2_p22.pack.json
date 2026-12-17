@@ -1,0 +1,4404 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "bgb",
+  "jurabk": "BGB",
+  "batch_id": "bgb_w2_p22",
+  "wave": 2,
+  "domain_id": "civil_commercial",
+  "xml_sha256": "a23b44376676f54567a3e219d5c188b3fdcb7b5acc1408a43cdfcff4a7fe503c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Batch Agent",
+  "norms": [
+    {
+      "norm_id": "s799",
+      "enbez": "§ 799",
+      "unit_slug": "s799_kraftloserklaerung",
+      "citation": "BGB § 799 Abs. 1–2",
+      "byte_start": 1297034,
+      "byte_end": 1297687,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die abhanden gekommene oder vernichtete Schuldverschreibung auf den Inhaber kann im Aufgebotsverfahren für kraftlos erklärt werden, und der Aussteller schuldet die hierzu nötigen Auskünfte und Zeugnisse gegen Kostenvorschuss.",
+        "consequence_en": "The lost or destroyed bearer bond may be declared invalid in public-notice proceedings, and the issuer owes the needed information and certificates against advance of costs."
+      },
+      "elements": [
+        {
+          "id": "schuldverschreibung_abhanden_vernichtet",
+          "kind": "BOOL",
+          "label_de": "Eine Schuldverschreibung auf den Inhaber ist abhanden gekommen oder vernichtet",
+          "label_en": "A bearer bond was lost or destroyed",
+          "xml_anchor": "abhanden gekommene oder vernichtete Schuldverschreibung auf den Inhaber",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gegenteil_in_urkunde_bestimmt",
+          "kind": "BOOL",
+          "label_de": "In der Urkunde ist das Aufgebotsverfahren ausgeschlossen (Gegenteil bestimmt)",
+          "label_en": "Public-notice invalidation is excluded in the document",
+          "xml_anchor": "wenn nicht in der Urkunde das Gegenteil bestimmt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zins_renten_gewinnanteilschein",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um einen Zins-, Renten- oder Gewinnanteilschein (Abs. 1 S. 2)",
+          "label_en": "The instrument is an interest, annuity, or dividend coupon (Abs. 1 s. 2)",
+          "xml_anchor": "Zins-, Renten- und Gewinnanteilscheine",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "auf_sicht_zahlbar_unverzinslich",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um eine auf Sicht zahlbare unverzinsliche Schuldverschreibung (Abs. 1 S. 2)",
+          "label_en": "The instrument is a non-interest-bearing bond payable at sight (Abs. 1 s. 2)",
+          "xml_anchor": "auf Sicht zahlbaren unverzinslichen Schuldverschreibungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "auskunft_und_zeugnis_verlangt",
+          "kind": "BOOL",
+          "label_de": "Der bisherige Inhaber verlangt Auskunft und Zeugnisse für Aufgebot oder Zahlungssperre (Abs. 2)",
+          "label_en": "Former holder requests information and certificates for public notice or payment stop (Abs. 2)",
+          "xml_anchor": "zur Erwirkung des Aufgebots oder der Zahlungssperre",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zeugniskosten_vorschuss_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 10000000,
+          "label_de": "Vom bisherigen Inhaber zu tragender und vorzuschießender Kostenbetrag für Zeugnisse in Cent (Abs. 2 S. 2)",
+          "label_en": "Cost amount for certificates to be borne and advanced by former holder in cents (Abs. 2 s. 2)",
+          "xml_anchor": "Kosten der Zeugnisse hat der bisherige Inhaber zu tragen und vorzuschießen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "schuldverschreibung_abhanden_vernichtet"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "schuldverschreibung_abhanden_vernichtet"
+          },
+          {
+            "not": {
+              "var": "gegenteil_in_urkunde_bestimmt"
+            }
+          },
+          {
+            "not": {
+              "var": "zins_renten_gewinnanteilschein"
+            }
+          },
+          {
+            "not": {
+              "var": "auf_sicht_zahlbar_unverzinslich"
+            }
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "auskunft_und_zeugnis_verlangt"
+                }
+              },
+              {
+                "gt": [
+                  {
+                    "var": "zeugniskosten_vorschuss_cents"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "bisheriger_inhaber",
+          "role_de": "Bisheriger Inhaber",
+          "role_en": "Former holder",
+          "questions": {
+            "schuldverschreibung_abhanden_vernichtet": {
+              "de": "Ist mir die Inhaberschuldverschreibung abhandengekommen oder vernichtet worden?",
+              "en": "Was my bearer bond lost or destroyed?"
+            },
+            "gegenteil_in_urkunde_bestimmt": {
+              "de": "Schließt der Urkundentext ein Aufgebotsverfahren ausdrücklich aus?",
+              "en": "Does the document text expressly exclude public-notice invalidation?"
+            },
+            "zins_renten_gewinnanteilschein": {
+              "de": "Betrifft der Verlust lediglich einen Zins-, Renten- oder Gewinnanteilschein?",
+              "en": "Does the loss concern merely an interest, annuity, or dividend coupon?"
+            },
+            "auf_sicht_zahlbar_unverzinslich": {
+              "de": "Handelt es sich um ein auf Sicht zahlbares unverzinsliches Inhaberpapier?",
+              "en": "Is this a non-interest-bearing bearer bond payable at sight?"
+            },
+            "auskunft_und_zeugnis_verlangt": {
+              "de": "Fordere ich vom Aussteller Auskunft und Zeugnisse zur Erwirkung von Aufgebot oder Sperre?",
+              "en": "Am I requesting information and certificates from the issuer for public notice or stop?"
+            },
+            "zeugniskosten_vorschuss_cents": {
+              "de": "Welchen Kostenvorschuss für die Zeugnisse habe ich geleistet (Cent)?",
+              "en": "What cost advance for certificates have I paid in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "aussteller",
+          "role_de": "Aussteller",
+          "role_en": "Issuer",
+          "questions": {
+            "schuldverschreibung_abhanden_vernichtet": {
+              "de": "Liegt ein glaubhafter Verlust oder eine Vernichtung der Urkunde vor?",
+              "en": "Is a credible loss or destruction of the instrument present?"
+            },
+            "gegenteil_in_urkunde_bestimmt": {
+              "de": "Enthält die Urkunde eine Bestimmung gegen die Kraftloserklärung?",
+              "en": "Does the document contain a provision against invalidation?"
+            },
+            "zins_renten_gewinnanteilschein": {
+              "de": "Fällt das Papier unter die Ausnahme für Zins-, Renten- oder Gewinnanteilscheine?",
+              "en": "Does the paper fall under the exception for interest/annuity/dividend coupons?"
+            },
+            "auf_sicht_zahlbar_unverzinslich": {
+              "de": "Greift die Ausnahme für unverzinsliche Sichtschuldverschreibungen nach Abs. 1 S. 2?",
+              "en": "Does the exception for non-interest sight bonds under Abs. 1 s. 2 apply?"
+            },
+            "auskunft_und_zeugnis_verlangt": {
+              "de": "Verlangt der Antragsteller Auskünfte oder Zeugnisse nach Abs. 2?",
+              "en": "Is the applicant demanding information or certificates under Abs. 2?"
+            },
+            "zeugniskosten_vorschuss_cents": {
+              "de": "Hat der bisherige Inhaber den geschuldeten Zeugniskostenvorschuss gezahlt (Cent)?",
+              "en": "Has the former holder paid the owed certificate cost advance in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "remedies": [
+        {
+          "id": "zeugniskosten_vorschuss_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Kostenvorschusspflicht für Aufgebotszeugnisse (§ 799 Abs. 2 S. 2 BGB)",
+          "label_en": "Cost-advance obligation for public-notice certificates (§ 799(2) s. 2 BGB)",
+          "xml_anchor": "Die Kosten der Zeugnisse hat der bisherige Inhaber zu tragen und vorzuschießen",
+          "when_holds": {
+            "var": "zeugniskosten_vorschuss_cents"
+          }
+        }
+      ],
+      "defeater_note": "Urkundlicher Ausschluss (Abs. 1 S. 1) und Ausnahmen für Zins-/Renten-/Gewinnanteilscheine sowie Sichtpapiere (Abs. 1 S. 2) abgebildet."
+    },
+    {
+      "norm_id": "s803",
+      "enbez": "§ 803",
+      "unit_slug": "s803_zinsscheine",
+      "citation": "BGB § 803 Abs. 1–2",
+      "byte_start": 1300525,
+      "byte_end": 1301066,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die ausgegebenen Zinsscheine bleiben rechtsbeständig, und der Aussteller darf den für nicht zurückgegebene Zinsscheine geschuldeten Betrag bei Einlösung der Hauptschuldverschreibung zurückbehalten.",
+        "consequence_en": "Issued interest coupons remain valid, and the issuer may withhold the amount payable for unreturned coupons upon redeeming the principal bond."
+      },
+      "elements": [
+        {
+          "id": "zinsscheine_ausgegeben",
+          "kind": "BOOL",
+          "label_de": "Für eine Schuldverschreibung auf den Inhaber wurden Zinsscheine ausgegeben",
+          "label_en": "Interest coupons were issued for a bearer bond",
+          "xml_anchor": "für eine Schuldverschreibung auf den Inhaber Zinsscheine ausgegeben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gegenteilige_bestimmung_enthalten",
+          "kind": "BOOL",
+          "label_de": "Die Zinsscheine enthalten eine gegenteilige Bestimmung (Abs. 1)",
+          "label_en": "The interest coupons contain a contrary stipulation (Abs. 1)",
+          "xml_anchor": "sofern sie nicht eine gegenteilige Bestimmung enthalten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hauptforderung_erloschen_oder_geaendert",
+          "kind": "BOOL",
+          "label_de": "Hauptforderung ist beendet oder Verzinsungspflicht wurde aufgehoben bzw. geändert (Abs. 1)",
+          "label_en": "Principal claim ended or interest obligation was cancelled or modified (Abs. 1)",
+          "xml_anchor": "Verpflichtung zur Verzinsung aufgehoben oder geändert wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bei_einloesung_nicht_zurueckgegeben",
+          "kind": "BOOL",
+          "label_de": "Zinsscheine werden bei Einlösung der Hauptschuldverschreibung nicht zurückgegeben (Abs. 2)",
+          "label_en": "Coupons are not returned upon redemption of principal bond (Abs. 2)",
+          "xml_anchor": "Einlösung der Hauptschuldverschreibung nicht zurückgegeben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zinsschein_betrag_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 100000000,
+          "label_de": "Betrag der fortbestehenden bzw. zurückzubehaltenden Zinsscheine in Cent",
+          "label_en": "Amount of continuing or withholdable interest coupons in cents",
+          "xml_anchor": "den Betrag zurückzubehalten, den er nach Absatz 1 für die Scheine zu zahlen verpflichtet ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "zinsscheine_ausgegeben"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "zinsscheine_ausgegeben"
+          },
+          {
+            "not": {
+              "var": "gegenteilige_bestimmung_enthalten"
+            }
+          },
+          {
+            "any": [
+              {
+                "var": "hauptforderung_erloschen_oder_geaendert"
+              },
+              {
+                "var": "bei_einloesung_nicht_zurueckgegeben"
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "zinsschein_betrag_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "aussteller",
+          "role_de": "Aussteller der Schuldverschreibung",
+          "role_en": "Bond issuer",
+          "questions": {
+            "zinsscheine_ausgegeben": {
+              "de": "Wurden zur Hauptschuldverschreibung Zinsscheine ausgegeben?",
+              "en": "Were interest coupons issued for the principal bond?"
+            },
+            "gegenteilige_bestimmung_enthalten": {
+              "de": "Steht auf den Zinsscheinen eine Klausel gegen deren Fortbestand bei Tilgung?",
+              "en": "Do the coupons carry a clause against survival upon redemption?"
+            },
+            "hauptforderung_erloschen_oder_geaendert": {
+              "de": "Ist die Hauptforderung bereits getilgt oder die Verzinsung geändert worden?",
+              "en": "Was the principal debt discharged or interest modified?"
+            },
+            "bei_einloesung_nicht_zurueckgegeben": {
+              "de": "Fehlen einzelne noch laufende Zinsscheine bei Einlösung der Haupturkunde?",
+              "en": "Are some unmatured coupons missing upon redemption of the principal bond?"
+            },
+            "zinsschein_betrag_cents": {
+              "de": "Welchen Zahlbetrag repräsentieren die fehlenden/fortbestehenden Zinsscheine (Cent)?",
+              "en": "What payment amount do the missing/continuing coupons represent in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "inhaber",
+          "role_de": "Inhaber der Schuldverschreibung / Zinsscheine",
+          "role_en": "Holder of bond / coupons",
+          "questions": {
+            "zinsscheine_ausgegeben": {
+              "de": "Stammen die fraglichen Zinsscheine aus einer Emission zu dieser Haupturkunde?",
+              "en": "Do the coupons originate from an issue for this principal bond?"
+            },
+            "gegenteilige_bestimmung_enthalten": {
+              "de": "Enthalten die Zinsscheine eine abweichende Verfallsklausel?",
+              "en": "Do the coupons contain a contrary forfeiture clause?"
+            },
+            "hauptforderung_erloschen_oder_geaendert": {
+              "de": "Wurde das Hauptkapital zurückgezahlt oder der Zinslauf aufgehoben?",
+              "en": "Was the principal repaid or interest cancelled?"
+            },
+            "bei_einloesung_nicht_zurueckgegeben": {
+              "de": "Lege ich bei Kapitaleinzahlung nicht alle restlichen Zinsscheine mit vor?",
+              "en": "Am I failing to return all remaining coupons upon principal redemption?"
+            },
+            "zinsschein_betrag_cents": {
+              "de": "Wie hoch ist der Einbehalt bzw. Nennwert der Zinsscheine (Cent)?",
+              "en": "What is the withholding or face value of the coupons in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "remedies": [
+        {
+          "id": "zinsschein_einbehalt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Fortbestehende Zinsscheinforderung bzw. Einbehaltsbetrag des Ausstellers (§ 803 Abs. 1–2)",
+          "label_en": "Continuing coupon obligation or issuer withholding amount (§ 803(1)–(2))",
+          "xml_anchor": "den Betrag zurückzubehalten, den er nach Absatz 1 für die Scheine zu zahlen verpflichtet ist",
+          "when_holds": {
+            "var": "zinsschein_betrag_cents"
+          }
+        }
+      ],
+      "defeater_note": "Sofern-nicht-Vorbehalt zugunsten gegenteiliger Klausel auf den Zinsscheinen (Abs. 1) abgebildet."
+    },
+    {
+      "norm_id": "s805",
+      "enbez": "§ 805",
+      "unit_slug": "s805_neue_zins_rentenscheine",
+      "citation": "BGB § 805",
+      "byte_start": 1302359,
+      "byte_end": 1302778,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Ausgabe neuer Zins- oder Rentenscheine an den Inhaber des Erneuerungsscheins unterbleibt und die Scheine sind dem Inhaber der Schuldverschreibung gegen Vorlage auszuhändigen.",
+        "consequence_en": "Issuance of new interest or annuity coupons to the talon holder is stopped, and the coupons must be handed over to the bondholder upon presentation of the bond."
+      },
+      "elements": [
+        {
+          "id": "neue_scheine_auszugeben",
+          "kind": "BOOL",
+          "label_de": "Es stehen neue Zins- oder Rentenscheine zur Ausgabe an",
+          "label_en": "New interest or annuity coupons are due for issuance",
+          "xml_anchor": "Neue Zins- oder Rentenscheine für eine Schuldverschreibung auf den Inhaber",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erneuerungsschein_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Es existiert ein zur Empfangnahme ermächtigender Erneuerungsschein (Talon)",
+          "label_en": "A renewal coupon (talon) authorizing receipt exists",
+          "xml_anchor": "zum Empfang der Scheine ermächtigenden Urkunde (Erneuerungsschein)",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "inhaber_widerspricht_ausgabe",
+          "kind": "BOOL",
+          "label_de": "Der Inhaber der Hauptschuldverschreibung hat der Ausgabe an den Taloninhaber widersprochen",
+          "label_en": "The bondholder objected to issuance to the talon holder",
+          "xml_anchor": "der Inhaber der Schuldverschreibung der Ausgabe widersprochen hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schuldverschreibung_vorgelegt",
+          "kind": "BOOL",
+          "label_de": "Der Inhaber legt die Hauptschuldverschreibung vor",
+          "label_en": "The bondholder presents the principal bond",
+          "xml_anchor": "wenn er die Schuldverschreibung vorlegt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "neue_scheine_auszugeben"
+          },
+          {
+            "var": "erneuerungsschein_vorhanden"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "neue_scheine_auszugeben"
+          },
+          {
+            "var": "erneuerungsschein_vorhanden"
+          },
+          {
+            "var": "inhaber_widerspricht_ausgabe"
+          },
+          {
+            "var": "schuldverschreibung_vorgelegt"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "schuldverschreibungsinhaber",
+          "role_de": "Inhaber der Hauptschuldverschreibung",
+          "role_en": "Bondholder",
+          "questions": {
+            "neue_scheine_auszugeben": {
+              "de": "Steht eine neue Serie von Zins- oder Rentenscheinen zur Ausgabe an?",
+              "en": "Is a new series of interest or annuity coupons ready for issuance?"
+            },
+            "erneuerungsschein_vorhanden": {
+              "de": "Wurde ein Erneuerungsschein (Talon) zum Bezug der neuen Bogen ausgegeben?",
+              "en": "Was a renewal talon issued to collect new coupon sheets?"
+            },
+            "inhaber_widerspricht_ausgabe": {
+              "de": "Habe ich als Inhaber der Haupturkunde der Ausgabe an den Taloninhaber widersprochen?",
+              "en": "Did I as bondholder object to issuance to the talon holder?"
+            },
+            "schuldverschreibung_vorgelegt": {
+              "de": "Habe ich dem Aussteller die Hauptschuldverschreibung selbst vorgelegt?",
+              "en": "Did I present the principal bond itself to the issuer?"
+            }
+          }
+        },
+        {
+          "party_id": "aussteller_oder_taloninhaber",
+          "role_de": "Aussteller / Inhaber des Erneuerungsscheins",
+          "role_en": "Issuer / talon holder",
+          "questions": {
+            "neue_scheine_auszugeben": {
+              "de": "Sollen neue Zins- oder Rentenscheine für die Schuldverschreibung ausgegeben werden?",
+              "en": "Are new interest or annuity coupons to be issued for the bond?"
+            },
+            "erneuerungsschein_vorhanden": {
+              "de": "Legt ein Dritter den Erneuerungsschein zum Empfang der neuen Scheine vor?",
+              "en": "Is a third party presenting the renewal talon to collect the new coupons?"
+            },
+            "inhaber_widerspricht_ausgabe": {
+              "de": "Liegt ein rechtzeitiger Widerspruch des Schuldverschreibungsinhabers vor?",
+              "en": "Did the bondholder lodge a timely objection?"
+            },
+            "schuldverschreibung_vorgelegt": {
+              "de": "Hat der Widersprechende die Original-Schuldverschreibung vorgelegt?",
+              "en": "Did the objecting party present the original bond?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic"
+    },
+    {
+      "norm_id": "s808",
+      "enbez": "§ 808",
+      "unit_slug": "s808_namenspapiere_inhaberklausel",
+      "citation": "BGB § 808 Abs. 1–2",
+      "byte_start": 1304138,
+      "byte_end": 1304809,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Schuldner wird durch Leistung an den Urkundeninhaber befreit (ohne Leistungsanspruch des bloßen Inhabers), ist nur gegen Aushändigung verpflichtet, und eine verlorene Urkunde kann vorbehaltlich Abrede aufgeboten werden.",
+        "consequence_en": "The debtor is discharged by performing to the holder (though the holder cannot demand performance), owes only against surrender, and a lost document may be invalidated unless agreed otherwise."
+      },
+      "elements": [
+        {
+          "id": "namenspapier_mit_inhaber_klausel",
+          "kind": "BOOL",
+          "label_de": "Urkunde benennt den Gläubiger und erlaubt Leistung an jeden Inhaber (z.B. Sparbuch)",
+          "label_en": "Document names creditor and permits performance to any holder",
+          "xml_anchor": "Bestimmung ausgegeben, dass die in der Urkunde versprochene Leistung an jeden Inhaber bewirkt werden kann",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "leistung_an_inhaber_bewirkt",
+          "kind": "BOOL",
+          "label_de": "Schuldner hat an den Inhaber der Urkunde geleistet (Abs. 1 S. 1)",
+          "label_en": "Debtor performed to the holder of the document (Abs. 1 s. 1)",
+          "xml_anchor": "durch die Leistung an den Inhaber der Urkunde befreit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "urkunde_ausgehaendigt",
+          "kind": "BOOL",
+          "label_de": "Die Urkunde wurde bei Leistung ausgehändigt (Abs. 2 S. 1)",
+          "label_en": "The document was surrendered upon performance (Abs. 2 s. 1)",
+          "xml_anchor": "nur gegen Aushändigung der Urkunde zur Leistung verpflichtet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "urkunde_abhanden_oder_vernichtet",
+          "kind": "BOOL",
+          "label_de": "Die Urkunde ist abhanden gekommen oder vernichtet (Abs. 2 S. 2)",
+          "label_en": "The document was lost or destroyed (Abs. 2 s. 2)",
+          "xml_anchor": "Ist die Urkunde abhanden gekommen oder vernichtet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufgebot_abbedungen",
+          "kind": "BOOL",
+          "label_de": "Kraftloserklärung im Aufgebotsverfahren wurde ausgeschlossen (Abs. 2 S. 2)",
+          "label_en": "Public-notice invalidation was excluded (Abs. 2 s. 2)",
+          "xml_anchor": "wenn nicht ein anderes bestimmt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "versprochene_leistung_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "In der Urkunde versprochene Leistung in Cent",
+          "label_en": "Performance promised in the document in cents",
+          "xml_anchor": "in der Urkunde versprochene Leistung",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "namenspapier_mit_inhaber_klausel"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "namenspapier_mit_inhaber_klausel"
+          },
+          {
+            "gt": [
+              {
+                "var": "versprochene_leistung_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "leistung_an_inhaber_bewirkt"
+                  },
+                  {
+                    "var": "urkunde_ausgehaendigt"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "urkunde_abhanden_oder_vernichtet"
+                  },
+                  {
+                    "not": {
+                      "var": "aufgebot_abbedungen"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "schuldner",
+          "role_de": "Ausstellender Schuldner (z.B. Bank)",
+          "role_en": "Issuing debtor (e.g. bank)",
+          "questions": {
+            "namenspapier_mit_inhaber_klausel": {
+              "de": "Nennt die Urkunde den Gläubiger mit Befreiungsklausel zugunsten des Inhabers?",
+              "en": "Does the document name the creditor with a holder-discharge clause?"
+            },
+            "leistung_an_inhaber_bewirkt": {
+              "de": "Habe ich an den Vorleger bzw. Inhaber der Urkunde gezahlt?",
+              "en": "Did I pay to the presenter or holder of the document?"
+            },
+            "urkunde_ausgehaendigt": {
+              "de": "Wurde mir das Papier Zug um Zug gegen Zahlung ausgehändigt?",
+              "en": "Was the paper surrendered to me concurrently with payment?"
+            },
+            "urkunde_abhanden_oder_vernichtet": {
+              "de": "Ist die Urkunde nach Angaben des Gläubigers verloren oder vernichtet?",
+              "en": "Was the document lost or destroyed according to the creditor?"
+            },
+            "aufgebot_abbedungen": {
+              "de": "Schließt die Urkunde ein Aufgebotsverfahren ausdrücklich aus?",
+              "en": "Does the document expressly exclude public-notice invalidation?"
+            },
+            "versprochene_leistung_cents": {
+              "de": "Welcher Guthaben- oder Leistungsbetrag steht in Rede (Cent)?",
+              "en": "What balance or performance amount is at issue in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "glaeubiger_oder_inhaber",
+          "role_de": "Benannter Gläubiger / Urkundeninhaber",
+          "role_en": "Named creditor / document holder",
+          "questions": {
+            "namenspapier_mit_inhaber_klausel": {
+              "de": "Handelt es sich um ein qualifiziertes Legitimationspapier nach § 808 Abs. 1?",
+              "en": "Is this a qualified identification instrument under § 808(1)?"
+            },
+            "leistung_an_inhaber_bewirkt": {
+              "de": "Erfolgte eine Auszahlung durch den Schuldner an einen Urkundeninhaber?",
+              "en": "Did the debtor make payment to a holder of the document?"
+            },
+            "urkunde_ausgehaendigt": {
+              "de": "Lag bei der Leistung die Urkunde vor und wurde sie ausgehändigt?",
+              "en": "Was the document presented and surrendered upon performance?"
+            },
+            "urkunde_abhanden_oder_vernichtet": {
+              "de": "Ist mir die Urkunde abhandengekommen oder vernichtet worden?",
+              "en": "Has the document been lost or destroyed?"
+            },
+            "aufgebot_abbedungen": {
+              "de": "Besteht eine vertragliche Bestimmung gegen das Aufgebotsverfahren?",
+              "en": "Does a contractual stipulation bar public-notice invalidation?"
+            },
+            "versprochene_leistung_cents": {
+              "de": "Wie hoch ist der verbriefte Leistungsbetrag (Cent)?",
+              "en": "What is the certificated performance amount in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "remedies": [
+        {
+          "id": "qualifiziertes_legitimationspapier_betrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Befreiende Leistung bzw. Aufgebotsgegenstand aus qualifiziertem Legitimationspapier (§ 808 BGB)",
+          "label_en": "Discharging payment or invalidation value under qualified identification paper (§ 808 BGB)",
+          "xml_anchor": "in der Urkunde versprochene Leistung",
+          "when_holds": {
+            "var": "versprochene_leistung_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s802",
+          "relation": "requires",
+          "xml_anchor": "Die in § 802 für die Verjährung gegebenen Vorschriften",
+          "note": "Verjährungshemmung nach § 802 BGB beim Aufgebotsverfahren."
+        }
+      ]
+    },
+    {
+      "norm_id": "s809",
+      "enbez": "§ 809",
+      "unit_slug": "s809_besichtigung_einer_sache",
+      "citation": "BGB § 809",
+      "byte_start": 1305459,
+      "byte_end": 1305821,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Besitzer ist verpflichtet, die Sache dem Anspruchsteller zur Besichtigung vorzulegen oder deren Besichtigung zu gestatten.",
+        "consequence_en": "The possessor is obliged to present the thing for inspection or allow inspection by the claimant."
+      },
+      "elements": [
+        {
+          "id": "anspruch_oder_ungewissheit",
+          "kind": "BOOL",
+          "label_de": "Anspruchsteller hat Anspruch in Ansehung der Sache oder will Gewissheit über dessen Bestehen gewinnen",
+          "label_en": "Claimant holds a claim regarding the thing or seeks certainty whether such claim exists",
+          "xml_anchor": "Anspruch in Ansehung der Sache hat oder sich Gewissheit verschaffen will",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besitzer_der_sache",
+          "kind": "BOOL",
+          "label_de": "Anspruchsgegner ist unmittelbarer oder mittelbarer Besitzer der Sache",
+          "label_en": "Respondent is possessor of the thing",
+          "xml_anchor": "gegen den Besitzer einer Sache",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besichtigung_von_interesse",
+          "kind": "BOOL",
+          "label_de": "Besichtigung der Sache ist aus diesem Grund für den Anspruchsteller von Interesse",
+          "label_en": "Inspection of the thing is of interest to the claimant for that reason",
+          "xml_anchor": "Besichtigung der Sache aus diesem Grunde für ihn von Interesse ist",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Schutzwürdiges sachbezogenes Informations- und Beweisinteresse"
+        }
+      ],
+      "trigger": {
+        "var": "anspruch_oder_ungewissheit"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "anspruch_oder_ungewissheit"
+          },
+          {
+            "var": "besitzer_der_sache"
+          },
+          {
+            "var": "besichtigung_von_interesse"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "besichtigung_verlangender",
+          "role_de": "Anspruchsteller (Besichtigungsbegehrender)",
+          "role_en": "Claimant seeking inspection",
+          "questions": {
+            "anspruch_oder_ungewissheit": {
+              "de": "Besteht für mich ein sachbezogener Anspruch oder Aufklärungsbedarf über dessen Bestehen?",
+              "en": "Do I have a claim regarding the item or need certainty on its existence?"
+            },
+            "besitzer_der_sache": {
+              "de": "Befindet sich die Sache derzeit im Besitz des Anspruchsgegners?",
+              "en": "Is the thing currently in the respondent's possession?"
+            },
+            "besichtigung_von_interesse": {
+              "de": "Ist die Inaugenscheinnahme zur Prüfung meines Anspruchs konkret dienlich?",
+              "en": "Is visual inspection concretely useful to verify my claim?"
+            }
+          }
+        },
+        {
+          "party_id": "besitzer",
+          "role_de": "Besitzer der Sache",
+          "role_en": "Possessor of the thing",
+          "questions": {
+            "anspruch_oder_ungewissheit": {
+              "de": "Liegt ein möglicher Anspruch in Ansehung der Sache schlüssig vor?",
+              "en": "Is a potential claim regarding the item plausibly shown?"
+            },
+            "besitzer_der_sache": {
+              "de": "Habe ich die tatsächliche Sachherrschaft bzw. den Besitz an dem Gegenstand?",
+              "en": "Do I hold actual possession of the item?"
+            },
+            "besichtigung_von_interesse": {
+              "de": "Besteht tatsächlich ein berechtigtes sachbezogenes Besichtigungsinteresse?",
+              "en": "Does a legitimate item-related interest in inspection actually exist?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra"
+    },
+    {
+      "norm_id": "s810",
+      "enbez": "§ 810",
+      "unit_slug": "s810_einsicht_urkunden",
+      "citation": "BGB § 810",
+      "byte_start": 1306072,
+      "byte_end": 1306602,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Besitzer der Urkunde hat dem Einsichtsuchenden die Einsichtnahme in die Urkunde zu gestatten.",
+        "consequence_en": "The possessor of the document must permit the claimant to inspect the document."
+      },
+      "elements": [
+        {
+          "id": "urkunde_in_fremdem_besitz",
+          "kind": "BOOL",
+          "label_de": "Eine bestimmte Urkunde befindet sich in fremdem Besitz",
+          "label_en": "A specific document is in another's possession",
+          "xml_anchor": "eine in fremdem Besitz befindliche Urkunde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtliches_interesse",
+          "kind": "BOOL",
+          "label_de": "Der Anspruchsteller hat ein rechtliches Interesse an der Einsichtnahme",
+          "label_en": "Claimant has a legal interest in inspecting the document",
+          "xml_anchor": "Wer ein rechtliches Interesse daran hat",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Konkretes rechtliches Einsichtsinteresse statt bloßer Neugier"
+        },
+        {
+          "id": "urkunde_im_interesse_errichtet",
+          "kind": "BOOL",
+          "label_de": "Die Urkunde wurde im Interesse des Anspruchstellers errichtet (Alt. 1)",
+          "label_en": "The document was drawn up in the claimant's interest (Alt. 1)",
+          "xml_anchor": "in seinem Interesse errichtet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtsverhaeltnis_beurkundet",
+          "kind": "BOOL",
+          "label_de": "In der Urkunde ist ein zwischen ihm und einem anderen bestehendes Rechtsverhältnis beurkundet (Alt. 2)",
+          "label_en": "Document records a legal relation between claimant and another (Alt. 2)",
+          "xml_anchor": "ein zwischen ihm und einem anderen bestehendes Rechtsverhältnis beurkundet ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verhandlungen_enthalten",
+          "kind": "BOOL",
+          "label_de": "Urkunde enthält Verhandlungen über Rechtsgeschäft zwischen Parteien oder gemeinschaftlichem Vermittler (Alt. 3)",
+          "label_en": "Document contains negotiations on a legal transaction between parties or common broker (Alt. 3)",
+          "xml_anchor": "Verhandlungen über ein Rechtsgeschäft enthält",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "urkunde_in_fremdem_besitz"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "urkunde_in_fremdem_besitz"
+          },
+          {
+            "var": "rechtliches_interesse"
+          },
+          {
+            "any": [
+              {
+                "var": "urkunde_im_interesse_errichtet"
+              },
+              {
+                "var": "rechtsverhaeltnis_beurkundet"
+              },
+              {
+                "var": "verhandlungen_enthalten"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "einsichtsuchender",
+          "role_de": "Einsicht verlangender Dritter",
+          "role_en": "Party demanding inspection",
+          "questions": {
+            "urkunde_in_fremdem_besitz": {
+              "de": "Befindet sich das gesuchte Dokument tatsächlich im Besitz der Gegenseite?",
+              "en": "Is the sought document actually in the opposing party's possession?"
+            },
+            "rechtliches_interesse": {
+              "de": "Benötige ich die Einsicht zur Wahrung oder Prüfung meiner Rechtsposition?",
+              "en": "Do I need inspection to safeguard or verify my legal position?"
+            },
+            "urkunde_im_interesse_errichtet": {
+              "de": "Wurde die Urkunde zumindest auch in meinem Interesse abgefasst?",
+              "en": "Was the document drafted at least partly in my interest?"
+            },
+            "rechtsverhaeltnis_beurkundet": {
+              "de": "Dokumentiert das Schriftstück ein Rechtsverhältnis mit meiner Beteiligung?",
+              "en": "Does the document record a legal relationship involving me?"
+            },
+            "verhandlungen_enthalten": {
+              "de": "Hält die Urkunde Vertragsverhandlungen zwischen uns oder über einen gemeinsamen Makler fest?",
+              "en": "Does the document record negotiations between us or via a common intermediary?"
+            }
+          }
+        },
+        {
+          "party_id": "urkundenbesitzer",
+          "role_de": "Urkundenbesitzer",
+          "role_en": "Document possessor",
+          "questions": {
+            "urkunde_in_fremdem_besitz": {
+              "de": "Habe ich überhaupt Besitz an der konkret bezeichneten Urkunde?",
+              "en": "Do I even hold possession of the specifically identified document?"
+            },
+            "rechtliches_interesse": {
+              "de": "Liegt ein rechtliches Interesse vor oder handelt es sich bloß um Ausforschung?",
+              "en": "Is there a legal interest or merely a fishing expedition?"
+            },
+            "urkunde_im_interesse_errichtet": {
+              "de": "Diente die Errichtung der Urkunde gerade den Belangen des Antragstellers?",
+              "en": "Did creation of the document specifically serve the claimant's interests?"
+            },
+            "rechtsverhaeltnis_beurkundet": {
+              "de": "Beurkundet der Inhalt ein Rechtsverhältnis zwischen dem Antragsteller und einem Dritten?",
+              "en": "Does the content record a legal relation between claimant and another?"
+            },
+            "verhandlungen_enthalten": {
+              "de": "Enthält das Dokument geschäftliche Verhandlungen im Sinne der 3. Alternative?",
+              "en": "Does the document contain business negotiations under the 3rd alternative?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "soweit_verified": true
+    },
+    {
+      "norm_id": "s811",
+      "enbez": "§ 811",
+      "unit_slug": "s811_vorlegungsort_gefahr_kosten",
+      "citation": "BGB § 811 Abs. 1–2",
+      "byte_start": 1306865,
+      "byte_end": 1307342,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Vorlegung nach §§ 809, 810 hat am Lageort (bei wichtigem Grund an anderem Ort) auf Gefahr des Verlangenden gegen Kostenvorschuss und Sicherheitsleistung zu erfolgen.",
+        "consequence_en": "Presentation under §§ 809, 810 takes place at the item's location (or elsewhere for good cause) at the demanding party's risk against cost advance and security."
+      },
+      "elements": [
+        {
+          "id": "vorlegungsanspruch_809_810",
+          "kind": "BOOL",
+          "label_de": "Es besteht ein Vorlegungs- oder Einsichtsanspruch nach §§ 809 oder 810 BGB",
+          "label_en": "A presentation or inspection claim under §§ 809 or 810 BGB exists",
+          "xml_anchor": "in den Fällen der §§ 809, 810",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorlegung_am_lageort",
+          "kind": "BOOL",
+          "label_de": "Vorlegung wird an dem Ort verlangt, an dem sich die Sache befindet (Abs. 1 S. 1)",
+          "label_en": "Presentation is requested at the location where the thing is situated (Abs. 1 s. 1)",
+          "xml_anchor": "an dem Orte zu erfolgen, an welchem sich die vorzulegende Sache befindet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wichtiger_grund_anderer_ort",
+          "kind": "BOOL",
+          "label_de": "Es liegt ein wichtiger Grund für die Vorlegung an einem anderen Ort vor (Abs. 1 S. 2)",
+          "label_en": "Good cause exists for presentation at another place (Abs. 1 s. 2)",
+          "xml_anchor": "wenn ein wichtiger Grund vorliegt",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Gewichtiger Ortswechselgrund unter Zumutbarkeitsabwägung"
+        },
+        {
+          "id": "sicherheit_fuer_gefahr_geleistet",
+          "kind": "BOOL",
+          "label_de": "Der Verlangende leistet wegen der Gefahr auf Verlangen des Besitzers Sicherheit (Abs. 2 S. 2)",
+          "label_en": "Demanding party provides security for risk upon possessor's demand (Abs. 2 s. 2)",
+          "xml_anchor": "wegen der Gefahr Sicherheit leistet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kostenvorschuss_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 10000000,
+          "label_de": "Vom Verlangenden vorgeschossener Vorlegungskostenbetrag in Cent (Abs. 2)",
+          "label_en": "Presentation cost advance paid by demanding party in cents (Abs. 2)",
+          "xml_anchor": "bis ihm der andere Teil die Kosten vorschießt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "vorlegungsanspruch_809_810"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vorlegungsanspruch_809_810"
+          },
+          {
+            "any": [
+              {
+                "var": "vorlegung_am_lageort"
+              },
+              {
+                "var": "wichtiger_grund_anderer_ort"
+              }
+            ]
+          },
+          {
+            "var": "sicherheit_fuer_gefahr_geleistet"
+          },
+          {
+            "gt": [
+              {
+                "var": "kostenvorschuss_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "verlangender",
+          "role_de": "Vorlegung verlangender Berechtigter",
+          "role_en": "Party demanding presentation",
+          "questions": {
+            "vorlegungsanspruch_809_810": {
+              "de": "Steht mir dem Grunde nach ein Anspruch aus § 809 oder § 810 zu?",
+              "en": "Do I hold a basic inspection claim under § 809 or § 810?"
+            },
+            "vorlegung_am_lageort": {
+              "de": "Begehre ich die Einsicht unmittelbar am aktuellen Lageort der Sache?",
+              "en": "Am I requesting inspection directly at the item's current location?"
+            },
+            "wichtiger_grund_anderer_ort": {
+              "de": "Spricht bei Ortsabweichung ein wichtiger Grund für den anderen Ort?",
+              "en": "If requesting another venue, does good cause support it?"
+            },
+            "sicherheit_fuer_gefahr_geleistet": {
+              "de": "Habe ich für Transport- oder Beschädigungsgefahren Sicherheit geleistet?",
+              "en": "Did I provide security for transport or damage risks?"
+            },
+            "kostenvorschuss_cents": {
+              "de": "Welchen Kostenvorschuss für die Vorlegung habe ich gezahlt (Cent)?",
+              "en": "What cost advance for presentation have I paid in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "besitzer",
+          "role_de": "Besitzer der Sache / Urkunde",
+          "role_en": "Possessor of item / document",
+          "questions": {
+            "vorlegungsanspruch_809_810": {
+              "de": "Besteht überhaupt ein berechtigter Besichtigungs- oder Einsichtsanspruch?",
+              "en": "Does a valid inspection claim under §§ 809 or 810 actually exist?"
+            },
+            "vorlegung_am_lageort": {
+              "de": "Soll die Vorlegung am Belegenheitsort erfolgen?",
+              "en": "Is presentation requested at the item's location?"
+            },
+            "wichtiger_grund_anderer_ort": {
+              "de": "Besteht ein tragfähiger wichtiger Grund für eine Verlegung des Vorlegungsorts?",
+              "en": "Is there valid good cause to shift the place of presentation?"
+            },
+            "sicherheit_fuer_gefahr_geleistet": {
+              "de": "Hat der Verlangende die geforderte Sicherheit wegen des Gefahrenrisikos gestellt?",
+              "en": "Did the demanding party provide demanded security for the risk?"
+            },
+            "kostenvorschuss_cents": {
+              "de": "Welcher Betrag wurde mir als Kostenvorschuss bereitgestellt (Cent)?",
+              "en": "What amount was provided to me as cost advance in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "remedies": [
+        {
+          "id": "vorlegungskosten_vorschuss_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Vorgeschossene Kosten der Vorlegung nach § 811 Abs. 2 BGB",
+          "label_en": "Advanced presentation costs under § 811(2) BGB",
+          "xml_anchor": "die Kosten hat derjenige zu tragen, welcher die Vorlegung verlangt",
+          "when_holds": {
+            "var": "kostenvorschuss_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s809",
+          "relation": "requires",
+          "xml_anchor": "in den Fällen der §§ 809, 810",
+          "note": "Modalitäten für Sachbesichtigung nach § 809 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s810",
+          "relation": "requires",
+          "xml_anchor": "in den Fällen der §§ 809, 810",
+          "note": "Modalitäten für Urkundeneinsicht nach § 810 BGB."
+        }
+      ]
+    },
+    {
+      "norm_id": "s812",
+      "enbez": "§ 812",
+      "unit_slug": "s812_herausgabeanspruch",
+      "citation": "BGB § 812 Abs. 1–2",
+      "byte_start": 1307996,
+      "byte_end": 1308498,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Empfänger ist dem Gläubiger zur Herausgabe des ohne rechtlichen Grund Erlangten (oder bei späterem Wegfall bzw. Zweckverfehlung) verpflichtet.",
+        "consequence_en": "The recipient is obliged to surrender to the claimant whatever was obtained without legal ground (or upon later lapse or failure of purpose)."
+      },
+      "elements": [
+        {
+          "id": "etwas_erlangt",
+          "kind": "BOOL",
+          "label_de": "Empfänger hat einen vermögenswerten Vorteil (auch Anerkenntnis nach Abs. 2) erlangt",
+          "label_en": "Recipient obtained a benefit (including contractual acknowledgment under Abs. 2)",
+          "xml_anchor": "etwas ohne rechtlichen Grund erlangt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "durch_leistung_oder_anerkenntnis",
+          "kind": "BOOL",
+          "label_de": "Erlangung erfolgte durch Leistung des anderen oder Anerkenntnisvertrag (Abs. 1 S. 1 Alt. 1, Abs. 2)",
+          "label_en": "Obtained through performance by the other or acknowledgment contract (Abs. 1 s. 1 alt. 1, Abs. 2)",
+          "xml_anchor": "durch die Leistung eines anderen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "in_sonstiger_weise_auf_kosten",
+          "kind": "BOOL",
+          "label_de": "Erlangung erfolgte in sonstiger Weise auf Kosten des anderen (Abs. 1 S. 1 Alt. 2)",
+          "label_en": "Obtained in another manner at the expense of the other (Abs. 1 s. 1 alt. 2)",
+          "xml_anchor": "in sonstiger Weise auf dessen Kosten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ohne_rechtlichen_grund",
+          "kind": "BOOL",
+          "label_de": "Rechtsgrund fehlte von Anfang an (Abs. 1 S. 1)",
+          "label_en": "Legal ground was lacking from the outset (Abs. 1 s. 1)",
+          "xml_anchor": "ohne rechtlichen Grund",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtlicher_grund_weggefallen",
+          "kind": "BOOL",
+          "label_de": "Der rechtliche Grund ist später weggefallen (Abs. 1 S. 2 Alt. 1)",
+          "label_en": "The legal ground subsequently lapsed (Abs. 1 s. 2 alt. 1)",
+          "xml_anchor": "wenn der rechtliche Grund später wegfällt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bezweckter_erfolg_nicht_eingetreten",
+          "kind": "BOOL",
+          "label_de": "Der mit der Leistung nach Inhalt des Rechtsgeschäfts bezweckte Erfolg trat nicht ein (Abs. 1 S. 2 Alt. 2)",
+          "label_en": "The purpose intended with performance under the transaction failed to occur (Abs. 1 s. 2 alt. 2)",
+          "xml_anchor": "der mit einer Leistung nach dem Inhalt des Rechtsgeschäfts bezweckte Erfolg nicht eintritt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erlangtes_wert_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Wert des ohne Rechtsgrund Erlangten in Cent",
+          "label_en": "Value of the unjust enrichment obtained in cents",
+          "xml_anchor": "ist ihm zur Herausgabe verpflichtet",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "etwas_erlangt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "etwas_erlangt"
+          },
+          {
+            "gt": [
+              {
+                "var": "erlangtes_wert_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "durch_leistung_oder_anerkenntnis"
+              },
+              {
+                "var": "in_sonstiger_weise_auf_kosten"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "ohne_rechtlichen_grund"
+              },
+              {
+                "var": "rechtlicher_grund_weggefallen"
+              },
+              {
+                "var": "bezweckter_erfolg_nicht_eingetreten"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "bereicherungsanspruchsteller",
+          "role_de": "Bereicherungsgläubiger",
+          "role_en": "Restitution claimant",
+          "questions": {
+            "etwas_erlangt": {
+              "de": "Hat der Anspruchsgegner einen konkreten Vermögensvorteil bzw. ein Anerkenntnis erlangt?",
+              "en": "Did the respondent obtain a concrete pecuniary benefit or acknowledgment?"
+            },
+            "durch_leistung_oder_anerkenntnis": {
+              "de": "Beruht der Erwerb auf meiner bewussten zweckgerichteten Leistung bzw. einem Anerkenntnis?",
+              "en": "Does acquisition rest on my purposive performance or acknowledgment?"
+            },
+            "in_sonstiger_weise_auf_kosten": {
+              "de": "Erfolgte die Vermögensverschiebung durch Eingriff oder auf andere Weise auf meine Kosten?",
+              "en": "Did the wealth shift occur by interference or otherwise at my expense?"
+            },
+            "ohne_rechtlichen_grund": {
+              "de": "Fehlte von vornherein ein wirksamer Vertrag oder sonstiger Rechtsgrund?",
+              "en": "Was a valid contract or other legal basis lacking from the start?"
+            },
+            "rechtlicher_grund_weggefallen": {
+              "de": "Ist der zunächst bestehende Rechtsgrund nachträglich entfallen?",
+              "en": "Did the initially existing legal ground subsequently lapse?"
+            },
+            "bezweckter_erfolg_nicht_eingetreten": {
+              "de": "Blieb der vereinbarte nichtvertragliche Leistungszweck unerreicht?",
+              "en": "Did the agreed non-contractual purpose of performance remain unachieved?"
+            },
+            "erlangtes_wert_cents": {
+              "de": "Auf welchen Wert beziffert sich das Herauszuverlangende (Cent)?",
+              "en": "What is the value of the enrichment to be surrendered in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "bereicherungsschuldner",
+          "role_de": "Bereicherungsempfänger",
+          "role_en": "Enrichment recipient",
+          "questions": {
+            "etwas_erlangt": {
+              "de": "Habe ich überhaupt einen Vermögensvorteil des Anspruchstellers erhalten?",
+              "en": "Did I even receive a pecuniary benefit from the claimant?"
+            },
+            "durch_leistung_oder_anerkenntnis": {
+              "de": "Stammt der Vorteil aus einer Leistung des Anspruchstellers?",
+              "en": "Did the benefit originate from a performance by the claimant?"
+            },
+            "in_sonstiger_weise_auf_kosten": {
+              "de": "Geschah die Bereicherung auf Kosten des Anspruchstellers ohne dessen Leistung?",
+              "en": "Did enrichment occur at claimant's expense without their performance?"
+            },
+            "ohne_rechtlichen_grund": {
+              "de": "Kann ich mich auf einen wirksamen Rechtsgrund für das Behalten stützen?",
+              "en": "Can I rely on a valid legal ground for retention?"
+            },
+            "rechtlicher_grund_weggefallen": {
+              "de": "Fiel der ursprüngliche Behaltensgrund später rückwirkend oder ex nunc weg?",
+              "en": "Did the original ground for retention subsequently fall away?"
+            },
+            "bezweckter_erfolg_nicht_eingetreten": {
+              "de": "Wurde der nach dem Inhalt des Geschäfts bezweckte Erfolg verfehlt?",
+              "en": "Was the purpose intended under the transaction frustrated?"
+            },
+            "erlangtes_wert_cents": {
+              "de": "Welchen Betrag oder Wert habe ich durch die Zuwendung erlangt (Cent)?",
+              "en": "What amount or value did I obtain from the transfer in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "remedies": [
+        {
+          "id": "bereicherungsherausgabe_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Herausgabeanspruch aus ungerechtfertigter Bereicherung (§ 812 Abs. 1 BGB)",
+          "label_en": "Restitution claim for unjust enrichment (§ 812(1) BGB)",
+          "xml_anchor": "ist ihm zur Herausgabe verpflichtet",
+          "when_holds": {
+            "var": "erlangtes_wert_cents"
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s813",
+      "enbez": "§ 813",
+      "unit_slug": "s813_erfuellung_trotz_einrede",
+      "citation": "BGB § 813 Abs. 1–2",
+      "byte_start": 1308754,
+      "byte_end": 1309228,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das trotz einer dauernden Einrede zur Erfüllung Geleistete kann zurückgefordert werden (ausgenommen die Verjährungseinrede nach § 214 Abs. 2 und vorzeitige Erfüllung betagter Verbindlichkeiten).",
+        "consequence_en": "Performance rendered despite a permanent defense may be reclaimed (except performance on a prescribed claim under § 214(2) and premature performance of a time-deferred debt)."
+      },
+      "elements": [
+        {
+          "id": "leistung_zur_erfuellung",
+          "kind": "BOOL",
+          "label_de": "Leistung erfolgte zum Zwecke der Erfüllung einer Verbindlichkeit",
+          "label_en": "Performance was rendered to fulfill an obligation",
+          "xml_anchor": "zum Zwecke der Erfüllung einer Verbindlichkeit Geleistete",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "dauernde_einrede_entgegenstehend",
+          "kind": "BOOL",
+          "label_de": "Dem Anspruch stand eine dauernd ausschließende (peremptorische) Einrede entgegen",
+          "label_en": "A permanently barring (peremptory) defense opposed the claim",
+          "xml_anchor": "Geltendmachung des Anspruchs dauernd ausgeschlossen wurde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verjaehrung_214_2",
+          "kind": "BOOL",
+          "label_de": "Die Einrede betraf lediglich die Verjährung nach § 214 Abs. 2 BGB",
+          "label_en": "The defense was merely limitation under § 214(2) BGB",
+          "xml_anchor": "Vorschrift des § 214 Abs. 2 bleibt unberührt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "betagte_verbindlichkeit_vorzeitig",
+          "kind": "BOOL",
+          "label_de": "Es wurde eine betagte (noch nicht fällige) Verbindlichkeit vorzeitig erfüllt (Abs. 2)",
+          "label_en": "A time-deferred (not yet due) obligation was fulfilled prematurely (Abs. 2)",
+          "xml_anchor": "Wird eine betagte Verbindlichkeit vorzeitig erfüllt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geleisteter_betrag_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Zur Erfüllung geleisteter Betrag in Cent",
+          "label_en": "Amount rendered in performance in cents",
+          "xml_anchor": "Geleistete kann auch dann zurückgefordert werden",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "leistung_zur_erfuellung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "leistung_zur_erfuellung"
+          },
+          {
+            "var": "dauernde_einrede_entgegenstehend"
+          },
+          {
+            "not": {
+              "var": "verjaehrung_214_2"
+            }
+          },
+          {
+            "not": {
+              "var": "betagte_verbindlichkeit_vorzeitig"
+            }
+          },
+          {
+            "gt": [
+              {
+                "var": "geleisteter_betrag_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "leistender",
+          "role_de": "Leistender (Rückfordernder)",
+          "role_en": "Payor (reclaiming party)",
+          "questions": {
+            "leistung_zur_erfuellung": {
+              "de": "Habe ich die Zahlung zur Erfüllung einer vermeintlichen Schuld geleistet?",
+              "en": "Did I pay to fulfill a supposed obligation?"
+            },
+            "dauernde_einrede_entgegenstehend": {
+              "de": "Stand der Forderung eine dauerhafte peremptorische Einrede entgegen?",
+              "en": "Did a permanent peremptory defense oppose the claim?"
+            },
+            "verjaehrung_214_2": {
+              "de": "Berief sich der Leistende bloß auf die Verjährungseinrede nach § 214 Abs. 2?",
+              "en": "Did the payor rely solely on the statute of limitations under § 214(2)?"
+            },
+            "betagte_verbindlichkeit_vorzeitig": {
+              "de": "Ging es lediglich um vorzeitige Zahlung einer erst künftig fälligen Schuld?",
+              "en": "Was it merely premature payment of an obligation due in the future?"
+            },
+            "geleisteter_betrag_cents": {
+              "de": "Welchen Zahlbetrag fordere ich nach § 813 zurück (Cent)?",
+              "en": "What payment amount am I reclaiming under § 813 in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "empfaenger",
+          "role_de": "Leistungsempfänger",
+          "role_en": "Recipient",
+          "questions": {
+            "leistung_zur_erfuellung": {
+              "de": "Erfolgte die Zuwendung ausdrücklich als Erfüllung auf eine Verbindlichkeit?",
+              "en": "Was the transfer made specifically as performance of an obligation?"
+            },
+            "dauernde_einrede_entgegenstehend": {
+              "de": "War der Anspruch wirklich dauerhaft einredebehaftet?",
+              "en": "Was the claim actually permanently subject to a defense?"
+            },
+            "verjaehrung_214_2": {
+              "de": "Handelte es sich um die Bezahlung einer lediglich verjährten Forderung?",
+              "en": "Was this merely payment of a time-barred claim?"
+            },
+            "betagte_verbindlichkeit_vorzeitig": {
+              "de": "Wurde eine bereits bestehende, nur noch nicht fällige Forderung vorab erfüllt?",
+              "en": "Was an existing but unmatured debt paid early?"
+            },
+            "geleisteter_betrag_cents": {
+              "de": "Wie hoch war die auf die einredebehaftete Schuld erbrachte Leistung (Cent)?",
+              "en": "What was the performance rendered on the defense-barred debt in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "remedies": [
+        {
+          "id": "rueckforderung_dauernde_einrede_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Rückforderbarer Betrag trotz Erfüllungsleistung bei dauernder Einrede (§ 813 Abs. 1 BGB)",
+          "label_en": "Reclaimable amount upon performance despite permanent defense (§ 813(1) BGB)",
+          "xml_anchor": "kann auch dann zurückgefordert werden",
+          "when_holds": {
+            "var": "geleisteter_betrag_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s214",
+          "relation": "excludes",
+          "xml_anchor": "Vorschrift des § 214 Abs. 2 bleibt unberührt",
+          "note": "Schließt Rückforderung bei Leistung auf verjährte Forderung nach § 214 Abs. 2 BGB aus."
+        }
+      ]
+    },
+    {
+      "norm_id": "s814",
+      "enbez": "§ 814",
+      "unit_slug": "s814_kenntnis_nichtschuld",
+      "citation": "BGB § 814",
+      "byte_start": 1309484,
+      "byte_end": 1309795,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die Rückforderung des zur Erfüllung einer Verbindlichkeit Geleisteten ist wegen Kenntnis der Nichtschuld oder Erfüllung einer sittlichen bzw. Anstandspflicht ausgeschlossen.",
+        "consequence_en": "Restitution of performance rendered to fulfill an obligation is barred due to knowledge of non-debt or fulfillment of a moral or decency duty."
+      },
+      "elements": [
+        {
+          "id": "leistung_zur_erfuellung",
+          "kind": "BOOL",
+          "label_de": "Es wurde eine Leistung zum Zwecke der Erfüllung einer Verbindlichkeit erbracht",
+          "label_en": "Performance was rendered to fulfill an obligation",
+          "xml_anchor": "Das zum Zwecke der Erfüllung einer Verbindlichkeit Geleistete",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kenntnis_der_nichtschuld",
+          "kind": "BOOL",
+          "label_de": "Der Leistende hat bei Leistung positiv gewusst, dass er zur Leistung nicht verpflichtet war",
+          "label_en": "Payor positively knew at performance that they were not obliged to perform",
+          "xml_anchor": "gewusst hat, dass er zur Leistung nicht verpflichtet war",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sittliche_pflicht",
+          "kind": "BOOL",
+          "label_de": "Die Leistung entsprach einer sittlichen Pflicht",
+          "label_en": "The performance corresponded to a moral duty",
+          "xml_anchor": "einer sittlichen Pflicht",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Sozialethisch anerkannte sittliche Verpflichtung"
+        },
+        {
+          "id": "anstandspflicht",
+          "kind": "BOOL",
+          "label_de": "Die Leistung entsprach einer auf den Anstand zu nehmenden Rücksicht",
+          "label_en": "The performance corresponded to a consideration of decency",
+          "xml_anchor": "auf den Anstand zu nehmenden Rücksicht",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Gesellschaftliche Anstandsrücksicht im Einzelfall"
+        }
+      ],
+      "trigger": {
+        "var": "leistung_zur_erfuellung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "leistung_zur_erfuellung"
+          },
+          {
+            "any": [
+              {
+                "var": "kenntnis_der_nichtschuld"
+              },
+              {
+                "var": "sittliche_pflicht"
+              },
+              {
+                "var": "anstandspflicht"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "empfaenger",
+          "role_de": "Leistungsempfänger (Einwendender)",
+          "role_en": "Recipient (asserting bar)",
+          "questions": {
+            "leistung_zur_erfuellung": {
+              "de": "Erfolgte die Zahlung als Leistung auf eine angenommene Verbindlichkeit?",
+              "en": "Was the payment made as performance of an assumed debt?"
+            },
+            "kenntnis_der_nichtschuld": {
+              "de": "Wusste der Leistende zum Zahlungszeitpunkt positiv, dass er nicht schuldete?",
+              "en": "Did the payor positively know at payment that nothing was owed?"
+            },
+            "sittliche_pflicht": {
+              "de": "Gebot eine anerkannte sittliche Pflicht diese Zuwendung?",
+              "en": "Did a recognized moral duty call for this transfer?"
+            },
+            "anstandspflicht": {
+              "de": "Erforderte die gesellschaftliche Anstandsrücksicht diese Leistung?",
+              "en": "Did considerations of social decency call for this performance?"
+            }
+          }
+        },
+        {
+          "party_id": "leistender",
+          "role_de": "Rückfordernder Leistender",
+          "role_en": "Reclaiming payor",
+          "questions": {
+            "leistung_zur_erfuellung": {
+              "de": "Habe ich die Zuwendung zur Tilgung einer Verbindlichkeit vorgenommen?",
+              "en": "Did I make the transfer to discharge an obligation?"
+            },
+            "kenntnis_der_nichtschuld": {
+              "de": "War mir beim Zahlen meine fehlende Rechtspflicht wirklich positiv bekannt?",
+              "en": "Did I genuinely have positive knowledge at payment of owing nothing?"
+            },
+            "sittliche_pflicht": {
+              "de": "Entsprach meine Leistung objektiv einer sittlichen Verpflichtung?",
+              "en": "Did my performance objectively correspond to a moral duty?"
+            },
+            "anstandspflicht": {
+              "de": "Hätte eine Verweigerung gegen den gesellschaftlichen Anstand verstoßen?",
+              "en": "Would refusal have violated social decency?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra"
+    },
+    {
+      "norm_id": "s815",
+      "enbez": "§ 815",
+      "unit_slug": "s815_nichteintritt_erfolgs",
+      "citation": "BGB § 815",
+      "byte_start": 1310051,
+      "byte_end": 1310360,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die Rückforderung wegen Nichteintritts des bezweckten Erfolgs ist wegen Kenntnis anfänglicher Unmöglichkeit oder treuwidriger Erfolgsvereitelung ausgeschlossen.",
+        "consequence_en": "Restitution for failure of intended purpose is barred due to knowledge of initial impossibility or prevention contrary to good faith."
+      },
+      "elements": [
+        {
+          "id": "rueckforderung_erfolgsausfall",
+          "kind": "BOOL",
+          "label_de": "Es wird Rückforderung wegen Nichteintritts des bezweckten Erfolgs (§ 812 Abs. 1 S. 2 Alt. 2) erhoben",
+          "label_en": "Restitution is claimed for failure of intended purpose (§ 812(1) s. 2 alt. 2)",
+          "xml_anchor": "Rückforderung wegen Nichteintritts des mit einer Leistung bezweckten Erfolgs",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erfolg_anfaenglich_unmoeglich",
+          "kind": "BOOL",
+          "label_de": "Der Eintritt des bezweckten Erfolgs war von Anfang an unmöglich",
+          "label_en": "Achievement of the intended purpose was impossible from the outset",
+          "xml_anchor": "Eintritt des Erfolgs von Anfang an unmöglich war",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "leistender_kannte_unmoeglichkeit",
+          "kind": "BOOL",
+          "label_de": "Der Leistende hat die anfängliche Unmöglichkeit bei Leistung gekannt",
+          "label_en": "The payor knew of the initial impossibility at performance",
+          "xml_anchor": "und der Leistende dies gewusst hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verhinderung_wider_treu_glauben",
+          "kind": "BOOL",
+          "label_de": "Der Leistende hat den Eintritt des Erfolgs wider Treu und Glauben verhindert",
+          "label_en": "The payor prevented the occurrence of the purpose contrary to good faith",
+          "xml_anchor": "den Eintritt des Erfolgs wider Treu und Glauben verhindert hat",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Treuwidrige Vereitelung des Leistungszwecks (§ 242 BGB-Maßstab)"
+        }
+      ],
+      "trigger": {
+        "var": "rueckforderung_erfolgsausfall"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "rueckforderung_erfolgsausfall"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "erfolg_anfaenglich_unmoeglich"
+                  },
+                  {
+                    "var": "leistender_kannte_unmoeglichkeit"
+                  }
+                ]
+              },
+              {
+                "var": "verhinderung_wider_treu_glauben"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "empfaenger",
+          "role_de": "Leistungsempfänger",
+          "role_en": "Recipient",
+          "questions": {
+            "rueckforderung_erfolgsausfall": {
+              "de": "Verlangt der Leistende Rückgabe wegen Verfehlung des Leistungszwecks?",
+              "en": "Is the payor demanding restitution for failure of purpose?"
+            },
+            "erfolg_anfaenglich_unmoeglich": {
+              "de": "War der bezweckte Erfolg schon bei Leistungsabgabe objektiv unerreichbar?",
+              "en": "Was the intended purpose objectively unattainable from the start?"
+            },
+            "leistender_kannte_unmoeglichkeit": {
+              "de": "Kannte der Leistende diese anfängliche Unmöglichkeit bei der Zuwendung?",
+              "en": "Did the payor know of that initial impossibility upon transfer?"
+            },
+            "verhinderung_wider_treu_glauben": {
+              "de": "Hat der Leistende den Erfolgseintritt treuwidrig selbst vereitelt?",
+              "en": "Did the payor themselves prevent the purpose contrary to good faith?"
+            }
+          }
+        },
+        {
+          "party_id": "leistender",
+          "role_de": "Rückfordernder Leistender",
+          "role_en": "Reclaiming payor",
+          "questions": {
+            "rueckforderung_erfolgsausfall": {
+              "de": "Mache ich die Zweckverfehlungskondiktion nach § 812 Abs. 1 S. 2 Alt. 2 geltend?",
+              "en": "Am I asserting the purpose-failure restitution claim under § 812(1) s. 2 alt. 2?"
+            },
+            "erfolg_anfaenglich_unmoeglich": {
+              "de": "Bestand tatsächlich anfängliche Unmöglichkeit des bezweckten Erfolgs?",
+              "en": "Did initial impossibility of the intended purpose actually exist?"
+            },
+            "leistender_kannte_unmoeglichkeit": {
+              "de": "Wusste ich positiv, dass der Zweck von vornherein unmöglich war?",
+              "en": "Did I positively know the purpose was impossible from the outset?"
+            },
+            "verhinderung_wider_treu_glauben": {
+              "de": "Ist mir eine treuwidrige Verhinderung des bezweckten Erfolgs vorzuwerfen?",
+              "en": "Am I guilty of preventing the intended purpose contrary to good faith?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra"
+    },
+    {
+      "norm_id": "s817",
+      "enbez": "§ 817",
+      "unit_slug": "s817_verstoss_gegen_gesetz_oder",
+      "citation": "BGB § 817",
+      "byte_start": 1311495,
+      "byte_end": 1312017,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Empfänger ist wegen gesetz- oder sittenwidriger Annahme zur Herausgabe verpflichtet, soweit nicht beiderseitiger Verstoß vorliegt (außer bei bloßer Eingehung einer Verbindlichkeit).",
+        "consequence_en": "The recipient is obliged to surrender enrichment accepted in breach of statute or good morals, unless the payor also committed such breach (except mere assumption of an obligation)."
+      },
+      "elements": [
+        {
+          "id": "leistung_zu_bestimmtem_zweck",
+          "kind": "BOOL",
+          "label_de": "Es erfolgte eine zweckbestimmte Leistung an den Empfänger",
+          "label_en": "A purpose-directed performance was rendered to the recipient",
+          "xml_anchor": "War der Zweck einer Leistung in der Art bestimmt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "empfaenger_verstoss_gesetz_sitten",
+          "kind": "BOOL",
+          "label_de": "Der Empfänger hat durch die Annahme gegen ein gesetzliches Verbot oder die guten Sitten verstoßen",
+          "label_en": "Recipient violated a statutory prohibition or good morals by accepting",
+          "xml_anchor": "durch die Annahme gegen ein gesetzliches Verbot oder gegen die guten Sitten verstoßen hat",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Sittenwidrigkeit oder Verbotsverstoß der Leistungsannahme"
+        },
+        {
+          "id": "leistender_gleichfalls_verstoss",
+          "kind": "BOOL",
+          "label_de": "Dem Leistenden fällt ebenfalls ein Verbots- oder Sittenverstoß zur Last (Satz 2)",
+          "label_en": "The payor is likewise guilty of a statutory or moral breach (sentence 2)",
+          "xml_anchor": "wenn dem Leistenden gleichfalls ein solcher Verstoß zur Last fällt",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Beiderseitige Gesetzes- oder Sittenwidrigkeit (in pari turpitudine)"
+        },
+        {
+          "id": "eingehung_einer_verbindlichkeit",
+          "kind": "BOOL",
+          "label_de": "Die Leistung bestand lediglich in der Eingehung einer Verbindlichkeit (es sei denn-Ausnahme S. 2)",
+          "label_en": "The performance consisted solely in entering an obligation (s. 2 exception)",
+          "xml_anchor": "in der Eingehung einer Verbindlichkeit bestand",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nur_erfuellung_solcher_verbindlichkeit",
+          "kind": "BOOL",
+          "label_de": "Es geht um die Rückforderung des zur Erfüllung einer solchen Verbindlichkeit Geleisteten (S. 2 Hs. 2)",
+          "label_en": "Reclaim seeks what was rendered to fulfill such an obligation (s. 2 cl. 2)",
+          "xml_anchor": "das zur Erfüllung einer solchen Verbindlichkeit Geleistete",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erlangter_wert_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Vom Empfänger erlangter Wert in Cent",
+          "label_en": "Value obtained by the recipient in cents",
+          "xml_anchor": "zur Herausgabe verpflichtet",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "leistung_zu_bestimmtem_zweck"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "leistung_zu_bestimmtem_zweck"
+          },
+          {
+            "var": "empfaenger_verstoss_gesetz_sitten"
+          },
+          {
+            "gt": [
+              {
+                "var": "erlangter_wert_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "leistender_gleichfalls_verstoss"
+                }
+              },
+              {
+                "all": [
+                  {
+                    "var": "eingehung_einer_verbindlichkeit"
+                  },
+                  {
+                    "not": {
+                      "var": "nur_erfuellung_solcher_verbindlichkeit"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "leistender",
+          "role_de": "Leistender",
+          "role_en": "Payor",
+          "questions": {
+            "leistung_zu_bestimmtem_zweck": {
+              "de": "Habe ich eine Leistung mit bestimmtem Leistungszweck erbracht?",
+              "en": "Did I render performance with a specific purpose?"
+            },
+            "empfaenger_verstoss_gesetz_sitten": {
+              "de": "Verstieß die Annahme durch den Empfänger gegen Gesetz oder gute Sitten?",
+              "en": "Did recipient's acceptance violate statute or good morals?"
+            },
+            "leistender_gleichfalls_verstoss": {
+              "de": "Trifft auch mich bei der Hingabe ein Verbots- oder Sittenverstoß?",
+              "en": "Am I also guilty of a statutory or moral breach in giving?"
+            },
+            "eingehung_einer_verbindlichkeit": {
+              "de": "Bestand meine Leistung lediglich im Eingehen einer Schuldverpflichtung?",
+              "en": "Did my performance consist merely in entering an obligation?"
+            },
+            "nur_erfuellung_solcher_verbindlichkeit": {
+              "de": "Wurde auf eine solche sittenwidrig eingegangene Verbindlichkeit schon geleistet?",
+              "en": "Was payment already made on such an immorally assumed obligation?"
+            },
+            "erlangter_wert_cents": {
+              "de": "Welchen Wert hat der Empfänger erlangt bzw. fordere ich heraus (Cent)?",
+              "en": "What value did the recipient obtain or am I reclaiming in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "empfaenger",
+          "role_de": "Empfänger",
+          "role_en": "Recipient",
+          "questions": {
+            "leistung_zu_bestimmtem_zweck": {
+              "de": "Erhielt ich die Zuwendung mit dem behaupteten Leistungszweck?",
+              "en": "Did I receive the transfer with the alleged purpose?"
+            },
+            "empfaenger_verstoss_gesetz_sitten": {
+              "de": "Lag in meiner Leistungsannahme wirklich ein Verbots- oder Sittenverstoß?",
+              "en": "Did my acceptance actually violate a statutory ban or good morals?"
+            },
+            "leistender_gleichfalls_verstoss": {
+              "de": "Fiel dem Leistenden gleichfalls ein Gesetzes- oder Sittenverstoß zur Last?",
+              "en": "Was the payor likewise guilty of a statutory or moral violation?"
+            },
+            "eingehung_einer_verbindlichkeit": {
+              "de": "Wurde nur eine Verbindlichkeit begründet statt effektiver Vermögenshingabe?",
+              "en": "Was only an obligation assumed rather than actual asset transfer?"
+            },
+            "nur_erfuellung_solcher_verbindlichkeit": {
+              "de": "Handelt es sich bei dem Rückforderungsgegenstand um eine Erfüllungsleistung auf die Schuld?",
+              "en": "Is the reclaimed item performance rendered to satisfy that obligation?"
+            },
+            "erlangter_wert_cents": {
+              "de": "Wie hoch bemisst sich der erlangte Gegenwert (Cent)?",
+              "en": "What is the amount of the obtained value in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "remedies": [
+        {
+          "id": "herausgabe_817_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Herausgabeanspruch bei gesetz- oder sittenwidriger Annahme (§ 817 S. 1 BGB)",
+          "label_en": "Restitution claim for unlawful or immoral acceptance (§ 817 s. 1 BGB)",
+          "xml_anchor": "so ist der Empfänger zur Herausgabe verpflichtet",
+          "when_holds": {
+            "var": "erlangter_wert_cents"
+          }
+        }
+      ],
+      "defeater_note": "Satz 2 Rückforderungssperre bei beiderseitigem Verstoß, deren Durchbrechung bei Eingehung einer Verbindlichkeit und Rückausnahme für Erfüllungsleistungen abgebildet."
+    },
+    {
+      "norm_id": "s818",
+      "enbez": "§ 818",
+      "unit_slug": "s818_umfang_bereicherungsanspruchs",
+      "citation": "BGB § 818 Abs. 1–4",
+      "byte_start": 1312281,
+      "byte_end": 1313003,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Herausgabepflicht umfasst Nutzungen, Surrogate und Wertersatz bei Unmöglichkeit, begrenzt auf die noch bestehende Bereicherung (vorbehaltlich verschärfter Haftung ab Rechtshängigkeit).",
+        "consequence_en": "Restitution covers fruits, substitutes, and value replacement if return is impossible, capped at remaining enrichment (subject to strict liability from lis pendens)."
+      },
+      "elements": [
+        {
+          "id": "bereicherungsanspruch_dem_grunde_nach",
+          "kind": "BOOL",
+          "label_de": "Es besteht dem Grunde nach ein Bereicherungsanspruch",
+          "label_en": "An unjust-enrichment claim exists on the merits",
+          "xml_anchor": "Die Verpflichtung zur Herausgabe",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hauptgegenstand_wert_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Wert des herauszugebenden Hauptgegenstands bzw. Ersatzes bei Unmöglichkeit in Cent (Abs. 1–2)",
+          "label_en": "Value of principal object or impossibility value replacement in cents (Abs. 1–2)",
+          "xml_anchor": "den Wert zu ersetzen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nutzungen_und_surrogate_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 100000000,
+          "label_de": "Wert gezogener Nutzungen sowie erworbener Rechte und Ersatzsurrogate in Cent (Abs. 1)",
+          "label_en": "Value of derived fruits, rights, and replacement proceeds in cents (Abs. 1)",
+          "xml_anchor": "gezogenen Nutzungen sowie auf dasjenige, was der Empfänger auf Grund eines erlangten Rechts",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abzugsfaehige_entreicherung_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Vor Rechtshängigkeit eingetretener Wegfall der Bereicherung in Cent (Abs. 3)",
+          "label_en": "Loss of enrichment incurred prior to lis pendens in cents (Abs. 3)",
+          "xml_anchor": "soweit der Empfänger nicht mehr bereichert ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtshaengigkeit_eingetreten",
+          "kind": "BOOL",
+          "label_de": "Der Bereicherungsanspruch ist bereits rechtshängig geworden (Abs. 4: keine Entreicherungseinrede)",
+          "label_en": "The enrichment claim has become pending in court (Abs. 4: no disenrichment defense)",
+          "xml_anchor": "Von dem Eintritt der Rechtshängigkeit an haftet der Empfänger",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "bereicherungsanspruch_dem_grunde_nach"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "bereicherungsanspruch_dem_grunde_nach"
+          },
+          {
+            "gt": [
+              {
+                "add": [
+                  {
+                    "var": "hauptgegenstand_wert_cents"
+                  },
+                  {
+                    "var": "nutzungen_und_surrogate_cents"
+                  }
+                ]
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "rechtshaengigkeit_eingetreten"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "abzugsfaehige_entreicherung_cents"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "add": [
+                  {
+                    "var": "hauptgegenstand_wert_cents"
+                  },
+                  {
+                    "var": "nutzungen_und_surrogate_cents"
+                  }
+                ]
+              },
+              {
+                "var": "abzugsfaehige_entreicherung_cents"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "glaeubiger",
+          "role_de": "Bereicherungsgläubiger",
+          "role_en": "Enrichment creditor",
+          "questions": {
+            "bereicherungsanspruch_dem_grunde_nach": {
+              "de": "Liegt ein tatbestandlicher Bereicherungsanspruch gegen den Empfänger vor?",
+              "en": "Does a statutory enrichment claim exist against the recipient?"
+            },
+            "hauptgegenstand_wert_cents": {
+              "de": "Welcher Wert des erlangten Gegenstands bzw. Wertersatzes steht in Rede (Cent)?",
+              "en": "What value of the obtained object or value replacement is at issue in cents?"
+            },
+            "nutzungen_und_surrogate_cents": {
+              "de": "Welche gezogenen Nutzungen und Surrogate sind zusätzlich herauszugeben (Cent)?",
+              "en": "What derived fruits and substitutes must additionally be surrendered in cents?"
+            },
+            "abzugsfaehige_entreicherung_cents": {
+              "de": "Welche Vermögensminderung erkennt der Gläubiger vor Rechtshängigkeit als Entreicherung an (Cent)?",
+              "en": "What wealth reduction before lis pendens does creditor recognize as disenrichment in cents?"
+            },
+            "rechtshaengigkeit_eingetreten": {
+              "de": "War die Klage bei Eintritt des Bereicherungswegfalls bereits rechtshängig?",
+              "en": "Was the lawsuit already pending when enrichment ceased?"
+            }
+          }
+        },
+        {
+          "party_id": "empfaenger",
+          "role_de": "Bereicherungsempfänger",
+          "role_en": "Enrichment recipient",
+          "questions": {
+            "bereicherungsanspruch_dem_grunde_nach": {
+              "de": "Besteht überhaupt ein dem Grunde nach gegebener Bereicherungsanspruch?",
+              "en": "Does a valid underlying unjust-enrichment claim actually exist?"
+            },
+            "hauptgegenstand_wert_cents": {
+              "de": "Wie hoch ist der Verkehrswert des Erlangten bei Herausgabe oder Unmöglichkeit (Cent)?",
+              "en": "What is the market value of the obtained item upon return or impossibility in cents?"
+            },
+            "nutzungen_und_surrogate_cents": {
+              "de": "Welchen Betrag habe ich an Nutzungen oder Ersatzansprüchen tatsächlich gezogen (Cent)?",
+              "en": "What amount of fruits or replacement proceeds did I actually derive in cents?"
+            },
+            "abzugsfaehige_entreicherung_cents": {
+              "de": "Um welchen Betrag bin ich vor Rechtshängigkeit ersatzlos entreichert (Cent)?",
+              "en": "By what amount was I disenriched without substitute before lis pendens in cents?"
+            },
+            "rechtshaengigkeit_eingetreten": {
+              "de": "Tritt der Wegfall der Bereicherung schon vor Eintritt der Rechtshängigkeit ein?",
+              "en": "Did loss of enrichment occur already before lis pendens?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "remedies": [
+        {
+          "id": "verbleibende_bereicherung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Verbleibender Herausgabe- und Wertersatzumfang (§ 818 Abs. 1–4 BGB)",
+          "label_en": "Remaining restitution and value-replacement scope (§ 818(1)–(4) BGB)",
+          "xml_anchor": "Verpflichtung zur Herausgabe oder zum Ersatz des Wertes",
+          "when_holds": {
+            "sub": [
+              {
+                "add": [
+                  {
+                    "var": "hauptgegenstand_wert_cents"
+                  },
+                  {
+                    "var": "nutzungen_und_surrogate_cents"
+                  }
+                ]
+              },
+              {
+                "var": "abzugsfaehige_entreicherung_cents"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s819",
+      "enbez": "§ 819",
+      "unit_slug": "s819_verschaerfte_haftung_kenntnis_gesetzes",
+      "citation": "BGB § 819 Abs. 1–2",
+      "byte_start": 1313305,
+      "byte_end": 1313812,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der bösgläubige oder gegen Gesetz bzw. gute Sitten verstoßende Empfänger haftet verschärft wie bei Rechtshängigkeit (ohne Berufung auf Entreicherung).",
+        "consequence_en": "The bad-faith recipient or one violating law or good morals bears strict liability as upon lis pendens (precluding the disenrichment defense)."
+      },
+      "elements": [
+        {
+          "id": "bereicherungsanspruch_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Es besteht ein Bereicherungsanspruch gegen den Empfänger",
+          "label_en": "An enrichment claim exists against the recipient",
+          "xml_anchor": "Anspruch auf Herausgabe",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kenntnis_bei_empfang",
+          "kind": "BOOL",
+          "label_de": "Der Empfänger kennt den Mangel des rechtlichen Grundes bereits bei Empfang (Abs. 1 Alt. 1)",
+          "label_en": "Recipient knows of lack of legal ground upon receipt (Abs. 1 alt. 1)",
+          "xml_anchor": "Kennt der Empfänger den Mangel des rechtlichen Grundes bei dem Empfang",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kenntnis_spaeter_erlangt",
+          "kind": "BOOL",
+          "label_de": "Der Empfänger erfährt den Rechtsgrundmangel später (Abs. 1 Alt. 2)",
+          "label_en": "Recipient learns of the lack of legal ground later (Abs. 1 alt. 2)",
+          "xml_anchor": "oder erfährt er ihn später",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verstoss_gesetz_oder_sitten",
+          "kind": "BOOL",
+          "label_de": "Der Empfänger verstößt durch Annahme gegen Gesetz oder gute Sitten (Abs. 2)",
+          "label_en": "Recipient violates statute or good morals by accepting (Abs. 2)",
+          "xml_anchor": "gegen ein gesetzliches Verbot oder gegen die guten Sitten",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Gesetzes- oder Sittenverstoß bei Leistungsannahme"
+        },
+        {
+          "id": "bereicherungswert_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Verschärft herauszugebender Bereicherungswert in Cent",
+          "label_en": "Enrichment value subject to strict liability in cents",
+          "xml_anchor": "zur Herausgabe verpflichtet",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "bereicherungsanspruch_vorhanden"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "bereicherungsanspruch_vorhanden"
+          },
+          {
+            "gt": [
+              {
+                "var": "bereicherungswert_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "kenntnis_bei_empfang"
+              },
+              {
+                "var": "kenntnis_spaeter_erlangt"
+              },
+              {
+                "var": "verstoss_gesetz_oder_sitten"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "glaeubiger",
+          "role_de": "Bereicherungsgläubiger",
+          "role_en": "Enrichment creditor",
+          "questions": {
+            "bereicherungsanspruch_vorhanden": {
+              "de": "Besteht gegen den Empfänger ein Bereicherungsanspruch?",
+              "en": "Does an unjust-enrichment claim exist against the recipient?"
+            },
+            "kenntnis_bei_empfang": {
+              "de": "Kannte der Empfänger das Fehlen des Rechtsgrundes schon beim Erhalt?",
+              "en": "Did the recipient know of the missing legal ground already upon receipt?"
+            },
+            "kenntnis_spaeter_erlangt": {
+              "de": "Erfuhr der Empfänger zu einem späteren Zeitpunkt vom Rechtsgrundmangel?",
+              "en": "Did the recipient learn of the missing legal ground at a later point?"
+            },
+            "verstoss_gesetz_oder_sitten": {
+              "de": "Verstieß die Annahme der Leistung gegen ein Gesetz oder die guten Sitten?",
+              "en": "Did acceptance of performance violate a statute or good morals?"
+            },
+            "bereicherungswert_cents": {
+              "de": "Welcher Wert unterliegt der verschärften Haftung ohne Entreicherungsabzug (Cent)?",
+              "en": "What value is subject to strict liability without disenrichment deduction in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "empfaenger",
+          "role_de": "Bösgläubiger Empfänger",
+          "role_en": "Bad-faith recipient",
+          "questions": {
+            "bereicherungsanspruch_vorhanden": {
+              "de": "Liegt überhaupt ein grundlegender Bereicherungstatbestand gegen mich vor?",
+              "en": "Does an underlying unjust-enrichment claim exist against me?"
+            },
+            "kenntnis_bei_empfang": {
+              "de": "Hatte ich bei Empfang bereits positive Kenntnis des Rechtsgrundmangels?",
+              "en": "Did I already have positive knowledge of the defect upon receipt?"
+            },
+            "kenntnis_spaeter_erlangt": {
+              "de": "Wurde ich erst nachträglich über den Mangel des rechtlichen Grundes informiert?",
+              "en": "Was I informed of the lack of legal ground only later?"
+            },
+            "verstoss_gesetz_oder_sitten": {
+              "de": "Ist meine Annahme nach gesetzlichem Verbot oder Sittenmaßstab zu beanstanden?",
+              "en": "Is my acceptance objectionable under a statutory ban or good morals?"
+            },
+            "bereicherungswert_cents": {
+              "de": "Wie hoch ist der der verschärften Haftung unterfallende Ausgangsbetrag (Cent)?",
+              "en": "What is the base amount subject to strict liability in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "remedies": [
+        {
+          "id": "verschaerfte_haftung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Verschärfter Herausgabeanspruch wie ab Rechtshängigkeit (§ 819 Abs. 1–2 BGB)",
+          "label_en": "Strict restitution liability as from lis pendens (§ 819(1)–(2) BGB)",
+          "xml_anchor": "wie wenn der Anspruch auf Herausgabe zu dieser Zeit rechtshängig geworden wäre",
+          "when_holds": {
+            "var": "bereicherungswert_cents"
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s820",
+      "enbez": "§ 820",
+      "unit_slug": "s820_verschaerfte_haftung_ungewissem_erfolgseintritt",
+      "citation": "BGB § 820 Abs. 1–2",
+      "byte_start": 1314095,
+      "byte_end": 1314902,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei ungewissem Erfolgseintritt oder absehbarem Wegfall des Rechtsgrunds haftet der Empfänger ab Empfang wie bei Rechtshängigkeit (Zinsen ab Kenntnis, Nutzungen nur bei fortbestehender Bereicherung).",
+        "consequence_en": "Where the intended purpose was uncertain or lapse of legal ground foreseen, the recipient is strictly liable from receipt (interest from knowledge, fruits only insofar as still enriched)."
+      },
+      "elements": [
+        {
+          "id": "ungewissheit_im_geschaeft_angelegt",
+          "kind": "BOOL",
+          "label_de": "Ungewissheit des Erfolgs oder möglicher Wegfall des Rechtsgrunds ergab sich aus dem Inhalt des Rechtsgeschäfts",
+          "label_en": "Uncertainty of purpose or possible lapse of legal ground appeared from the transaction",
+          "xml_anchor": "nach dem Inhalt des Rechtsgeschäfts als ungewiss angesehen wurde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erfolg_nicht_eingetreten",
+          "kind": "BOOL",
+          "label_de": "Der bezweckte Erfolg ist nicht eingetreten (Abs. 1 S. 1)",
+          "label_en": "The intended purpose did not occur (Abs. 1 s. 1)",
+          "xml_anchor": "falls der Erfolg nicht eintritt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtsgrund_weggefallen",
+          "kind": "BOOL",
+          "label_de": "Der Rechtsgrund ist tatsächlich weggefallen (Abs. 1 S. 2)",
+          "label_en": "The legal ground actually lapsed (Abs. 1 s. 2)",
+          "xml_anchor": "und der Rechtsgrund wegfällt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kenntnis_ausfall_oder_wegfall",
+          "kind": "BOOL",
+          "label_de": "Empfänger hat Kenntnis von Nichteintritt oder Wegfall erlangt (Zinsbeginn Abs. 2)",
+          "label_en": "Recipient learned of non-occurrence or lapse (interest accrual Abs. 2)",
+          "xml_anchor": "erfährt, dass der Erfolg nicht eingetreten oder dass der Rechtsgrund weggefallen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hauptgegenstand_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Herauszugebender Hauptgegenstand in Cent (Abs. 1)",
+          "label_en": "Principal item to be returned in cents (Abs. 1)",
+          "xml_anchor": "zur Herausgabe so verpflichtet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "noch_vorhandene_nutzungen_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 100000000,
+          "label_de": "Bei Kenntnis noch bereicherungsmäßig vorhandene Nutzungen in Cent (Abs. 2 Hs. 2)",
+          "label_en": "Fruits still present as enrichment at time of knowledge in cents (Abs. 2 cl. 2)",
+          "xml_anchor": "zur Herausgabe von Nutzungen ist er insoweit nicht verpflichtet, als er zu dieser Zeit nicht mehr bereichert ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "ungewissheit_im_geschaeft_angelegt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "ungewissheit_im_geschaeft_angelegt"
+          },
+          {
+            "any": [
+              {
+                "var": "erfolg_nicht_eingetreten"
+              },
+              {
+                "var": "rechtsgrund_weggefallen"
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "hauptgegenstand_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "kenntnis_ausfall_oder_wegfall"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "noch_vorhandene_nutzungen_cents"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "leistender",
+          "role_de": "Leistender (Rückfordernder)",
+          "role_en": "Payor (reclaiming party)",
+          "questions": {
+            "ungewissheit_im_geschaeft_angelegt": {
+              "de": "Sahen beide Seiten nach dem Geschäftsgehalt den Erfolg bzw. Bestand als ungewiss an?",
+              "en": "Did both sides regard the purpose or continuance as uncertain under the deal?"
+            },
+            "erfolg_nicht_eingetreten": {
+              "de": "Ist der gemeinsam vorausgesetzte Erfolg ausgeblieben?",
+              "en": "Did the jointly assumed purpose fail to materialize?"
+            },
+            "rechtsgrund_weggefallen": {
+              "de": "Ist der zunächst bestehende Rechtsgrund vereinbarungsgemäß weggefallen?",
+              "en": "Did the initially existing legal ground lapse as contemplated?"
+            },
+            "kenntnis_ausfall_oder_wegfall": {
+              "de": "Wann bzw. hat der Empfänger vom Ausfall oder Wegfall Kenntnis erlangt?",
+              "en": "Did the recipient learn of the failure or lapse?"
+            },
+            "hauptgegenstand_cents": {
+              "de": "Welcher Hauptbetrag unterliegt der verschärften Rückgewähr ab Empfang (Cent)?",
+              "en": "What principal amount is subject to strict restitution from receipt in cents?"
+            },
+            "noch_vorhandene_nutzungen_cents": {
+              "de": "Welche gezogenen Nutzungen waren bei Kenntnis noch im Vermögen vorhanden (Cent)?",
+              "en": "What derived fruits were still in recipient's wealth upon knowledge in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "empfaenger",
+          "role_de": "Empfänger",
+          "role_en": "Recipient",
+          "questions": {
+            "ungewissheit_im_geschaeft_angelegt": {
+              "de": "Erkannte ich nach dem Inhalt der Abrede die Ungewissheit bzw. Auflösungsgefahr?",
+              "en": "Did I recognize uncertainty or possible lapse from the transaction's content?"
+            },
+            "erfolg_nicht_eingetreten": {
+              "de": "Blieb der mit der Leistung bezweckte Erfolg endgültig aus?",
+              "en": "Did the purpose intended with the performance definitively fail?"
+            },
+            "rechtsgrund_weggefallen": {
+              "de": "Entfiel der Rechtsgrund für die Zuwendung später?",
+              "en": "Did the legal ground for the transfer later fall away?"
+            },
+            "kenntnis_ausfall_oder_wegfall": {
+              "de": "Habe ich bereits erfahren, dass Erfolg oder Rechtsgrund ausgeblieben sind?",
+              "en": "Have I already learned that the purpose failed or ground lapsed?"
+            },
+            "hauptgegenstand_cents": {
+              "de": "Wie hoch ist der ohne Entreicherungseinwand herauszugebende Grundbetrag (Cent)?",
+              "en": "What is the principal sum to return without disenrichment defense in cents?"
+            },
+            "noch_vorhandene_nutzungen_cents": {
+              "de": "Welcher Nutzungswert ist bis zur Kenntnis noch als Bereicherung verblieben (Cent)?",
+              "en": "What fruit value remained as enrichment up to knowledge in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "remedies": [
+        {
+          "id": "herausgabe_inkl_nutzungen_820_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Verschärfter Herausgabeanspruch zuzüglich vorhandener Nutzungen (§ 820 Abs. 1–2 BGB)",
+          "label_en": "Strict restitution claim plus remaining fruits (§ 820(1)–(2) BGB)",
+          "xml_anchor": "zur Herausgabe so verpflichtet, wie wenn der Anspruch auf Herausgabe zur Zeit des Empfangs rechtshängig geworden wäre",
+          "when_holds": {
+            "add": [
+              {
+                "var": "hauptgegenstand_cents"
+              },
+              {
+                "var": "noch_vorhandene_nutzungen_cents"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s821",
+      "enbez": "§ 821",
+      "unit_slug": "s821_einrede_bereicherung",
+      "citation": "BGB § 821",
+      "byte_start": 1315158,
+      "byte_end": 1315353,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Schuldner darf die Erfüllung der ohne rechtlichen Grund eingegangenen Verbindlichkeit dauerhaft verweigern (auch nach Verjährung des Befreiungsanspruchs).",
+        "consequence_en": "The debtor may permanently refuse performance of an obligation assumed without legal ground (even after limitation of the release claim)."
+      },
+      "elements": [
+        {
+          "id": "verbindlichkeit_eingegangen",
+          "kind": "BOOL",
+          "label_de": "Schuldner ist eine schuldrechtliche Verbindlichkeit eingegangen",
+          "label_en": "Debtor entered into a contractual obligation",
+          "xml_anchor": "eine Verbindlichkeit eingeht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ohne_rechtlichen_grund",
+          "kind": "BOOL",
+          "label_de": "Die Eingehung der Verbindlichkeit erfolgte ohne rechtlichen Grund",
+          "label_en": "The obligation was assumed without legal ground",
+          "xml_anchor": "ohne rechtlichen Grund",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erfuellung_verlangt",
+          "kind": "BOOL",
+          "label_de": "Der Gläubiger verlangt nunmehr die Erfüllung der Verbindlichkeit",
+          "label_en": "The creditor now demands performance of the obligation",
+          "xml_anchor": "die Erfüllung auch dann verweigern",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verbindlichkeit_betrag_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Betrag der eingegangenen Verbindlichkeit, deren Erfüllung verweigert wird, in Cent",
+          "label_en": "Amount of the obligation whose performance is refused in cents",
+          "xml_anchor": "kann die Erfüllung auch dann verweigern",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "verbindlichkeit_eingegangen"
+          },
+          {
+            "var": "erfuellung_verlangt"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "verbindlichkeit_eingegangen"
+          },
+          {
+            "var": "ohne_rechtlichen_grund"
+          },
+          {
+            "var": "erfuellung_verlangt"
+          },
+          {
+            "gt": [
+              {
+                "var": "verbindlichkeit_betrag_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "schuldner",
+          "role_de": "Verpflichteter (Einredeführer)",
+          "role_en": "Obligor (asserting defense)",
+          "questions": {
+            "verbindlichkeit_eingegangen": {
+              "de": "Habe ich gegenüber dem Gläubiger eine abstrakte oder sonstige Verbindlichkeit übernommen?",
+              "en": "Did I assume an abstract or other obligation toward the creditor?"
+            },
+            "ohne_rechtlichen_grund": {
+              "de": "Fehlte dieser Verpflichtung ein wirksamer rechtlicher Grund?",
+              "en": "Did that obligation lack a valid legal ground?"
+            },
+            "erfuellung_verlangt": {
+              "de": "Fordert mich der Gläubiger aktuell zur Erfüllung dieser Schuld auf?",
+              "en": "Is the creditor currently demanding performance of this debt from me?"
+            },
+            "verbindlichkeit_betrag_cents": {
+              "de": "Auf welchen Betrag beläuft sich die verweigerte Forderung (Cent)?",
+              "en": "What is the amount of the refused claim in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "glaeubiger",
+          "role_de": "Gläubiger",
+          "role_en": "Creditor",
+          "questions": {
+            "verbindlichkeit_eingegangen": {
+              "de": "Beruft sich der Schuldner gegen eine von ihm eingegangene Verbindlichkeit auf § 821?",
+              "en": "Is the debtor invoking § 821 against an assumed obligation?"
+            },
+            "ohne_rechtlichen_grund": {
+              "de": "Bestand tatsächlich kein wirksames Kausalverhältnis für die Verpflichtung?",
+              "en": "Did a valid causal basis for the obligation actually lack?"
+            },
+            "erfuellung_verlangt": {
+              "de": "Verlange ich als Gläubiger die Erfüllung der eingegangenen Verbindlichkeit?",
+              "en": "Am I as creditor demanding performance of the assumed obligation?"
+            },
+            "verbindlichkeit_betrag_cents": {
+              "de": "Wie hoch ist der eingeklagte oder geltend gemachte Anspruch (Cent)?",
+              "en": "What is the sued or asserted claim amount in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "remedies": [
+        {
+          "id": "leistungsverweigerung_betrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Umfang der dauerhaften Bereicherungseinrede (§ 821 BGB)",
+          "label_en": "Scope of permanent unjust-enrichment defense (§ 821 BGB)",
+          "xml_anchor": "kann die Erfüllung auch dann verweigern",
+          "when_holds": {
+            "var": "verbindlichkeit_betrag_cents"
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s822",
+      "enbez": "§ 822",
+      "unit_slug": "s822_herausgabepflicht_dritter",
+      "citation": "BGB § 822",
+      "byte_start": 1315609,
+      "byte_end": 1315941,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der unentgeltliche Dritterwerber ist dem Gläubiger unmittelbar zur Herausgabe verpflichtet, soweit die Haftung des Erstempfängers durch die Weitergabe entfallen ist.",
+        "consequence_en": "The gratuitous third-party recipient is directly obliged to surrender the enrichment to the creditor insofar as the initial recipient's obligation ceased due to the transfer."
+      },
+      "elements": [
+        {
+          "id": "erstempfaenger_erlangte_ohne_grund",
+          "kind": "BOOL",
+          "label_de": "Erstempfänger hat den Gegenstand vom Gläubiger ohne rechtlichen Grund erlangt",
+          "label_en": "Initial recipient obtained the item from creditor without legal ground",
+          "xml_anchor": "ohne rechtlichen Grund erhalten hätte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unentgeltliche_zuwendung_an_dritten",
+          "kind": "BOOL",
+          "label_de": "Erstempfänger wendet das Erlangte unentgeltlich einem Dritten zu",
+          "label_en": "Initial recipient transfers the obtained item gratuitously to a third party",
+          "xml_anchor": "das Erlangte unentgeltlich einem Dritten zu",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erstempfaenger_haftung_entfallen",
+          "kind": "BOOL",
+          "label_de": "Infolge der Zuwendung greift gegenüber dem Erstempfänger der Entreicherungseinwand durch",
+          "label_en": "Due to the transfer, the initial recipient's restitution obligation is barred",
+          "xml_anchor": "Verpflichtung des Empfängers zur Herausgabe der Bereicherung ausgeschlossen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zugewendeter_wert_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Dem Dritten unentgeltlich zugewendeter Bereicherungswert in Cent",
+          "label_en": "Enrichment value transferred gratuitously to third party in cents",
+          "xml_anchor": "der Dritte zur Herausgabe verpflichtet",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "erstempfaenger_erlangte_ohne_grund"
+          },
+          {
+            "var": "unentgeltliche_zuwendung_an_dritten"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "erstempfaenger_erlangte_ohne_grund"
+          },
+          {
+            "var": "unentgeltliche_zuwendung_an_dritten"
+          },
+          {
+            "var": "erstempfaenger_haftung_entfallen"
+          },
+          {
+            "gt": [
+              {
+                "var": "zugewendeter_wert_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "glaeubiger",
+          "role_de": "Ursprünglicher Gläubiger",
+          "role_en": "Original creditor",
+          "questions": {
+            "erstempfaenger_erlangte_ohne_grund": {
+              "de": "Hat der Erstempfänger den Vermögenswert rechtsgrundlos von mir erhalten?",
+              "en": "Did the initial recipient obtain the asset from me without legal ground?"
+            },
+            "unentgeltliche_zuwendung_an_dritten": {
+              "de": "Hat der Erstempfänger den Gegenstand unentgeltlich an den Beklagten weitergegeben?",
+              "en": "Did the first recipient transfer the item gratuitously to the defendant?"
+            },
+            "erstempfaenger_haftung_entfallen": {
+              "de": "Ist der Erstempfänger gerade durch diese Weitergabe nach § 818 Abs. 3 entreichert?",
+              "en": "Was the first recipient disenriched under § 818(3) precisely by that transfer?"
+            },
+            "zugewendeter_wert_cents": {
+              "de": "Auf welchen Wert beläuft sich die unentgeltliche Zuwendung an den Dritten (Cent)?",
+              "en": "What is the value of the gratuitous transfer to the third party in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "dritter",
+          "role_de": "Unentgeltlicher Dritterwerber",
+          "role_en": "Gratuitous third-party transferee",
+          "questions": {
+            "erstempfaenger_erlangte_ohne_grund": {
+              "de": "Bestand tatsächlich ein Bereicherungsanspruch zwischen Gläubiger und Erstempfänger?",
+              "en": "Did an unjust-enrichment claim actually exist between creditor and first recipient?"
+            },
+            "unentgeltliche_zuwendung_an_dritten": {
+              "de": "Erwarb ich den Gegenstand unentgeltlich statt im Rahmen eines entgeltlichen Geschäfts?",
+              "en": "Did I acquire the item gratuitously rather than for consideration?"
+            },
+            "erstempfaenger_haftung_entfallen": {
+              "de": "Haftet der Erstempfänger nicht vielmehr selbst noch wegen § 819 oder Gegenleistung?",
+              "en": "Is the first recipient rather still personally liable under § 819 or consideration?"
+            },
+            "zugewendeter_wert_cents": {
+              "de": "Wie hoch ist der bei mir verbliebene Wert der unentgeltlichen Zuwendung (Cent)?",
+              "en": "What is the value of the gratuitous transfer remaining with me in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "remedies": [
+        {
+          "id": "drittherausgabe_822_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Herausgabeanspruch gegen den unentgeltlichen Dritterwerber (§ 822 BGB)",
+          "label_en": "Restitution claim against gratuitous third-party transferee (§ 822 BGB)",
+          "xml_anchor": "der Dritte zur Herausgabe verpflichtet",
+          "when_holds": {
+            "var": "zugewendeter_wert_cents"
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s824",
+      "enbez": "§ 824",
+      "unit_slug": "s824_kreditgefaehrdung",
+      "citation": "BGB § 824 Abs. 1–2",
+      "byte_start": 1317388,
+      "byte_end": 1317961,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Mitteilende ist zum Ersatz des aus der unwahren kredit- oder erwerbsgefährdenden Tatsachenbehauptung entstehenden Schadens verpflichtet (vorbehaltlich berechtigten Interesses bei Unkenntnis).",
+        "consequence_en": "The communicator is liable to compensate damage arising from an untrue factual statement endangering credit or livelihood (absent legitimate interest upon unawareness)."
+      },
+      "elements": [
+        {
+          "id": "tatsache_behauptet_verbreitet",
+          "kind": "BOOL",
+          "label_de": "Es wird eine Tatsache behauptet oder verbreitet",
+          "label_en": "A factual allegation is asserted or disseminated",
+          "xml_anchor": "eine Tatsache behauptet oder verbreitet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tatsache_unwahr",
+          "kind": "BOOL",
+          "label_de": "Die behauptete oder verbreitete Tatsache entspricht nicht der Wahrheit",
+          "label_en": "The asserted or disseminated fact is contrary to truth",
+          "xml_anchor": "der Wahrheit zuwider",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eignung_kredit_erwerb_gefaehrden",
+          "kind": "BOOL",
+          "label_de": "Tatsache ist geeignet, den Kredit zu gefährden oder Nachteile für Erwerb/Fortkommen herbeizuführen",
+          "label_en": "Fact is apt to endanger credit or harm earnings/advancement",
+          "xml_anchor": "geeignet ist, den Kredit eines anderen zu gefährden",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Objektive Kredit- oder Erwerbsgefährdungseignung"
+        },
+        {
+          "id": "unwahrheit_bekannt_oder_kennenmuessen",
+          "kind": "BOOL",
+          "label_de": "Mitteilender kennt die Unwahrheit oder muss sie fahrlässig kennen",
+          "label_en": "Communicator knows the falsity or ought to know it",
+          "xml_anchor": "wenn er die Unwahrheit zwar nicht kennt, aber kennen muss",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Fahrlässiges Kennenmüssen der Unwahrheit"
+        },
+        {
+          "id": "unwahrheit_unbekannt",
+          "kind": "BOOL",
+          "label_de": "Die Unwahrheit ist dem Mitteilenden tatsächlich unbekannt (Abs. 2)",
+          "label_en": "The falsity is actually unknown to the communicator (Abs. 2)",
+          "xml_anchor": "deren Unwahrheit dem Mitteilenden unbekannt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "berechtigtes_interesse_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Mitteilender oder Empfänger hat an der Mitteilung ein berechtigtes Interesse (Abs. 2)",
+          "label_en": "Communicator or recipient has a legitimate interest in the communication (Abs. 2)",
+          "xml_anchor": "an ihr ein berechtigtes Interesse hat",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Schutzwürdiges Informations- oder Wahrnehmungsinteresse"
+        },
+        {
+          "id": "kredit_schaden_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Aus der Kredit- oder Erwerbsgefährdung entstandener Schaden in Cent",
+          "label_en": "Damage caused by the credit or livelihood endangerment in cents",
+          "xml_anchor": "daraus entstehenden Schaden",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "tatsache_behauptet_verbreitet"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "tatsache_behauptet_verbreitet"
+          },
+          {
+            "var": "tatsache_unwahr"
+          },
+          {
+            "var": "eignung_kredit_erwerb_gefaehrden"
+          },
+          {
+            "var": "unwahrheit_bekannt_oder_kennenmuessen"
+          },
+          {
+            "gt": [
+              {
+                "var": "kredit_schaden_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "var": "unwahrheit_unbekannt"
+                },
+                {
+                  "var": "berechtigtes_interesse_vorhanden"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "geschaedigter",
+          "role_de": "Geschädigter (Kreditbetroffener)",
+          "role_en": "Injured party",
+          "questions": {
+            "tatsache_behauptet_verbreitet": {
+              "de": "Hat der Gegner eine dem Beweis zugängliche Tatsache behauptet oder verbreitet?",
+              "en": "Did the opponent assert or spread a verifiable fact?"
+            },
+            "tatsache_unwahr": {
+              "de": "Ist die verbreitete Tatsachenbehauptung nachweislich falsch?",
+              "en": "Is the disseminated factual statement demonstrably false?"
+            },
+            "eignung_kredit_erwerb_gefaehrden": {
+              "de": "War die Aussage geeignet, meine Kreditwürdigkeit oder Erwerbschancen zu schädigen?",
+              "en": "Was the statement apt to harm my creditworthiness or earning prospects?"
+            },
+            "unwahrheit_bekannt_oder_kennenmuessen": {
+              "de": "Kannte der Mitteilende die Falschheit oder unterließ er gebotene Prüfung?",
+              "en": "Did the communicator know the falsity or neglect required verification?"
+            },
+            "unwahrheit_unbekannt": {
+              "de": "Blieb die Unwahrheit dem Mitteilenden positiv unbekannt?",
+              "en": "Did the falsity remain positively unknown to the communicator?"
+            },
+            "berechtigtes_interesse_vorhanden": {
+              "de": "Fehlt es dem Mitteilenden und Empfänger an einem berechtigten Interesse?",
+              "en": "Do both communicator and recipient lack a legitimate interest?"
+            },
+            "kredit_schaden_cents": {
+              "de": "Welcher bezifferte Vermögensschaden ist mir durch Kreditverlust entstanden (Cent)?",
+              "en": "What quantified pecuniary loss did I suffer from credit loss in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "mitteilender",
+          "role_de": "Behauptender / Verbreitender",
+          "role_en": "Communicator",
+          "questions": {
+            "tatsache_behauptet_verbreitet": {
+              "de": "Handelte es sich um eine bloße Meinungsäußerung statt einer Tatsachenbehauptung?",
+              "en": "Was it merely an expression of opinion rather than a factual assertion?"
+            },
+            "tatsache_unwahr": {
+              "de": "War meine Tatsachenmitteilung tatsächlich der Wahrheit zuwider?",
+              "en": "Was my factual communication actually contrary to truth?"
+            },
+            "eignung_kredit_erwerb_gefaehrden": {
+              "de": "Fehlt der Behauptung objektiv eine Eignung zur Kredit- oder Erwerbsgefährdung?",
+              "en": "Did the statement objectively lack propensity to endanger credit or earnings?"
+            },
+            "unwahrheit_bekannt_oder_kennenmuessen": {
+              "de": "Musste ich bei sorgfältiger Prüfung die Unwahrheit der Information erkennen?",
+              "en": "Ought I to have recognized the falsity upon careful verification?"
+            },
+            "unwahrheit_unbekannt": {
+              "de": "War mir die Unrichtigkeit meiner Mitteilung tatsächlich unbekannt?",
+              "en": "Was the inaccuracy of my communication actually unknown to me?"
+            },
+            "berechtigtes_interesse_vorhanden": {
+              "de": "Bestand bei mir oder dem Empfänger ein berechtigtes Auskunftsinteresse nach Abs. 2?",
+              "en": "Did I or the recipient hold a legitimate interest under Abs. 2?"
+            },
+            "kredit_schaden_cents": {
+              "de": "Welcher konkrete Schaden ist kausal auf die Mitteilung zurückzuführen (Cent)?",
+              "en": "What concrete damage is causally attributable to the communication in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "remedies": [
+        {
+          "id": "kreditgefaehrdung_schadensersatz_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Schadensersatz wegen Kredit- oder Erwerbsgefährdung (§ 824 Abs. 1 BGB)",
+          "label_en": "Damages for credit or livelihood endangerment (§ 824(1) BGB)",
+          "xml_anchor": "den daraus entstehenden Schaden auch dann zu ersetzen",
+          "when_holds": {
+            "var": "kredit_schaden_cents"
+          }
+        }
+      ],
+      "defeater_note": "Abs. 2 Rechtfertigungsprivileg bei unverschuldet unbekannter Unwahrheit und berechtigtem Interesse des Mitteilenden oder Empfängers abgebildet."
+    },
+    {
+      "norm_id": "s827",
+      "enbez": "§ 827",
+      "unit_slug": "s827_ausschluss_minderung_verantwortlichkeit",
+      "citation": "BGB § 827",
+      "byte_start": 1319197,
+      "byte_end": 1319810,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die deliktische Verantwortlichkeit des Schädigers ist wegen Bewusstlosigkeit oder krankhafter Störung der Geistestätigkeit ausgeschlossen (außer bei verschuldetem Rauschzustand).",
+        "consequence_en": "Tortious liability of the tortfeasor is barred due to unconsciousness or pathological mental disorder (unless placed in a temporary state culpably via intoxicants)."
+      },
+      "elements": [
+        {
+          "id": "schaden_zugefuegt",
+          "kind": "BOOL",
+          "label_de": "Die Person hat einem anderen objektiv einen Schaden zugefügt",
+          "label_en": "The person objectively caused damage to another",
+          "xml_anchor": "einem anderen Schaden zufügt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bewusstlos_oder_geistesstoerung",
+          "kind": "BOOL",
+          "label_de": "Die Tat geschah im Zustand der Bewusstlosigkeit oder freier Willensbestimmung beraubender Geistesstörung",
+          "label_en": "The act occurred in unconsciousness or pathological disorder excluding free will",
+          "xml_anchor": "Zustand der Bewusstlosigkeit oder in einem die freie Willensbestimmung ausschließenden Zustand krankhafter Störung der Geistestätigkeit",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Forensisch-psychiatrische Beurteilung der freien Willensbestimmung"
+        },
+        {
+          "id": "selbst_durch_rauschmittel_versetzt",
+          "kind": "BOOL",
+          "label_de": "Schädiger hat sich durch geistige Getränke oder ähnliche Mittel in vorübergehenden Zustand dieser Art versetzt",
+          "label_en": "Tortfeasor placed themselves into such temporary state via alcohol or similar intoxicants",
+          "xml_anchor": "durch geistige Getränke oder ähnliche Mittel in einen vorübergehenden Zustand dieser Art versetzt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ohne_verschulden_in_zustand",
+          "kind": "BOOL",
+          "label_de": "Schädiger ist ohne Verschulden in diesen Rauschzustand geraten (Satz 2 Hs. 2)",
+          "label_en": "Tortfeasor entered that intoxicated state without fault (s. 2 cl. 2)",
+          "xml_anchor": "ohne Verschulden in den Zustand geraten ist",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Unverschuldetheit des Rauschzustands (z.B. heimliche Beibringung)"
+        }
+      ],
+      "trigger": {
+        "var": "schaden_zugefuegt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "schaden_zugefuegt"
+          },
+          {
+            "var": "bewusstlos_oder_geistesstoerung"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "selbst_durch_rauschmittel_versetzt"
+                }
+              },
+              {
+                "var": "ohne_verschulden_in_zustand"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "schaediger",
+          "role_de": "In Anspruch genommener Schädiger",
+          "role_en": "Challenged tortfeasor",
+          "questions": {
+            "schaden_zugefuegt": {
+              "de": "Wurde mir eine schädigende Handlung als Unfall- oder Tatursache vorgeworfen?",
+              "en": "Am I accused of an injurious act causing damage?"
+            },
+            "bewusstlos_oder_geistesstoerung": {
+              "de": "War meine freie Willensbestimmung bei Tatbegehung krankhaft aufgehoben oder war ich bewusstlos?",
+              "en": "Was my free will pathologically excluded or was I unconscious at the act?"
+            },
+            "selbst_durch_rauschmittel_versetzt": {
+              "de": "Beruhte der Zustand auf dem Konsum von Alkohol oder Rauschmitteln?",
+              "en": "Did the state result from consuming alcohol or intoxicants?"
+            },
+            "ohne_verschulden_in_zustand": {
+              "de": "Geriet ich unverschuldet (etwa durch unbemerkte Verabreichung) in diesen Zustand?",
+              "en": "Did I enter that state without fault (e.g. covert spiking)?"
+            }
+          }
+        },
+        {
+          "party_id": "geschaedigter",
+          "role_de": "Geschädigter",
+          "role_en": "Injured party",
+          "questions": {
+            "schaden_zugefuegt": {
+              "de": "Hat der Beklagte meinen Rechtsgütern objektiv Schaden zugefügt?",
+              "en": "Did the defendant objectively cause damage to my protected interests?"
+            },
+            "bewusstlos_oder_geistesstoerung": {
+              "de": "Lag bei der Schädigung tatsächlich Bewusstlosigkeit oder freie-Willens-Ausschluss vor?",
+              "en": "Did unconsciousness or exclusion of free will actually exist at the time?"
+            },
+            "selbst_durch_rauschmittel_versetzt": {
+              "de": "Hat sich der Schädiger durch geistige Getränke oder ähnliche Mittel selbst berauscht?",
+              "en": "Did the tortfeasor intoxicate themselves via alcohol or similar substances?"
+            },
+            "ohne_verschulden_in_zustand": {
+              "de": "Bestand am Zustandekommen des Rauschzustands ein Verschulden des Schädigers?",
+              "en": "Was the tortfeasor at fault in entering the intoxicated state?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra"
+    },
+    {
+      "norm_id": "s829",
+      "enbez": "§ 829",
+      "unit_slug": "s829_ersatzpflicht_aus_billigkeitsgruenden",
+      "citation": "BGB § 829",
+      "byte_start": 1321127,
+      "byte_end": 1321726,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Trotz Deliktsunfähigkeit (§§ 827, 828) hat der Schädiger subsidiär Billigkeitsersatz zu leisten, soweit sein angemessener Eigen- und gesetzlicher Familienunterhalt gewahrt bleibt.",
+        "consequence_en": "Despite tortious incapacity (§§ 827, 828), the actor owes subsidiary equitable compensation insofar as their appropriate livelihood and statutory support duties remain intact."
+      },
+      "elements": [
+        {
+          "id": "tatbestand_823_bis_826",
+          "kind": "BOOL",
+          "label_de": "Schädigender hat objektiv einen Tatbestand der §§ 823 bis 826 BGB verwirklicht",
+          "label_en": "Actor objectively satisfied an element set of §§ 823 to 826 BGB",
+          "xml_anchor": "in einem der in den §§ 823 bis 826 bezeichneten Fälle",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nicht_verantwortlich_827_828",
+          "kind": "BOOL",
+          "label_de": "Verantwortlichkeit ist aufgrund der §§ 827 oder 828 BGB ausgeschlossen",
+          "label_en": "Liability is barred pursuant to §§ 827 or 828 BGB",
+          "xml_anchor": "auf Grund der §§ 827, 828 nicht verantwortlich ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ersatz_von_aufsichtspflichtigem_moeglich",
+          "kind": "BOOL",
+          "label_de": "Schadensersatz kann von einem aufsichtspflichtigen Dritten erlangt werden",
+          "label_en": "Compensation can be obtained from a supervising third party",
+          "xml_anchor": "von einem aufsichtspflichtigen Dritten erlangt werden kann",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "billigkeit_erfordert_schadloshaltung",
+          "kind": "BOOL",
+          "label_de": "Die Billigkeit nach den Umständen (insbesondere Verhältnissen der Beteiligten) erfordert Schadloshaltung",
+          "label_en": "Equity under the circumstances (especially parties' financial means) requires compensation",
+          "xml_anchor": "als die Billigkeit nach den Umständen, insbesondere nach den Verhältnissen der Beteiligten, eine Schadloshaltung erfordert",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Wirtschaftliches Gefälle und Billigkeitsabwägung"
+        },
+        {
+          "id": "verfuegbare_mittel_schaediger_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Wirtschaftlich verfügbare Mittel des Schädigers in Cent",
+          "label_en": "Economically available means of the actor in cents",
+          "xml_anchor": "die Mittel entzogen werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unterhalt_und_pflichten_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Bedarf für angemessenen Eigenunterhalt und gesetzliche Unterhaltspflichten in Cent",
+          "label_en": "Means needed for appropriate own livelihood and statutory support duties in cents",
+          "xml_anchor": "zum angemessenen Unterhalt sowie zur Erfüllung seiner gesetzlichen Unterhaltspflichten bedarf",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verursachter_schaden_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Verursachter Gesamtschaden in Cent",
+          "label_en": "Total damage caused in cents",
+          "xml_anchor": "den Schaden insoweit zu ersetzen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "tatbestand_823_bis_826"
+          },
+          {
+            "var": "nicht_verantwortlich_827_828"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "tatbestand_823_bis_826"
+          },
+          {
+            "var": "nicht_verantwortlich_827_828"
+          },
+          {
+            "not": {
+              "var": "ersatz_von_aufsichtspflichtigem_moeglich"
+            }
+          },
+          {
+            "var": "billigkeit_erfordert_schadloshaltung"
+          },
+          {
+            "gt": [
+              {
+                "var": "verfuegbare_mittel_schaediger_cents"
+              },
+              {
+                "var": "unterhalt_und_pflichten_cents"
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "verursachter_schaden_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "geschaedigter",
+          "role_de": "Geschädigter",
+          "role_en": "Injured party",
+          "questions": {
+            "tatbestand_823_bis_826": {
+              "de": "Hat der Beklagte objektiv ein Schutzgut der §§ 823–826 verletzt?",
+              "en": "Did the defendant objectively infringe a protected interest under §§ 823–826?"
+            },
+            "nicht_verantwortlich_827_828": {
+              "de": "Scheitert die normale Haftung an §§ 827 oder 828 BGB?",
+              "en": "Does ordinary liability fail due to §§ 827 or 828 BGB?"
+            },
+            "ersatz_von_aufsichtspflichtigem_moeglich": {
+              "de": "Bleibt mein Rückgriff gegen einen aufsichtspflichtigen Dritten erfolglos?",
+              "en": "Is recourse against a supervising third party unavailable?"
+            },
+            "billigkeit_erfordert_schadloshaltung": {
+              "de": "Gebietet das wirtschaftliche Gefälle oder Versicherungsschutz eine Billigkeitshaftung?",
+              "en": "Does economic disparity or insurance coverage call for equitable liability?"
+            },
+            "verfuegbare_mittel_schaediger_cents": {
+              "de": "Über welche pfändungsfreien bzw. verfügbaren Mittel verfügt der Schädiger (Cent)?",
+              "en": "What available means does the tortfeasor hold in cents?"
+            },
+            "unterhalt_und_pflichten_cents": {
+              "de": "Welchen Bedarf benötigt der Schädiger für angemessenen Unterhalt und Unterhaltspflichten (Cent)?",
+              "en": "What means does the tortfeasor need for appropriate support and duties in cents?"
+            },
+            "verursachter_schaden_cents": {
+              "de": "Wie hoch ist mein entstandener Gesamtschaden (Cent)?",
+              "en": "What is my total incurred damage in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "deliktsunfaehiger_schaediger",
+          "role_de": "Deliktsunfähiger Schädiger / gesetzlicher Vertreter",
+          "role_en": "Incapable tortfeasor / representative",
+          "questions": {
+            "tatbestand_823_bis_826": {
+              "de": "Ist ein objektiver Deliktstatbestand der §§ 823–826 überhaupt erfüllt?",
+              "en": "Is an objective tort under §§ 823–826 even satisfied?"
+            },
+            "nicht_verantwortlich_827_828": {
+              "de": "Greift zu meinen Gunsten der Verantwortlichkeitsausschluss der §§ 827, 828?",
+              "en": "Does the incapacity shield of §§ 827, 828 apply in my favor?"
+            },
+            "ersatz_von_aufsichtspflichtigem_moeglich": {
+              "de": "Kann der Geschädigte stattdessen Ersatz von einem Aufsichtspflichtigen erlangen?",
+              "en": "Can the injured party instead obtain compensation from a supervisor?"
+            },
+            "billigkeit_erfordert_schadloshaltung": {
+              "de": "Fehlt ein außergewöhnliches Billigkeitsbedürfnis unter unseren Verhältnissen?",
+              "en": "Is an extraordinary equitable need lacking under our circumstances?"
+            },
+            "verfuegbare_mittel_schaediger_cents": {
+              "de": "Wie hoch sind meine gesamten wirtschaftlich verfügbaren Mittel (Cent)?",
+              "en": "What are my total economically available means in cents?"
+            },
+            "unterhalt_und_pflichten_cents": {
+              "de": "Welcher Betrag muss für meinen angemessenen Eigen- und Familienunterhalt verbleiben (Cent)?",
+              "en": "What sum must remain for my appropriate own and family support in cents?"
+            },
+            "verursachter_schaden_cents": {
+              "de": "Welchen Schaden macht der Geschädigte beziffert geltend (Cent)?",
+              "en": "What quantified damage is the injured party claiming in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier3_balancing",
+      "remedies": [
+        {
+          "id": "billigkeitshaftung_betrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Unterhaltswahrender Billigkeitsschadensersatz (§ 829 BGB)",
+          "label_en": "Livelihood-preserving equitable damages (§ 829 BGB)",
+          "xml_anchor": "den Schaden insoweit zu ersetzen",
+          "when_holds": {
+            "min": [
+              {
+                "var": "verursachter_schaden_cents"
+              },
+              {
+                "sub": [
+                  {
+                    "var": "verfuegbare_mittel_schaediger_cents"
+                  },
+                  {
+                    "var": "unterhalt_und_pflichten_cents"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s823",
+          "relation": "requires",
+          "xml_anchor": "§§ 823 bis 826",
+          "note": "Verweist auf objektive Deliktsverwirklichung nach §§ 823–826 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s827",
+          "relation": "requires",
+          "xml_anchor": "auf Grund der §§ 827, 828",
+          "note": "Setzt Verantwortlichkeitsausschluss nach § 827 oder § 828 BGB voraus."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s828",
+          "relation": "requires",
+          "xml_anchor": "auf Grund der §§ 827, 828",
+          "note": "Setzt Minderjährigkeitsausschluss nach § 828 BGB voraus."
+        }
+      ],
+      "tier3_structure": {
+        "mode": "alexy_balancing",
+        "pro_factors": [
+          "billigkeit_erfordert_schadloshaltung",
+          "tatbestand_823_bis_826"
+        ],
+        "con_factors": [
+          "ersatz_von_aufsichtspflichtigem_moeglich"
+        ],
+        "balancing_rule_de": "Subsidiäre Billigkeitsabwägung anhand des wirtschaftlichen Leistungsgefälles und Versicherungsschutzes der Beteiligten (§ 829 BGB) unter unantastbarem Vorrang des angemessenen Eigen- und Familienunterhalts.",
+        "balancing_rule_en": "Subsidiary equitable balancing of the parties' economic disparities and insurance (§ 829 BGB), strictly preserving appropriate own livelihood and statutory support duties."
+      },
+      "defeater_note": "Subsidiarität gegenüber Aufsichtspflichtigem ('sofern nicht') und absoluter Unterhaltsschutz abgebildet."
+    },
+    {
+      "norm_id": "s830",
+      "enbez": "§ 830",
+      "unit_slug": "s830_mittaeter_beteiligte",
+      "citation": "BGB § 830 Abs. 1–2",
+      "byte_start": 1321981,
+      "byte_end": 1322343,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Jeder Mittäter, Alternativbeteiligte (bei nicht ermittelbarem Verursacher), Anstifter und Gehilfe ist für den entstandenen Schaden verantwortlich.",
+        "consequence_en": "Every co-perpetrator, alternative participant (where individual causation cannot be ascertained), instigator, and aider is liable for the resulting damage."
+      },
+      "elements": [
+        {
+          "id": "unerlaubte_handlung_begangen",
+          "kind": "BOOL",
+          "label_de": "Es liegt eine von mehreren Personen begangene oder verursachte unerlaubte Handlung vor",
+          "label_en": "A tort committed or caused by multiple persons occurred",
+          "xml_anchor": "unerlaubte Handlung einen Schaden verursacht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anzahl_beteiligte",
+          "kind": "COUNT",
+          "min": 1,
+          "max": 100,
+          "label_de": "Anzahl der an der Tat oder Gefährdung beteiligten Personen (mindestens 2)",
+          "label_en": "Number of persons participating in the tort or endangerment (at least 2)",
+          "xml_anchor": "Haben mehrere",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gemeinschaftliche_mittaeterschaft",
+          "kind": "BOOL",
+          "label_de": "Mehrere haben den Schaden durch gemeinschaftlich begangene unerlaubte Handlung verursacht (Abs. 1 S. 1)",
+          "label_en": "Multiple persons caused the damage via jointly committed tort (Abs. 1 s. 1)",
+          "xml_anchor": "durch eine gemeinschaftlich begangene unerlaubte Handlung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "alternative_verursachung_unklar",
+          "kind": "BOOL",
+          "label_de": "Es lässt sich nicht ermitteln, wer von mehreren Beteiligten den Schaden durch seine Handlung verursacht hat (Abs. 1 S. 2)",
+          "label_en": "It cannot be ascertained which participant caused the damage by their act (Abs. 1 s. 2)",
+          "xml_anchor": "wenn sich nicht ermitteln lässt, wer von mehreren Beteiligten den Schaden durch seine Handlung verursacht hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anstifter_oder_gehilfe",
+          "kind": "BOOL",
+          "label_de": "Beteiligter hat als Anstifter oder Gehilfe mitgewirkt (Abs. 2)",
+          "label_en": "Participant acted as instigator or aider (Abs. 2)",
+          "xml_anchor": "Anstifter und Gehilfen stehen Mittätern gleich",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schaden_betrag_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Durch die Tat verursachter Schaden in Cent",
+          "label_en": "Damage caused by the tort in cents",
+          "xml_anchor": "für den Schaden verantwortlich",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "unerlaubte_handlung_begangen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "unerlaubte_handlung_begangen"
+          },
+          {
+            "ge": [
+              {
+                "var": "anzahl_beteiligte"
+              },
+              {
+                "int": 2
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "schaden_betrag_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "gemeinschaftliche_mittaeterschaft"
+              },
+              {
+                "var": "alternative_verursachung_unklar"
+              },
+              {
+                "var": "anstifter_oder_gehilfe"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "geschaedigter",
+          "role_de": "Geschädigter",
+          "role_en": "Injured party",
+          "questions": {
+            "unerlaubte_handlung_begangen": {
+              "de": "Ist mir durch eine rechtswidrige Tat ein konkreter Schaden entstanden?",
+              "en": "Did I suffer concrete damage from an unlawful tort?"
+            },
+            "anzahl_beteiligte": {
+              "de": "Wie viele Personen waren an der Verletzungshandlung bzw. Gefährdung beteiligt?",
+              "en": "How many persons participated in the injurious act or endangerment?"
+            },
+            "gemeinschaftliche_mittaeterschaft": {
+              "de": "Haben mehrere bewusst und gewollt als Mittäter zusammengewirkt?",
+              "en": "Did multiple actors intentionally cooperate as co-perpetrators?"
+            },
+            "alternative_verursachung_unklar": {
+              "de": "Ist unaufklärbar, welcher der Beteiligten unmittelbar den Schaden setzte?",
+              "en": "Is it unascertainable which participant directly caused the damage?"
+            },
+            "anstifter_oder_gehilfe": {
+              "de": "Hat der Beklagte vorsätzlich angestiftet oder Hilfe geleistet?",
+              "en": "Did the defendant intentionally instigate or aid?"
+            },
+            "schaden_betrag_cents": {
+              "de": "Wie hoch beziffert sich der Gesamtschaden aus der Tat (Cent)?",
+              "en": "What is the total damage from the tort in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "beteiligter",
+          "role_de": "In Anspruch genommener Beteiligter",
+          "role_en": "Challenged participant",
+          "questions": {
+            "unerlaubte_handlung_begangen": {
+              "de": "Liegt überhaupt eine unerlaubte Handlung im Sinne der §§ 823 ff. vor?",
+              "en": "Does an unlawful tort under §§ 823 et seq. even exist?"
+            },
+            "anzahl_beteiligte": {
+              "de": "Wie viele Personen wirkten insgesamt im Vorfeld oder bei der Tat mit?",
+              "en": "How many persons participated in total?"
+            },
+            "gemeinschaftliche_mittaeterschaft": {
+              "de": "Fehlt es an einem gemeinschaftlichen Tatplan oder Zusammenwirken?",
+              "en": "Was a joint plan or cooperation lacking?"
+            },
+            "alternative_verursachung_unklar": {
+              "de": "Steht fest, dass ein anderer Alleinverursacher war, sodass Zweifel entfallen?",
+              "en": "Is it certain that another was sole cause, removing doubt?"
+            },
+            "anstifter_oder_gehilfe": {
+              "de": "Habe ich weder angestiftet noch Beihilfe zur Haupttat geleistet?",
+              "en": "Did I neither instigate nor aid the principal act?"
+            },
+            "schaden_betrag_cents": {
+              "de": "Welchen Schadensbetrag verlangt der Geschädigte ersetzt (Cent)?",
+              "en": "What damage amount is the injured party claiming in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "remedies": [
+        {
+          "id": "beteiligtenhaftung_830_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Verantwortlichkeit als Mittäter, Beteiligter, Anstifter oder Gehilfe (§ 830 BGB)",
+          "label_en": "Liability as co-perpetrator, participant, instigator, or aider (§ 830 BGB)",
+          "xml_anchor": "so ist jeder für den Schaden verantwortlich",
+          "when_holds": {
+            "var": "schaden_betrag_cents"
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s831",
+      "enbez": "§ 831",
+      "unit_slug": "s831_haftung_den_verrichtungsgehilfen",
+      "citation": "BGB § 831 Abs. 1–2",
+      "byte_start": 1322612,
+      "byte_end": 1323381,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Geschäftsherr (oder vertragliche Übernehmer) ist zum Ersatz des vom Verrichtungsgehilfen in Ausführung der Verrichtung widerrechtlich zugefügten Schadens verpflichtet (vorbehaltlich Exkulpation).",
+        "consequence_en": "The principal (or contractual delegate) is liable to compensate damage unlawfully inflicted by the vicarious agent in performing the task (subject to exculpation)."
+      },
+      "elements": [
+        {
+          "id": "bestellung_zu_verrichtung",
+          "kind": "BOOL",
+          "label_de": "Jemand hat einen anderen zu einer Verrichtung bestellt (Weisungsgebundenheit)",
+          "label_en": "Someone appointed another to perform a task (subject to instructions)",
+          "xml_anchor": "einen anderen zu einer Verrichtung bestellt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schaden_in_ausfuehrung_widerrechtlich",
+          "kind": "BOOL",
+          "label_de": "Der Gehilfe hat in Ausführung der Verrichtung einem Dritten widerrechtlich Schaden zugefügt",
+          "label_en": "Agent unlawfully inflicted damage on a third party in performing the task",
+          "xml_anchor": "in Ausführung der Verrichtung einem Dritten widerrechtlich zufügt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigener_geschaeftsherr",
+          "kind": "BOOL",
+          "label_de": "Anspruchsgegner haftet unmittelbar als Geschäftsherr (Abs. 1)",
+          "label_en": "Respondent is directly liable as principal (Abs. 1)",
+          "xml_anchor": "der Geschäftsherr bei der Auswahl",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vertragliche_geschaeftsuebernahme",
+          "kind": "BOOL",
+          "label_de": "Anspruchsgegner hat Auswahl-, Beschaffungs- oder Leitungsgeschäft durch Vertrag übernommen (Abs. 2)",
+          "label_en": "Respondent assumed selection, procurement, or direction by contract (Abs. 2)",
+          "xml_anchor": "für den Geschäftsherrn die Besorgung eines der im Absatz 1 Satz 2 bezeichneten Geschäfte durch Vertrag übernimmt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verkehrserforderliche_sorgfalt_beobachtet",
+          "kind": "BOOL",
+          "label_de": "Bei Auswahl, Beschaffung und Leitung wurde die im Verkehr erforderliche Sorgfalt beobachtet (Abs. 1 S. 2 Alt. 1)",
+          "label_en": "Care required in ordinary affairs was observed in selection, procurement, and direction (Abs. 1 s. 2 alt. 1)",
+          "xml_anchor": "die im Verkehr erforderliche Sorgfalt beobachtet",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Exkulpationsmaßstab für Auswahl, Überwachung und Gerät"
+        },
+        {
+          "id": "schaden_auch_bei_sorgfalt_entstanden",
+          "kind": "BOOL",
+          "label_de": "Der Schaden wäre auch bei Anwendung dieser Sorgfalt entstanden (Abs. 1 S. 2 Alt. 2)",
+          "label_en": "Damage would have occurred even with that care (Abs. 1 s. 2 alt. 2)",
+          "xml_anchor": "auch bei Anwendung dieser Sorgfalt entstanden sein würde",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Hypothetische Kausalität bei pflichtgemäßem Alternativverhalten"
+        },
+        {
+          "id": "schaden_betrag_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Widerrechtlich zugefügter Drittschaden in Cent",
+          "label_en": "Unlawfully inflicted third-party damage in cents",
+          "xml_anchor": "zum Ersatz des Schadens verpflichtet",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "bestellung_zu_verrichtung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "bestellung_zu_verrichtung"
+          },
+          {
+            "var": "schaden_in_ausfuehrung_widerrechtlich"
+          },
+          {
+            "any": [
+              {
+                "var": "eigener_geschaeftsherr"
+              },
+              {
+                "var": "vertragliche_geschaeftsuebernahme"
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "verkehrserforderliche_sorgfalt_beobachtet"
+            }
+          },
+          {
+            "not": {
+              "var": "schaden_auch_bei_sorgfalt_entstanden"
+            }
+          },
+          {
+            "gt": [
+              {
+                "var": "schaden_betrag_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "geschaedigter",
+          "role_de": "Geschädigter Dritter",
+          "role_en": "Injured third party",
+          "questions": {
+            "bestellung_zu_verrichtung": {
+              "de": "Stand der Handelnde im Weisungs- und Abhängigkeitsverhältnis zum Beklagten?",
+              "en": "Was the actor subject to the defendant's instructions and control?"
+            },
+            "schaden_in_ausfuehrung_widerrechtlich": {
+              "de": "Fügte der Gehilfe mir in Ausführung (nicht nur bei Gelegenheit) widerrechtlich Schaden zu?",
+              "en": "Did the agent inflict unlawful damage in execution (not mere occasion) of the task?"
+            },
+            "eigener_geschaeftsherr": {
+              "de": "Wird der originäre Geschäftsherr selbst in Anspruch genommen?",
+              "en": "Is the original principal themselves being claimed against?"
+            },
+            "vertragliche_geschaeftsuebernahme": {
+              "de": "Hat der Beklagte Auswahl oder Leitung vertraglich für den Geschäftsherrn übernommen?",
+              "en": "Did the defendant contractually assume selection or supervision?"
+            },
+            "verkehrserforderliche_sorgfalt_beobachtet": {
+              "de": "Fehlte eine ordnungsgemäße Auswahl, Ausrüstung oder Überwachung des Gehilfen?",
+              "en": "Was proper selection, equipment, or supervision of the agent lacking?"
+            },
+            "schaden_auch_bei_sorgfalt_entstanden": {
+              "de": "Wäre der Schaden bei sorgfältiger Auswahl und Leitung vermieden worden?",
+              "en": "Would the damage have been avoided with careful selection and direction?"
+            },
+            "schaden_betrag_cents": {
+              "de": "Welcher ersatzfähige Schaden ist durch den Gehilfen entstanden (Cent)?",
+              "en": "What compensable damage was caused by the agent in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "geschaeftsherr_oder_uebernehmer",
+          "role_de": "Geschäftsherr / Übernehmer",
+          "role_en": "Principal / contractual delegate",
+          "questions": {
+            "bestellung_zu_verrichtung": {
+              "de": "Habe ich den Handelnden tatsächlich weisungsgebunden zu einer Verrichtung bestellt?",
+              "en": "Did I actually appoint the actor subject to instructions for a task?"
+            },
+            "schaden_in_ausfuehrung_widerrechtlich": {
+              "de": "Geschah die Schädigung lediglich bei Gelegenheit statt in innerem Zusammenhang?",
+              "en": "Did the injury happen merely on the occasion rather than in execution of the task?"
+            },
+            "eigener_geschaeftsherr": {
+              "de": "Treffe ich als eigener Geschäftsherr die unmittelbare Verantwortung?",
+              "en": "Am I directly responsible as the original principal?"
+            },
+            "vertragliche_geschaeftsuebernahme": {
+              "de": "Habe ich vertraglich die Pflichten des Abs. 1 S. 2 übernommen?",
+              "en": "Did I contractually assume the duties under Abs. 1 s. 2?"
+            },
+            "verkehrserforderliche_sorgfalt_beobachtet": {
+              "de": "Kann ich nachweisen, dass ich bei Auswahl, Gerät und Leitung alle erforderliche Sorgfalt wahrte?",
+              "en": "Can I prove I observed all required care in selection, equipment, and direction?"
+            },
+            "schaden_auch_bei_sorgfalt_entstanden": {
+              "de": "Wäre derselbe Schaden auch bei Anwendung pflichtgemäßer Sorgfalt eingetreten?",
+              "en": "Would the same damage have occurred even with due care?"
+            },
+            "schaden_betrag_cents": {
+              "de": "Wie hoch beziffert sich der geltend gemachte Drittschaden (Cent)?",
+              "en": "What is the asserted third-party damage in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "remedies": [
+        {
+          "id": "verrichtungsgehilfen_ersatz_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Schadensersatzhaftung für Verrichtungsgehilfen (§ 831 BGB)",
+          "label_en": "Vicarious-agent tort liability (§ 831 BGB)",
+          "xml_anchor": "zum Ersatz des Schadens verpflichtet",
+          "when_holds": {
+            "var": "schaden_betrag_cents"
+          }
+        }
+      ],
+      "defeater_note": "Zweistufige Exkulpation (Sorgfaltsbeweis bei Auswahl/Beschaffung/Leitung sowie fehlende Kausalität des Sorgfaltsverstoßes) abgebildet."
+    },
+    {
+      "norm_id": "s832",
+      "enbez": "§ 832",
+      "unit_slug": "s832_haftung_aufsichtspflichtigen",
+      "citation": "BGB § 832 Abs. 1–2",
+      "byte_start": 1323645,
+      "byte_end": 1324242,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der gesetzlich oder vertraglich Aufsichtspflichtige haftet für den von der aufsichtsbedürftigen Person widerrechtlich zugefügten Schaden (vorbehaltlich Exkulpationsbeweis).",
+        "consequence_en": "The statutory or contractual supervisor is liable for damage unlawfully inflicted by the person needing supervision (subject to exculpation proof)."
+      },
+      "elements": [
+        {
+          "id": "aufsichtsbeduerftige_person",
+          "kind": "BOOL",
+          "label_de": "Beaufsichtigte Person bedarf wegen Minderjährigkeit oder geistigen/körperlichen Zustands der Beaufsichtigung",
+          "label_en": "Supervised person requires supervision due to minority or mental/physical condition",
+          "xml_anchor": "wegen Minderjährigkeit oder wegen ihres geistigen oder körperlichen Zustands der Beaufsichtigung bedarf",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "widerrechtliche_drittschaedigung",
+          "kind": "BOOL",
+          "label_de": "Die aufsichtsbedürftige Person fügt einem Dritten widerrechtlich Schaden zu",
+          "label_en": "The supervised person unlawfully inflicts damage on a third party",
+          "xml_anchor": "einem Dritten widerrechtlich zufügt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gesetzliche_aufsichtspflicht",
+          "kind": "BOOL",
+          "label_de": "Anspruchsgegner ist kraft Gesetzes zur Führung der Aufsicht verpflichtet (Abs. 1)",
+          "label_en": "Respondent is obliged by statute to exercise supervision (Abs. 1)",
+          "xml_anchor": "kraft Gesetzes zur Führung der Aufsicht über eine Person verpflichtet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vertragliche_aufsichtsuebernahme",
+          "kind": "BOOL",
+          "label_de": "Anspruchsgegner hat die Führung der Aufsicht durch Vertrag übernommen (Abs. 2)",
+          "label_en": "Respondent assumed supervision by contract (Abs. 2)",
+          "xml_anchor": "die Führung der Aufsicht durch Vertrag übernimmt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufsichtspflicht_genuegt",
+          "kind": "BOOL",
+          "label_de": "Aufsichtspflichtiger hat seiner Aufsichtspflicht genügt (Abs. 1 S. 2 Alt. 1)",
+          "label_en": "Supervisor fulfilled their supervisory duty (Abs. 1 s. 2 alt. 1)",
+          "xml_anchor": "seiner Aufsichtspflicht genügt",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Alters- und situationsgerechter Aufsichtsmaßstab"
+        },
+        {
+          "id": "schaden_auch_bei_aufsicht",
+          "kind": "BOOL",
+          "label_de": "Schaden wäre auch bei gehöriger Aufsichtsführung entstanden (Abs. 1 S. 2 Alt. 2)",
+          "label_en": "Damage would have occurred even with proper supervision (Abs. 1 s. 2 alt. 2)",
+          "xml_anchor": "auch bei gehöriger Aufsichtsführung entstanden sein würde",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Hypothetische Kausalität trotz ordnungsgemäßer Aufsicht"
+        },
+        {
+          "id": "schaden_betrag_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Widerrechtlich verursachter Schaden in Cent",
+          "label_en": "Unlawfully caused damage in cents",
+          "xml_anchor": "zum Ersatz des Schadens verpflichtet",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "aufsichtsbeduerftige_person"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "aufsichtsbeduerftige_person"
+          },
+          {
+            "var": "widerrechtliche_drittschaedigung"
+          },
+          {
+            "any": [
+              {
+                "var": "gesetzliche_aufsichtspflicht"
+              },
+              {
+                "var": "vertragliche_aufsichtsuebernahme"
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "aufsichtspflicht_genuegt"
+            }
+          },
+          {
+            "not": {
+              "var": "schaden_auch_bei_aufsicht"
+            }
+          },
+          {
+            "gt": [
+              {
+                "var": "schaden_betrag_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "geschaedigter",
+          "role_de": "Geschädigter Dritter",
+          "role_en": "Injured third party",
+          "questions": {
+            "aufsichtsbeduerftige_person": {
+              "de": "War der Schädiger minderjährig oder aus gesundheitlichen Gründen aufsichtsbedürftig?",
+              "en": "Was the actor a minor or requiring supervision for mental/physical reasons?"
+            },
+            "widerrechtliche_drittschaedigung": {
+              "de": "Hat die beaufsichtigte Person mir widerrechtlich Schaden zugefügt?",
+              "en": "Did the supervised person unlawfully cause me damage?"
+            },
+            "gesetzliche_aufsichtspflicht": {
+              "de": "Traf den Beklagten kraft Gesetzes (z.B. Elternsorge) die Aufsichtspflicht?",
+              "en": "Did a statutory duty of supervision apply to the defendant?"
+            },
+            "vertragliche_aufsichtsuebernahme": {
+              "de": "Hatte der Beklagte die Aufsicht vertraglich übernommen?",
+              "en": "Had the defendant contractually assumed supervision?"
+            },
+            "aufsichtspflicht_genuegt": {
+              "de": "Blieb die tatsächlich geführte Aufsicht hinter dem gebotenen Maß zurück?",
+              "en": "Did actual supervision fall short of the required standard?"
+            },
+            "schaden_auch_bei_aufsicht": {
+              "de": "Hätte gehörige Aufsicht den Schadenseintritt verhindern können?",
+              "en": "Could proper supervision have prevented the damage?"
+            },
+            "schaden_betrag_cents": {
+              "de": "Welcher Schaden ist mir entstanden (Cent)?",
+              "en": "What damage did I incur in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "aufsichtspflichtiger",
+          "role_de": "Gesetzlicher / vertraglicher Aufsichtspflichtiger",
+          "role_en": "Statutory / contractual supervisor",
+          "questions": {
+            "aufsichtsbeduerftige_person": {
+              "de": "Bestand tatsächlich ein gesetzlich relevanter Beaufsichtigungsbedarf?",
+              "en": "Did a legally relevant need for supervision actually exist?"
+            },
+            "widerrechtliche_drittschaedigung": {
+              "de": "Verwirklichte das Verhalten objektiv und rechtswidrig einen Verletzungstatbestand?",
+              "en": "Did the conduct objectively and unlawfully satisfy a tort element?"
+            },
+            "gesetzliche_aufsichtspflicht": {
+              "de": "Bin ich kraft Gesetzes zur Beaufsichtigung verpflichtet?",
+              "en": "Am I statutorily obliged to supervise?"
+            },
+            "vertragliche_aufsichtsuebernahme": {
+              "de": "Habe ich mich durch Vertrag zur Übernahme der Aufsichtsführung verpflichtet?",
+              "en": "Did I contractually undertake to conduct supervision?"
+            },
+            "aufsichtspflicht_genuegt": {
+              "de": "Habe ich meiner Aufsichtspflicht nach Alter und Eigenart voll genügt?",
+              "en": "Did I fully satisfy my supervisory duty given age and character?"
+            },
+            "schaden_auch_bei_aufsicht": {
+              "de": "Wäre der Schaden auch bei tadelloser Aufsichtsführung eingetreten?",
+              "en": "Would the damage have occurred even with proper supervision?"
+            },
+            "schaden_betrag_cents": {
+              "de": "Welchen Schadensbetrag verlangt der Geschädigte (Cent)?",
+              "en": "What damage amount is the injured party claiming in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "remedies": [
+        {
+          "id": "aufsichtspflicht_schadensersatz_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Schadensersatzhaftung wegen Aufsichtspflichtverletzung (§ 832 BGB)",
+          "label_en": "Damages liability for breach of supervisory duty (§ 832 BGB)",
+          "xml_anchor": "zum Ersatz des Schadens verpflichtet",
+          "when_holds": {
+            "var": "schaden_betrag_cents"
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s833",
+      "enbez": "§ 833",
+      "unit_slug": "s833_haftung_tierhalters",
+      "citation": "BGB § 833",
+      "byte_start": 1324497,
+      "byte_end": 1325140,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Tierhalter ist zum Ersatz des durch das Tier verursachten Personen- oder Sachschadens verpflichtet (beim Erwerbs-Haustier vorbehaltlich Entlastungsbeweises).",
+        "consequence_en": "The animal keeper is obliged to compensate personal injury or property damage caused by the animal (subject to exculpation only for livelihood domestic animals)."
+      },
+      "elements": [
+        {
+          "id": "tierhalter_eigenschaft",
+          "kind": "BOOL",
+          "label_de": "Der Anspruchsgegner ist Halter des Tieres",
+          "label_en": "The respondent is the keeper of the animal",
+          "xml_anchor": "welcher das Tier hält",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtsgutverletzung_durch_tier",
+          "kind": "BOOL",
+          "label_de": "Durch ein Tier wurde Mensch getötet, Körper/Gesundheit verletzt oder eine Sache beschädigt",
+          "label_en": "An animal caused human death, bodily/health injury, or property damage",
+          "xml_anchor": "ein Mensch getötet oder der Körper oder die Gesundheit eines Menschen verletzt oder eine Sache beschädigt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nutz_haustier_beruf_erwerb",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um ein Haustier, das Beruf, Erwerbstätigkeit oder Unterhalt des Tierhalters dient (Satz 2)",
+          "label_en": "Animal is a domestic animal serving keeper's profession, trade, or livelihood (sentence 2)",
+          "xml_anchor": "Haustier verursacht wird, das dem Beruf, der Erwerbstätigkeit oder dem Unterhalt des Tierhalters zu dienen bestimmt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufsichtssorgfalt_beobachtet",
+          "kind": "BOOL",
+          "label_de": "Tierhalter beobachtete bei Beaufsichtigung des Haustieres die im Verkehr erforderliche Sorgfalt (Satz 2 Alt. 1)",
+          "label_en": "Keeper observed ordinary care in supervising the domestic animal (s. 2 alt. 1)",
+          "xml_anchor": "die im Verkehr erforderliche Sorgfalt beobachtet",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Sorgfaltsmaßstab bei Nutztierbeaufsichtigung"
+        },
+        {
+          "id": "schaden_auch_bei_sorgfalt",
+          "kind": "BOOL",
+          "label_de": "Schaden wäre auch bei Anwendung dieser Sorgfalt entstanden (Satz 2 Alt. 2)",
+          "label_en": "Damage would have occurred even with that care (s. 2 alt. 2)",
+          "xml_anchor": "auch bei Anwendung dieser Sorgfalt entstanden sein würde",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Hypothetische Unvermeidbarkeit bei Nutztiersorgfalt"
+        },
+        {
+          "id": "tierschaden_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Durch das Tier verursachter Schaden in Cent",
+          "label_en": "Damage caused by the animal in cents",
+          "xml_anchor": "den daraus entstehenden Schaden zu ersetzen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "tierhalter_eigenschaft"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "tierhalter_eigenschaft"
+          },
+          {
+            "var": "rechtsgutverletzung_durch_tier"
+          },
+          {
+            "gt": [
+              {
+                "var": "tierschaden_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "var": "nutz_haustier_beruf_erwerb"
+                },
+                {
+                  "any": [
+                    {
+                      "var": "aufsichtssorgfalt_beobachtet"
+                    },
+                    {
+                      "var": "schaden_auch_bei_sorgfalt"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "verletzter",
+          "role_de": "Verletzter / Geschädigter",
+          "role_en": "Injured party",
+          "questions": {
+            "tierhalter_eigenschaft": {
+              "de": "Hält der Beklagte das Tier im eigenen Interesse auf eigene Kosten?",
+              "en": "Does the defendant keep the animal in their own interest and at their expense?"
+            },
+            "rechtsgutverletzung_durch_tier": {
+              "de": "Verursachte tierisches Verhalten Tod, Körperverletzung oder Sachschaden?",
+              "en": "Did animal behavior cause death, bodily injury, or property damage?"
+            },
+            "nutz_haustier_beruf_erwerb": {
+              "de": "Handelt es sich bei dem Tier bloß um ein privates Luxus- statt Nutzhaustier?",
+              "en": "Is the animal merely a private pet rather than a livelihood domestic animal?"
+            },
+            "aufsichtssorgfalt_beobachtet": {
+              "de": "Fehlte bei der Beaufsichtigung des Nutztieres die verkehrserforderliche Sorgfalt?",
+              "en": "Was ordinary care lacking in supervising the livelihood animal?"
+            },
+            "schaden_auch_bei_sorgfalt": {
+              "de": "Wäre der Schaden bei ordnungsgemäßer Beaufsichtigung ausgeblieben?",
+              "en": "Would the damage have been avoided with proper supervision?"
+            },
+            "tierschaden_cents": {
+              "de": "Welcher Schaden ist mir durch den Tiervorfall entstanden (Cent)?",
+              "en": "What damage did I suffer from the animal incident in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "tierhalter",
+          "role_de": "Tierhalter",
+          "role_en": "Animal keeper",
+          "questions": {
+            "tierhalter_eigenschaft": {
+              "de": "Bin ich tatsächlich Halter des schadensverursachenden Tieres?",
+              "en": "Am I actually the keeper of the animal causing the damage?"
+            },
+            "rechtsgutverletzung_durch_tier": {
+              "de": "Liegt eine durch spezifische Tiergefahr herbeigeführte Verletzung vor?",
+              "en": "Is there an injury brought about by specific animal danger?"
+            },
+            "nutz_haustier_beruf_erwerb": {
+              "de": "Dient das Haustier meinem Beruf, meiner Erwerbstätigkeit oder meinem Unterhalt?",
+              "en": "Does the domestic animal serve my profession, trade, or livelihood?"
+            },
+            "aufsichtssorgfalt_beobachtet": {
+              "de": "Habe ich bei der Verwahrung und Aufsicht des Nutztieres alle Sorgfalt beachtet?",
+              "en": "Did I observe all due care in keeping and supervising the livelihood animal?"
+            },
+            "schaden_auch_bei_sorgfalt": {
+              "de": "Wäre der Vorfall auch bei Anwendung größter Sorgfalt unvermeidlich gewesen?",
+              "en": "Would the incident have been unavoidable even with due care?"
+            },
+            "tierschaden_cents": {
+              "de": "Wie hoch beziffert sich der geltend gemachte Tierschaden (Cent)?",
+              "en": "What is the asserted animal-caused damage in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "remedies": [
+        {
+          "id": "tierhalter_schadensersatz_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Schadensersatz aus Tierhalterhaftung (§ 833 BGB)",
+          "label_en": "Damages from animal-keeper liability (§ 833 BGB)",
+          "xml_anchor": "verpflichtet, dem Verletzten den daraus entstehenden Schaden zu ersetzen",
+          "when_holds": {
+            "var": "tierschaden_cents"
+          }
+        }
+      ],
+      "defeater_note": "Satz 2 Exkulpationsprivileg ausschließlich für berufs-, erwerbs- oder unterhaltsdienende Haustiere ('Luxustier' haftet streng verschuldensunabhängig) abgebildet."
+    },
+    {
+      "norm_id": "s834",
+      "enbez": "§ 834",
+      "unit_slug": "s834_haftung_tieraufsehers",
+      "citation": "BGB § 834",
+      "byte_start": 1325396,
+      "byte_end": 1325850,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der vertragliche Tieraufseher ist für den vom Tier in der in § 833 bezeichneten Weise verursachten Schaden verantwortlich (vorbehaltlich Exkulpationsbeweis).",
+        "consequence_en": "The contractual animal supervisor is liable for damage caused by the animal as specified in § 833 (subject to exculpation proof)."
+      },
+      "elements": [
+        {
+          "id": "vertragliche_tieraufsicht_uebernommen",
+          "kind": "BOOL",
+          "label_de": "Aufseher hat für den Tierhalter die Führung der Aufsicht über das Tier durch Vertrag übernommen",
+          "label_en": "Supervisor contractually assumed supervision of the animal for its keeper",
+          "xml_anchor": "die Führung der Aufsicht über das Tier durch Vertrag übernimmt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schaden_wie_833_zugefuegt",
+          "kind": "BOOL",
+          "label_de": "Das Tier hat einem Dritten einen Schaden in der in § 833 bezeichneten Weise zugefügt",
+          "label_en": "The animal inflicted damage on a third party as described in § 833",
+          "xml_anchor": "in der im § 833 bezeichneten Weise zufügt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sorgfalt_bei_tieraufsicht",
+          "kind": "BOOL",
+          "label_de": "Tieraufseher beobachtete bei Führung der Aufsicht die im Verkehr erforderliche Sorgfalt (Satz 2 Alt. 1)",
+          "label_en": "Animal supervisor observed ordinary care in exercising supervision (s. 2 alt. 1)",
+          "xml_anchor": "die im Verkehr erforderliche Sorgfalt beobachtet",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Sorgfaltsmaßstab des vertraglichen Tierhüters"
+        },
+        {
+          "id": "schaden_auch_bei_sorgfalt",
+          "kind": "BOOL",
+          "label_de": "Schaden wäre auch bei Anwendung dieser Sorgfalt entstanden (Satz 2 Alt. 2)",
+          "label_en": "Damage would have occurred even with that care (s. 2 alt. 2)",
+          "xml_anchor": "auch bei Anwendung dieser Sorgfalt entstanden sein würde",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Hypothetische Unvermeidbarkeit trotz Tieraufsicht"
+        },
+        {
+          "id": "tieraufseher_schaden_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Vom Tier angerichteter Drittschaden in Cent",
+          "label_en": "Third-party damage caused by the animal in cents",
+          "xml_anchor": "für den Schaden verantwortlich",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "vertragliche_tieraufsicht_uebernommen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vertragliche_tieraufsicht_uebernommen"
+          },
+          {
+            "var": "schaden_wie_833_zugefuegt"
+          },
+          {
+            "not": {
+              "var": "sorgfalt_bei_tieraufsicht"
+            }
+          },
+          {
+            "not": {
+              "var": "schaden_auch_bei_sorgfalt"
+            }
+          },
+          {
+            "gt": [
+              {
+                "var": "tieraufseher_schaden_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "geschaedigter_dritter",
+          "role_de": "Geschädigter Dritter",
+          "role_en": "Injured third party",
+          "questions": {
+            "vertragliche_tieraufsicht_uebernommen": {
+              "de": "Hatte der Beklagte vertraglich (nicht bloß gefälligkeitshalber) die Tieraufsicht übernommen?",
+              "en": "Did the defendant contractually (not merely as a favor) assume animal supervision?"
+            },
+            "schaden_wie_833_zugefuegt": {
+              "de": "Verursachte das beaufsichtigte Tier einen Personen- oder Sachschaden nach § 833?",
+              "en": "Did the supervised animal cause personal or property damage under § 833?"
+            },
+            "sorgfalt_bei_tieraufsicht": {
+              "de": "Vernachlässigte der Tieraufseher die erforderliche Beaufsichtigung?",
+              "en": "Did the animal supervisor neglect required supervision?"
+            },
+            "schaden_auch_bei_sorgfalt": {
+              "de": "Hätte pflichtgemäße Tieraufsicht den Vorfall verhindert?",
+              "en": "Would proper animal supervision have prevented the incident?"
+            },
+            "tieraufseher_schaden_cents": {
+              "de": "Welchen Ersatzbetrag verlange ich vom Tieraufseher (Cent)?",
+              "en": "What compensation amount am I claiming from the supervisor in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "tieraufseher",
+          "role_de": "Vertraglicher Tieraufseher",
+          "role_en": "Contractual animal supervisor",
+          "questions": {
+            "vertragliche_tieraufsicht_uebernommen": {
+              "de": "Habe ich mich gegenüber dem Tierhalter vertraglich zur Beaufsichtigung verpflichtet?",
+              "en": "Did I contractually bind myself to the keeper to supervise the animal?"
+            },
+            "schaden_wie_833_zugefuegt": {
+              "de": "Ist der eingetretene Schaden tatsächlich auf eine Tiergefahr im Sinne des § 833 zurückzuführen?",
+              "en": "Is the incurred damage actually attributable to animal danger under § 833?"
+            },
+            "sorgfalt_bei_tieraufsicht": {
+              "de": "Habe ich beim Führen oder Verwahren des Tieres jede gebotene Sorgfalt eingehalten?",
+              "en": "Did I observe all due care in handling or keeping the animal?"
+            },
+            "schaden_auch_bei_sorgfalt": {
+              "de": "Wäre der Schaden auch bei Anwendung der verkehrserforderlichen Sorgfalt eingetreten?",
+              "en": "Would the damage have occurred even with required care?"
+            },
+            "tieraufseher_schaden_cents": {
+              "de": "Wie hoch ist der geforderte Schadensersatz wegen Tieraufsicht (Cent)?",
+              "en": "What damages are claimed for animal supervision in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "remedies": [
+        {
+          "id": "tieraufseher_schadensersatz_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Schadensersatzhaftung des vertraglichen Tieraufsehers (§ 834 BGB)",
+          "label_en": "Damages liability of contractual animal supervisor (§ 834 BGB)",
+          "xml_anchor": "für den Schaden verantwortlich",
+          "when_holds": {
+            "var": "tieraufseher_schaden_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s833",
+          "relation": "requires",
+          "xml_anchor": "in der im § 833 bezeichneten Weise",
+          "note": "Verweist auf die Rechtsgutverletzungen durch Tiergefahr in § 833 BGB."
+        }
+      ]
+    }
+  ]
+}
