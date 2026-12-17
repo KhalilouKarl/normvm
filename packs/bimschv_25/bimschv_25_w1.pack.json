@@ -1,0 +1,854 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "bimschv_25",
+  "jurabk": "BImSchV 25",
+  "batch_id": "bimschv_25_w1",
+  "wave": 1,
+  "domain_id": "admin_data_env",
+  "xml_sha256": "8d55d61ee112f59ae61b5cb2ce5d8d29806a6d15cd2e0776fad4f3dd567bd300",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [],
+  "norms": [
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "unit_slug": "s3_anlagen_nach_dem_sulfatverfahren",
+      "citation": "BImSchV 25 § 3",
+      "byte_start": 3433,
+      "byte_end": 4454,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Emissionsvorgaben für Sulfatverfahren eingehalten",
+        "consequence_en": "Sulfate process emission limits met"
+      },
+      "elements": [
+        {
+          "id": "case",
+          "kind": "BOOL",
+          "label_de": "Emissionsvorgaben für Sulfatverfahren eingehalten",
+          "label_en": "Sulfate process emission limits met",
+          "xml_anchor": "Sulfatverfahren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "oxygen",
+          "kind": "BPS",
+          "label_de": "Bezugswert Sauerstoff Basispunkte",
+          "label_en": "Oxygen",
+          "xml_anchor": "20 Prozent Luftsauerstoff",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "id": "dust",
+          "kind": "COUNT",
+          "label_de": "Tagesmittel Staub µg je m³",
+          "label_en": "Dust",
+          "xml_anchor": "Staub",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "phase",
+          "kind": "BOOL",
+          "label_de": "Genannte Phasen vorhanden",
+          "label_en": "Phase",
+          "xml_anchor": "Aufschluss- und Kalzinierungsphase",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sulphur",
+          "kind": "COUNT",
+          "label_de": "Tagesmittel als SO2 in µg je m³",
+          "label_en": "Sulphur",
+          "xml_anchor": "Schwefeldioxid und Schwefeltrioxid einschließlich Schwefelsäuretröpfchen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "annual",
+          "kind": "COUNT",
+          "label_de": "Gesamtanlage jährliche SO2-Äquivalente in Gramm",
+          "label_en": "Annual",
+          "xml_anchor": "Jahresmittelwert",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "production",
+          "kind": "COUNT",
+          "label_de": "Gesamtanlage jährliche Erzeugung in kg",
+          "label_en": "Production",
+          "xml_anchor": "erzeugtem Titandioxid",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "equipment",
+          "kind": "BOOL",
+          "label_de": "Einrichtungen zur Vermeidung der Emission von Schwefelsäuretröpfchen",
+          "label_en": "Equipment",
+          "xml_anchor": "Einrichtungen zur Vermeidung der Emission von Schwefelsäuretröpfchen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "concentration",
+          "kind": "BOOL",
+          "label_de": "Aufkonzentrierung von Abfallsäuren",
+          "label_en": "Concentration",
+          "xml_anchor": "Aufkonzentrierung von Abfallsäuren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "acid",
+          "kind": "COUNT",
+          "label_de": "Tagesmittel SO2 und SO3 als SO2 in µg je m³",
+          "label_en": "Acid",
+          "xml_anchor": "ein Viertel Gramm",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        }
+      ],
+      "trigger": {
+        "var": "case"
+      },
+      "holds": {
+        "all": [
+          {
+            "eq": [
+              {
+                "var": "oxygen"
+              },
+              {
+                "int": 2000
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "dust"
+              },
+              {
+                "int": 30000
+              }
+            ]
+          },
+          {
+            "var": "equipment"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "phase"
+                }
+              },
+              {
+                "all": [
+                  {
+                    "le": [
+                      {
+                        "var": "sulphur"
+                      },
+                      {
+                        "int": 500000
+                      }
+                    ]
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "production"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "annual"
+                      },
+                      {
+                        "mul": [
+                          {
+                            "int": 4
+                          },
+                          {
+                            "var": "production"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "concentration"
+                }
+              },
+              {
+                "le": [
+                  {
+                    "var": "acid"
+                  },
+                  {
+                    "int": 250000
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "betroffene",
+          "role_de": "Betroffene Person",
+          "role_en": "Affected party",
+          "questions": {
+            "case": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Emissionsvorgaben für Sulfatverfahren eingehalten)?",
+              "en": "What evidence supports your account of this point (Sulfate process emission limits met)?"
+            },
+            "oxygen": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Bezugswert Sauerstoff Basispunkte)?",
+              "en": "What evidence supports your account of this point (Oxygen)?"
+            },
+            "dust": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Tagesmittel Staub µg je m³)?",
+              "en": "What evidence supports your account of this point (Dust)?"
+            },
+            "phase": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Genannte Phasen vorhanden)?",
+              "en": "What evidence supports your account of this point (Phase)?"
+            },
+            "sulphur": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Tagesmittel als SO2 in µg je m³)?",
+              "en": "What evidence supports your account of this point (Sulphur)?"
+            },
+            "annual": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Gesamtanlage jährliche SO2-Äquivalente in Gramm)?",
+              "en": "What evidence supports your account of this point (Annual)?"
+            },
+            "production": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Gesamtanlage jährliche Erzeugung in kg)?",
+              "en": "What evidence supports your account of this point (Production)?"
+            },
+            "equipment": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Einrichtungen zur Vermeidung der Emission von Schwefelsäuretröpfchen)?",
+              "en": "What evidence supports your account of this point (Equipment)?"
+            },
+            "concentration": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Aufkonzentrierung von Abfallsäuren)?",
+              "en": "What evidence supports your account of this point (Concentration)?"
+            },
+            "acid": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Tagesmittel SO2 und SO3 als SO2 in µg je m³)?",
+              "en": "What evidence supports your account of this point (Acid)?"
+            }
+          }
+        },
+        {
+          "party_id": "pruefer",
+          "role_de": "Prüfstelle",
+          "role_en": "Reviewing authority",
+          "questions": {
+            "case": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Emissionsvorgaben für Sulfatverfahren eingehalten)?",
+              "en": "What contrary findings do the official records contain about this point (Sulfate process emission limits met)?"
+            },
+            "oxygen": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Bezugswert Sauerstoff Basispunkte)?",
+              "en": "What contrary findings do the official records contain about this point (Oxygen)?"
+            },
+            "dust": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Tagesmittel Staub µg je m³)?",
+              "en": "What contrary findings do the official records contain about this point (Dust)?"
+            },
+            "phase": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Genannte Phasen vorhanden)?",
+              "en": "What contrary findings do the official records contain about this point (Phase)?"
+            },
+            "sulphur": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Tagesmittel als SO2 in µg je m³)?",
+              "en": "What contrary findings do the official records contain about this point (Sulphur)?"
+            },
+            "annual": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Gesamtanlage jährliche SO2-Äquivalente in Gramm)?",
+              "en": "What contrary findings do the official records contain about this point (Annual)?"
+            },
+            "production": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Gesamtanlage jährliche Erzeugung in kg)?",
+              "en": "What contrary findings do the official records contain about this point (Production)?"
+            },
+            "equipment": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Einrichtungen zur Vermeidung der Emission von Schwefelsäuretröpfchen)?",
+              "en": "What contrary findings do the official records contain about this point (Equipment)?"
+            },
+            "concentration": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Aufkonzentrierung von Abfallsäuren)?",
+              "en": "What contrary findings do the official records contain about this point (Concentration)?"
+            },
+            "acid": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Tagesmittel SO2 und SO3 als SO2 in µg je m³)?",
+              "en": "What contrary findings do the official records contain about this point (Acid)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "unit_slug": "s4_anlagen_nach_dem_chloridverfahren",
+      "citation": "BImSchV 25 § 4",
+      "byte_start": 4721,
+      "byte_end": 5097,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Tagesmittelgrenzen für Chloridverfahren eingehalten",
+        "consequence_en": "Chloride process daily limits met"
+      },
+      "elements": [
+        {
+          "id": "case",
+          "kind": "BOOL",
+          "label_de": "Tagesmittelgrenzen für Chloridverfahren eingehalten",
+          "label_en": "Chloride process daily limits met",
+          "xml_anchor": "Chloridverfahren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "oxygen",
+          "kind": "BPS",
+          "label_de": "Bezugswert Sauerstoff Basispunkte",
+          "label_en": "Oxygen",
+          "xml_anchor": "20 Prozent Luftsauerstoff",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "id": "dust",
+          "kind": "COUNT",
+          "label_de": "Tagesmittel Staub µg je m³",
+          "label_en": "Dust",
+          "xml_anchor": "Staub",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "chlorine",
+          "kind": "COUNT",
+          "label_de": "Tagesmittel Chlor µg je m³",
+          "label_en": "Chlorine",
+          "xml_anchor": "Chlor",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        }
+      ],
+      "trigger": {
+        "var": "case"
+      },
+      "holds": {
+        "all": [
+          {
+            "eq": [
+              {
+                "var": "oxygen"
+              },
+              {
+                "int": 2000
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "dust"
+              },
+              {
+                "int": 30000
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "chlorine"
+              },
+              {
+                "int": 3000
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "betroffene",
+          "role_de": "Betroffene Person",
+          "role_en": "Affected party",
+          "questions": {
+            "case": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Tagesmittelgrenzen für Chloridverfahren eingehalten)?",
+              "en": "What evidence supports your account of this point (Chloride process daily limits met)?"
+            },
+            "oxygen": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Bezugswert Sauerstoff Basispunkte)?",
+              "en": "What evidence supports your account of this point (Oxygen)?"
+            },
+            "dust": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Tagesmittel Staub µg je m³)?",
+              "en": "What evidence supports your account of this point (Dust)?"
+            },
+            "chlorine": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Tagesmittel Chlor µg je m³)?",
+              "en": "What evidence supports your account of this point (Chlorine)?"
+            }
+          }
+        },
+        {
+          "party_id": "pruefer",
+          "role_de": "Prüfstelle",
+          "role_en": "Reviewing authority",
+          "questions": {
+            "case": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Tagesmittelgrenzen für Chloridverfahren eingehalten)?",
+              "en": "What contrary findings do the official records contain about this point (Chloride process daily limits met)?"
+            },
+            "oxygen": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Bezugswert Sauerstoff Basispunkte)?",
+              "en": "What contrary findings do the official records contain about this point (Oxygen)?"
+            },
+            "dust": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Tagesmittel Staub µg je m³)?",
+              "en": "What contrary findings do the official records contain about this point (Dust)?"
+            },
+            "chlorine": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Tagesmittel Chlor µg je m³)?",
+              "en": "What contrary findings do the official records contain about this point (Chlorine)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s5",
+      "enbez": "§ 5",
+      "unit_slug": "s5_verfahren_messung_uberwachung",
+      "citation": "BImSchV 25 § 5",
+      "byte_start": 5369,
+      "byte_end": 6328,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Kontinuierliche Überwachung durch Betreiber erfüllt",
+        "consequence_en": "Operator satisfies continuous monitoring requirement"
+      },
+      "elements": [
+        {
+          "id": "case",
+          "kind": "BOOL",
+          "label_de": "Kontinuierliche Überwachung durch Betreiber erfüllt",
+          "label_en": "Operator satisfies continuous monitoring requirement",
+          "xml_anchor": "Betreiber",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "item",
+          "kind": "ENUM",
+          "label_de": "1 Schwefeloxide, 2 Staub, 3 Chlor",
+          "label_en": "Item",
+          "xml_anchor": "Emissionen",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 3
+        },
+        {
+          "id": "air",
+          "kind": "BOOL",
+          "label_de": "Ergänzend zur TA Luft vom 24. Juli 2002",
+          "label_en": "Air",
+          "xml_anchor": "TA Luft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "phase",
+          "kind": "BOOL",
+          "label_de": "Aufschluss und zur Kalzinierung",
+          "label_en": "Phase",
+          "xml_anchor": "Aufschluss und zur Kalzinierung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sulphate",
+          "kind": "BOOL",
+          "label_de": "Sulfatverfahren",
+          "label_en": "Sulphate",
+          "xml_anchor": "Sulfatverfahren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "acid",
+          "kind": "BOOL",
+          "label_de": "Konzentrierung von Abfallsäuren",
+          "label_en": "Acid",
+          "xml_anchor": "Konzentrierung von Abfallsäuren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gases",
+          "kind": "BOOL",
+          "label_de": "gasförmigem Schwefeldioxid und Schwefeltrioxid gemessen als Schwefeldioxid",
+          "label_en": "Gases",
+          "xml_anchor": "gasförmigem Schwefeldioxid und Schwefeltrioxid gemessen als Schwefeldioxid",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "source",
+          "kind": "BOOL",
+          "label_de": "relevanten Quellen",
+          "label_en": "Source",
+          "xml_anchor": "relevanten Quellen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "dust",
+          "kind": "BOOL",
+          "label_de": "Staub",
+          "label_en": "Dust",
+          "xml_anchor": "Staub",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "chlorine",
+          "kind": "BOOL",
+          "label_de": "Chlor",
+          "label_en": "Chlorine",
+          "xml_anchor": "Chlor",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "notice",
+          "kind": "BOOL",
+          "label_de": "Bekanntgabe einer geeigneten Messeinrichtung",
+          "label_en": "Notice",
+          "xml_anchor": "Bekanntgabe einer geeigneten Messeinrichtung",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "months",
+          "kind": "MONTHS",
+          "label_de": "Volle Monate seit Bekanntgabe",
+          "label_en": "Months",
+          "xml_anchor": "sechs Monate",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1800
+        },
+        {
+          "id": "continuous",
+          "kind": "BOOL",
+          "label_de": "Betreiber überwacht kontinuierlich",
+          "label_en": "Continuous",
+          "xml_anchor": "kontinuierlich zu überwachen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "case"
+          },
+          {
+            "any": [
+              {
+                "ne": [
+                  {
+                    "var": "item"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "notice"
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "months"
+                      },
+                      {
+                        "int": 6
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "continuous"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "item"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  },
+                  {
+                    "var": "air"
+                  },
+                  {
+                    "any": [
+                      {
+                        "var": "phase"
+                      },
+                      {
+                        "all": [
+                          {
+                            "var": "sulphate"
+                          },
+                          {
+                            "var": "acid"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "var": "gases"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "item"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  },
+                  {
+                    "var": "source"
+                  },
+                  {
+                    "var": "dust"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "item"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  },
+                  {
+                    "var": "source"
+                  },
+                  {
+                    "var": "chlorine"
+                  },
+                  {
+                    "var": "notice"
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "months"
+                      },
+                      {
+                        "int": 6
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "betroffene",
+          "role_de": "Betroffene Person",
+          "role_en": "Affected party",
+          "questions": {
+            "case": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Kontinuierliche Überwachung durch Betreiber erfüllt)?",
+              "en": "What evidence supports your account of this point (Operator satisfies continuous monitoring requirement)?"
+            },
+            "item": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (1 Schwefeloxide, 2 Staub, 3 Chlor)?",
+              "en": "What evidence supports your account of this point (Item)?"
+            },
+            "air": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Ergänzend zur TA Luft vom 24. Juli 2002)?",
+              "en": "What evidence supports your account of this point (Air)?"
+            },
+            "phase": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Aufschluss und zur Kalzinierung)?",
+              "en": "What evidence supports your account of this point (Phase)?"
+            },
+            "sulphate": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Sulfatverfahren)?",
+              "en": "What evidence supports your account of this point (Sulphate)?"
+            },
+            "acid": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Konzentrierung von Abfallsäuren)?",
+              "en": "What evidence supports your account of this point (Acid)?"
+            },
+            "gases": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (gasförmigem Schwefeldioxid und Schwefeltrioxid gemessen als Schwefeldioxid)?",
+              "en": "What evidence supports your account of this point (Gases)?"
+            },
+            "source": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (relevanten Quellen)?",
+              "en": "What evidence supports your account of this point (Source)?"
+            },
+            "dust": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Staub)?",
+              "en": "What evidence supports your account of this point (Dust)?"
+            },
+            "chlorine": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Chlor)?",
+              "en": "What evidence supports your account of this point (Chlorine)?"
+            },
+            "notice": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Bekanntgabe einer geeigneten Messeinrichtung)?",
+              "en": "What evidence supports your account of this point (Notice)?"
+            },
+            "months": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Volle Monate seit Bekanntgabe)?",
+              "en": "What evidence supports your account of this point (Months)?"
+            },
+            "continuous": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Betreiber überwacht kontinuierlich)?",
+              "en": "What evidence supports your account of this point (Continuous)?"
+            }
+          }
+        },
+        {
+          "party_id": "pruefer",
+          "role_de": "Prüfstelle",
+          "role_en": "Reviewing authority",
+          "questions": {
+            "case": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Kontinuierliche Überwachung durch Betreiber erfüllt)?",
+              "en": "What contrary findings do the official records contain about this point (Operator satisfies continuous monitoring requirement)?"
+            },
+            "item": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (1 Schwefeloxide, 2 Staub, 3 Chlor)?",
+              "en": "What contrary findings do the official records contain about this point (Item)?"
+            },
+            "air": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Ergänzend zur TA Luft vom 24. Juli 2002)?",
+              "en": "What contrary findings do the official records contain about this point (Air)?"
+            },
+            "phase": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Aufschluss und zur Kalzinierung)?",
+              "en": "What contrary findings do the official records contain about this point (Phase)?"
+            },
+            "sulphate": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Sulfatverfahren)?",
+              "en": "What contrary findings do the official records contain about this point (Sulphate)?"
+            },
+            "acid": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Konzentrierung von Abfallsäuren)?",
+              "en": "What contrary findings do the official records contain about this point (Acid)?"
+            },
+            "gases": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (gasförmigem Schwefeldioxid und Schwefeltrioxid gemessen als Schwefeldioxid)?",
+              "en": "What contrary findings do the official records contain about this point (Gases)?"
+            },
+            "source": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (relevanten Quellen)?",
+              "en": "What contrary findings do the official records contain about this point (Source)?"
+            },
+            "dust": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Staub)?",
+              "en": "What contrary findings do the official records contain about this point (Dust)?"
+            },
+            "chlorine": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Chlor)?",
+              "en": "What contrary findings do the official records contain about this point (Chlorine)?"
+            },
+            "notice": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Bekanntgabe einer geeigneten Messeinrichtung)?",
+              "en": "What contrary findings do the official records contain about this point (Notice)?"
+            },
+            "months": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Volle Monate seit Bekanntgabe)?",
+              "en": "What contrary findings do the official records contain about this point (Months)?"
+            },
+            "continuous": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Betreiber überwacht kontinuierlich)?",
+              "en": "What contrary findings do the official records contain about this point (Continuous)?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
