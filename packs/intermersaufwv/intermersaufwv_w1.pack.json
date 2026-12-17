@@ -1,0 +1,2489 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "intermersaufwv",
+  "jurabk": "IntermErsAufwV",
+  "batch_id": "intermersaufwv_w1",
+  "wave": 1,
+  "domain_id": "banking_markets_econ",
+  "xml_sha256": "ea41cdb4cf3f51b25e65b63e8feea54bc4670bf539a8efad26ef10de1eb4a9e9",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [],
+  "norms": [
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "unit_slug": "s3_kostenersatz_aufwendungen_ubermittlung_informationen",
+      "citation": "IntermErsAufwV § 3",
+      "byte_start": 4019,
+      "byte_end": 4671,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der bezeichnete Ersatzbetrag kann von der Gesellschaft verlangt werden.",
+        "consequence_en": "The stated reimbursement may be claimed from the company."
+      },
+      "elements": [
+        {
+          "id": "per_event",
+          "kind": "BOOL",
+          "label_de": "Einzelbetrag pro Ereignis statt Mitteilung",
+          "label_en": "Per event",
+          "xml_anchor": "Unternehmensereignis",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "transmission",
+          "kind": "BOOL",
+          "label_de": "Letztintermediär übermittelt nach § 67b Abs. 1 AktG",
+          "label_en": "Transmission",
+          "xml_anchor": "Letztintermediär",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "listed",
+          "kind": "BOOL",
+          "label_de": "Börsennotierte Gesellschaft",
+          "label_en": "Listed",
+          "xml_anchor": "börsennotierten Gesellschaft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "dividend",
+          "kind": "BOOL",
+          "label_de": "Information über Ausschüttung einer Bardividende",
+          "label_en": "Dividend",
+          "xml_anchor": "Bardividende",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "events",
+          "kind": "COUNT",
+          "label_de": "Ereignisse nach § 67a Abs. 6 AktG",
+          "label_en": "Events",
+          "xml_anchor": "Unternehmensereignis",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "id": "electronic",
+          "kind": "COUNT",
+          "label_de": "Elektronische Mitteilungen",
+          "label_en": "Electronic",
+          "xml_anchor": "elektronische Mitteilung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "id": "pen_costs",
+          "kind": "BOOL",
+          "label_de": "Notwendige Aufwendungen oder Kosten",
+          "label_en": "Costs",
+          "xml_anchor": "notwendigen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "amount",
+          "kind": "EUR_CENTS",
+          "label_de": "Ersatzbetrag in Cent",
+          "label_en": "Amount",
+          "xml_anchor": "Euro",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "transmission"
+          },
+          {
+            "var": "listed"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "pen_costs"
+          },
+          {
+            "gt": [
+              {
+                "var": "amount"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "dividend"
+                }
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "var": "per_event"
+                      },
+                      {
+                        "gt": [
+                          {
+                            "var": "events"
+                          },
+                          {
+                            "int": 0
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 20000
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "not": {
+                          "var": "per_event"
+                        }
+                      },
+                      {
+                        "gt": [
+                          {
+                            "var": "electronic"
+                          },
+                          {
+                            "int": 0
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 10
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligte",
+          "role_de": "Beteiligte Stelle",
+          "role_en": "Involved party",
+          "questions": {
+            "per_event": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Einzelbetrag pro Ereignis statt Mitteilung)?",
+              "en": "Which entries in the case file support this finding (Per event)?"
+            },
+            "transmission": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Letztintermediär übermittelt nach § 67b Abs. 1 AktG)?",
+              "en": "Which entries in the case file support this finding (Transmission)?"
+            },
+            "listed": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Börsennotierte Gesellschaft)?",
+              "en": "Which entries in the case file support this finding (Listed)?"
+            },
+            "dividend": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Information über Ausschüttung einer Bardividende)?",
+              "en": "Which entries in the case file support this finding (Dividend)?"
+            },
+            "events": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Ereignisse nach § 67a Abs. 6 AktG)?",
+              "en": "Which entries in the case file support this finding (Events)?"
+            },
+            "electronic": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Elektronische Mitteilungen)?",
+              "en": "Which entries in the case file support this finding (Electronic)?"
+            },
+            "pen_costs": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Notwendige Aufwendungen oder Kosten)?",
+              "en": "Which entries in the case file support this finding (Costs)?"
+            },
+            "amount": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Ersatzbetrag in Cent)?",
+              "en": "Which entries in the case file support this finding (Amount)?"
+            }
+          }
+        },
+        {
+          "party_id": "traeger",
+          "role_de": "Prüfende Stelle",
+          "role_en": "Reviewing body",
+          "questions": {
+            "per_event": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Einzelbetrag pro Ereignis statt Mitteilung)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Per event)?"
+            },
+            "transmission": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Letztintermediär übermittelt nach § 67b Abs. 1 AktG)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Transmission)?"
+            },
+            "listed": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Börsennotierte Gesellschaft)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Listed)?"
+            },
+            "dividend": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Information über Ausschüttung einer Bardividende)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Dividend)?"
+            },
+            "events": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Ereignisse nach § 67a Abs. 6 AktG)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Events)?"
+            },
+            "electronic": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Elektronische Mitteilungen)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Electronic)?"
+            },
+            "pen_costs": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Notwendige Aufwendungen oder Kosten)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Costs)?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Ersatzbetrag in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Amount)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "unit_slug": "s4_kostenersatz_aufwendungen_mitteilungen_hinsichtlich",
+      "citation": "IntermErsAufwV § 4",
+      "byte_start": 4994,
+      "byte_end": 5814,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der bezeichnete Ersatzbetrag kann von der Gesellschaft verlangt werden.",
+        "consequence_en": "The stated reimbursement may be claimed from the company."
+      },
+      "elements": [
+        {
+          "id": "kind",
+          "kind": "ENUM",
+          "label_de": "1 je Einberufung, 2 je elektronisch, 3 je schriftlich, 4 zusätzlich Porto",
+          "label_en": "1 per call, 2 per digital, 3 per written, 4 additional postage",
+          "xml_anchor": "Aufwendungen",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 4
+        },
+        {
+          "id": "transmission",
+          "kind": "BOOL",
+          "label_de": "Letztintermediär übermittelt Gesellschaftsinformation nach § 125 Abs. 5 Satz 3 oder 4 mit § 67b Abs. 1 AktG",
+          "label_en": "Transmission",
+          "xml_anchor": "Letztintermediär",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bearer",
+          "kind": "BOOL",
+          "label_de": "Gesellschaft hat Inhaberaktien ausgegeben",
+          "label_en": "Bearer",
+          "xml_anchor": "Inhaberaktien",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "listed",
+          "kind": "BOOL",
+          "label_de": "Börsennotierte Gesellschaft",
+          "label_en": "Listed",
+          "xml_anchor": "börsennotierten Gesellschaft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "calls",
+          "kind": "COUNT",
+          "label_de": "Berechnete Einberufungen einer Hauptversammlung",
+          "label_en": "Calls",
+          "xml_anchor": "Einberufung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "id": "pen_shipping",
+          "kind": "BOOL",
+          "label_de": "Notwendige schriftliche Übermittlung und erforderliche Versandkosten",
+          "label_en": "Shipping",
+          "xml_anchor": "Versandkosten",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "electronic",
+          "kind": "COUNT",
+          "label_de": "Elektronische Mitteilungen",
+          "label_en": "Electronic",
+          "xml_anchor": "elektronische Mitteilung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "id": "written",
+          "kind": "COUNT",
+          "label_de": "Schriftliche Mitteilungen",
+          "label_en": "Written",
+          "xml_anchor": "schriftliche Mitteilung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "id": "postage",
+          "kind": "EUR_CENTS",
+          "label_de": "Zusätzlich verlangtes Porto in Cent",
+          "label_en": "Postage",
+          "xml_anchor": "Euro",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "pen_costs",
+          "kind": "BOOL",
+          "label_de": "Notwendige Aufwendungen oder Kosten",
+          "label_en": "Costs",
+          "xml_anchor": "notwendigen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "amount",
+          "kind": "EUR_CENTS",
+          "label_de": "Ersatzbetrag in Cent",
+          "label_en": "Amount",
+          "xml_anchor": "Euro",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "transmission"
+          },
+          {
+            "var": "bearer"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "pen_costs"
+          },
+          {
+            "gt": [
+              {
+                "var": "amount"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "kind"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "var": "listed"
+                    }
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "calls"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "amount"
+                      },
+                      {
+                        "int": 20000
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "kind"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "electronic"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "amount"
+                      },
+                      {
+                        "int": 10
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "kind"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "written"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "amount"
+                      },
+                      {
+                        "int": 20
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "kind"
+                      },
+                      {
+                        "int": 4
+                      }
+                    ]
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "written"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  },
+                  {
+                    "var": "pen_shipping"
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "amount"
+                      },
+                      {
+                        "var": "postage"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligte",
+          "role_de": "Beteiligte Stelle",
+          "role_en": "Involved party",
+          "questions": {
+            "kind": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (1 je Einberufung, 2 je elektronisch, 3 je schriftlich, 4 zusätzlich Porto)?",
+              "en": "Which entries in the case file support this finding (1 per call, 2 per digital, 3 per written, 4 additional postage)?"
+            },
+            "transmission": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Letztintermediär übermittelt Gesellschaftsinformation nach § 125 Abs. 5 Satz 3 oder 4 mit § 67b Abs. 1 AktG)?",
+              "en": "Which entries in the case file support this finding (Transmission)?"
+            },
+            "bearer": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Gesellschaft hat Inhaberaktien ausgegeben)?",
+              "en": "Which entries in the case file support this finding (Bearer)?"
+            },
+            "listed": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Börsennotierte Gesellschaft)?",
+              "en": "Which entries in the case file support this finding (Listed)?"
+            },
+            "calls": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Berechnete Einberufungen einer Hauptversammlung)?",
+              "en": "Which entries in the case file support this finding (Calls)?"
+            },
+            "pen_shipping": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Notwendige schriftliche Übermittlung und erforderliche Versandkosten)?",
+              "en": "Which entries in the case file support this finding (Shipping)?"
+            },
+            "electronic": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Elektronische Mitteilungen)?",
+              "en": "Which entries in the case file support this finding (Electronic)?"
+            },
+            "written": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Schriftliche Mitteilungen)?",
+              "en": "Which entries in the case file support this finding (Written)?"
+            },
+            "postage": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Zusätzlich verlangtes Porto in Cent)?",
+              "en": "Which entries in the case file support this finding (Postage)?"
+            },
+            "pen_costs": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Notwendige Aufwendungen oder Kosten)?",
+              "en": "Which entries in the case file support this finding (Costs)?"
+            },
+            "amount": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Ersatzbetrag in Cent)?",
+              "en": "Which entries in the case file support this finding (Amount)?"
+            }
+          }
+        },
+        {
+          "party_id": "traeger",
+          "role_de": "Prüfende Stelle",
+          "role_en": "Reviewing body",
+          "questions": {
+            "kind": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (1 je Einberufung, 2 je elektronisch, 3 je schriftlich, 4 zusätzlich Porto)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (1 per call, 2 per digital, 3 per written, 4 additional postage)?"
+            },
+            "transmission": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Letztintermediär übermittelt Gesellschaftsinformation nach § 125 Abs. 5 Satz 3 oder 4 mit § 67b Abs. 1 AktG)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Transmission)?"
+            },
+            "bearer": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Gesellschaft hat Inhaberaktien ausgegeben)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Bearer)?"
+            },
+            "listed": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Börsennotierte Gesellschaft)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Listed)?"
+            },
+            "calls": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Berechnete Einberufungen einer Hauptversammlung)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Calls)?"
+            },
+            "pen_shipping": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Notwendige schriftliche Übermittlung und erforderliche Versandkosten)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Shipping)?"
+            },
+            "electronic": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Elektronische Mitteilungen)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Electronic)?"
+            },
+            "written": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Schriftliche Mitteilungen)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Written)?"
+            },
+            "postage": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Zusätzlich verlangtes Porto in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Postage)?"
+            },
+            "pen_costs": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Notwendige Aufwendungen oder Kosten)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Costs)?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Ersatzbetrag in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Amount)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s5",
+      "enbez": "§ 5",
+      "unit_slug": "s5_kostenersatz_aufwendungen_mitteilungen_an",
+      "citation": "IntermErsAufwV § 5",
+      "byte_start": 6165,
+      "byte_end": 7122,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der bezeichnete Ersatzbetrag kann von der Gesellschaft verlangt werden.",
+        "consequence_en": "The stated reimbursement may be claimed from the company."
+      },
+      "elements": [
+        {
+          "id": "kind",
+          "kind": "ENUM",
+          "label_de": "1 je elektronisch, 2 je schriftlich, 3 zusätzlich Porto, bei Abs. 2 je Nachweis",
+          "label_en": "1 per digital, 2 per written, 3 postage, per proof for subsection 2",
+          "xml_anchor": "Aufwendungen",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 3
+        },
+        {
+          "id": "last",
+          "kind": "BOOL",
+          "label_de": "Letztintermediär",
+          "label_en": "Last",
+          "xml_anchor": "Letztintermediär",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "info",
+          "kind": "BOOL",
+          "label_de": "Informationsübermittlung nach § 67c Abs. 1 Satz 1 oder 3 statt Nachweis",
+          "label_en": "Info",
+          "xml_anchor": "Informationen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "to_company",
+          "kind": "BOOL",
+          "label_de": "An börsennotierte Gesellschaft",
+          "label_en": "To company",
+          "xml_anchor": "börsennotierte Gesellschaft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "chain",
+          "kind": "BOOL",
+          "label_de": "An Intermediär der Kette",
+          "label_en": "Chain",
+          "xml_anchor": "Intermediär in der Kette",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "meeting_rights",
+          "kind": "BOOL",
+          "label_de": "Zusammenhang mit Rechtsausübung in Hauptversammlung",
+          "label_en": "Meeting rights",
+          "xml_anchor": "Ausübung von Rechten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "pen_shipping",
+          "kind": "BOOL",
+          "label_de": "Notwendige schriftliche Übermittlung und erforderliche Versandkosten",
+          "label_en": "Shipping",
+          "xml_anchor": "§ 4 Absatz 2",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "issued",
+          "kind": "BOOL",
+          "label_de": "Nachweis nach § 67c Abs. 3 AktG für Aktionär ausgestellt",
+          "label_en": "Issued",
+          "xml_anchor": "Aktionär",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sent",
+          "kind": "BOOL",
+          "label_de": "Nachweis nach § 67c Abs. 3 AktG an börsennotierte Gesellschaft übermittelt",
+          "label_en": "Sent",
+          "xml_anchor": "übermittelt diesen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "proofs",
+          "kind": "COUNT",
+          "label_de": "Anzahl Nachweise",
+          "label_en": "Proofs",
+          "xml_anchor": "Nachweis",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "id": "electronic",
+          "kind": "COUNT",
+          "label_de": "Elektronische Mitteilungen",
+          "label_en": "Electronic",
+          "xml_anchor": "elektronische Mitteilung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "id": "written",
+          "kind": "COUNT",
+          "label_de": "Schriftliche Mitteilungen",
+          "label_en": "Written",
+          "xml_anchor": "schriftliche Mitteilung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "id": "postage",
+          "kind": "EUR_CENTS",
+          "label_de": "Zusätzlich verlangtes Porto in Cent",
+          "label_en": "Postage",
+          "xml_anchor": "Euro",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "pen_costs",
+          "kind": "BOOL",
+          "label_de": "Notwendige Aufwendungen oder Kosten",
+          "label_en": "Costs",
+          "xml_anchor": "notwendigen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "amount",
+          "kind": "EUR_CENTS",
+          "label_de": "Ersatzbetrag in Cent",
+          "label_en": "Amount",
+          "xml_anchor": "Euro",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000
+        }
+      ],
+      "trigger": {
+        "var": "last"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "pen_costs"
+          },
+          {
+            "gt": [
+              {
+                "var": "amount"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "info"
+                  },
+                  {
+                    "any": [
+                      {
+                        "var": "to_company"
+                      },
+                      {
+                        "var": "chain"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "var": "meeting_rights"
+                    }
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "eq": [
+                              {
+                                "var": "kind"
+                              },
+                              {
+                                "int": 1
+                              }
+                            ]
+                          },
+                          {
+                            "gt": [
+                              {
+                                "var": "electronic"
+                              },
+                              {
+                                "int": 0
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              {
+                                "var": "amount"
+                              },
+                              {
+                                "int": 10
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "eq": [
+                              {
+                                "var": "kind"
+                              },
+                              {
+                                "int": 2
+                              }
+                            ]
+                          },
+                          {
+                            "gt": [
+                              {
+                                "var": "written"
+                              },
+                              {
+                                "int": 0
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              {
+                                "var": "amount"
+                              },
+                              {
+                                "int": 20
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "eq": [
+                              {
+                                "var": "kind"
+                              },
+                              {
+                                "int": 3
+                              }
+                            ]
+                          },
+                          {
+                            "gt": [
+                              {
+                                "var": "written"
+                              },
+                              {
+                                "int": 0
+                              }
+                            ]
+                          },
+                          {
+                            "var": "pen_shipping"
+                          },
+                          {
+                            "eq": [
+                              {
+                                "var": "amount"
+                              },
+                              {
+                                "var": "postage"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "info"
+                    }
+                  },
+                  {
+                    "any": [
+                      {
+                        "var": "issued"
+                      },
+                      {
+                        "var": "sent"
+                      }
+                    ]
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "proofs"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "amount"
+                      },
+                      {
+                        "int": 800
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligte",
+          "role_de": "Beteiligte Stelle",
+          "role_en": "Involved party",
+          "questions": {
+            "kind": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (1 je elektronisch, 2 je schriftlich, 3 zusätzlich Porto, bei Abs. 2 je Nachweis)?",
+              "en": "Which entries in the case file support this finding (1 per digital, 2 per written, 3 postage, per proof for subsection 2)?"
+            },
+            "last": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Letztintermediär)?",
+              "en": "Which entries in the case file support this finding (Last)?"
+            },
+            "info": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Informationsübermittlung nach § 67c Abs. 1 Satz 1 oder 3 statt Nachweis)?",
+              "en": "Which entries in the case file support this finding (Info)?"
+            },
+            "to_company": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (An börsennotierte Gesellschaft)?",
+              "en": "Which entries in the case file support this finding (To company)?"
+            },
+            "chain": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (An Intermediär der Kette)?",
+              "en": "Which entries in the case file support this finding (Chain)?"
+            },
+            "meeting_rights": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Zusammenhang mit Rechtsausübung in Hauptversammlung)?",
+              "en": "Which entries in the case file support this finding (Meeting rights)?"
+            },
+            "pen_shipping": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Notwendige schriftliche Übermittlung und erforderliche Versandkosten)?",
+              "en": "Which entries in the case file support this finding (Shipping)?"
+            },
+            "issued": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Nachweis nach § 67c Abs. 3 AktG für Aktionär ausgestellt)?",
+              "en": "Which entries in the case file support this finding (Issued)?"
+            },
+            "sent": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Nachweis nach § 67c Abs. 3 AktG an börsennotierte Gesellschaft übermittelt)?",
+              "en": "Which entries in the case file support this finding (Sent)?"
+            },
+            "proofs": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Anzahl Nachweise)?",
+              "en": "Which entries in the case file support this finding (Proofs)?"
+            },
+            "electronic": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Elektronische Mitteilungen)?",
+              "en": "Which entries in the case file support this finding (Electronic)?"
+            },
+            "written": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Schriftliche Mitteilungen)?",
+              "en": "Which entries in the case file support this finding (Written)?"
+            },
+            "postage": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Zusätzlich verlangtes Porto in Cent)?",
+              "en": "Which entries in the case file support this finding (Postage)?"
+            },
+            "pen_costs": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Notwendige Aufwendungen oder Kosten)?",
+              "en": "Which entries in the case file support this finding (Costs)?"
+            },
+            "amount": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Ersatzbetrag in Cent)?",
+              "en": "Which entries in the case file support this finding (Amount)?"
+            }
+          }
+        },
+        {
+          "party_id": "traeger",
+          "role_de": "Prüfende Stelle",
+          "role_en": "Reviewing body",
+          "questions": {
+            "kind": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (1 je elektronisch, 2 je schriftlich, 3 zusätzlich Porto, bei Abs. 2 je Nachweis)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (1 per digital, 2 per written, 3 postage, per proof for subsection 2)?"
+            },
+            "last": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Letztintermediär)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Last)?"
+            },
+            "info": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Informationsübermittlung nach § 67c Abs. 1 Satz 1 oder 3 statt Nachweis)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Info)?"
+            },
+            "to_company": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (An börsennotierte Gesellschaft)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (To company)?"
+            },
+            "chain": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (An Intermediär der Kette)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Chain)?"
+            },
+            "meeting_rights": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Zusammenhang mit Rechtsausübung in Hauptversammlung)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Meeting rights)?"
+            },
+            "pen_shipping": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Notwendige schriftliche Übermittlung und erforderliche Versandkosten)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Shipping)?"
+            },
+            "issued": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Nachweis nach § 67c Abs. 3 AktG für Aktionär ausgestellt)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Issued)?"
+            },
+            "sent": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Nachweis nach § 67c Abs. 3 AktG an börsennotierte Gesellschaft übermittelt)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Sent)?"
+            },
+            "proofs": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Anzahl Nachweise)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Proofs)?"
+            },
+            "electronic": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Elektronische Mitteilungen)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Electronic)?"
+            },
+            "written": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Schriftliche Mitteilungen)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Written)?"
+            },
+            "postage": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Zusätzlich verlangtes Porto in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Postage)?"
+            },
+            "pen_costs": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Notwendige Aufwendungen oder Kosten)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Costs)?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Ersatzbetrag in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Amount)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s6",
+      "enbez": "§ 6",
+      "unit_slug": "s6_kostenersatz_aufwendungen_aktionaersidentifikation",
+      "citation": "IntermErsAufwV § 6",
+      "byte_start": 7407,
+      "byte_end": 8395,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der bezeichnete Ersatzbetrag kann von der Gesellschaft verlangt werden.",
+        "consequence_en": "The stated reimbursement may be claimed from the company."
+      },
+      "elements": [
+        {
+          "id": "requested",
+          "kind": "BOOL",
+          "label_de": "Gesellschaft verlangt Übermittlung vom Anspruchsteller",
+          "label_en": "Requested",
+          "xml_anchor": "verlangt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "last",
+          "kind": "BOOL",
+          "label_de": "Letztintermediär übermittelt nach § 67d Abs. 4 Satz 1 AktG",
+          "label_en": "Last",
+          "xml_anchor": "Letztintermediär",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "intermediary",
+          "kind": "BOOL",
+          "label_de": "Intermediär übermittelt an börsennotierte Gesellschaft gemäß § 67d Abs. 4 Satz 3 AktG",
+          "label_en": "Intermediary",
+          "xml_anchor": "Intermediär",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "complete",
+          "kind": "COUNT",
+          "label_de": "Davon vollständig gemäß Pflichtangaben Tabelle 2 DVO (EU) 2018/1212",
+          "label_en": "Complete",
+          "xml_anchor": "Pflichtangaben",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "id": "sent",
+          "kind": "COUNT",
+          "label_de": "Übermittelte Datensätze",
+          "label_en": "Sent",
+          "xml_anchor": "Datensatz",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "id": "pen_costs",
+          "kind": "BOOL",
+          "label_de": "Notwendige Aufwendungen oder Kosten",
+          "label_en": "Costs",
+          "xml_anchor": "notwendigen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "amount",
+          "kind": "EUR_CENTS",
+          "label_de": "Ersatzbetrag in Cent",
+          "label_en": "Amount",
+          "xml_anchor": "Euro",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000
+        }
+      ],
+      "trigger": {
+        "var": "requested"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "pen_costs"
+          },
+          {
+            "gt": [
+              {
+                "var": "amount"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "var": "last"
+                  },
+                  {
+                    "var": "intermediary"
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "complete"
+                  },
+                  {
+                    "var": "sent"
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "var": "amount"
+                  },
+                  {
+                    "mul": [
+                      {
+                        "var": "complete"
+                      },
+                      {
+                        "int": 30000
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligte",
+          "role_de": "Beteiligte Stelle",
+          "role_en": "Involved party",
+          "questions": {
+            "requested": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Gesellschaft verlangt Übermittlung vom Anspruchsteller)?",
+              "en": "Which entries in the case file support this finding (Requested)?"
+            },
+            "last": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Letztintermediär übermittelt nach § 67d Abs. 4 Satz 1 AktG)?",
+              "en": "Which entries in the case file support this finding (Last)?"
+            },
+            "intermediary": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Intermediär übermittelt an börsennotierte Gesellschaft gemäß § 67d Abs. 4 Satz 3 AktG)?",
+              "en": "Which entries in the case file support this finding (Intermediary)?"
+            },
+            "complete": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Davon vollständig gemäß Pflichtangaben Tabelle 2 DVO (EU) 2018/1212)?",
+              "en": "Which entries in the case file support this finding (Complete)?"
+            },
+            "sent": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Übermittelte Datensätze)?",
+              "en": "Which entries in the case file support this finding (Sent)?"
+            },
+            "pen_costs": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Notwendige Aufwendungen oder Kosten)?",
+              "en": "Which entries in the case file support this finding (Costs)?"
+            },
+            "amount": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Ersatzbetrag in Cent)?",
+              "en": "Which entries in the case file support this finding (Amount)?"
+            }
+          }
+        },
+        {
+          "party_id": "traeger",
+          "role_de": "Prüfende Stelle",
+          "role_en": "Reviewing body",
+          "questions": {
+            "requested": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Gesellschaft verlangt Übermittlung vom Anspruchsteller)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Requested)?"
+            },
+            "last": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Letztintermediär übermittelt nach § 67d Abs. 4 Satz 1 AktG)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Last)?"
+            },
+            "intermediary": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Intermediär übermittelt an börsennotierte Gesellschaft gemäß § 67d Abs. 4 Satz 3 AktG)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Intermediary)?"
+            },
+            "complete": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Davon vollständig gemäß Pflichtangaben Tabelle 2 DVO (EU) 2018/1212)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Complete)?"
+            },
+            "sent": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Übermittelte Datensätze)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Sent)?"
+            },
+            "pen_costs": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Notwendige Aufwendungen oder Kosten)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Costs)?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Ersatzbetrag in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Amount)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s7",
+      "enbez": "§ 7",
+      "unit_slug": "s7_beschraenkung_ersatzansprueche_nach_6",
+      "citation": "IntermErsAufwV § 7",
+      "byte_start": 8665,
+      "byte_end": 9684,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Anmeldung, gleiches Angebot oder Befreiung der Gesellschaft ist begründet.",
+        "consequence_en": "Registration, equal offer or company release applies."
+      },
+      "elements": [
+        {
+          "id": "claim",
+          "kind": "BOOL",
+          "label_de": "Ansprüche der Intermediäre bzw. Letztintermediäre nach § 6 Abs. 1",
+          "label_en": "Claim",
+          "xml_anchor": "§ 6 Absatz 1",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "issue",
+          "kind": "ENUM",
+          "label_de": "1 Anmeldung, 2 Angebot, 3 Befreiung",
+          "label_en": "1 filing, 2 offer, 3 release",
+          "xml_anchor": "Forderungen",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 3
+        },
+        {
+          "id": "filed",
+          "kind": "BOOL",
+          "label_de": "Bei Gesellschaft angemeldet",
+          "label_en": "Filed",
+          "xml_anchor": "anzumelden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "months",
+          "kind": "MONTHS",
+          "label_de": "Volle Monate ab Stellung des Informationsverlangens bis Anmeldung",
+          "label_en": "Months",
+          "xml_anchor": "sechs Monaten",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 120
+        },
+        {
+          "id": "months_extra",
+          "kind": "BOOL",
+          "label_de": "Restzeit über volle Monate",
+          "label_en": "Months extra",
+          "xml_anchor": "Frist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "text_form",
+          "kind": "BOOL",
+          "label_de": "Textform",
+          "label_en": "Text form",
+          "xml_anchor": "Textform",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "reason",
+          "kind": "BOOL",
+          "label_de": "Grund angegeben",
+          "label_en": "Reason",
+          "xml_anchor": "Grund",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "amount",
+          "kind": "BOOL",
+          "label_de": "Betrag angegeben",
+          "label_en": "Amount",
+          "xml_anchor": "Betrag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "participants",
+          "kind": "COUNT",
+          "label_de": "Zahl fristgerecht anmeldender Beteiligter",
+          "label_en": "Participants",
+          "xml_anchor": "Beteiligte",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "id": "equal",
+          "kind": "BOOL",
+          "label_de": "Gleiches Angebot an alle Beteiligten, jeweiliger Anteil am Gesamtbetrag geteilt durch Beteiligtenzahl",
+          "label_en": "Equal",
+          "xml_anchor": "gleicher Höhe",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sum_net",
+          "kind": "EUR_CENTS",
+          "label_de": "Summe vor Kürzung ohne Umsatzsteuer § 11",
+          "label_en": "Sum net",
+          "xml_anchor": "Gesamtsumme",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000
+        },
+        {
+          "id": "offer",
+          "kind": "EUR_CENTS",
+          "label_de": "Summe gleichhoher Angebote ohne Umsatzsteuer",
+          "label_en": "Offer",
+          "xml_anchor": "Gesamtsumme",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000
+        },
+        {
+          "id": "remainder",
+          "kind": "BOOL",
+          "label_de": "Nach Absatz 2 nicht erfüllter Teil",
+          "label_en": "Remainder",
+          "xml_anchor": "nicht erfüllten",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "claim"
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "var": "filed"
+              },
+              {
+                "any": [
+                  {
+                    "lt": [
+                      {
+                        "var": "months"
+                      },
+                      {
+                        "int": 6
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "months"
+                          },
+                          {
+                            "int": 6
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "var": "months_extra"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "var": "text_form"
+              },
+              {
+                "var": "reason"
+              },
+              {
+                "var": "amount"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "gt": [
+                  {
+                    "var": "participants"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              },
+              {
+                "var": "equal"
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "le": [
+                          {
+                            "var": "sum_net"
+                          },
+                          {
+                            "int": 1000000
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "offer"
+                          },
+                          {
+                            "var": "sum_net"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "gt": [
+                          {
+                            "var": "sum_net"
+                          },
+                          {
+                            "int": 1000000
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "offer"
+                          },
+                          {
+                            "int": 1000000
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "not": {
+                      "var": "filed"
+                    }
+                  },
+                  {
+                    "not": {
+                      "any": [
+                        {
+                          "lt": [
+                            {
+                              "var": "months"
+                            },
+                            {
+                              "int": 6
+                            }
+                          ]
+                        },
+                        {
+                          "all": [
+                            {
+                              "eq": [
+                                {
+                                  "var": "months"
+                                },
+                                {
+                                  "int": 6
+                                }
+                              ]
+                            },
+                            {
+                              "not": {
+                                "var": "months_extra"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "var": "remainder"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligte",
+          "role_de": "Beteiligte Stelle",
+          "role_en": "Involved party",
+          "questions": {
+            "claim": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Ansprüche der Intermediäre bzw. Letztintermediäre nach § 6 Abs. 1)?",
+              "en": "Which entries in the case file support this finding (Claim)?"
+            },
+            "issue": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (1 Anmeldung, 2 Angebot, 3 Befreiung)?",
+              "en": "Which entries in the case file support this finding (1 filing, 2 offer, 3 release)?"
+            },
+            "filed": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Bei Gesellschaft angemeldet)?",
+              "en": "Which entries in the case file support this finding (Filed)?"
+            },
+            "months": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Volle Monate ab Stellung des Informationsverlangens bis Anmeldung)?",
+              "en": "Which entries in the case file support this finding (Months)?"
+            },
+            "months_extra": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Restzeit über volle Monate)?",
+              "en": "Which entries in the case file support this finding (Months extra)?"
+            },
+            "text_form": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Textform)?",
+              "en": "Which entries in the case file support this finding (Text form)?"
+            },
+            "reason": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Grund angegeben)?",
+              "en": "Which entries in the case file support this finding (Reason)?"
+            },
+            "amount": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Betrag angegeben)?",
+              "en": "Which entries in the case file support this finding (Amount)?"
+            },
+            "participants": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Zahl fristgerecht anmeldender Beteiligter)?",
+              "en": "Which entries in the case file support this finding (Participants)?"
+            },
+            "equal": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Gleiches Angebot an alle Beteiligten, jeweiliger Anteil am Gesamtbetrag geteilt durch Beteiligtenzahl)?",
+              "en": "Which entries in the case file support this finding (Equal)?"
+            },
+            "sum_net": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Summe vor Kürzung ohne Umsatzsteuer § 11)?",
+              "en": "Which entries in the case file support this finding (Sum net)?"
+            },
+            "offer": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Summe gleichhoher Angebote ohne Umsatzsteuer)?",
+              "en": "Which entries in the case file support this finding (Offer)?"
+            },
+            "remainder": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Nach Absatz 2 nicht erfüllter Teil)?",
+              "en": "Which entries in the case file support this finding (Remainder)?"
+            }
+          }
+        },
+        {
+          "party_id": "traeger",
+          "role_de": "Prüfende Stelle",
+          "role_en": "Reviewing body",
+          "questions": {
+            "claim": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Ansprüche der Intermediäre bzw. Letztintermediäre nach § 6 Abs. 1)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Claim)?"
+            },
+            "issue": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (1 Anmeldung, 2 Angebot, 3 Befreiung)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (1 filing, 2 offer, 3 release)?"
+            },
+            "filed": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Bei Gesellschaft angemeldet)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Filed)?"
+            },
+            "months": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Volle Monate ab Stellung des Informationsverlangens bis Anmeldung)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Months)?"
+            },
+            "months_extra": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Restzeit über volle Monate)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Months extra)?"
+            },
+            "text_form": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Textform)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Text form)?"
+            },
+            "reason": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Grund angegeben)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Reason)?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Betrag angegeben)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Amount)?"
+            },
+            "participants": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Zahl fristgerecht anmeldender Beteiligter)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Participants)?"
+            },
+            "equal": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Gleiches Angebot an alle Beteiligten, jeweiliger Anteil am Gesamtbetrag geteilt durch Beteiligtenzahl)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Equal)?"
+            },
+            "sum_net": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Summe vor Kürzung ohne Umsatzsteuer § 11)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Sum net)?"
+            },
+            "offer": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Summe gleichhoher Angebote ohne Umsatzsteuer)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Offer)?"
+            },
+            "remainder": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Nach Absatz 2 nicht erfüllter Teil)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Remainder)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s8",
+      "enbez": "§ 8",
+      "unit_slug": "s8_kostenersatz_aufwendungen_ubermittlung_bestaetigung",
+      "citation": "IntermErsAufwV § 8",
+      "byte_start": 10003,
+      "byte_end": 10435,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der bezeichnete Ersatzbetrag kann von der Gesellschaft verlangt werden.",
+        "consequence_en": "The stated reimbursement may be claimed from the company."
+      },
+      "elements": [
+        {
+          "id": "last",
+          "kind": "BOOL",
+          "label_de": "Letztintermediär",
+          "label_en": "Last",
+          "xml_anchor": "Letztintermediär",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bearer",
+          "kind": "BOOL",
+          "label_de": "Gesellschaft hat Inhaberaktien ausgegeben",
+          "label_en": "Bearer",
+          "xml_anchor": "Inhaberaktien",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "confirmed",
+          "kind": "BOOL",
+          "label_de": "Bestätigung übermittelt gemäß § 118 Abs. 1 Satz 4, Abs. 2 Satz 2 oder § 118a Abs. 1 Satz 4 mit § 118 Abs. 1 Satz 4 AktG",
+          "label_en": "Confirmed",
+          "xml_anchor": "§ 118",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "total",
+          "kind": "COUNT",
+          "label_de": "Verzeichnete Aktionäre",
+          "label_en": "Total",
+          "xml_anchor": "Teilnehmerverzeichnis",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "id": "voters",
+          "kind": "COUNT",
+          "label_de": "Davon mit Stimmabgabe",
+          "label_en": "Voters",
+          "xml_anchor": "Stimme",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "id": "pen_costs",
+          "kind": "BOOL",
+          "label_de": "Notwendige Aufwendungen oder Kosten",
+          "label_en": "Costs",
+          "xml_anchor": "notwendigen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "amount",
+          "kind": "EUR_CENTS",
+          "label_de": "Ersatzbetrag in Cent",
+          "label_en": "Amount",
+          "xml_anchor": "Euro",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "last"
+          },
+          {
+            "var": "bearer"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "pen_costs"
+          },
+          {
+            "gt": [
+              {
+                "var": "amount"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "confirmed"
+              },
+              {
+                "le": [
+                  {
+                    "var": "voters"
+                  },
+                  {
+                    "var": "total"
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "var": "amount"
+                  },
+                  {
+                    "mul": [
+                      {
+                        "var": "voters"
+                      },
+                      {
+                        "int": 800
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligte",
+          "role_de": "Beteiligte Stelle",
+          "role_en": "Involved party",
+          "questions": {
+            "last": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Letztintermediär)?",
+              "en": "Which entries in the case file support this finding (Last)?"
+            },
+            "bearer": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Gesellschaft hat Inhaberaktien ausgegeben)?",
+              "en": "Which entries in the case file support this finding (Bearer)?"
+            },
+            "confirmed": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Bestätigung übermittelt gemäß § 118 Abs. 1 Satz 4, Abs. 2 Satz 2 oder § 118a Abs. 1 Satz 4 mit § 118 Abs. 1 Satz 4 AktG)?",
+              "en": "Which entries in the case file support this finding (Confirmed)?"
+            },
+            "total": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Verzeichnete Aktionäre)?",
+              "en": "Which entries in the case file support this finding (Total)?"
+            },
+            "voters": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Davon mit Stimmabgabe)?",
+              "en": "Which entries in the case file support this finding (Voters)?"
+            },
+            "pen_costs": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Notwendige Aufwendungen oder Kosten)?",
+              "en": "Which entries in the case file support this finding (Costs)?"
+            },
+            "amount": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Ersatzbetrag in Cent)?",
+              "en": "Which entries in the case file support this finding (Amount)?"
+            }
+          }
+        },
+        {
+          "party_id": "traeger",
+          "role_de": "Prüfende Stelle",
+          "role_en": "Reviewing body",
+          "questions": {
+            "last": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Letztintermediär)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Last)?"
+            },
+            "bearer": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Gesellschaft hat Inhaberaktien ausgegeben)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Bearer)?"
+            },
+            "confirmed": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Bestätigung übermittelt gemäß § 118 Abs. 1 Satz 4, Abs. 2 Satz 2 oder § 118a Abs. 1 Satz 4 mit § 118 Abs. 1 Satz 4 AktG)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Confirmed)?"
+            },
+            "total": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Verzeichnete Aktionäre)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Total)?"
+            },
+            "voters": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Davon mit Stimmabgabe)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Voters)?"
+            },
+            "pen_costs": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Notwendige Aufwendungen oder Kosten)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Costs)?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Ersatzbetrag in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Amount)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s9",
+      "enbez": "§ 9",
+      "unit_slug": "s9_kostenersatz_aufwendungen_bestaetigung_ueber",
+      "citation": "IntermErsAufwV § 9",
+      "byte_start": 10732,
+      "byte_end": 11083,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der bezeichnete Ersatzbetrag kann von der Gesellschaft verlangt werden.",
+        "consequence_en": "The stated reimbursement may be claimed from the company."
+      },
+      "elements": [
+        {
+          "id": "last",
+          "kind": "BOOL",
+          "label_de": "Letztintermediär",
+          "label_en": "Last",
+          "xml_anchor": "Letztintermediär",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bearer",
+          "kind": "BOOL",
+          "label_de": "Gesellschaft hat Inhaberaktien ausgegeben",
+          "label_en": "Bearer",
+          "xml_anchor": "Inhaberaktien",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "confirmed",
+          "kind": "BOOL",
+          "label_de": "Bestätigung übermittelt gemäß § 129 Abs. 5 Satz 3 und 4 AktG",
+          "label_en": "Confirmed",
+          "xml_anchor": "§ 129",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "total",
+          "kind": "COUNT",
+          "label_de": "Verzeichnete Aktionäre",
+          "label_en": "Total",
+          "xml_anchor": "Teilnehmerverzeichnis",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "id": "voters",
+          "kind": "COUNT",
+          "label_de": "Davon mit Stimmabgabe",
+          "label_en": "Voters",
+          "xml_anchor": "Stimme",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "id": "pen_costs",
+          "kind": "BOOL",
+          "label_de": "Notwendige Aufwendungen oder Kosten",
+          "label_en": "Costs",
+          "xml_anchor": "notwendigen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "amount",
+          "kind": "EUR_CENTS",
+          "label_de": "Ersatzbetrag in Cent",
+          "label_en": "Amount",
+          "xml_anchor": "Euro",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "last"
+          },
+          {
+            "var": "bearer"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "pen_costs"
+          },
+          {
+            "gt": [
+              {
+                "var": "amount"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "confirmed"
+              },
+              {
+                "le": [
+                  {
+                    "var": "voters"
+                  },
+                  {
+                    "var": "total"
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "var": "amount"
+                  },
+                  {
+                    "mul": [
+                      {
+                        "var": "voters"
+                      },
+                      {
+                        "int": 800
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligte",
+          "role_de": "Beteiligte Stelle",
+          "role_en": "Involved party",
+          "questions": {
+            "last": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Letztintermediär)?",
+              "en": "Which entries in the case file support this finding (Last)?"
+            },
+            "bearer": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Gesellschaft hat Inhaberaktien ausgegeben)?",
+              "en": "Which entries in the case file support this finding (Bearer)?"
+            },
+            "confirmed": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Bestätigung übermittelt gemäß § 129 Abs. 5 Satz 3 und 4 AktG)?",
+              "en": "Which entries in the case file support this finding (Confirmed)?"
+            },
+            "total": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Verzeichnete Aktionäre)?",
+              "en": "Which entries in the case file support this finding (Total)?"
+            },
+            "voters": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Davon mit Stimmabgabe)?",
+              "en": "Which entries in the case file support this finding (Voters)?"
+            },
+            "pen_costs": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Notwendige Aufwendungen oder Kosten)?",
+              "en": "Which entries in the case file support this finding (Costs)?"
+            },
+            "amount": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Ersatzbetrag in Cent)?",
+              "en": "Which entries in the case file support this finding (Amount)?"
+            }
+          }
+        },
+        {
+          "party_id": "traeger",
+          "role_de": "Prüfende Stelle",
+          "role_en": "Reviewing body",
+          "questions": {
+            "last": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Letztintermediär)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Last)?"
+            },
+            "bearer": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Gesellschaft hat Inhaberaktien ausgegeben)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Bearer)?"
+            },
+            "confirmed": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Bestätigung übermittelt gemäß § 129 Abs. 5 Satz 3 und 4 AktG)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Confirmed)?"
+            },
+            "total": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Verzeichnete Aktionäre)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Total)?"
+            },
+            "voters": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Davon mit Stimmabgabe)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Voters)?"
+            },
+            "pen_costs": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Notwendige Aufwendungen oder Kosten)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Costs)?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Ersatzbetrag in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Amount)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s10",
+      "enbez": "§ 10",
+      "unit_slug": "s10_kostenersatz_ubermittlung_angaben_namensaktien",
+      "citation": "IntermErsAufwV § 10",
+      "byte_start": 11374,
+      "byte_end": 11728,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der bezeichnete Ersatzbetrag kann von der Gesellschaft verlangt werden.",
+        "consequence_en": "The stated reimbursement may be claimed from the company."
+      },
+      "elements": [
+        {
+          "id": "last",
+          "kind": "BOOL",
+          "label_de": "Letztintermediär",
+          "label_en": "Last",
+          "xml_anchor": "Letztintermediär",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "transmitted",
+          "kind": "BOOL",
+          "label_de": "Weitergabe an Gesellschaft gemäß § 67 Abs. 4 Satz 1 bis 3 AktG",
+          "label_en": "Transmitted",
+          "xml_anchor": "Gesellschaft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "pen_register",
+          "kind": "BOOL",
+          "label_de": "Für Aktienregister erforderliche Angaben",
+          "label_en": "Register",
+          "xml_anchor": "erforderlichen Angaben",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "initial",
+          "kind": "BOOL",
+          "label_de": "Erstmeldung",
+          "label_en": "Initial",
+          "xml_anchor": "Angaben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "changes",
+          "kind": "BOOL",
+          "label_de": "Änderungsmeldungen",
+          "label_en": "Changes",
+          "xml_anchor": "Änderungsmeldungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "records",
+          "kind": "COUNT",
+          "label_de": "Übermittelte Datensätze",
+          "label_en": "Records",
+          "xml_anchor": "Datensatz",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "id": "pen_costs",
+          "kind": "BOOL",
+          "label_de": "Notwendige Aufwendungen oder Kosten",
+          "label_en": "Costs",
+          "xml_anchor": "notwendigen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "amount",
+          "kind": "EUR_CENTS",
+          "label_de": "Ersatzbetrag in Cent",
+          "label_en": "Amount",
+          "xml_anchor": "Euro",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "last"
+          },
+          {
+            "var": "transmitted"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "pen_costs"
+          },
+          {
+            "gt": [
+              {
+                "var": "amount"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "pen_register"
+              },
+              {
+                "any": [
+                  {
+                    "var": "initial"
+                  },
+                  {
+                    "var": "changes"
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "var": "amount"
+                  },
+                  {
+                    "mul": [
+                      {
+                        "var": "records"
+                      },
+                      {
+                        "int": 10
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligte",
+          "role_de": "Beteiligte Stelle",
+          "role_en": "Involved party",
+          "questions": {
+            "last": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Letztintermediär)?",
+              "en": "Which entries in the case file support this finding (Last)?"
+            },
+            "transmitted": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Weitergabe an Gesellschaft gemäß § 67 Abs. 4 Satz 1 bis 3 AktG)?",
+              "en": "Which entries in the case file support this finding (Transmitted)?"
+            },
+            "pen_register": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Für Aktienregister erforderliche Angaben)?",
+              "en": "Which entries in the case file support this finding (Register)?"
+            },
+            "initial": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Erstmeldung)?",
+              "en": "Which entries in the case file support this finding (Initial)?"
+            },
+            "changes": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Änderungsmeldungen)?",
+              "en": "Which entries in the case file support this finding (Changes)?"
+            },
+            "records": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Übermittelte Datensätze)?",
+              "en": "Which entries in the case file support this finding (Records)?"
+            },
+            "pen_costs": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Notwendige Aufwendungen oder Kosten)?",
+              "en": "Which entries in the case file support this finding (Costs)?"
+            },
+            "amount": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Ersatzbetrag in Cent)?",
+              "en": "Which entries in the case file support this finding (Amount)?"
+            }
+          }
+        },
+        {
+          "party_id": "traeger",
+          "role_de": "Prüfende Stelle",
+          "role_en": "Reviewing body",
+          "questions": {
+            "last": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Letztintermediär)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Last)?"
+            },
+            "transmitted": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Weitergabe an Gesellschaft gemäß § 67 Abs. 4 Satz 1 bis 3 AktG)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Transmitted)?"
+            },
+            "pen_register": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Für Aktienregister erforderliche Angaben)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Register)?"
+            },
+            "initial": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Erstmeldung)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Initial)?"
+            },
+            "changes": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Änderungsmeldungen)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Changes)?"
+            },
+            "records": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Übermittelte Datensätze)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Records)?"
+            },
+            "pen_costs": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Notwendige Aufwendungen oder Kosten)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Costs)?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Ersatzbetrag in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Amount)?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
