@@ -1,0 +1,3335 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "bgb",
+  "jurabk": "BGB",
+  "batch_id": "bgb_w2_p19",
+  "domain_id": "civil_commercial",
+  "wave": 2,
+  "xml_sha256": "a23b44376676f54567a3e219d5c188b3fdcb7b5acc1408a43cdfcff4a7fe503c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Batch Agent",
+  "norms": [
+    {
+      "norm_id": "s675y",
+      "enbez": "§ 675y",
+      "unit_slug": "s675y_haftung_fehlerhafte_ausfuehrung_zahlungsauftrag",
+      "citation": "BGB § 675y Abs. 1–8",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 1153903,
+      "byte_end": 1160276,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei nicht erfolgter oder fehlerhafter Ausführung eines Zahlungsauftrags kann der Zahler unverzüglich ungekürzte Erstattung des Zahlungsbetrags nebst Entgelten und Zinsen verlangen.",
+        "consequence_en": "Upon non-execution or defective execution of a payment order, the payer may demand prompt unreduced refund of the payment amount plus fees and interest."
+      },
+      "elements": [
+        {
+          "id": "nicht_erfolgte_oder_fehlerhafte_ausfuehrung",
+          "kind": "BOOL",
+          "label_de": "Zahlungsauftrag wurde nicht erfolgt oder fehlerhaft ausgeführt (ohne Drittstaaten-Ausnahme Abs. 8)",
+          "label_en": "Payment order was not executed or defectively executed (outside Abs. 8 non-EEA exclusion)",
+          "xml_anchor": "im Fall einer nicht erfolgten oder fehlerhaften Ausführung des Zahlungsauftrags",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fehlerhafte_kundenkennung_nutzer",
+          "kind": "BOOL",
+          "label_de": "Zahlungsauftrag wurde entsprechend vom Nutzer angegebener fehlerhafter Kundenkennung (IBAN) ausgeführt (Abs. 5)",
+          "label_en": "Payment order was executed per erroneous unique identifier provided by user (Abs. 5)",
+          "xml_anchor": "vom Zahlungsdienstnutzer angegebenen fehlerhaften Kundenkennung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ungekuerzter_eingang_bewiesen",
+          "kind": "BOOL",
+          "label_de": "Zahlungsdienstleister weist nach, dass der Zahlungsbetrag ungekürzt rechtzeitig beim Empfänger-Institut einging",
+          "label_en": "Provider proves payment amount arrived in full and timely at payee's provider",
+          "xml_anchor": "dass der Zahlungsbetrag ungekürzt beim Zahlungsdienstleister des Zahlungsempfängers eingegangen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zahlungsbetrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Nicht bzw. fehlerhaft ausgeführter Zahlungsbetrag (Cent)",
+          "label_en": "Unexecuted or defectively executed payment amount (cents)",
+          "xml_anchor": "ungekürzte Erstattung des Zahlungsbetrags",
+          "min": 0,
+          "max": 500000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "entgelte_und_zinsen_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Erstattungsfähige Entgelte und Zinsen nach Abs. 6 (Cent)",
+          "label_en": "Refundable fees and interest under Abs. 6 (cents)",
+          "xml_anchor": "Erstattung der Entgelte und Zinsen verlangen",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "nicht_erfolgte_oder_fehlerhafte_ausfuehrung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "nicht_erfolgte_oder_fehlerhafte_ausfuehrung"
+          },
+          {
+            "not": {
+              "var": "fehlerhafte_kundenkennung_nutzer"
+            }
+          },
+          {
+            "not": {
+              "var": "ungekuerzter_eingang_bewiesen"
+            }
+          },
+          {
+            "gt": [
+              {
+                "add": [
+                  {
+                    "var": "zahlungsbetrag_cents"
+                  },
+                  {
+                    "var": "entgelte_und_zinsen_cents"
+                  }
+                ]
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "fehlerausfuehrung_erstattung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Erstattungsanspruch für Zahlungsbetrag, Entgelte und Zinsen (§ 675y Abs. 1, 6)",
+          "label_en": "Refund claim for payment amount, fees, and interest (§ 675y(1), (6))",
+          "xml_anchor": "Erstattung der Entgelte und Zinsen",
+          "when_holds": {
+            "add": [
+              {
+                "var": "zahlungsbetrag_cents"
+              },
+              {
+                "var": "entgelte_und_zinsen_cents"
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s675q",
+          "relation": "requires",
+          "xml_anchor": "entgegen § 675q Abs. 1 Entgelte abgezogen",
+          "note": "Übermittlung von entgegen § 675q Abs. 1 abgezogenen Entgelten."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s675d",
+          "relation": "modifies",
+          "xml_anchor": "des § 675d Absatz 6 Satz 1",
+          "note": "Abs. 8 nimmt Drittstaatbestandteile nach § 675d Abs. 6 S. 1 Nr. 1b von Abs. 1–4 aus."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "zahler_oder_nutzer",
+          "role_de": "Zahler / Zahlungsdienstnutzer",
+          "role_en": "Payer / Payment user",
+          "questions": {
+            "nicht_erfolgte_oder_fehlerhafte_ausfuehrung": {
+              "de": "Blieb der Zahlungsauftrag unausgeführt oder wurde fehlerhaft (z. B. Fehlbetrag/Fehlziel) ausgeführt?",
+              "en": "Did the payment order fail or execute defectively?"
+            },
+            "fehlerhafte_kundenkennung_nutzer": {
+              "de": "Beruhte die Fehlleitung auf einer vom Nutzer falsch angegebenen IBAN/Kundenkennung?",
+              "en": "Was misdirection caused by a wrong IBAN/identifier entered by user?"
+            },
+            "ungekuerzter_eingang_bewiesen": {
+              "de": "Kann die Bank nachweisen, dass der Betrag ungekürzt und rechtzeitig bei der Empfängerbank einging?",
+              "en": "Can the bank prove full timely arrival at payee's bank?"
+            },
+            "zahlungsbetrag_cents": {
+              "de": "Welcher Zahlungsbetrag (Cent) ist zu erstatten?",
+              "en": "What payment amount (cents) is refundable?"
+            },
+            "entgelte_und_zinsen_cents": {
+              "de": "Welche in Rechnung gestellten Entgelte und Zinsen (Cent) sind nach Abs. 6 zu erstatten?",
+              "en": "What billed fees and interest (cents) must be refunded under Abs. 6?"
+            }
+          }
+        },
+        {
+          "party_id": "zahlungsdienstleister",
+          "role_de": "Zahlungsdienstleister",
+          "role_en": "Payment service provider",
+          "questions": {
+            "nicht_erfolgte_oder_fehlerhafte_ausfuehrung": {
+              "de": "Liegt eine nicht erfolgte oder fehlerhafte Auftragsausführung vor?",
+              "en": "Did non-execution or defective execution occur?"
+            },
+            "fehlerhafte_kundenkennung_nutzer": {
+              "de": "Wurde genau entsprechend der vom Nutzer übermittelten Kundenkennung überwiesen?",
+              "en": "Was transfer made strictly per user-supplied identifier?"
+            },
+            "ungekuerzter_eingang_bewiesen": {
+              "de": "Liegt ein vollständiger Nachweis rechtzeitigen, ungekürzten Eingangs vor?",
+              "en": "Is full timely arrival at payee's provider proven?"
+            },
+            "zahlungsbetrag_cents": {
+              "de": "Wie hoch ist der fehlerhaft ausgeführte Betrag (Cent)?",
+              "en": "What is the defectively executed amount (cents)?"
+            },
+            "entgelte_und_zinsen_cents": {
+              "de": "Wie hoch sind die erstattungsfähigen Gebühren und Zinsen (Cent)?",
+              "en": "What refundable fees and interest (cents) apply?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s676c",
+      "enbez": "§ 676c",
+      "unit_slug": "s676c_haftungsausschluss_zahlungsdienste",
+      "citation": "BGB § 676c Nr. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 1167748,
+      "byte_end": 1168613,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Ansprüche nach dem Zahlungsdiensterecht sind wegen höherer Gewalt (ungewöhnliches unvorhersehbares Ereignis) oder zwingender gesetzlicher Verpflichtung ausgeschlossen.",
+        "consequence_en": "Claims under the payment-services chapter are excluded due to force majeure (unusual unforeseeable event) or a statutory obligation."
+      },
+      "elements": [
+        {
+          "id": "zahlungsdienstanspruch_erhoben",
+          "kind": "BOOL",
+          "label_de": "Ein Anspruch nach dem Kapitel Zahlungsdienste (§§ 675c ff.) wird erhoben",
+          "label_en": "A claim under the payment-services chapter (§§ 675c et seq.) is asserted",
+          "xml_anchor": "Ansprüche nach diesem Kapitel sind ausgeschlossen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ungewoehnliches_unvorhersehbares_ereignis_nr1",
+          "kind": "BOOL",
+          "label_de": "Umstände beruhen auf ungewöhnlichem und unvorhersehbarem Ereignis ohne Einflussmöglichkeit und trotz Sorgfalt unvermeidbar (Nr. 1)",
+          "label_en": "Circumstances rest on unusual unforeseeable event beyond control and unavoidable despite due care (no. 1)",
+          "xml_anchor": "auf einem ungewöhnlichen und unvorhersehbaren Ereignis beruhen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "gesetzliche_verpflichtung_zahlungsdienstleister_nr2",
+          "kind": "BOOL",
+          "label_de": "Umstände wurden vom Zahlungsdienstleister auf Grund einer gesetzlichen Verpflichtung herbeigeführt (Nr. 2)",
+          "label_en": "Circumstances were brought about by provider due to a statutory obligation (no. 2)",
+          "xml_anchor": "auf Grund einer gesetzlichen Verpflichtung herbeigeführt wurden",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "zahlungsdienstanspruch_erhoben"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "zahlungsdienstanspruch_erhoben"
+          },
+          {
+            "any": [
+              {
+                "var": "ungewoehnliches_unvorhersehbares_ereignis_nr1"
+              },
+              {
+                "var": "gesetzliche_verpflichtung_zahlungsdienstleister_nr2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "zahlungsdienstleister",
+          "role_de": "Zahlungsdienstleister / Betroffene Partei",
+          "role_en": "Provider / Invoking party",
+          "questions": {
+            "zahlungsdienstanspruch_erhoben": {
+              "de": "Steht ein Erstattungs- oder Haftungsanspruch aus §§ 675c ff. BGB im Raum?",
+              "en": "Is a refund or liability claim under §§ 675c et seq. BGB raised?"
+            },
+            "ungewoehnliches_unvorhersehbares_ereignis_nr1": {
+              "de": "Beruht die Störung auf einem ungewöhnlichen, unbeeinflussbaren Ereignis, dessen Folgen trotz gebotener Sorgfalt unvermeidbar waren?",
+              "en": "Was disruption caused by an unusual, unavoidable event beyond control despite care?"
+            },
+            "gesetzliche_verpflichtung_zahlungsdienstleister_nr2": {
+              "de": "Handelte der Zahlungsdienstleister zwingend aufgrund einer gesetzlichen Pflicht (z. B. GwG/Sanktionsrecht)?",
+              "en": "Did the provider act mandatorily under a statutory obligation?"
+            }
+          }
+        },
+        {
+          "party_id": "zahlungsdienstnutzer",
+          "role_de": "Zahlungsdienstnutzer",
+          "role_en": "Payment service user",
+          "questions": {
+            "zahlungsdienstanspruch_erhoben": {
+              "de": "Wird ein Zahlungsdienstanspruch gegen den Dienstleister erhoben?",
+              "en": "Is a payment-service claim asserted against the provider?"
+            },
+            "ungewoehnliches_unvorhersehbares_ereignis_nr1": {
+              "de": "Greift höhere Gewalt im Sinne von Nr. 1 ein?",
+              "en": "Does force majeure under no. 1 apply?"
+            },
+            "gesetzliche_verpflichtung_zahlungsdienstleister_nr2": {
+              "de": "Erfolgte die Maßnahme zur Erfüllung einer gesetzlichen Verpflichtung nach Nr. 2?",
+              "en": "Was the measure required by statutory obligation under no. 2?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s678",
+      "enbez": "§ 678",
+      "unit_slug": "s678_geschaeftsfuehrung_gegen_willen",
+      "citation": "BGB § 678",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 1169576,
+      "byte_end": 1170238,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Geschäftsführer ist bei Übernahme der Geschäftsführung gegen den erkennbaren wirklichen oder mutmaßlichen Willen des Geschäftsherrn auch ohne sonstiges Verschulden zum Schadensersatz verpflichtet.",
+        "consequence_en": "Where assuming management contradicts the principal's recognizable actual or presumed will, the intervener is liable for resulting damage even without further fault."
+      },
+      "elements": [
+        {
+          "id": "uebernahme_gegen_willen",
+          "kind": "BOOL",
+          "label_de": "Übernahme der Geschäftsführung steht mit wirklichem oder mutmaßlichem Willen des Geschäftsherrn in Widerspruch",
+          "label_en": "Assuming management contradicts actual or presumed will of principal",
+          "xml_anchor": "mit dem wirklichen oder dem mutmaßlichen Willen des Geschäftsherrn in Widerspruch",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "geschaeftsfuehrer_musste_erkennen",
+          "kind": "BOOL",
+          "label_de": "Geschäftsführer musste den entgegenstehenden Willen erkennen",
+          "label_en": "Intervener had to recognize the opposing will",
+          "xml_anchor": "musste der Geschäftsführer dies erkennen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "unbeachtlich_679",
+          "kind": "BOOL",
+          "label_de": "Entgegenstehender Wille ist gemäß § 679 (öffentliches Interesse / gesetzlicher Unterhalt) unbeachtlich",
+          "label_en": "Opposing will is disregarded under § 679 (public interest / statutory maintenance)",
+          "xml_anchor": "Übernahme der Geschäftsführung",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "uebernahmeverschuldensschaden_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Aus der unberechtigten Geschäftsführung entstandener Schaden (Cent)",
+          "label_en": "Damage arising from unauthorized intervention (cents)",
+          "xml_anchor": "Ersatz des aus der Geschäftsführung entstehenden Schadens",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "uebernahme_gegen_willen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "uebernahme_gegen_willen"
+          },
+          {
+            "var": "geschaeftsfuehrer_musste_erkennen"
+          },
+          {
+            "not": {
+              "var": "unbeachtlich_679"
+            }
+          },
+          {
+            "gt": [
+              {
+                "var": "uebernahmeverschuldensschaden_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "goa_uebernahmeverschulden_schaden_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Schadensersatz aus Übernahmeverschulden bei GoA (§ 678 BGB)",
+          "label_en": "Damages for unauthorized assumption of negotiorum gestio (§ 678 BGB)",
+          "xml_anchor": "Ersatz des aus der Geschäftsführung entstehenden Schadens",
+          "when_holds": {
+            "var": "uebernahmeverschuldensschaden_cents"
+          }
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "geschaeftsherr",
+          "role_de": "Geschäftsherr",
+          "role_en": "Principal",
+          "questions": {
+            "uebernahme_gegen_willen": {
+              "de": "Widersprach die Geschäftsübernahme meinem tatsächlichen oder mutmaßlichen Willen?",
+              "en": "Did assuming management contradict my actual or presumed will?"
+            },
+            "geschaeftsfuehrer_musste_erkennen": {
+              "de": "War der entgegenstehende Wille für den Handelnden erkennbar bzw. hätte erkannt werden müssen?",
+              "en": "Was the opposing will recognizable to the intervener?"
+            },
+            "unbeachtlich_679": {
+              "de": "War der entgegenstehende Wille nach § 679 wegen öffentlichen Interesses oder Unterhaltspflicht unbeachtlich?",
+              "en": "Was the opposing will disregarded under § 679?"
+            },
+            "uebernahmeverschuldensschaden_cents": {
+              "de": "Welcher Schaden (Cent) ist aus der Geschäftsführung entstanden?",
+              "en": "What damage (cents) resulted from the intervention?"
+            }
+          }
+        },
+        {
+          "party_id": "geschaeftsfuehrer",
+          "role_de": "Geschäftsführer ohne Auftrag",
+          "role_en": "Intervener (Negotiorum gestor)",
+          "questions": {
+            "uebernahme_gegen_willen": {
+              "de": "Stand das Einschreiten objektiv im Widerspruch zum Willen des Geschäftsherrn?",
+              "en": "Did intervening contradict the principal's will?"
+            },
+            "geschaeftsfuehrer_musste_erkennen": {
+              "de": "Musste ich bei gebotener Prüfung den entgegenstehenden Willen erkennen?",
+              "en": "Should I have recognized the opposing will?"
+            },
+            "unbeachtlich_679": {
+              "de": "Greift die Ausnahmeregelung des § 679 BGB?",
+              "en": "Does the § 679 exception apply?"
+            },
+            "uebernahmeverschuldensschaden_cents": {
+              "de": "Wie hoch ist der bezifferte Schaden aus der Geschäftsführung (Cent)?",
+              "en": "What is the quantified intervention damage (cents)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s679",
+      "enbez": "§ 679",
+      "unit_slug": "s679_unbeachtlichkeit_entgegenstehenden_willens",
+      "citation": "BGB § 679",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 1170239,
+      "byte_end": 1170876,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Ein entgegenstehender Wille des Geschäftsherrn ist unbeachtlich, da ohne die Geschäftsführung eine im öffentlichen Interesse liegende Pflicht oder gesetzliche Unterhaltspflicht nicht rechtzeitig erfüllt würde.",
+        "consequence_en": "An opposing will of the principal is disregarded where without intervention a public-interest duty or statutory maintenance obligation would not be timely fulfilled."
+      },
+      "elements": [
+        {
+          "id": "entgegenstehender_wille_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Der Geschäftsführung steht ein wirklicher oder mutmaßlicher Wille des Geschäftsherrn entgegen",
+          "label_en": "An actual or presumed will of the principal opposes the management",
+          "xml_anchor": "entgegenstehender Wille des Geschäftsherrn",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "pflicht_im_oeffentlichen_interesse",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um eine Pflicht des Geschäftsherrn, deren Erfüllung im öffentlichen Interesse liegt",
+          "label_en": "It is a duty of the principal whose fulfillment lies in the public interest",
+          "xml_anchor": "deren Erfüllung im öffentlichen Interesse liegt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "gesetzliche_unterhaltspflicht",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um eine gesetzliche Unterhaltspflicht des Geschäftsherrn",
+          "label_en": "It is a statutory maintenance duty of the principal",
+          "xml_anchor": "eine gesetzliche Unterhaltspflicht des Geschäftsherrn",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ohne_goa_nicht_rechtzeitig_erfuellt",
+          "kind": "BOOL",
+          "label_de": "Ohne das Eingreifen des Geschäftsführers wäre die Pflicht nicht rechtzeitig erfüllt worden",
+          "label_en": "Without the intervener's act, the duty would not have been timely fulfilled",
+          "xml_anchor": "nicht rechtzeitig erfüllt werden würde",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "entgegenstehender_wille_vorhanden"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "entgegenstehender_wille_vorhanden"
+          },
+          {
+            "any": [
+              {
+                "var": "pflicht_im_oeffentlichen_interesse"
+              },
+              {
+                "var": "gesetzliche_unterhaltspflicht"
+              }
+            ]
+          },
+          {
+            "var": "ohne_goa_nicht_rechtzeitig_erfuellt"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "geschaeftsfuehrer",
+          "role_de": "Geschäftsführer ohne Auftrag",
+          "role_en": "Intervener",
+          "questions": {
+            "entgegenstehender_wille_vorhanden": {
+              "de": "Lehnte der Geschäftsherr die Maßnahme ausdrücklich oder mutmaßlich ab?",
+              "en": "Did the principal expressly or presumably oppose the measure?"
+            },
+            "pflicht_im_oeffentlichen_interesse": {
+              "de": "Lag die Erfüllung der vorgenommenen Pflicht (z. B. Gefahrenabwehr, Bestattung, Verkehrssicherung) im öffentlichen Interesse?",
+              "en": "Did fulfilling the duty lie in the public interest?"
+            },
+            "gesetzliche_unterhaltspflicht": {
+              "de": "Erfüllte die Geschäftsführung eine bestehende gesetzliche Unterhaltspflicht des Geschäftsherrn?",
+              "en": "Did the intervention fulfill a statutory maintenance duty of the principal?"
+            },
+            "ohne_goa_nicht_rechtzeitig_erfuellt": {
+              "de": "Wäre die Pflicht ohne sofortiges Eingreifen des Dritten nicht mehr rechtzeitig erfüllt worden?",
+              "en": "Would the duty not have been timely met without immediate intervention?"
+            }
+          }
+        },
+        {
+          "party_id": "geschaeftsherr",
+          "role_de": "Geschäftsherr",
+          "role_en": "Principal",
+          "questions": {
+            "entgegenstehender_wille_vorhanden": {
+              "de": "Stand mein Wille der Geschäftsführung entgegen?",
+              "en": "Did my will oppose the intervention?"
+            },
+            "pflicht_im_oeffentlichen_interesse": {
+              "de": "Handelte es sich um eine Pflichterfüllung im öffentlichen Interesse?",
+              "en": "Did performance of the duty serve the public interest?"
+            },
+            "gesetzliche_unterhaltspflicht": {
+              "de": "Stand eine gesetzliche Unterhaltspflicht in Rede?",
+              "en": "Was a statutory maintenance duty at issue?"
+            },
+            "ohne_goa_nicht_rechtzeitig_erfuellt": {
+              "de": "Drohte ohne mein Einschreiten eine nicht mehr rechtzeitige Pflichterfüllung?",
+              "en": "Was timely fulfillment impossible without my intervention?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s681",
+      "enbez": "§ 681",
+      "unit_slug": "s681_nebenpflichten_des_geschaeftsfuehrers",
+      "citation": "BGB § 681",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 1171352,
+      "byte_end": 1172015,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Geschäftsführer hat die Übernahme sobald tunlich anzuzeigen, mangels Aufschubgefahr die Entschließung abzuwarten und die Pflichten aus §§ 666–668 zu erfüllen.",
+        "consequence_en": "The intervener must notify assumption as soon as practicable, await decision absent danger in delay, and comply with §§ 666–668 duties."
+      },
+      "elements": [
+        {
+          "id": "geschaeftsfuehrung_uebernommen",
+          "kind": "BOOL",
+          "label_de": "Ein Geschäftsführer hat ein fremdes Geschäft ohne Auftrag übernommen",
+          "label_en": "An intervener assumed management of another's affair without mandate",
+          "xml_anchor": "die Übernahme der Geschäftsführung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anzeige_sobald_tunlich_erstattet",
+          "kind": "BOOL",
+          "label_de": "Übernahme wurde dem Geschäftsherrn angezeigt, sobald es tunlich war",
+          "label_en": "Assumption was notified to principal as soon as practicable",
+          "xml_anchor": "sobald es tunlich ist, dem Geschäftsherrn anzuzeigen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "entschliessung_abgewartet",
+          "kind": "BOOL",
+          "label_de": "Entschließung des Geschäftsherrn wurde nach Anzeige abgewartet",
+          "label_en": "Principal's decision was awaited after notice",
+          "xml_anchor": "dessen Entschließung abzuwarten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mit_aufschub_gefahr_verbunden",
+          "kind": "BOOL",
+          "label_de": "Mit dem Aufschub der Durchführung war konkrete Gefahr verbunden",
+          "label_en": "Delay in execution entailed concrete danger",
+          "xml_anchor": "mit dem Aufschub Gefahr verbunden ist",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "geschaeftsfuehrung_uebernommen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "geschaeftsfuehrung_uebernommen"
+          },
+          {
+            "var": "anzeige_sobald_tunlich_erstattet"
+          },
+          {
+            "any": [
+              {
+                "var": "entschliessung_abgewartet"
+              },
+              {
+                "var": "mit_aufschub_gefahr_verbunden"
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s666",
+          "relation": "analogous",
+          "xml_anchor": "Vorschriften der §§ 666 bis 668",
+          "note": "Überträgt Auskunfts- und Rechenschaftspflicht nach § 666 auf den Geschäftsführer."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s667",
+          "relation": "analogous",
+          "xml_anchor": "Vorschriften der §§ 666 bis 668",
+          "note": "Überträgt Herausgabepflicht nach § 667 auf das durch GoA Erlangte."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "geschaeftsfuehrer",
+          "role_de": "Geschäftsführer ohne Auftrag",
+          "role_en": "Intervener",
+          "questions": {
+            "geschaeftsfuehrung_uebernommen": {
+              "de": "Wurde ein fremdes Geschäft ohne Auftrag übernommen?",
+              "en": "Was management of another's affair assumed without mandate?"
+            },
+            "anzeige_sobald_tunlich_erstattet": {
+              "de": "Wurde die Übernahme dem Geschäftsherrn angezeigt, sobald dies möglich und tunlich war?",
+              "en": "Was assumption reported to principal as soon as practicable?"
+            },
+            "entschliessung_abgewartet": {
+              "de": "Wurde nach der Anzeige eine Weisung bzw. Entschließung abgewartet?",
+              "en": "Was the principal's decision awaited after notification?"
+            },
+            "mit_aufschub_gefahr_verbunden": {
+              "de": "Bestand bei weiterem Zuwarten Gefahr für Rechtsgüter des Geschäftsherrn?",
+              "en": "Did further waiting entail danger to the principal's interests?"
+            }
+          }
+        },
+        {
+          "party_id": "geschaeftsherr",
+          "role_de": "Geschäftsherr",
+          "role_en": "Principal",
+          "questions": {
+            "geschaeftsfuehrung_uebernommen": {
+              "de": "Liegt eine Geschäftsführung ohne Auftrag vor?",
+              "en": "Did negotiorum gestio occur?"
+            },
+            "anzeige_sobald_tunlich_erstattet": {
+              "de": "Erhielt der Geschäftsherr sobald tunlich Nachricht von der Übernahme?",
+              "en": "Did the principal receive notice as soon as practicable?"
+            },
+            "entschliessung_abgewartet": {
+              "de": "Blieb dem Geschäftsherrn Zeit zur eigenen Entscheidung?",
+              "en": "Was the principal given time to decide?"
+            },
+            "mit_aufschub_gefahr_verbunden": {
+              "de": "Verbot Gefahr im Verzug das Abwarten der Antwort?",
+              "en": "Did danger in delay preclude awaiting a response?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s683",
+      "enbez": "§ 683",
+      "unit_slug": "s683_ersatz_von_aufwendungen_goa",
+      "citation": "BGB § 683",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 1172584,
+      "byte_end": 1173263,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der berechtigte Geschäftsführer ohne Auftrag kann wie ein Beauftragter Ersatz seiner erforderlichen Aufwendungen verlangen.",
+        "consequence_en": "A justified intervener without mandate may claim reimbursement of necessary expenses like a mandatary."
+      },
+      "elements": [
+        {
+          "id": "interesse_und_wille_entsprechend",
+          "kind": "BOOL",
+          "label_de": "Übernahme entsprach objektivem Interesse und wirklichem oder mutmaßlichem Willen des Geschäftsherrn (S. 1)",
+          "label_en": "Assumption matched objective interest and actual or presumed will of principal (s. 1)",
+          "xml_anchor": "dem Interesse und dem wirklichen oder dem mutmaßlichen Willen des Geschäftsherrn",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "fall_des_679_vorliegend",
+          "kind": "BOOL",
+          "label_de": "Alternativ liegt ein privilegierter Fall des § 679 (öffentliches Interesse / Unterhalt) vor (S. 2)",
+          "label_en": "Alternatively, a privileged § 679 case (public interest / maintenance) applies (s. 2)",
+          "xml_anchor": "In den Fällen des § 679 steht dieser Anspruch dem Geschäftsführer zu",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "keine_schenkungsabsicht_685",
+          "kind": "BOOL",
+          "label_de": "Geschäftsführer handelte mit Ersatzabsicht (kein Ausschluss nach § 685)",
+          "label_en": "Intervener acted with intent to claim reimbursement (not barred under § 685)",
+          "xml_anchor": "Ersatz seiner Aufwendungen verlangen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufwendungen_goa_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Für die Ausführung erforderliche Aufwendungen (wie Beauftragter nach § 670, Cent)",
+          "label_en": "Expenses reasonably necessary for execution (as mandatary under § 670, cents)",
+          "xml_anchor": "wie ein Beauftragter Ersatz seiner Aufwendungen",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "interesse_und_wille_entsprechend"
+          },
+          {
+            "var": "fall_des_679_vorliegend"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "var": "interesse_und_wille_entsprechend"
+              },
+              {
+                "var": "fall_des_679_vorliegend"
+              }
+            ]
+          },
+          {
+            "var": "keine_schenkungsabsicht_685"
+          },
+          {
+            "gt": [
+              {
+                "var": "aufwendungen_goa_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "goa_aufwendungsersatz_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Aufwendungsersatzanspruch aus berechtigter GoA (§ 683 BGB)",
+          "label_en": "Expense-reimbursement claim under justified negotiorum gestio (§ 683 BGB)",
+          "xml_anchor": "Ersatz seiner Aufwendungen verlangen",
+          "when_holds": {
+            "var": "aufwendungen_goa_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s679",
+          "relation": "modifies",
+          "xml_anchor": "In den Fällen des § 679",
+          "note": "Gewährt Aufwendungsersatz auch gegen den Willen des Geschäftsherrn in Fällen des § 679."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "geschaeftsfuehrer",
+          "role_de": "Geschäftsführer ohne Auftrag",
+          "role_en": "Intervener",
+          "questions": {
+            "interesse_und_wille_entsprechend": {
+              "de": "Entsprach die Geschäftsführung sowohl dem objektiven Nutzen als auch dem wirklichen/mutmaßlichen Willen des Geschäftsherrn?",
+              "en": "Did intervention match both objective interest and actual/presumed will?"
+            },
+            "fall_des_679_vorliegend": {
+              "de": "Erfüllte die Handlung hilfsweise eine im öffentlichen Interesse stehende Pflicht oder Unterhaltspflicht nach § 679?",
+              "en": "Did the act alternatively fulfill a § 679 public-interest or maintenance duty?"
+            },
+            "keine_schenkungsabsicht_685": {
+              "de": "Handelte der Geschäftsführer in der Absicht, Ersatz vom Geschäftsherrn zu verlangen?",
+              "en": "Did the intervener act intending to claim reimbursement?"
+            },
+            "aufwendungen_goa_cents": {
+              "de": "Wie hoch sind die erforderlichen Aufwendungen (Cent)?",
+              "en": "What are the reasonably necessary expenses (cents)?"
+            }
+          }
+        },
+        {
+          "party_id": "geschaeftsherr",
+          "role_de": "Geschäftsherr",
+          "role_en": "Principal",
+          "questions": {
+            "interesse_und_wille_entsprechend": {
+              "de": "Lag das Einschreiten in meinem Interesse und Willen?",
+              "en": "Was the intervention in my interest and will?"
+            },
+            "fall_des_679_vorliegend": {
+              "de": "Greift die Privilegierung nach § 679 BGB ein?",
+              "en": "Does the § 679 privilege apply?"
+            },
+            "keine_schenkungsabsicht_685": {
+              "de": "Fehlte eine bloße Schenkungs- oder Gefälligkeitsabsicht i.S.d. § 685?",
+              "en": "Was pure gift intent under § 685 absent?"
+            },
+            "aufwendungen_goa_cents": {
+              "de": "Welcher Aufwendungsbetrag (Cent) war erforderlich und wird geltend gemacht?",
+              "en": "What expense amount (cents) was necessary and is claimed?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s685",
+      "enbez": "§ 685",
+      "unit_slug": "s685_schenkungsabsicht_goa",
+      "citation": "BGB § 685 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 1173927,
+      "byte_end": 1174517,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Ein Aufwendungsersatzanspruch des Geschäftsführers ist wegen fehlender Ersatzabsicht (Schenkungs- bzw. Unterhaltsgewährungsabsicht) ausgeschlossen.",
+        "consequence_en": "The intervener's expense-reimbursement claim is barred due to lack of intent to demand reimbursement (gratuitous/family-maintenance intent)."
+      },
+      "elements": [
+        {
+          "id": "goa_aufwendungen_entstanden",
+          "kind": "BOOL",
+          "label_de": "Geschäftsführer hat Aufwendungen für ein fremdes Geschäft getätigt",
+          "label_en": "Intervener incurred expenses on another's affair",
+          "xml_anchor": "Dem Geschäftsführer steht ein Anspruch nicht zu",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "absicht_ersatz_verlangen_fehlt",
+          "kind": "BOOL",
+          "label_de": "Geschäftsführer hatte bei Ausführung nicht die Absicht, vom Geschäftsherrn Ersatz zu verlangen (Abs. 1)",
+          "label_en": "Intervener had no intent when acting to demand reimbursement from principal (Abs. 1)",
+          "xml_anchor": "nicht die Absicht hatte, von dem Geschäftsherrn Ersatz zu verlangen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eltern_abkoemmlinge_unterhalt_zweifel",
+          "kind": "BOOL",
+          "label_de": "Eltern/Voreltern gewähren Abkömmlingen (oder umgekehrt) Unterhalt (im Zweifel fehlende Ersatzabsicht, Abs. 2)",
+          "label_en": "Parents/ancestors provide maintenance to descendants or vice versa (lack of reimbursement intent in doubt, Abs. 2)",
+          "xml_anchor": "im Zweifel anzunehmen, dass die Absicht fehlt",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "goa_aufwendungen_entstanden"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "goa_aufwendungen_entstanden"
+          },
+          {
+            "any": [
+              {
+                "var": "absicht_ersatz_verlangen_fehlt"
+              },
+              {
+                "var": "eltern_abkoemmlinge_unterhalt_zweifel"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "geschaeftsherr",
+          "role_de": "Empfänger / Geschäftsherr",
+          "role_en": "Recipient / Principal",
+          "questions": {
+            "goa_aufwendungen_entstanden": {
+              "de": "Wurden Aufwendungen für fremde Angelegenheiten geltend gemacht?",
+              "en": "Were expenses incurred on another's affairs claimed?"
+            },
+            "absicht_ersatz_verlangen_fehlt": {
+              "de": "Handelte der Leistende freiwillig ohne Absicht, später Aufwendungsersatz einzufordern?",
+              "en": "Did the performer act without intent to seek reimbursement?"
+            },
+            "eltern_abkoemmlinge_unterhalt_zweifel": {
+              "de": "Wurde der Unterhalt von Eltern/Voreltern an Abkömmlinge (oder umgekehrt) geleistet?",
+              "en": "Was maintenance given between parents/ancestors and descendants?"
+            }
+          }
+        },
+        {
+          "party_id": "geschaeftsfuehrer",
+          "role_de": "Geschäftsführer / Unterhaltsleistender",
+          "role_en": "Intervener / Provider",
+          "questions": {
+            "goa_aufwendungen_entstanden": {
+              "de": "Steht ein Aufwendungsersatzanspruch aus GoA im Raum?",
+              "en": "Is a negotiorum gestio expense claim asserted?"
+            },
+            "absicht_ersatz_verlangen_fehlt": {
+              "de": "Bestand bei Vornahme überhaupt die Absicht, Ersatz zu fordern?",
+              "en": "Did intent to demand reimbursement exist when acting?"
+            },
+            "eltern_abkoemmlinge_unterhalt_zweifel": {
+              "de": "Greift die gesetzliche Zweifelsregel für Familienunterhalt nach Abs. 2?",
+              "en": "Does the Abs. 2 family-maintenance doubt rule apply?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s687",
+      "enbez": "§ 687",
+      "unit_slug": "s687_unechte_geschaeftsfuehrung",
+      "citation": "BGB § 687 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 1174982,
+      "byte_end": 1175726,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei wissentlicher Geschäftsanmaßung (fremdes Geschäft als eigenes trotz Kenntnis fehlender Berechtigung) kann der Geschäftsherr Ansprüche aus §§ 677, 678, 681, 682 geltend machen (gegenüber § 684 S. 1).",
+        "consequence_en": "Upon knowing usurpation (treating another's affair as one's own despite knowing lack of authority), the principal may assert §§ 677, 678, 681, 682 claims subject to § 684(1)."
+      },
+      "elements": [
+        {
+          "id": "fremdes_geschaeft_als_eigenes_behandelt",
+          "kind": "BOOL",
+          "label_de": "Jemand behandelt ein objektiv fremdes Geschäft als sein eigenes",
+          "label_en": "Someone treats an objectively foreign affair as his own",
+          "xml_anchor": "ein fremdes Geschäft als sein eigenes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kenntnis_fehlende_berechtigung",
+          "kind": "BOOL",
+          "label_de": "Handelnder weiß positiv, dass er zu dieser Geschäftsbehandlung nicht berechtigt ist (Abs. 2)",
+          "label_en": "Actor positively knows he is not entitled to do so (Abs. 2)",
+          "xml_anchor": "obwohl er weiß, dass er nicht dazu berechtigt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "irrtuemliche_eigengeschaeftsfuehrung_abs1",
+          "kind": "BOOL",
+          "label_de": "Handelnder meinte irrtümlich, das Geschäft sei sein eigenes (Abs. 1 schließt §§ 677–686 aus)",
+          "label_en": "Actor mistakenly believed the affair was his own (Abs. 1 excludes §§ 677–686)",
+          "xml_anchor": "in der Meinung besorgt, dass es sein eigenes sei",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "fremdes_geschaeft_als_eigenes_behandelt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "fremdes_geschaeft_als_eigenes_behandelt"
+          },
+          {
+            "var": "kenntnis_fehlende_berechtigung"
+          },
+          {
+            "not": {
+              "var": "irrtuemliche_eigengeschaeftsfuehrung_abs1"
+            }
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s678",
+          "relation": "modifies",
+          "xml_anchor": "aus den §§ 677, 678, 681, 682",
+          "note": "Eröffnet Schadensersatz nach § 678 auch bei Geschäftsanmaßung."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s681",
+          "relation": "modifies",
+          "xml_anchor": "aus den §§ 677, 678, 681, 682",
+          "note": "Eröffnet Herausgabe- und Rechenschaftsansprüche nach §§ 681, 667 auf Anmaßungsgewinne."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s684",
+          "relation": "modifies",
+          "xml_anchor": "nach § 684 Satz 1 verpflichtet",
+          "note": "Verpflichtet den wählenden Geschäftsherrn zur Bereicherungsherausgabe nach § 684 S. 1."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "geschaeftsherr",
+          "role_de": "Geschäftsherr (Rechtsinhaber)",
+          "role_en": "Principal (Rights holder)",
+          "questions": {
+            "fremdes_geschaeft_als_eigenes_behandelt": {
+              "de": "Wurde ein objektiv fremdes Rechtsgut oder Geschäft wie ein eigenes verwertet?",
+              "en": "Was another's affair or asset exploited as one's own?"
+            },
+            "kenntnis_fehlende_berechtigung": {
+              "de": "Wusste der Handelnde positiv um seine fehlende Berechtigung?",
+              "en": "Did the actor positively know he lacked authority?"
+            },
+            "irrtuemliche_eigengeschaeftsfuehrung_abs1": {
+              "de": "Glaubte der Handelnde gutgläubig irrtümlich, ein eigenes Geschäft zu führen?",
+              "en": "Did the actor mistakenly believe he was managing his own affair?"
+            }
+          }
+        },
+        {
+          "party_id": "anmassender",
+          "role_de": "Geschäftsanmaßer",
+          "role_en": "Usurper",
+          "questions": {
+            "fremdes_geschaeft_als_eigenes_behandelt": {
+              "de": "Behandelte der Handelnde eine fremde Rechtsposition eigennützig wie eigene?",
+              "en": "Did the actor treat another's affair as his own?"
+            },
+            "kenntnis_fehlende_berechtigung": {
+              "de": "Erfolgte die Eigennutzung wissentlich unberechtigt?",
+              "en": "Was the self-serving exploitation knowingly unauthorized?"
+            },
+            "irrtuemliche_eigengeschaeftsfuehrung_abs1": {
+              "de": "Lag bloß irrtümliche Eigengeschäftsführung nach Abs. 1 vor?",
+              "en": "Was it merely mistaken self-management under Abs. 1?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s689",
+      "enbez": "§ 689",
+      "unit_slug": "s689_verguetung_verwahrungsvertrag",
+      "citation": "BGB § 689",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 1176547,
+      "byte_end": 1176972,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Eine Vergütung für die Aufbewahrung gilt als stillschweigend vereinbart, da diese den Umständen nach nur gegen Vergütung zu erwarten ist.",
+        "consequence_en": "Remuneration for safekeeping is deemed tacitly agreed because under the circumstances safekeeping is only to be expected for remuneration."
+      },
+      "elements": [
+        {
+          "id": "aufbewahrung_uebernommen",
+          "kind": "BOOL",
+          "label_de": "Zwischen Hinterleger und Verwahrer wurde eine Aufbewahrung beweglicher Sachen übernommen",
+          "label_en": "Safekeeping of movable property was undertaken between depositor and depositary",
+          "xml_anchor": "Eine Vergütung für die Aufbewahrung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "umstaenden_nach_nur_gegen_verguetung",
+          "kind": "BOOL",
+          "label_de": "Die Aufbewahrung war den Umständen nach nur gegen eine Vergütung zu erwarten",
+          "label_en": "Safekeeping was under the circumstances only expected for remuneration",
+          "xml_anchor": "den Umständen nach nur gegen eine Vergütung zu erwarten ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "verwahrungsverguetung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Als stillschweigend vereinbart anzusehende Vergütung (Cent)",
+          "label_en": "Remuneration deemed tacitly agreed (cents)",
+          "xml_anchor": "gilt als stillschweigend vereinbart",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "aufbewahrung_uebernommen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "aufbewahrung_uebernommen"
+          },
+          {
+            "var": "umstaenden_nach_nur_gegen_verguetung"
+          },
+          {
+            "gt": [
+              {
+                "var": "verwahrungsverguetung_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "verwahrung_verguetung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Stillschweigend vereinbarte Verwahrungsvergütung (§ 689 BGB)",
+          "label_en": "Tacitly agreed safekeeping remuneration (§ 689 BGB)",
+          "xml_anchor": "als stillschweigend vereinbart",
+          "when_holds": {
+            "var": "verwahrungsverguetung_cents"
+          }
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "verwahrer",
+          "role_de": "Verwahrer",
+          "role_en": "Depositary",
+          "questions": {
+            "aufbewahrung_uebernommen": {
+              "de": "Wurde eine Sache in Verwahrung (Obhutspflicht) genommen?",
+              "en": "Was an item taken into safekeeping custody?"
+            },
+            "umstaenden_nach_nur_gegen_verguetung": {
+              "de": "War die Aufbewahrung nach gewerblichem Charakter oder Umständen nur entgeltlich zu erwarten?",
+              "en": "Was safekeeping under commercial or other circumstances only expected for pay?"
+            },
+            "verwahrungsverguetung_cents": {
+              "de": "Welcher übliche Vergütungsbetrag (Cent) gilt als stillschweigend vereinbart?",
+              "en": "What customary remuneration amount (cents) is deemed agreed?"
+            }
+          }
+        },
+        {
+          "party_id": "hinterleger",
+          "role_de": "Hinterleger",
+          "role_en": "Depositor",
+          "questions": {
+            "aufbewahrung_uebernommen": {
+              "de": "Besteht ein Verwahrungsverhältnis nach § 688 BGB?",
+              "en": "Does a safekeeping relationship under § 688 BGB exist?"
+            },
+            "umstaenden_nach_nur_gegen_verguetung": {
+              "de": "Durfte objektiv keine unentgeltliche Gefälligkeitsverwahrung erwartet werden?",
+              "en": "Could gratuitous safekeeping objectively not be expected?"
+            },
+            "verwahrungsverguetung_cents": {
+              "de": "Wie hoch ist die anzusetzende Verwahrvergütung (Cent)?",
+              "en": "What safekeeping fee (cents) applies?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s692",
+      "enbez": "§ 692",
+      "unit_slug": "s692_aenderung_der_aufbewahrung",
+      "citation": "BGB § 692",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 1178040,
+      "byte_end": 1178679,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Verwahrer ist ausnahmsweise zur Änderung der vereinbarten Aufbewahrungsart berechtigt, wenn mutmaßliche Billigung anzunehmen ist und vorherige Anzeige mangels Aufschubgefahr erfolgte.",
+        "consequence_en": "The depositary may alter the agreed manner of safekeeping if presumed approval may be assumed and prior notice was given unless delay entails danger."
+      },
+      "elements": [
+        {
+          "id": "aenderung_aufbewahrungsart",
+          "kind": "BOOL",
+          "label_de": "Verwahrer ändert die vertraglich vereinbarte Art der Aufbewahrung",
+          "label_en": "Depositary alters the contractually agreed manner of safekeeping",
+          "xml_anchor": "die vereinbarte Art der Aufbewahrung zu ändern",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "billigung_bei_kenntnis_anzunehmen",
+          "kind": "BOOL",
+          "label_de": "Verwahrer darf nach den Umständen mutmaßliche Billigung des Hinterlegers annehmen",
+          "label_en": "Depositary may assume depositor's approval under the circumstances",
+          "xml_anchor": "bei Kenntnis der Sachlage die Änderung billigen würde",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "vorherige_anzeige_abwarten",
+          "kind": "BOOL",
+          "label_de": "Verwahrer hat vorher Anzeige gemacht und Entschließung abgewartet",
+          "label_en": "Depositary gave prior notice and awaited depositor's decision",
+          "xml_anchor": "vor der Änderung dem Hinterleger Anzeige zu machen und dessen Entschließung abzuwarten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mit_aufschub_gefahr_verbunden",
+          "kind": "BOOL",
+          "label_de": "Mit dem Aufschub der Änderung ist Gefahr für die Sache verbunden",
+          "label_en": "Delay in changing safekeeping entails danger",
+          "xml_anchor": "mit dem Aufschub Gefahr verbunden ist",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "aenderung_aufbewahrungsart"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "aenderung_aufbewahrungsart"
+          },
+          {
+            "var": "billigung_bei_kenntnis_anzunehmen"
+          },
+          {
+            "any": [
+              {
+                "var": "vorherige_anzeige_abwarten"
+              },
+              {
+                "var": "mit_aufschub_gefahr_verbunden"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "verwahrer",
+          "role_de": "Verwahrer",
+          "role_en": "Depositary",
+          "questions": {
+            "aenderung_aufbewahrungsart": {
+              "de": "Wurde vom ursprünglich vereinbarten Aufbewahrungsort oder der Lagerungsart abgewichen?",
+              "en": "Was the originally agreed storage place or manner altered?"
+            },
+            "billigung_bei_kenntnis_anzunehmen": {
+              "de": "Durfte der Verwahrer annehmen, dass der Hinterleger bei Kenntnis der Lage einverstanden wäre?",
+              "en": "Could depositary assume depositor would approve if informed?"
+            },
+            "vorherige_anzeige_abwarten": {
+              "de": "Erfolgte zuvor eine Anzeige an den Hinterleger unter Abwarten seiner Entscheidung?",
+              "en": "Was prior notice given to depositor awaiting decision?"
+            },
+            "mit_aufschub_gefahr_verbunden": {
+              "de": "Drohte bei weiterem Zuwarten unmittelbare Gefahr für die hinterlegte Sache?",
+              "en": "Did further waiting threaten immediate danger to the deposited item?"
+            }
+          }
+        },
+        {
+          "party_id": "hinterleger",
+          "role_de": "Hinterleger",
+          "role_en": "Depositor",
+          "questions": {
+            "aenderung_aufbewahrungsart": {
+              "de": "Liegt eine Änderung der vereinbarten Aufbewahrungsart vor?",
+              "en": "Did a change in agreed safekeeping occur?"
+            },
+            "billigung_bei_kenntnis_anzunehmen": {
+              "de": "Entsprach die Änderung dem mutmaßlichen Interesse des Hinterlegers?",
+              "en": "Did the change align with the depositor's presumed interest?"
+            },
+            "vorherige_anzeige_abwarten": {
+              "de": "Konnte der Hinterleger nach rechtzeitiger Mitteilung entscheiden?",
+              "en": "Could the depositor decide after timely prior notice?"
+            },
+            "mit_aufschub_gefahr_verbunden": {
+              "de": "Rechtfertigte Gefahr im Verzug sofortiges Handeln ohne Rückfrage?",
+              "en": "Did danger in delay justify acting without awaiting response?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s694",
+      "enbez": "§ 694",
+      "unit_slug": "s694_schadensersatzpflicht_hinterleger",
+      "citation": "BGB § 694",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 1179127,
+      "byte_end": 1179739,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Hinterleger hat dem Verwahrer den durch die gefahrdrohende Beschaffenheit der hinterlegten Sache entstandenen Schaden zu ersetzen.",
+        "consequence_en": "The depositor must compensate the depositary for damage caused by the dangerous condition of the deposited item unless excused."
+      },
+      "elements": [
+        {
+          "id": "schaden_durch_beschaffenheit_sache",
+          "kind": "BOOL",
+          "label_de": "Dem Verwahrer entstand durch die gefahrdrohende Beschaffenheit der hinterlegten Sache ein Schaden",
+          "label_en": "Depositary suffered damage from dangerous nature of deposited item",
+          "xml_anchor": "den durch die Beschaffenheit der hinterlegten Sache dem Verwahrer entstehenden Schaden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hinterleger_weder_kennt_noch_kennen_muss",
+          "kind": "BOOL",
+          "label_de": "Hinterleger kannte die Gefahr drohende Beschaffenheit bei Hinterlegung weder noch musste sie kennen",
+          "label_en": "Depositor neither knew nor had to know of dangerous nature upon deposit",
+          "xml_anchor": "weder kennt noch kennen muss",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "dem_verwahrer_angezeigt_oder_bekannt",
+          "kind": "BOOL",
+          "label_de": "Hinterleger hat die Gefahr angezeigt oder Verwahrer kannte sie auch ohne Anzeige",
+          "label_en": "Depositor disclosed danger or depositary knew it without disclosure",
+          "xml_anchor": "dem Verwahrer angezeigt oder dieser sie ohne Anzeige gekannt hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verwahrer_schaden_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Dem Verwahrer durch die Sachbeschaffenheit entstandener Schaden (Cent)",
+          "label_en": "Damage suffered by depositary due to item condition (cents)",
+          "xml_anchor": "Schaden zu ersetzen",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "schaden_durch_beschaffenheit_sache"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "schaden_durch_beschaffenheit_sache"
+          },
+          {
+            "not": {
+              "var": "hinterleger_weder_kennt_noch_kennen_muss"
+            }
+          },
+          {
+            "not": {
+              "var": "dem_verwahrer_angezeigt_oder_bekannt"
+            }
+          },
+          {
+            "gt": [
+              {
+                "var": "verwahrer_schaden_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "hinterlegung_schadensersatz_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Schadensersatzanspruch des Verwahrers gegen den Hinterleger (§ 694 BGB)",
+          "label_en": "Depositary's damages claim against depositor (§ 694 BGB)",
+          "xml_anchor": "dem Verwahrer entstehenden Schaden zu ersetzen",
+          "when_holds": {
+            "var": "verwahrer_schaden_cents"
+          }
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "verwahrer",
+          "role_de": "Verwahrer",
+          "role_en": "Depositary",
+          "questions": {
+            "schaden_durch_beschaffenheit_sache": {
+              "de": "Entstand dem Verwahrer ein Schaden gerade aus der gefährlichen Beschaffenheit der Sache?",
+              "en": "Did damage arise specifically from the deposited item's dangerous nature?"
+            },
+            "hinterleger_weder_kennt_noch_kennen_muss": {
+              "de": "War die Gefahr für den Hinterleger bei Übergabe weder bekannt noch fahrlässig erkennbar?",
+              "en": "Was the danger neither known nor negligently discoverable by depositor?"
+            },
+            "dem_verwahrer_angezeigt_oder_bekannt": {
+              "de": "Wurde der Verwahrer auf die Gefahr hingewiesen oder kannte er sie ohnehin?",
+              "en": "Was the depositary warned of the danger or already aware of it?"
+            },
+            "verwahrer_schaden_cents": {
+              "de": "Wie hoch ist der beim Verwahrer eingetretene Schaden (Cent)?",
+              "en": "What damage (cents) did the depositary suffer?"
+            }
+          }
+        },
+        {
+          "party_id": "hinterleger",
+          "role_de": "Hinterleger",
+          "role_en": "Depositor",
+          "questions": {
+            "schaden_durch_beschaffenheit_sache": {
+              "de": "Verursachte die eingelagerte Sache durch ihre Beschaffenheit einen Schaden?",
+              "en": "Did the stored item's condition cause damage?"
+            },
+            "hinterleger_weder_kennt_noch_kennen_muss": {
+              "de": "Konnte der Hinterleger die gefährliche Eigenschaft weder kennen noch kennen müssen?",
+              "en": "Was the hazard unknowable to the depositor upon deposit?"
+            },
+            "dem_verwahrer_angezeigt_oder_bekannt": {
+              "de": "Hatte der Verwahrer Kenntnis von der gefahrdrohenden Beschaffenheit?",
+              "en": "Did the depositary already know or get notified of the hazard?"
+            },
+            "verwahrer_schaden_cents": {
+              "de": "Welcher Schadensbetrag (Cent) wird geltend gemacht?",
+              "en": "What damage amount (cents) is claimed?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s695",
+      "enbez": "§ 695",
+      "unit_slug": "s695_rueckforderungsrecht_hinterleger",
+      "citation": "BGB § 695",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 1179740,
+      "byte_end": 1180243,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Hinterleger kann die hinterlegte Sache jederzeit auch vor Ablauf einer bestimmten Verwahrungszeit zurückfordern.",
+        "consequence_en": "The depositor may reclaim the deposited item at any time even if a fixed duration was agreed for safekeeping."
+      },
+      "elements": [
+        {
+          "id": "verwahrungsvertrag_hinterlegung",
+          "kind": "BOOL",
+          "label_de": "Eine bewegliche Sache wurde aufgrund eines Verwahrungsvertrags hinterlegt",
+          "label_en": "A movable item was deposited under a safekeeping contract",
+          "xml_anchor": "die hinterlegte Sache",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zeit_fuer_aufbewahrung_bestimmt",
+          "kind": "BOOL",
+          "label_de": "Für die Aufbewahrung war vertraglich eine bestimmte Zeit vorgesehen",
+          "label_en": "A fixed time was contractually set for safekeeping",
+          "xml_anchor": "auch wenn für die Aufbewahrung eine Zeit bestimmt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rueckforderung_erklaert",
+          "kind": "BOOL",
+          "label_de": "Hinterleger hat die Rückgabe der hinterlegten Sache verlangt",
+          "label_en": "Depositor demanded return of the deposited item",
+          "xml_anchor": "jederzeit zurückfordern",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verjaehrungsbeginn_ab_rueckforderung",
+          "kind": "BOOL",
+          "label_de": "Verjährung des Rückgabeanspruchs läuft ab diesem Rückforderungsverlangen (S. 2)",
+          "label_en": "Limitation of the return claim runs from this return demand (s. 2)",
+          "xml_anchor": "Die Verjährung des Anspruchs auf Rückgabe der Sache beginnt mit der Rückforderung",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "verwahrungsvertrag_hinterlegung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "verwahrungsvertrag_hinterlegung"
+          },
+          {
+            "var": "rueckforderung_erklaert"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "zeit_fuer_aufbewahrung_bestimmt"
+                }
+              },
+              {
+                "var": "verjaehrungsbeginn_ab_rueckforderung"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "hinterleger",
+          "role_de": "Hinterleger",
+          "role_en": "Depositor",
+          "questions": {
+            "verwahrungsvertrag_hinterlegung": {
+              "de": "Befindet sich die Sache beim Vertragspartner aufgrund eines Verwahrungsvertrags?",
+              "en": "Is the item held by counterparty under a safekeeping contract?"
+            },
+            "zeit_fuer_aufbewahrung_bestimmt": {
+              "de": "Wurde für die Verwahrung eine feste Dauer oder Laufzeit vereinbart?",
+              "en": "Was a fixed duration agreed for safekeeping?"
+            },
+            "rueckforderung_erklaert": {
+              "de": "Hat der Hinterleger die Herausgabe bzw. Rückgabe der Sache gefordert?",
+              "en": "Did the depositor demand return of the item?"
+            },
+            "verjaehrungsbeginn_ab_rueckforderung": {
+              "de": "Beginnt die Verjährung bei befristeter Verwahrung ebenfalls erst ab dieser Rückforderung?",
+              "en": "Does limitation also start from this return demand for fixed-term deposit?"
+            }
+          }
+        },
+        {
+          "party_id": "verwahrer",
+          "role_de": "Verwahrer",
+          "role_en": "Depositary",
+          "questions": {
+            "verwahrungsvertrag_hinterlegung": {
+              "de": "Handelt es sich um eine hinterlegte Sache nach §§ 688 ff. BGB?",
+              "en": "Is this a deposited item under §§ 688 et seq. BGB?"
+            },
+            "zeit_fuer_aufbewahrung_bestimmt": {
+              "de": "Läuft eigentlich noch eine vereinbarte Verwahrfrist?",
+              "en": "Is an agreed safekeeping period still running?"
+            },
+            "rueckforderung_erklaert": {
+              "de": "Liegt ein aktuelles Rückforderungsverlangen des Hinterlegers vor?",
+              "en": "Did the depositor submit a return demand?"
+            },
+            "verjaehrungsbeginn_ab_rueckforderung": {
+              "de": "Wird auf den Verjährungsbeginn ab Rückforderung abgestellt?",
+              "en": "Is limitation start from return demand asserted?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s696",
+      "enbez": "§ 696",
+      "unit_slug": "s696_ruecknahmeanspruch_verwahrer",
+      "citation": "BGB § 696",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 1180244,
+      "byte_end": 1180851,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Verwahrer kann bei unbestimmter Zeit jederzeit bzw. bei bestimmter Zeit aus wichtigem Grund vorzeitig die Rücknahme der hinterlegten Sache verlangen.",
+        "consequence_en": "The depositary may demand return of the deposited item anytime if indefinite, or prematurely for good cause if fixed-term."
+      },
+      "elements": [
+        {
+          "id": "hinterlegte_sache_in_verwahrung",
+          "kind": "BOOL",
+          "label_de": "Es befindet sich eine hinterlegte Sache beim Verwahrer",
+          "label_en": "A deposited item is in the depositary's custody",
+          "xml_anchor": "Rücknahme der hinterlegten Sache verlangen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufbewahrungszeit_bestimmt",
+          "kind": "BOOL",
+          "label_de": "Für die Aufbewahrung wurde eine bestimmte Dauer vereinbart",
+          "label_en": "A definite duration was fixed for safekeeping",
+          "xml_anchor": "Ist eine Zeit bestimmt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wichtiger_grund_vorzeitig",
+          "kind": "BOOL",
+          "label_de": "Für die vorzeitige Rücknahme liegt ein wichtiger Grund vor",
+          "label_en": "An important ground exists for premature return",
+          "xml_anchor": "wenn ein wichtiger Grund vorliegt",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "hinterlegte_sache_in_verwahrung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "hinterlegte_sache_in_verwahrung"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "aufbewahrungszeit_bestimmt"
+                }
+              },
+              {
+                "var": "wichtiger_grund_vorzeitig"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "verwahrer",
+          "role_de": "Verwahrer",
+          "role_en": "Depositary",
+          "questions": {
+            "hinterlegte_sache_in_verwahrung": {
+              "de": "Verwahrt der Anspruchsteller eine hinterlegte Sache des Gegners?",
+              "en": "Is the claimant holding a deposited item of the counterparty?"
+            },
+            "aufbewahrungszeit_bestimmt": {
+              "de": "Wurde im Verwahrungsvertrag eine feste Verwahrungsdauer vereinbart?",
+              "en": "Was a definite safekeeping period agreed?"
+            },
+            "wichtiger_grund_vorzeitig": {
+              "de": "Liegt für eine vorzeitige Beendigung ein wichtiger Grund vor?",
+              "en": "Does an important ground exist for premature return?"
+            }
+          }
+        },
+        {
+          "party_id": "hinterleger",
+          "role_de": "Hinterleger",
+          "role_en": "Depositor",
+          "questions": {
+            "hinterlegte_sache_in_verwahrung": {
+              "de": "Besteht ein laufendes Verwahrungsverhältnis?",
+              "en": "Is there an ongoing safekeeping relationship?"
+            },
+            "aufbewahrungszeit_bestimmt": {
+              "de": "Läuft eine zeitlich befristete Verwahrabrede?",
+              "en": "Does a fixed-term safekeeping agreement apply?"
+            },
+            "wichtiger_grund_vorzeitig": {
+              "de": "Rechtfertigt ein wichtiger Grund die vorzeitige Rückgabeaufforderung?",
+              "en": "Does an important ground justify early return demand?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s699",
+      "enbez": "§ 699",
+      "unit_slug": "s699_faelligkeit_verwahrungsverguetung",
+      "citation": "BGB § 699 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 1181715,
+      "byte_end": 1182482,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die vereinbarte Verwahrungsvergütung ist bei Beendigung (oder nach Zeitabschnitten) fällig; bei vorzeitigem Ende steht dem Verwahrer grundsätzlich die anteilige Teilvergütung zu.",
+        "consequence_en": "Agreed safekeeping pay falls due upon termination (or after periods); upon early termination, the depositary generally receives pro-rata pay for services rendered."
+      },
+      "elements": [
+        {
+          "id": "entgeltliche_verwahrung",
+          "kind": "BOOL",
+          "label_de": "Es besteht eine entgeltliche Verwahrung",
+          "label_en": "A remunerated safekeeping contract exists",
+          "xml_anchor": "die vereinbarte Vergütung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beendigung_oder_zeitabschnitt_abgelaufen",
+          "kind": "BOOL",
+          "label_de": "Aufbewahrung ist beendet (bzw. vereinbarter Zeitabschnitt abgelaufen)",
+          "label_en": "Safekeeping ended (or agreed time period elapsed)",
+          "xml_anchor": "bei der Beendigung der Aufbewahrung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorzeitiges_ende_vor_fristablauf",
+          "kind": "BOOL",
+          "label_de": "Aufbewahrung endete vor Ablauf der vereinbarten Zeit ohne abweichende Vergütungsklausel (Abs. 2)",
+          "label_en": "Safekeeping ended before fixed time without deviating fee clause (Abs. 2)",
+          "xml_anchor": "vor dem Ablauf der für sie bestimmten Zeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "faellige_oder_anteilige_verguetung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Fällige bzw. den bisherigen Leistungen entsprechende Teilvergütung (Cent)",
+          "label_en": "Due fee or pro-rata portion matching prior services (cents)",
+          "xml_anchor": "einen seinen bisherigen Leistungen entsprechenden Teil der Vergütung verlangen",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "entgeltliche_verwahrung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "entgeltliche_verwahrung"
+          },
+          {
+            "any": [
+              {
+                "var": "beendigung_oder_zeitabschnitt_abgelaufen"
+              },
+              {
+                "var": "vorzeitiges_ende_vor_fristablauf"
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "faellige_oder_anteilige_verguetung_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "verwahrung_faellige_verguetung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Fällige Gesamt- bzw. Teilvergütung des Verwahrers (§ 699 BGB)",
+          "label_en": "Due total or pro-rata depositary remuneration (§ 699 BGB)",
+          "xml_anchor": "seinen bisherigen Leistungen entsprechenden Teil der Vergütung",
+          "when_holds": {
+            "var": "faellige_oder_anteilige_verguetung_cents"
+          }
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "verwahrer",
+          "role_de": "Verwahrer",
+          "role_en": "Depositary",
+          "questions": {
+            "entgeltliche_verwahrung": {
+              "de": "Wurde für die Aufbewahrung eine Vergütung vereinbart bzw. nach § 689 geschuldet?",
+              "en": "Was remuneration agreed or owed under § 689 for safekeeping?"
+            },
+            "beendigung_oder_zeitabschnitt_abgelaufen": {
+              "de": "Ist die Aufbewahrung regulär beendet oder der einzelne Abrechnungszeitabschnitt abgelaufen?",
+              "en": "Did safekeeping regularly end or a billing period elapse?"
+            },
+            "vorzeitiges_ende_vor_fristablauf": {
+              "de": "Endete die befristete Verwahrung vorzeitig ohne Pauschalabrede?",
+              "en": "Did fixed-term safekeeping end prematurely without lump-sum clause?"
+            },
+            "faellige_oder_anteilige_verguetung_cents": {
+              "de": "Wie hoch ist die fällige bzw. zeitanteilige Vergütung (Cent)?",
+              "en": "What is the due or time-proportional remuneration (cents)?"
+            }
+          }
+        },
+        {
+          "party_id": "hinterleger",
+          "role_de": "Hinterleger",
+          "role_en": "Depositor",
+          "questions": {
+            "entgeltliche_verwahrung": {
+              "de": "Handelt es sich um eine entgeltliche Verwahrung?",
+              "en": "Is this a paid safekeeping contract?"
+            },
+            "beendigung_oder_zeitabschnitt_abgelaufen": {
+              "de": "Trat das reguläre Ende oder der Ablauf eines Zeitabschnitts ein?",
+              "en": "Did regular end or period expiry occur?"
+            },
+            "vorzeitiges_ende_vor_fristablauf": {
+              "de": "Erfolgte eine vorzeitige Beendigung nach Abs. 2?",
+              "en": "Did premature termination under Abs. 2 occur?"
+            },
+            "faellige_oder_anteilige_verguetung_cents": {
+              "de": "Welcher Vergütungsbetrag (Cent) entfällt auf die bisherige Aufbewahrung?",
+              "en": "What fee amount (cents) corresponds to safekeeping rendered?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s700",
+      "enbez": "§ 700",
+      "unit_slug": "s700_unregelmaessiger_verwahrungsvertrag",
+      "citation": "BGB § 700 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 1182483,
+      "byte_end": 1183699,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Auf die unregelmäßige Verwahrung vertretbarer Sachen (mit Eigentumsübergang oder Verbrauchsgestattung) finden Darlehens- bzw. Sachdarlehensrecht Anwendung (bei Wertpapieren nur bei ausdrücklicher Abrede).",
+        "consequence_en": "Money-loan or fungible-loan rules apply to irregular deposit of fungibles (with title transfer or consumption permission; valid for securities only if expressly agreed)."
+      },
+      "elements": [
+        {
+          "id": "vertretbare_sachen_hinterlegt",
+          "kind": "BOOL",
+          "label_de": "Es werden vertretbare Sachen (z. B. Geld, Getreide, Wertpapiere) hinterlegt",
+          "label_en": "Fungible things (e.g. money, grain, securities) are deposited",
+          "xml_anchor": "vertretbare Sachen in der Art hinterlegt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "eigentumsuebergang_oder_verbrauchsgestattung",
+          "kind": "BOOL",
+          "label_de": "Eigentum soll auf Verwahrer übergehen oder Verbrauch ist gestattet (mit Aneignung)",
+          "label_en": "Title is to pass to depositary or consumption is permitted (upon appropriation)",
+          "xml_anchor": "Eigentum auf den Verwahrer übergehen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wertpapiere_hinterlegt",
+          "kind": "BOOL",
+          "label_de": "Gegenstand der Hinterlegung sind Wertpapiere (Abs. 2)",
+          "label_en": "Subject of deposit is securities (Abs. 2)",
+          "xml_anchor": "Bei der Hinterlegung von Wertpapieren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausdruecklich_getroffen",
+          "kind": "BOOL",
+          "label_de": "Vereinbarung über Eigentumsübergang/Verbrauch wurde ausdrücklich getroffen",
+          "label_en": "Agreement on title transfer/consumption was expressly made",
+          "xml_anchor": "wenn sie ausdrücklich getroffen wird",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "vertretbare_sachen_hinterlegt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vertretbare_sachen_hinterlegt"
+          },
+          {
+            "var": "eigentumsuebergang_oder_verbrauchsgestattung"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "wertpapiere_hinterlegt"
+                }
+              },
+              {
+                "var": "ausdruecklich_getroffen"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "hinterleger",
+          "role_de": "Hinterleger / Bankkunde",
+          "role_en": "Depositor / Bank customer",
+          "questions": {
+            "vertretbare_sachen_hinterlegt": {
+              "de": "Werden Geld oder sonstige vertretbare Sachen hinterlegt?",
+              "en": "Are money or other fungible items deposited?"
+            },
+            "eigentumsuebergang_oder_verbrauchsgestattung": {
+              "de": "Soll das Eigentum auf den Verwahrer übergehen oder wurde Verbrauch nebst Aneignung gestattet?",
+              "en": "Is title meant to pass or consumption permitted?"
+            },
+            "wertpapiere_hinterlegt": {
+              "de": "Handelt es sich bei den hinterlegten Sachen um Wertpapiere nach Abs. 2?",
+              "en": "Are the deposited items securities under Abs. 2?"
+            },
+            "ausdruecklich_getroffen": {
+              "de": "Wurde diese Vereinbarung bei Wertpapieren ausdrücklich getroffen?",
+              "en": "Was that agreement expressly made for securities?"
+            }
+          }
+        },
+        {
+          "party_id": "verwahrer",
+          "role_de": "Verwahrer / Kreditinstitut",
+          "role_en": "Depositary / Bank",
+          "questions": {
+            "vertretbare_sachen_hinterlegt": {
+              "de": "Handelt es sich bei dem Hinterlegungsgut um vertretbare Sachen?",
+              "en": "Are the deposited items fungible things?"
+            },
+            "eigentumsuebergang_oder_verbrauchsgestattung": {
+              "de": "Liegt eine unregelmäßige Verwahrung mit Rückgabepflicht in gleicher Art/Menge vor?",
+              "en": "Is this an irregular deposit with like-kind return obligation?"
+            },
+            "wertpapiere_hinterlegt": {
+              "de": "Betrifft die Verwahrung Wertpapiere?",
+              "en": "Does the deposit involve securities?"
+            },
+            "ausdruecklich_getroffen": {
+              "de": "Erfolgte die Gestattung bei Wertpapieren ausdrücklich statt bloß konkludent?",
+              "en": "Was permission for securities granted expressly rather than impliedly?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s701",
+      "enbez": "§ 701",
+      "unit_slug": "s701_haftung_des_gastwirts",
+      "citation": "BGB § 701 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 1184111,
+      "byte_end": 1185985,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der gewerbsmäßige Beherbergungsgastwirt haftet verschuldensunabhängig für Verlust, Zerstörung oder Beschädigung der vom Gast eingebrachten Sachen.",
+        "consequence_en": "An innkeeper professionally accommodating guests is strictly liable for loss, destruction, or damage to things brought in by an accommodated guest."
+      },
+      "elements": [
+        {
+          "id": "gastwirt_beherbergung_eingebracht",
+          "kind": "BOOL",
+          "label_de": "Gewerbsmäßiger Beherbergungsgastwirt und vom aufgenommenen Gast eingebrachte Sachen (Abs. 1–2)",
+          "label_en": "Commercial innkeeper accommodating guest and items brought in within scope (Abs. 1–2)",
+          "xml_anchor": "gewerbsmäßig Fremde zur Beherbergung aufnimmt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "verlust_zerstoerung_beschaedigung",
+          "kind": "BOOL",
+          "label_de": "An den eingebrachten Sachen trat Verlust, Zerstörung oder Beschädigung ein",
+          "label_en": "Loss, destruction, or damage occurred to the brought-in items",
+          "xml_anchor": "durch den Verlust, die Zerstörung oder die Beschädigung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gastverschulden_beschaffenheit_hoehere_gewalt",
+          "kind": "BOOL",
+          "label_de": "Schaden durch Gast/Begleiter, Sachbeschaffenheit oder höhere Gewalt verursacht (Abs. 3)",
+          "label_en": "Damage caused by guest/companion, nature of item, or force majeure (Abs. 3)",
+          "xml_anchor": "durch die Beschaffenheit der Sachen oder durch höhere Gewalt verursacht wird",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "fahrzeug_oder_lebendes_tier",
+          "kind": "BOOL",
+          "label_de": "Betroffen sind Fahrzeuge, darin belassene Sachen oder lebende Tiere (Abs. 4)",
+          "label_en": "Affected are vehicles, items left in vehicles, or live animals (Abs. 4)",
+          "xml_anchor": "auf Fahrzeuge, auf Sachen, die in einem Fahrzeug belassen worden sind, und auf lebende Tiere",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sachenschaden_gast_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Entstandener Sachschaden an den eingebrachten Sachen (Cent, § 702 vorbehalten)",
+          "label_en": "Property damage to brought-in items (cents, subject to § 702)",
+          "xml_anchor": "den Schaden zu ersetzen",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "gastwirt_beherbergung_eingebracht"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "gastwirt_beherbergung_eingebracht"
+          },
+          {
+            "var": "verlust_zerstoerung_beschaedigung"
+          },
+          {
+            "not": {
+              "var": "gastverschulden_beschaffenheit_hoehere_gewalt"
+            }
+          },
+          {
+            "not": {
+              "var": "fahrzeug_oder_lebendes_tier"
+            }
+          },
+          {
+            "gt": [
+              {
+                "var": "sachenschaden_gast_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "gastwirt_schadensersatz_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gastwirt-Ersatzanspruch für eingebrachte Sachen (§ 701 Abs. 1 BGB)",
+          "label_en": "Innkeeper strict-liability damages for brought-in items (§ 701(1) BGB)",
+          "xml_anchor": "hat den Schaden zu ersetzen",
+          "when_holds": {
+            "var": "sachenschaden_gast_cents"
+          }
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "gast",
+          "role_de": "Gast (Reisender)",
+          "role_en": "Guest",
+          "questions": {
+            "gastwirt_beherbergung_eingebracht": {
+              "de": "Wurden die Sachen in ein gewerbsmäßiges Beherbergungsbetrieb eingebracht oder dort in Obhut genommen?",
+              "en": "Were items brought into or taken in custody by a commercial hotel/inn?"
+            },
+            "verlust_zerstoerung_beschaedigung": {
+              "de": "Gingen die eingebrachten Sachen verloren oder wurden sie beschädigt bzw. zerstört?",
+              "en": "Were the brought-in items lost, damaged, or destroyed?"
+            },
+            "gastverschulden_beschaffenheit_hoehere_gewalt": {
+              "de": "Verursachten Gast/Begleiter, innere Sachbeschaffenheit oder höhere Gewalt den Schaden?",
+              "en": "Did guest/companion, item nature, or force majeure cause the damage?"
+            },
+            "fahrzeug_oder_lebendes_tier": {
+              "de": "Handelt es sich um ein Fahrzeug, im Fahrzeug belassene Gegenstände oder lebende Tiere?",
+              "en": "Are vehicles, items left inside vehicles, or live animals involved?"
+            },
+            "sachenschaden_gast_cents": {
+              "de": "Wie hoch ist der am Eigentum des Gastes entstandene Schaden (Cent)?",
+              "en": "What is the property damage suffered by the guest (cents)?"
+            }
+          }
+        },
+        {
+          "party_id": "gastwirt",
+          "role_de": "Gastwirt (Hotelbetreiber)",
+          "role_en": "Innkeeper (Hotelier)",
+          "questions": {
+            "gastwirt_beherbergung_eingebracht": {
+              "de": "Galt der Beherbergungsbetrieb als gewerbsmäßig und die Sache als eingebracht?",
+              "en": "Was it a commercial lodging and were items brought in?"
+            },
+            "verlust_zerstoerung_beschaedigung": {
+              "de": "Ist ein Verlust, eine Zerstörung oder Beschädigung eingetreten?",
+              "en": "Did loss, destruction, or damage occur?"
+            },
+            "gastverschulden_beschaffenheit_hoehere_gewalt": {
+              "de": "Greift ein Haftungsausschluss nach Abs. 3?",
+              "en": "Does an exclusion under Abs. 3 apply?"
+            },
+            "fahrzeug_oder_lebendes_tier": {
+              "de": "Greift die Bereichsausnahme des Abs. 4?",
+              "en": "Does the Abs. 4 exclusion apply?"
+            },
+            "sachenschaden_gast_cents": {
+              "de": "Welcher Schadensbetrag (Cent) wird geltend gemacht?",
+              "en": "What damage amount (cents) is claimed?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s703",
+      "enbez": "§ 703",
+      "unit_slug": "s703_erloeschen_gastwirthaftung",
+      "citation": "BGB § 703",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 1188405,
+      "byte_end": 1189112,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Der Schadensersatzanspruch des Gastes aus §§ 701, 702 erlischt wegen unterlassener unverzüglicher Anzeige an den Gastwirt.",
+        "consequence_en": "The guest's damages claim under §§ 701, 702 expires due to failure to promptly notify the innkeeper."
+      },
+      "elements": [
+        {
+          "id": "anspruch_701_702_entstanden",
+          "kind": "BOOL",
+          "label_de": "Dem Gast steht dem Grunde nach ein Ersatzanspruch nach §§ 701, 702 zu",
+          "label_en": "Guest holds in principle a damages claim under §§ 701, 702",
+          "xml_anchor": "auf Grund der §§ 701, 702 zustehende Anspruch",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unverzugliche_anzeige_unterblieben",
+          "kind": "BOOL",
+          "label_de": "Gast hat nach Kenntniserlangung nicht unverzüglich dem Gastwirt Anzeige gemacht",
+          "label_en": "Guest failed to notify innkeeper promptly after learning of loss/damage",
+          "xml_anchor": "nicht der Gast unverzüglich, nachdem er von dem Verlust, der Zerstörung oder der Beschädigung Kenntnis erlangt hat",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "zur_aufbewahrung_uebernommen",
+          "kind": "BOOL",
+          "label_de": "Die Sachen waren vom Gastwirt ausdrücklich zur Aufbewahrung übernommen worden (S. 2)",
+          "label_en": "Items had been accepted by innkeeper for safekeeping (s. 2)",
+          "xml_anchor": "von dem Gastwirt zur Aufbewahrung übernommen waren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "von_gastwirt_oder_leuten_verschuldet",
+          "kind": "BOOL",
+          "label_de": "Verlust, Zerstörung oder Beschädigung wurde vom Gastwirt oder seinen Leuten verschuldet (S. 2)",
+          "label_en": "Loss, destruction, or damage was caused by fault of innkeeper or staff (s. 2)",
+          "xml_anchor": "von ihm oder seinen Leuten verschuldet ist",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "anspruch_701_702_entstanden"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "anspruch_701_702_entstanden"
+          },
+          {
+            "var": "unverzugliche_anzeige_unterblieben"
+          },
+          {
+            "not": {
+              "var": "zur_aufbewahrung_uebernommen"
+            }
+          },
+          {
+            "not": {
+              "var": "von_gastwirt_oder_leuten_verschuldet"
+            }
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s701",
+          "relation": "excludes",
+          "xml_anchor": "auf Grund der §§ 701, 702",
+          "note": "Bringt den Gastwirt-Haftungsanspruch aus § 701 bei versäumter Anzeige zum Erlöschen."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "gastwirt",
+          "role_de": "Gastwirt",
+          "role_en": "Innkeeper",
+          "questions": {
+            "anspruch_701_702_entstanden": {
+              "de": "Besteht grundsätzlich ein Sachschadensanspruch des Gastes nach §§ 701, 702?",
+              "en": "Does a guest's property-damage claim under §§ 701, 702 basically exist?"
+            },
+            "unverzugliche_anzeige_unterblieben": {
+              "de": "Unterließ der Gast nach Kenntniserlangung die unverzügliche Schadensanzeige beim Gastwirt?",
+              "en": "Did guest omit prompt notice to innkeeper upon discovery?"
+            },
+            "zur_aufbewahrung_uebernommen": {
+              "de": "Waren die Sachen vom Hotel zur gesonderten Aufbewahrung (z. B. Hotelsafe/Rezeption) übernommen worden?",
+              "en": "Were items accepted for safekeeping (e.g. hotel safe/reception)?"
+            },
+            "von_gastwirt_oder_leuten_verschuldet": {
+              "de": "Beruht der Verlust oder die Beschädigung auf einem Verschulden des Gastwirts oder seines Personals?",
+              "en": "Was loss or damage caused by fault of innkeeper or staff?"
+            }
+          }
+        },
+        {
+          "party_id": "gast",
+          "role_de": "Gast",
+          "role_en": "Guest",
+          "questions": {
+            "anspruch_701_702_entstanden": {
+              "de": "Stand mir ursprünglich ein Anspruch aus §§ 701, 702 zu?",
+              "en": "Did I originally hold a claim under §§ 701, 702?"
+            },
+            "unverzugliche_anzeige_unterblieben": {
+              "de": "Habe ich den Schaden nach Entdeckung nicht unverzüglich gemeldet?",
+              "en": "Did I fail to report the damage promptly after discovering it?"
+            },
+            "zur_aufbewahrung_uebernommen": {
+              "de": "Hatte ich die Sachen ausdrücklich in die Obhut des Gastwirts gegeben?",
+              "en": "Had I placed the items explicitly into the innkeeper's custody?"
+            },
+            "von_gastwirt_oder_leuten_verschuldet": {
+              "de": "Trifft den Gastwirt oder seine Mitarbeiter ein Verschulden am Schaden?",
+              "en": "Were the innkeeper or staff at fault for the damage?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s705",
+      "enbez": "§ 705",
+      "unit_slug": "s705_rechtsnatur_der_gesellschaft_gbr",
+      "citation": "BGB § 705 Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 1190545,
+      "byte_end": 1191624,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Durch Abschluss des Gesellschaftsvertrags zur gemeinsamen Zweckförderung entsteht eine Gesellschaft bürgerlichen Rechts (als rechtsfähige Außengesellschaft bei Teilnahmwillen am Rechtsverkehr, vermutet bei gemeinschaftlichem Unternehmensbetrieb).",
+        "consequence_en": "Concluding a partnership agreement to pursue a common purpose creates a civil-law partnership (with legal capacity if intended to participate in legal transactions, presumed when operating a joint enterprise)."
+      },
+      "elements": [
+        {
+          "id": "gesellschaftsvertrag_abgeschlossen",
+          "kind": "BOOL",
+          "label_de": "Gesellschafter haben durch Gesellschaftsvertrag verpflichtet, gemeinsamen Zweck zu fördern (Abs. 1)",
+          "label_en": "Partners agreed in partnership contract to promote a common purpose (Abs. 1)",
+          "xml_anchor": "Erreichung eines gemeinsamen Zwecks in der durch den Vertrag bestimmten Weise zu fördern",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wille_teilnahme_rechtsverkehr",
+          "kind": "BOOL",
+          "label_de": "Gesellschaft soll nach gemeinsamem Willen am Rechtsverkehr teilnehmen (rechtsfähige GbR, Abs. 2)",
+          "label_en": "Partnership is intended by joint will to participate in legal transactions (Abs. 2)",
+          "xml_anchor": "nach dem gemeinsamen Willen der Gesellschafter am Rechtsverkehr teilnehmen soll",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "betrieb_unternehmen_gemeinschaftlich",
+          "kind": "BOOL",
+          "label_de": "Gegenstand ist Betrieb eines Unternehmens unter gemeinschaftlichem Namen (Vermutung Abs. 3)",
+          "label_en": "Object is operating an enterprise under a joint name (presumption Abs. 3)",
+          "xml_anchor": "Betrieb eines Unternehmens unter gemeinschaftlichem Namen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "blosse_innengesellschaft_vereinbart",
+          "kind": "BOOL",
+          "label_de": "Gesellschaft dient nach Abrede ausschließlich dem Innenverhältnis ohne Rechtsverkehrsteilnahme (Abs. 2 Alt. 2)",
+          "label_en": "Partnership serves solely internal relations without external legal participation (Abs. 2 alt. 2)",
+          "xml_anchor": "zur Ausgestaltung ihres Rechtsverhältnisses untereinander dienen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "gesellschaftsvertrag_abgeschlossen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "gesellschaftsvertrag_abgeschlossen"
+          },
+          {
+            "any": [
+              {
+                "var": "wille_teilnahme_rechtsverkehr"
+              },
+              {
+                "var": "betrieb_unternehmen_gemeinschaftlich"
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "blosse_innengesellschaft_vereinbart"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "gesellschafter_oder_glaeubiger",
+          "role_de": "Gesellschafter / Vertragspartner",
+          "role_en": "Partner / Counterparty",
+          "questions": {
+            "gesellschaftsvertrag_abgeschlossen": {
+              "de": "Haben mehrere Personen vertraglich die Förderung eines gemeinsamen Zwecks vereinbart?",
+              "en": "Did multiple persons contractually agree to promote a common purpose?"
+            },
+            "wille_teilnahme_rechtsverkehr": {
+              "de": "Soll die Gesellschaft nach gemeinsamem Willen nach außen als Rechtsträger am Rechtsverkehr teilnehmen?",
+              "en": "Is the partnership intended to participate externally in legal transactions?"
+            },
+            "betrieb_unternehmen_gemeinschaftlich": {
+              "de": "Betreibt die Gesellschaft ein Unternehmen unter gemeinschaftlichem Namen (Vermutung Abs. 3)?",
+              "en": "Does the partnership operate an enterprise under a joint name?"
+            },
+            "blosse_innengesellschaft_vereinbart": {
+              "de": "Dient die Abrede lediglich der Ausgestaltung des Innenverhältnisses als nicht rechtsfähige Innengesellschaft?",
+              "en": "Does the agreement solely structure internal relations without legal capacity?"
+            }
+          }
+        },
+        {
+          "party_id": "mitgesellschafter",
+          "role_de": "Mitgesellschafter / Gesellschaft",
+          "role_en": "Co-partner / Partnership",
+          "questions": {
+            "gesellschaftsvertrag_abgeschlossen": {
+              "de": "Besteht ein Gesellschaftsvertrag mit gemeinsamer Zweckförderungspflicht?",
+              "en": "Does a partnership agreement with common-purpose duty exist?"
+            },
+            "wille_teilnahme_rechtsverkehr": {
+              "de": "Liegt eine rechtsfähige Außen-GbR vor?",
+              "en": "Is it a legal-capacity external GbR?"
+            },
+            "betrieb_unternehmen_gemeinschaftlich": {
+              "de": "Greift die gesetzliche Vermutung der Rechtsfähigkeit nach Abs. 3?",
+              "en": "Does the Abs. 3 presumption of legal capacity apply?"
+            },
+            "blosse_innengesellschaft_vereinbart": {
+              "de": "Handelt es sich um eine reine Innengesellschaft nach Abs. 2 Alt. 2?",
+              "en": "Is it a pure internal partnership under Abs. 2 alt. 2?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s707",
+      "enbez": "§ 707",
+      "unit_slug": "s707_anmeldung_zum_gesellschaftsregister",
+      "citation": "BGB § 707 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 1193020,
+      "byte_end": 1195640,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Anmeldung der GbR (oder von Änderungen) zum Gesellschaftsregister beim Sitzgericht mit allen Pflichtangaben nach Abs. 2 durch sämtliche Gesellschafter ist ordnungsgemäß.",
+        "consequence_en": "Application to register the civil-law partnership (or changes) at the seat court with all mandatory Abs. 2 details by all partners is compliant."
+      },
+      "elements": [
+        {
+          "id": "rechtsfaehige_gbr_sitzgericht",
+          "kind": "BOOL",
+          "label_de": "Anmeldung erfolgt für die Gesellschaft beim zuständigen Gericht an deren Sitz (Abs. 1)",
+          "label_en": "Application is filed for the partnership at the court of its seat (Abs. 1)",
+          "xml_anchor": "bei dem Gericht, in dessen Bezirk sie ihren Sitz hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "pflichtangaben_nr1_bis_3_vollstaendig",
+          "kind": "BOOL",
+          "label_de": "Name, EU-Anschrift, Sitz, Gesellschafterdaten und Vertretungsbefugnis nach Abs. 2 Nr. 1–3 sind enthalten",
+          "label_en": "Name, EU address, seat, partner details, and representation authority under Abs. 2 nos. 1–3 are included",
+          "xml_anchor": "Angabe der Vertretungsbefugnis der Gesellschafter",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "versicherung_kein_hr_pr_nr4",
+          "kind": "BOOL",
+          "label_de": "Versicherung liegt vor, dass die Gesellschaft nicht bereits im Handels- oder Partnerschaftsregister eingetragen ist (Abs. 2 Nr. 4)",
+          "label_en": "Assurance is given that partnership is not already in Commercial or Partnership Register (Abs. 2 no. 4)",
+          "xml_anchor": "nicht bereits im Handels- oder im Partnerschaftsregister eingetragen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mitwirkung_saemtlicher_gesellschafter",
+          "kind": "BOOL",
+          "label_de": "Anmeldung wurde von sämtlichen Gesellschaftern bewirkt (Abs. 4 S. 1)",
+          "label_en": "Application was executed by all partners (Abs. 4 s. 1)",
+          "xml_anchor": "von sämtlichen Gesellschaftern zu bewirken",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausnahme_tod_oder_nur_anschrift_abs4",
+          "kind": "BOOL",
+          "label_de": "Ausnahme nach Abs. 4 S. 2–3 greift ein (Tod mit Mitwirkungshindernis oder bloße Anschriftenänderung durch Gesellschaft)",
+          "label_en": "Abs. 4 s. 2–3 exception applies (death with impediment or address-only change by partnership)",
+          "xml_anchor": "Ändert sich nur die Anschrift der Gesellschaft",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "rechtsfaehige_gbr_sitzgericht"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "rechtsfaehige_gbr_sitzgericht"
+          },
+          {
+            "var": "pflichtangaben_nr1_bis_3_vollstaendig"
+          },
+          {
+            "var": "versicherung_kein_hr_pr_nr4"
+          },
+          {
+            "any": [
+              {
+                "var": "mitwirkung_saemtlicher_gesellschafter"
+              },
+              {
+                "var": "ausnahme_tod_oder_nur_anschrift_abs4"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "gesellschafter",
+          "role_de": "Anmeldende Gesellschafter",
+          "role_en": "Applying partners",
+          "questions": {
+            "rechtsfaehige_gbr_sitzgericht": {
+              "de": "Wird die Anmeldung beim örtlich zuständigen Registergericht am Sitz der Gesellschaft eingereicht?",
+              "en": "Is the filing submitted to the competent court at the partnership's seat?"
+            },
+            "pflichtangaben_nr1_bis_3_vollstaendig": {
+              "de": "Enthält die Anmeldung Name, Sitz, EU-Anschrift, Gesellschafterdaten (natürlich/juristisch) und Vertretungsbefugnis?",
+              "en": "Does the filing include name, seat, EU address, partner data (natural/legal), and representation?"
+            },
+            "versicherung_kein_hr_pr_nr4": {
+              "de": "Wurde versichert, dass keine Eintragung im Handels- oder Partnerschaftsregister besteht?",
+              "en": "Was assurance given of no Commercial/Partnership Register entry?"
+            },
+            "mitwirkung_saemtlicher_gesellschafter": {
+              "de": "Haben sämtliche Gesellschafter die Anmeldung bewirkt?",
+              "en": "Did all partners execute the application?"
+            },
+            "ausnahme_tod_oder_nur_anschrift_abs4": {
+              "de": "Greift wegen Tod eines Gesellschafters mit Erbenhindernis oder reiner Anschriftenänderung die Ausnahme des Abs. 4 S. 2–3?",
+              "en": "Does the Abs. 4 s. 2–3 exception for partner death with impediment or address-only change apply?"
+            }
+          }
+        },
+        {
+          "party_id": "registergericht",
+          "role_de": "Registergericht (Gesellschaftsregister)",
+          "role_en": "Registry court",
+          "questions": {
+            "rechtsfaehige_gbr_sitzgericht": {
+              "de": "Liegt örtliche Zuständigkeit des angerufenen Registergerichts vor?",
+              "en": "Does the registry court have territorial jurisdiction?"
+            },
+            "pflichtangaben_nr1_bis_3_vollstaendig": {
+              "de": "Sind alle Pflichtangaben nach § 707 Abs. 2 Nr. 1–3 vollständig angegeben?",
+              "en": "Are all mandatory details under § 707(2) nos. 1–3 complete?"
+            },
+            "versicherung_kein_hr_pr_nr4": {
+              "de": "Liegt die Negativversicherung nach Abs. 2 Nr. 4 vor?",
+              "en": "Is the no-prior-registration assurance under Abs. 2 no. 4 included?"
+            },
+            "mitwirkung_saemtlicher_gesellschafter": {
+              "de": "Wurde die Anmeldung durch sämtliche Gesellschafter unterzeichnet?",
+              "en": "Was the filing signed by all partners?"
+            },
+            "ausnahme_tod_oder_nur_anschrift_abs4": {
+              "de": "Entfällt die Mitwirkung aller Gesellschafter nach Abs. 4 S. 2–3?",
+              "en": "Is unanimous partner participation waived under Abs. 4 s. 2–3?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s707a",
+      "enbez": "§ 707a",
+      "unit_slug": "s707a_wirkungen_eintragung_egbr",
+      "citation": "BGB § 707a Abs. 1–4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 1195641,
+      "byte_end": 1197051,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Mit der Eintragung führt die Gesellschaft den Zusatz eGbR (nebst Haftungsbeschränkungshinweis ohne haftende natürliche Person) und es gilt § 15 HGB entsprechend (ohne Kaufmannseigenschaft).",
+        "consequence_en": "Upon registration, the partnership must carry the suffix eGbR (plus liability-limitation suffix if no natural person is liable) and § 15 HGB publicity applies analogously without merchant status."
+      },
+      "elements": [
+        {
+          "id": "im_gesellschaftsregister_eingetragen",
+          "kind": "BOOL",
+          "label_de": "Die Gesellschaft ist im Gesellschaftsregister eingetragen",
+          "label_en": "The partnership is registered in the partnership register",
+          "xml_anchor": "Mit der Eintragung ist die Gesellschaft verpflichtet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtsformzusatz_egbr_gefuehrt",
+          "kind": "BOOL",
+          "label_de": "Gesellschaft führt als Namenszusatz 'eingetragene Gesellschaft bürgerlichen Rechts' oder 'eGbR' (Abs. 2 S. 1)",
+          "label_en": "Partnership bears name suffix 'eingetragene Gesellschaft bürgerlichen Rechts' or 'eGbR' (Abs. 2 s. 1)",
+          "xml_anchor": "Bezeichnungen „eingetragene Gesellschaft bürgerlichen Rechts“ oder „eGbR“ zu führen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "keine_natuerliche_person_haftend",
+          "kind": "BOOL",
+          "label_de": "Keine natürliche Person haftet als Gesellschafter persönlich in der eGbR (Abs. 2 S. 2)",
+          "label_en": "No natural person is personally liable as partner in the eGbR (Abs. 2 s. 2)",
+          "xml_anchor": "keine natürliche Person als Gesellschafter haftet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "haftungsbeschraenkungszusatz_enthalten",
+          "kind": "BOOL",
+          "label_de": "Name enthält eine Bezeichnung, die die Haftungsbeschränkung kennzeichnet",
+          "label_en": "Name includes a designation indicating limited liability",
+          "xml_anchor": "Bezeichnung enthalten, welche die Haftungsbeschränkung kennzeichnet",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "im_gesellschaftsregister_eingetragen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "im_gesellschaftsregister_eingetragen"
+          },
+          {
+            "var": "rechtsformzusatz_egbr_gefuehrt"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "keine_natuerliche_person_haftend"
+                }
+              },
+              {
+                "var": "haftungsbeschraenkungszusatz_enthalten"
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s707",
+          "relation": "requires",
+          "xml_anchor": "in § 707 Absatz 2 Nummer 1 bis 3",
+          "note": "Eintragungsinhalt bestimmt sich nach § 707 Abs. 2 Nr. 1–3 BGB."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "egbr",
+          "role_de": "Eingetragene GbR (eGbR)",
+          "role_en": "Registered GbR (eGbR)",
+          "questions": {
+            "im_gesellschaftsregister_eingetragen": {
+              "de": "Ist die GbR wirksam im Gesellschaftsregister eingetragen?",
+              "en": "Is the GbR validly entered in the partnership register?"
+            },
+            "rechtsformzusatz_egbr_gefuehrt": {
+              "de": "Führt die Gesellschaft den zwingenden Zusatz 'eGbR' oder 'eingetragene Gesellschaft bürgerlichen Rechts'?",
+              "en": "Does the partnership use the mandatory suffix 'eGbR' or full form?"
+            },
+            "keine_natuerliche_person_haftend": {
+              "de": "Haftet in der eGbR keine einzige natürliche Person persönlich (z. B. reine GmbH & GmbH eGbR)?",
+              "en": "Is no natural person personally liable as a partner?"
+            },
+            "haftungsbeschraenkungszusatz_enthalten": {
+              "de": "Kennzeichnet der Gesellschaftsname zusätzlich die Haftungsbeschränkung (z. B. mbH)?",
+              "en": "Does the partnership name also indicate limited liability?"
+            }
+          }
+        },
+        {
+          "party_id": "rechtsverkehr_dritter",
+          "role_de": "Geschäftspartner / Registergericht",
+          "role_en": "Counterparty / Registry",
+          "questions": {
+            "im_gesellschaftsregister_eingetragen": {
+              "de": "Besteht eine Eintragung im Gesellschaftsregister?",
+              "en": "Does a partnership-register entry exist?"
+            },
+            "rechtsformzusatz_egbr_gefuehrt": {
+              "de": "Wird der Namenszusatz gemäß Abs. 2 S. 1 ordnungsgemäß geführt?",
+              "en": "Is the suffix properly used under Abs. 2 s. 1?"
+            },
+            "keine_natuerliche_person_haftend": {
+              "de": "Besteht die eGbR ausschließlich aus haftungsbeschränkten Gesellschaftern?",
+              "en": "Does the eGbR consist solely of limited-liability partners?"
+            },
+            "haftungsbeschraenkungszusatz_enthalten": {
+              "de": "Enthält der Name den nach Abs. 2 S. 2 vorgeschriebenen Hinweis?",
+              "en": "Does the name include the Abs. 2 s. 2 limitation indicator?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s707c",
+      "enbez": "§ 707c",
+      "unit_slug": "s707c_statuswechsel_personengesellschaft",
+      "citation": "BGB § 707c Abs. 1–5",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 1198178,
+      "byte_end": 1201324,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Statuswechsel einer eingetragenen Personengesellschaft zwischen Gesellschafts-, Handels- und Partnerschaftsregister wird nach Anmeldung, Statuswechselvermerk und Verfahrensabgabe im Zielregister wirksam.",
+        "consequence_en": "Conversion of status of a registered partnership between Partnership, Commercial, and Professional Partnership Registers takes effect via filing at the current registry, status note, transfer, and destination entry."
+      },
+      "elements": [
+        {
+          "id": "bereits_in_register_eingetragen",
+          "kind": "BOOL",
+          "label_de": "Gesellschaft ist bereits in einem Register (Gesellschafts-, Handels- oder Partnerschaftsregister) eingetragen",
+          "label_en": "Partnership is already registered in a register (GbR, Commercial, or Professional)",
+          "xml_anchor": "bereits in einem Register eingetragenen Gesellschaft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "statuswechsel_bei_bisherigem_gericht_angemeldet",
+          "kind": "BOOL",
+          "label_de": "Statuswechsel wurde beim bislang registerführenden Gericht angemeldet (Abs. 1)",
+          "label_en": "Status conversion was filed with the currently registering court (Abs. 1)",
+          "xml_anchor": "nur bei dem Gericht erfolgen, das das Register führt, in dem die Gesellschaft eingetragen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "statuswechselvermerk_und_abgabe",
+          "kind": "BOOL",
+          "label_de": "Statuswechselvermerk wurde eingetragen und Verfahren an Zielregistergericht abgegeben (Abs. 2–3)",
+          "label_en": "Status-conversion note was entered and proceeding transferred to destination court (Abs. 2–3)",
+          "xml_anchor": "das Verfahren von Amts wegen an das für die Führung des anderen Registers zuständige Gericht ab",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eintragung_im_zielregister_vollzogen",
+          "kind": "BOOL",
+          "label_de": "Eintragung in dem neuen Zielregister (mit Voreintragungsdaten nach Abs. 4) wurde vollzogen",
+          "label_en": "Entry in destination register (with prior-registration data under Abs. 4) was completed",
+          "xml_anchor": "Eintragung der Gesellschaft in dem anderen Register",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abgelehnt_oder_zurueckgenommen",
+          "kind": "BOOL",
+          "label_de": "Eintragung im Zielregister wurde rechtskräftig abgelehnt oder Anmeldung zurückgenommen (Abs. 2 S. 5)",
+          "label_en": "Entry in destination register was finally rejected or filing withdrawn (Abs. 2 s. 5)",
+          "xml_anchor": "rechtskräftig abgelehnt worden oder wird die Anmeldung zurückgenommen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "bereits_in_register_eingetragen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "bereits_in_register_eingetragen"
+          },
+          {
+            "var": "statuswechsel_bei_bisherigem_gericht_angemeldet"
+          },
+          {
+            "var": "statuswechselvermerk_und_abgabe"
+          },
+          {
+            "var": "eintragung_im_zielregister_vollzogen"
+          },
+          {
+            "not": {
+              "var": "abgelehnt_oder_zurueckgenommen"
+            }
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s707",
+          "relation": "requires",
+          "xml_anchor": "§ 707 Absatz 2 bleibt unberührt",
+          "note": "Anmeldung in das Gesellschaftsregister muss zusätzlich § 707 Abs. 2 erfüllen."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s728b",
+          "relation": "modifies",
+          "xml_anchor": "§ 728b entsprechend anzuwenden",
+          "note": "Begrenzt Nachhaftung bei Statuswechsel zum Kommanditisten gemäß § 728b."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "gesellschaft",
+          "role_de": "Eingetragene Personengesellschaft",
+          "role_en": "Registered partnership",
+          "questions": {
+            "bereits_in_register_eingetragen": {
+              "de": "Ist die Gesellschaft bereits im Gesellschafts-, Handels- oder Partnerschaftsregister eingetragen?",
+              "en": "Is the partnership already registered in GbR, HR, or PR?"
+            },
+            "statuswechsel_bei_bisherigem_gericht_angemeldet": {
+              "de": "Wurde der Statuswechsel beim bisherigen Registergericht angemeldet?",
+              "en": "Was status conversion filed at the current registry court?"
+            },
+            "statuswechselvermerk_und_abgabe": {
+              "de": "Wurden Statuswechselvermerk eingetragen und das Verfahren an das Zielgericht abgegeben?",
+              "en": "Were status-conversion note entered and proceeding transferred?"
+            },
+            "eintragung_im_zielregister_vollzogen": {
+              "de": "Ist die Eintragung in der neuen Rechtsform im Zielregister (samt Abs. 4-Angaben) erfolgt?",
+              "en": "Was the entry in the new legal form completed in the destination register?"
+            },
+            "abgelehnt_oder_zurueckgenommen": {
+              "de": "Wurde die Zieleintragung rechtskräftig abgelehnt oder die Anmeldung zurückgenommen (Löschung des Statuswechselvermerks)?",
+              "en": "Was destination entry finally rejected or filing withdrawn?"
+            }
+          }
+        },
+        {
+          "party_id": "registergericht",
+          "role_de": "Ausgangs- / Zielregistergericht",
+          "role_en": "Origin / Destination registry court",
+          "questions": {
+            "bereits_in_register_eingetragen": {
+              "de": "Besteht eine Ausgangseintragung in einem Personengesellschaftsregister?",
+              "en": "Is there an existing entry in a partnership register?"
+            },
+            "statuswechsel_bei_bisherigem_gericht_angemeldet": {
+              "de": "Erfolgte die Anmeldung verfahrensgerecht beim Ausgangsgericht?",
+              "en": "Was filing properly made at the origin court?"
+            },
+            "statuswechselvermerk_und_abgabe": {
+              "de": "Liegen Statuswechselvermerk und Abgabeverfügung an das Zielregister vor?",
+              "en": "Are status-conversion note and transfer order completed?"
+            },
+            "eintragung_im_zielregister_vollzogen": {
+              "de": "Wurde die Gesellschaft mit Voreintragungsvermerk im Zielregister eingetragen?",
+              "en": "Was the partnership registered with prior-entry details in target register?"
+            },
+            "abgelehnt_oder_zurueckgenommen": {
+              "de": "Scheiterte der Statuswechsel nach Abs. 2 S. 5?",
+              "en": "Did the status conversion fail under Abs. 2 s. 5?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s707d",
+      "enbez": "§ 707d",
+      "unit_slug": "s707d_verordnungsermaechtigung_gesellschaftsregister",
+      "citation": "BGB § 707d Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 1201325,
+      "byte_end": 1203212,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Landesregierungen bzw. Landesjustizverwaltungen regeln im Rahmen des Bundesrechts die elektronische Registerführung, Einreichung sowie das elektronische Abrufverfahren für das Gesellschaftsregister.",
+        "consequence_en": "State governments or justice administrations regulate electronic keeping, filing, and electronic retrieval systems for the partnership register absent federal FamFG rules."
+      },
+      "elements": [
+        {
+          "id": "landesregelung_elektronisches_register",
+          "kind": "BOOL",
+          "label_de": "Landesregierung oder ermächtigte Landesjustizverwaltung trifft Regelung zur elektronischen Registerführung/Abruf",
+          "label_en": "State government or delegated justice authority regulates electronic register or retrieval",
+          "xml_anchor": "über die elektronische Führung des Gesellschaftsregisters",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bundesverordnung_famfg_387_erlassen",
+          "kind": "BOOL",
+          "label_de": "Durch das BMJ wurden nach § 387 Abs. 2 FamFG entsprechende Bundesvorschriften erlassen (Abs. 1 Sperre)",
+          "label_en": "BMJ issued corresponding federal ordinance under § 387(2) FamFG (Abs. 1 preemption)",
+          "xml_anchor": "soweit nicht durch das Bundesministerium der Justiz nach § 387 Absatz 2",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "elektronische_datenuebermittlung_abruf",
+          "kind": "BOOL",
+          "label_de": "Regelung betrifft Datenübermittlung, Dokumentenform, Abrufportal oder Abwicklungsübertragung (Abs. 1–2)",
+          "label_en": "Rule covers data transmission, document format, retrieval system, or delegation (Abs. 1–2)",
+          "xml_anchor": "elektronische Informations- und Kommunikationssystem",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "landesregelung_elektronisches_register"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "landesregelung_elektronisches_register"
+          },
+          {
+            "not": {
+              "var": "bundesverordnung_famfg_387_erlassen"
+            }
+          },
+          {
+            "var": "elektronische_datenuebermittlung_abruf"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "landesjustizverwaltung",
+          "role_de": "Landesregierung / Landesjustizverwaltung",
+          "role_en": "State government / Justice administration",
+          "questions": {
+            "landesregelung_elektronisches_register": {
+              "de": "Erlässt eine Landesregierung oder delegierte Landesjustizverwaltung eine Bestimmung zum elektronischen Gesellschaftsregister?",
+              "en": "Is a state government or delegated justice authority issuing an e-register rule?"
+            },
+            "bundesverordnung_famfg_387_erlassen": {
+              "de": "Sperrt eine vom BMJ erlassene Rechtsverordnung nach § 387 Abs. 2 FamFG die Landesregelung?",
+              "en": "Does a federal BMJ ordinance under § 387(2) FamFG preempt the state regulation?"
+            },
+            "elektronische_datenuebermittlung_abruf": {
+              "de": "Betrifft die Regelung elektronische Registerführung, Dokumentenform oder Abrufsystem/-abwicklung?",
+              "en": "Does the rule cover electronic register keeping, formats, or retrieval systems?"
+            }
+          }
+        },
+        {
+          "party_id": "registeranwender",
+          "role_de": "Gericht / Anmelder / Abrufender",
+          "role_en": "Court / Applicant / User",
+          "questions": {
+            "landesregelung_elektronisches_register": {
+              "de": "Handelt ein zuständiges Landesorgan im Rahmen des § 707d?",
+              "en": "Is a competent state authority acting under § 707d?"
+            },
+            "bundesverordnung_famfg_387_erlassen": {
+              "de": "Besteht für den Punkt bereits eine vorrangige BMJ-Bundesverordnung nach § 387 Abs. 2 FamFG?",
+              "en": "Is there already a prevailing federal BMJ ordinance under § 387(2) FamFG?"
+            },
+            "elektronische_datenuebermittlung_abruf": {
+              "de": "Liegt der Gegenstand innerhalb der Ermächtigungszwecke der Abs. 1–2?",
+              "en": "Does the subject fall within Abs. 1–2 delegated purposes?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s708",
+      "enbez": "§ 708",
+      "unit_slug": "s708_gestaltungsfreiheit_gesellschaftsvertrag",
+      "citation": "BGB § 708",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 1203684,
+      "byte_end": 1204174,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die gesellschaftsvertragliche Abweichung von den Vorschriften des GbR-Kapitels ist aufgrund gesetzlicher Gestaltungsfreiheit wirksam.",
+        "consequence_en": "Deviation in the partnership agreement from the rules of the civil-law partnership chapter is effective under statutory freedom of contract."
+      },
+      "elements": [
+        {
+          "id": "abweichung_durch_gesellschaftsvertrag",
+          "kind": "BOOL",
+          "label_de": "Gesellschafter weichen durch den Gesellschaftsvertrag von Vorschriften dieses Kapitels ab",
+          "label_en": "Partners deviate via the partnership agreement from rules of this chapter",
+          "xml_anchor": "durch den Gesellschaftsvertrag abgewichen werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zwingende_gesetzliche_ausnahme",
+          "kind": "BOOL",
+          "label_de": "Im Gesetz ist für die betreffende Vorschrift zwingend etwas anderes bestimmt",
+          "label_en": "Statute mandatorily provides otherwise for the relevant provision",
+          "xml_anchor": "soweit im Gesetz nichts anderes bestimmt ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "abweichung_durch_gesellschaftsvertrag"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "abweichung_durch_gesellschaftsvertrag"
+          },
+          {
+            "not": {
+              "var": "zwingende_gesetzliche_ausnahme"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "gesellschafter_mehrheit",
+          "role_de": "Gesellschafter (Vertragsgestaltung)",
+          "role_en": "Partners (Drafting)",
+          "questions": {
+            "abweichung_durch_gesellschaftsvertrag": {
+              "de": "Regelt der Gesellschaftsvertrag eine vom gesetzlichen GbR-Leitbild abweichende Bestimmung?",
+              "en": "Does the partnership agreement depart from default GbR rules?"
+            },
+            "zwingende_gesetzliche_ausnahme": {
+              "de": "Steht der Vertragsfreiheit eine ausdrücklich zwingende Vorschrift (z. B. Außenhaftung/Informationsrecht) entgegen?",
+              "en": "Does an expressly mandatory statutory rule bar contractual deviation?"
+            }
+          }
+        },
+        {
+          "party_id": "widersprechender_gesellschafter_oder_dritter",
+          "role_de": "Abweichungsgegner / Dritter",
+          "role_en": "Objecting partner / Third party",
+          "questions": {
+            "abweichung_durch_gesellschaftsvertrag": {
+              "de": "Beruht die Regelung auf einer gesellschaftsvertraglichen Vereinbarung?",
+              "en": "Is the rule grounded in the partnership agreement?"
+            },
+            "zwingende_gesetzliche_ausnahme": {
+              "de": "Handelt es sich um eine zwingende, nicht abdingbare GbR-Norm?",
+              "en": "Is it a mandatory, non-waivable partnership rule?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s711a",
+      "enbez": "§ 711a",
+      "unit_slug": "s711a_uebertragbarkeit_gesellschafterrechte",
+      "citation": "BGB § 711a",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 1206661,
+      "byte_end": 1207449,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die isolierte Übertragung von Rechten der Gesellschafter aus dem Gesellschaftsverhältnis (Abspaltungsverbot) ist ausgeschlossen und unwirksam.",
+        "consequence_en": "Isolated transfer of partners' rights arising from the partnership relationship (non-severability rule) is excluded and ineffective."
+      },
+      "elements": [
+        {
+          "id": "uebertragung_gesellschafterrecht",
+          "kind": "BOOL",
+          "label_de": "Recht eines Gesellschafters aus dem Gesellschaftsverhältnis soll isoliert übertragen werden",
+          "label_en": "A partner's right from the partnership relationship is to be transferred isolatedly",
+          "xml_anchor": "Die Rechte der Gesellschafter aus dem Gesellschaftsverhältnis sind nicht übertragbar",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anspruch_geschaeftsbesorgung_ausserhalb_liquidation",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um Geschäftsbesorgungsanspruch des Gesellschafters außerhalb der Liquidation",
+          "label_en": "It is an agency-management claim satisfiable outside liquidation",
+          "xml_anchor": "Ansprüche, die einem Gesellschafter aus seiner Geschäftsbesorgung für die Gesellschaft zustehen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gewinnanteil_oder_liquidationsguthaben",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um den Anspruch auf einen Gewinnanteil oder das Liquidationsguthaben",
+          "label_en": "It is a claim to a profit share or liquidation surplus",
+          "xml_anchor": "Ansprüche eines Gesellschafters auf einen Gewinnanteil oder auf dasjenige, was ihm im Fall der Liquidation zukommt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "uebertragung_gesellschafterrecht"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "uebertragung_gesellschafterrecht"
+          },
+          {
+            "not": {
+              "var": "anspruch_geschaeftsbesorgung_ausserhalb_liquidation"
+            }
+          },
+          {
+            "not": {
+              "var": "gewinnanteil_oder_liquidationsguthaben"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "gesellschaft_oder_mitgesellschafter",
+          "role_de": "Gesellschaft / Mitgesellschafter",
+          "role_en": "Partnership / Co-partners",
+          "questions": {
+            "uebertragung_gesellschafterrecht": {
+              "de": "Soll ein Mitgliedschafts-, Kontroll- oder Stimmrecht aus der GbR isoliert abgetreten werden?",
+              "en": "Is a membership, control, or voting right to be assigned separately?"
+            },
+            "anspruch_geschaeftsbesorgung_ausserhalb_liquidation": {
+              "de": "Betrifft die Abtretung einen außerhalb der Liquidation fälligen Geschäftsbesorgungs- oder Auslagenanspruch?",
+              "en": "Does assignment concern a management/expense claim payable outside liquidation?"
+            },
+            "gewinnanteil_oder_liquidationsguthaben": {
+              "de": "Betrifft die Übertragung allein den Vermögensanspruch auf Gewinnanteil oder Liquidationsquote?",
+              "en": "Does transfer concern solely a profit-share or liquidation-surplus claim?"
+            }
+          }
+        },
+        {
+          "party_id": "abtreter_oder_zessionar",
+          "role_de": "Abtretender Gesellschafter / Zessionar",
+          "role_en": "Assigning partner / Assignee",
+          "questions": {
+            "uebertragung_gesellschafterrecht": {
+              "de": "Geht es um die Übertragung von Gesellschafterrechten aus § 711a?",
+              "en": "Is transfer of partnership rights under § 711a at issue?"
+            },
+            "anspruch_geschaeftsbesorgung_ausserhalb_liquidation": {
+              "de": "Handelt es sich um einen frei abtretbaren Geschäftsbesorgungsanspruch nach S. 2?",
+              "en": "Is it a freely assignable management claim under s. 2?"
+            },
+            "gewinnanteil_oder_liquidationsguthaben": {
+              "de": "Geht es nur um den abtretbaren Gewinn- oder Auseinandersetzungsanspruch?",
+              "en": "Is only the assignable profit or liquidation claim involved?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s715",
+      "enbez": "§ 715",
+      "unit_slug": "s715_geschaeftsfuehrungsbefugnis_gbr",
+      "citation": "BGB § 715 Abs. 1–6",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 1209905,
+      "byte_end": 1211891,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Geschäftsführung der GbR erstreckt sich gemeinschaftlich auf gewöhnliche Geschäfte (oder mit Alleinbefugnis ohne Widerspruch), bei außergewöhnlichen Geschäften über Beschluss aller, und ist aus wichtigem Grund entzieh- bzw. kündbar.",
+        "consequence_en": "GbR management covers ordinary transactions jointly (or individually absent objection), extraordinary acts by unanimous resolution, and may be revoked or resigned for good cause."
+      },
+      "elements": [
+        {
+          "id": "gewoehnliches_geschaeft_rechtsverkehr",
+          "kind": "BOOL",
+          "label_de": "Maßnahme gehört zu den Geschäften, die die Teilnahme am Rechtsverkehr gewöhnlich mit sich bringt (Abs. 2)",
+          "label_en": "Measure belongs to acts ordinary participation in legal transactions entails (Abs. 2)",
+          "xml_anchor": "die die Teilnahme der Gesellschaft am Rechtsverkehr gewöhnlich mit sich bringt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "allein_handeln_befugt_ohne_widerspruch",
+          "kind": "BOOL",
+          "label_de": "Gesellschafter handelt entweder gemeinsam mit Mitgesellschaftern bzw. bei Gefahr im Verzug oder einzelbefugt ohne Widerspruch (Abs. 3–4)",
+          "label_en": "Partner acts jointly (or urgent danger) or individually without objection (Abs. 3–4)",
+          "xml_anchor": "dass mit dem Aufschub eines Geschäfts Gefahr für die Gesellschaft",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "beschluss_aller_fuer_aussergewoehnlich",
+          "kind": "BOOL",
+          "label_de": "Für über gewöhnlichen Betrieb hinausgehende Geschäfte liegt ein Beschluss aller Gesellschafter vor (Abs. 2 S. 2)",
+          "label_en": "For extraordinary acts beyond ordinary course, a resolution of all partners exists (Abs. 2 s. 2)",
+          "xml_anchor": "ein Beschluss aller Gesellschafter erforderlich",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "entziehung_oder_kuendigung_wichtiger_grund",
+          "kind": "BOOL",
+          "label_de": "Befugnis wurde durch Beschluss oder Kündigung aus wichtigem Grund (z. B. grobe Pflichtverletzung) beendet (Abs. 5–6)",
+          "label_en": "Authority was revoked by resolution or resigned for good cause (e.g. gross breach) (Abs. 5–6)",
+          "xml_anchor": "grobe Pflichtverletzung des Gesellschafters oder die Unfähigkeit des Gesellschafters zur ordnungsgemäßen Geschäftsführung",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "gewoehnliches_geschaeft_rechtsverkehr"
+          },
+          {
+            "var": "beschluss_aller_fuer_aussergewoehnlich"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "gewoehnliches_geschaeft_rechtsverkehr"
+                  },
+                  {
+                    "var": "allein_handeln_befugt_ohne_widerspruch"
+                  }
+                ]
+              },
+              {
+                "var": "beschluss_aller_fuer_aussergewoehnlich"
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "entziehung_oder_kuendigung_wichtiger_grund"
+            }
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s671",
+          "relation": "analogous",
+          "xml_anchor": "§ 671 Absatz 2 und 3",
+          "note": "Kündigung der Geschäftsführungsbefugnis aus wichtigem Grund verweist auf § 671 Abs. 2, 3."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "geschaeftsfuehrer_gesellschafter",
+          "role_de": "Geschäftsführender Gesellschafter",
+          "role_en": "Managing partner",
+          "questions": {
+            "gewoehnliches_geschaeft_rechtsverkehr": {
+              "de": "Fällt das Geschäft noch in den Rahmen dessen, was die Teilnahme am Rechtsverkehr gewöhnlich mit sich bringt?",
+              "en": "Does the act fall within ordinary business operations?"
+            },
+            "allein_handeln_befugt_ohne_widerspruch": {
+              "de": "Handeln alle Berechtigten gemeinsam (bzw. bei Aufschubgefahr allein) oder einzelbefugt ohne Widerspruch nach Abs. 4?",
+              "en": "Do partners act jointly (or alone in danger) or individually without objection?"
+            },
+            "beschluss_aller_fuer_aussergewoehnlich": {
+              "de": "Liegt bei außergewöhnlichen Geschäften der erforderliche einstimmige Beschluss aller Gesellschafter vor?",
+              "en": "Is a unanimous resolution of all partners passed for extraordinary acts?"
+            },
+            "entziehung_oder_kuendigung_wichtiger_grund": {
+              "de": "Wurde dem Gesellschafter die Geschäftsführungsbefugnis aus wichtigem Grund entzogen oder von ihm gekündigt?",
+              "en": "Was management authority revoked or resigned for good cause?"
+            }
+          }
+        },
+        {
+          "party_id": "mitgesellschafter",
+          "role_de": "Mitgesellschafter / Gesellschaft",
+          "role_en": "Co-partners / Partnership",
+          "questions": {
+            "gewoehnliches_geschaeft_rechtsverkehr": {
+              "de": "Handelt es sich um ein gewöhnliches Geschäftsführungsgeschäft nach Abs. 2 S. 1?",
+              "en": "Is this an ordinary management transaction under Abs. 2 s. 1?"
+            },
+            "allein_handeln_befugt_ohne_widerspruch": {
+              "de": "Fehlt bei Einzelgeschäftsführung ein Widerspruch eines anderen Geschäftsführers?",
+              "en": "Is an objection by another managing partner absent?"
+            },
+            "beschluss_aller_fuer_aussergewoehnlich": {
+              "de": "Haben alle Gesellschafter dem außergewöhnlichen Geschäft zugestimmt?",
+              "en": "Did all partners resolve to approve the extraordinary act?"
+            },
+            "entziehung_oder_kuendigung_wichtiger_grund": {
+              "de": "Ist die Geschäftsführungsbefugnis nach Abs. 5 oder 6 beendet worden?",
+              "en": "Was management authority ended under Abs. 5 or 6?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
