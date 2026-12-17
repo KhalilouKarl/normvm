@@ -1,0 +1,3371 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "bgb",
+  "jurabk": "BGB",
+  "batch_id": "bgb_w2_p01",
+  "domain_id": "civil_commercial",
+  "wave": 2,
+  "xml_sha256": "a23b44376676f54567a3e219d5c188b3fdcb7b5acc1408a43cdfcff4a7fe503c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s7",
+      "enbez": "§ 7",
+      "unit_slug": "s7_wohnsitz_begruendung_aufhebung",
+      "citation": "BGB § 7 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 48259,
+      "byte_end": 48557,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "An dem betreffenden Ort besteht ein rechtlich begründeter (gegebenenfalls mehrfacher) Wohnsitz nach § 7 BGB.",
+        "consequence_en": "A legally established (possibly multiple) domicile exists at that place under § 7 BGB."
+      },
+      "elements": [
+        {
+          "id": "staendige_niederlassung_am_ort",
+          "kind": "BOOL",
+          "label_de": "Ständige Niederlassung der natürlichen Person an dem Ort (§ 7 Abs. 1)",
+          "label_en": "Permanent settlement of natural person at the place (§ 7(1))",
+          "xml_anchor": "an einem Orte ständig niederlässt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anzahl_bestehender_wohnsitze",
+          "kind": "COUNT",
+          "label_de": "Anzahl gleichzeitig begründeter Wohnsitzorte (§ 7 Abs. 2)",
+          "label_en": "Number of simultaneously maintained domicile places (§ 7(2))",
+          "xml_anchor": "gleichzeitig an mehreren Orten bestehen",
+          "min": 0,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "niederlassung_tatsaechlich_beendet",
+          "kind": "BOOL",
+          "label_de": "Tatsächliche Aufgabe der räumlichen Niederlassung (§ 7 Abs. 3)",
+          "label_en": "Actual termination of physical settlement (§ 7(3))",
+          "xml_anchor": "wenn die Niederlassung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufgabewille_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Wille, die Niederlassung an diesem Ort aufzugeben (§ 7 Abs. 3)",
+          "label_en": "Intent to abandon settlement at that place (§ 7(3))",
+          "xml_anchor": "mit dem Willen aufgehoben wird, sie aufzugeben",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "staendige_niederlassung_am_ort"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "staendige_niederlassung_am_ort"
+          },
+          {
+            "ge": [
+              {
+                "var": "anzahl_bestehender_wohnsitze"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "var": "niederlassung_tatsaechlich_beendet"
+                },
+                {
+                  "var": "aufgabewille_vorhanden"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "defeater_note": "Encodes establishment (Abs. 1), multiplicity (Abs. 2), and cumulative act+intent requirement for domicile termination (Abs. 3).",
+      "seats": [
+        {
+          "party_id": "betroffene_person",
+          "role_de": "Wohnsitzinhaber",
+          "role_en": "Domicile holder",
+          "questions": {
+            "staendige_niederlassung_am_ort": {
+              "de": "Habe ich an diesem Ort meinen Lebensmittelpunkt ständig eingerichtet?",
+              "en": "Have I permanently established my center of life at this place?"
+            },
+            "anzahl_bestehender_wohnsitze": {
+              "de": "An wie vielen Orten unterhalte ich derzeit gleichzeitig einen Wohnsitz?",
+              "en": "At how many places do I currently maintain a domicile simultaneously?"
+            },
+            "niederlassung_tatsaechlich_beendet": {
+              "de": "Habe ich die Wohnung vor Ort noch beibehalten?",
+              "en": "Have I still kept the dwelling at that place?"
+            },
+            "aufgabewille_vorhanden": {
+              "de": "Will ich meinen dortigen Aufenthalt endgültig beenden?",
+              "en": "Do I intend to permanently abandon my stay there?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei_gericht",
+          "role_de": "Prozessgegner / Behörde",
+          "role_en": "Opposing party / Authority",
+          "questions": {
+            "staendige_niederlassung_am_ort": {
+              "de": "Fehlt es an einer auf Dauer angelegten tatsächlichen Niederlassung?",
+              "en": "Is an actual settlement intended for permanence lacking?"
+            },
+            "anzahl_bestehender_wohnsitze": {
+              "de": "Besteht überhaupt mindestens ein wirksam begründeter Wohnsitz?",
+              "en": "Does at least one validly established domicile exist?"
+            },
+            "niederlassung_tatsaechlich_beendet": {
+              "de": "Wurde die tatsächliche Niederlassung vollständig geräumt?",
+              "en": "Was the physical settlement completely vacated?"
+            },
+            "aufgabewille_vorhanden": {
+              "de": "Manifestierte sich ein endgültiger Aufgabewille nach außen?",
+              "en": "Was an intent to permanently abandon manifested externally?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s24",
+      "enbez": "§ 24",
+      "unit_slug": "s24_sitz_des_vereins",
+      "citation": "BGB § 24",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 55610,
+      "byte_end": 55751,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Als rechtlicher Sitz des Vereins gilt der durch Satzung bestimmte Ort oder hilfsweise der Ort der tatsächlichen Verwaltung.",
+        "consequence_en": "The association's legal seat is the place specified in the statutes or subsidiarily the place of actual administration."
+      },
+      "elements": [
+        {
+          "id": "satzungssitz_bestimmt",
+          "kind": "BOOL",
+          "label_de": "Satzung oder andere Bestimmung legt einen ausdrücklichen Vereinssitz fest (§ 24)",
+          "label_en": "Statutes or other provision designate an express association seat (§ 24)",
+          "xml_anchor": "wenn nicht ein anderes bestimmt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verwaltungsort_tatsaechlich",
+          "kind": "BOOL",
+          "label_de": "An dem maßgeblichen Ort wird die Verwaltung des Vereins tatsächlich geführt (§ 24)",
+          "label_en": "The administration of the association is actually conducted at that place (§ 24)",
+          "xml_anchor": "der Ort, an welchem die Verwaltung geführt wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verwaltung_an_satzungssitz",
+          "kind": "BOOL",
+          "label_de": "Prüfung richtet sich auf den satzungsmäßig bestimmten Ort statt den faktischen Verwaltungsort (§ 24)",
+          "label_en": "Inquiry targets the statutory seat rather than factual administration seat (§ 24)",
+          "xml_anchor": "Als Sitz eines Vereins gilt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "satzungssitz_bestimmt"
+          },
+          {
+            "var": "verwaltungsort_tatsaechlich"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "var": "satzungssitz_bestimmt"
+              },
+              {
+                "var": "verwaltung_an_satzungssitz"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "satzungssitz_bestimmt"
+                }
+              },
+              {
+                "not": {
+                  "var": "verwaltung_an_satzungssitz"
+                }
+              },
+              {
+                "var": "verwaltungsort_tatsaechlich"
+              }
+            ]
+          }
+        ]
+      },
+      "defeater_note": "Encodes statutory-seat priority over the default administrative-seat rule.",
+      "seats": [
+        {
+          "party_id": "verein",
+          "role_de": "Eingetragener Verein",
+          "role_en": "Registered association",
+          "questions": {
+            "satzungssitz_bestimmt": {
+              "de": "Bestimmt unsere Vereinssatzung ausdrücklich einen inländischen Sitzort?",
+              "en": "Do our association statutes expressly specify a domestic seat?"
+            },
+            "verwaltungsort_tatsaechlich": {
+              "de": "Wird die laufende Vorstandsverwaltung am beanspruchten Ort geführt?",
+              "en": "Is ongoing board administration conducted at the claimed place?"
+            },
+            "verwaltung_an_satzungssitz": {
+              "de": "Berufen wir uns auf den satzungsmäßig festgelegten Sitzort?",
+              "en": "Are we relying on the seat designated in the statutes?"
+            }
+          }
+        },
+        {
+          "party_id": "registergericht_glaeubiger",
+          "role_de": "Registergericht / Gläubiger",
+          "role_en": "Register court / Creditor",
+          "questions": {
+            "satzungssitz_bestimmt": {
+              "de": "Fehlt es an einer wirksamen Sitzbestimmung in der Satzung?",
+              "en": "Is a valid seat designation missing from the statutes?"
+            },
+            "verwaltungsort_tatsaechlich": {
+              "de": "Liegt der tatsächliche Schwerpunkt der Geschäftsführung an diesem Ort?",
+              "en": "Is the actual center of administration located at this place?"
+            },
+            "verwaltung_an_satzungssitz": {
+              "de": "Weicht der beanspruchte Gerichtsstand vom faktischen Verwaltungsort ab?",
+              "en": "Does the asserted venue deviate from the factual administration seat?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s25",
+      "enbez": "§ 25",
+      "unit_slug": "s25_verfassung_rechtsfaehiger_verein",
+      "citation": "BGB § 25",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 55991,
+      "byte_end": 56161,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Regelung in der Vereinssatzung bestimmt rechtswirksam die Verfassung des rechtsfähigen Vereins, soweit keine zwingenden Gesetzesvorschriften entgegenstehen.",
+        "consequence_en": "The provision in the association's statutes validly governs its constitution insofar as no mandatory statutory rules oppose it."
+      },
+      "elements": [
+        {
+          "id": "rechtsfaehiger_verein",
+          "kind": "BOOL",
+          "label_de": "Es liegt ein rechtsfähiger Verein (§§ 21, 22 BGB) vor (§ 25)",
+          "label_en": "Entity is a legal-capacity association (§§ 21, 22 BGB) (§ 25)",
+          "xml_anchor": "rechtsfähigen Vereins",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "durch_vereinssatzung_bestimmt",
+          "kind": "BOOL",
+          "label_de": "Verfassungsregelung in der Vereinssatzung bestimmt (§ 25)",
+          "label_en": "Properly adopted provision in the association statutes (§ 25)",
+          "xml_anchor": "durch die Vereinssatzung bestimmt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zwingende_nachfolgende_vorschrift_abweichend",
+          "kind": "BOOL",
+          "label_de": "Zwingende Vorschrift der §§ 26 ff. BGB schließt Satzungsautonomie aus (§ 25)",
+          "label_en": "Mandatory provision of §§ 26 et seq. BGB excludes statutory autonomy (§ 25)",
+          "xml_anchor": "soweit sie nicht auf den nachfolgenden Vorschriften beruht",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "rechtsfaehiger_verein"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "rechtsfaehiger_verein"
+          },
+          {
+            "var": "durch_vereinssatzung_bestimmt"
+          },
+          {
+            "not": {
+              "var": "zwingende_nachfolgende_vorschrift_abweichend"
+            }
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s40",
+          "relation": "modifies",
+          "xml_anchor": "auf den nachfolgenden Vorschriften beruht",
+          "note": "Nachgiebige vs. zwingende Vorschriften ergeben sich insbesondere aus § 40 BGB."
+        }
+      ],
+      "defeater_note": "Encodes primacy of mandatory BGB §§ 26 ff. rules over statutory autonomy.",
+      "seats": [
+        {
+          "party_id": "vereinsvorstand",
+          "role_de": "Verein / Vorstand",
+          "role_en": "Association / Board",
+          "questions": {
+            "rechtsfaehiger_verein": {
+              "de": "Besitzt unser Verein durch Eintragung oder Verleihung Rechtsfähigkeit?",
+              "en": "Does our association hold legal capacity via registration or grant?"
+            },
+            "durch_vereinssatzung_bestimmt": {
+              "de": "Ist die Verfassungsregel wirksam in der Satzung niedergelegt?",
+              "en": "Is the governance rule validly set out in the statutes?"
+            },
+            "zwingende_nachfolgende_vorschrift_abweichend": {
+              "de": "Lässt das BGB für diesen Punkt abweichende Satzungsbestimmungen zu?",
+              "en": "Does the BGB allow deviating statutory provisions on this point?"
+            }
+          }
+        },
+        {
+          "party_id": "vereinsmitglied",
+          "role_de": "Anfechtendes Mitglied",
+          "role_en": "Challenging member",
+          "questions": {
+            "rechtsfaehiger_verein": {
+              "de": "Unterliegt die Organisation dem Recht der rechtsfähigen Vereine?",
+              "en": "Is the organization governed by legal-capacity association law?"
+            },
+            "durch_vereinssatzung_bestimmt": {
+              "de": "Fehlt der Regelung die formelle Satzungsqualität?",
+              "en": "Does the rule lack formal statute status?"
+            },
+            "zwingende_nachfolgende_vorschrift_abweichend": {
+              "de": "Verstößt die Satzungsklausel gegen zwingendes Vereinsrecht der §§ 26 ff. BGB?",
+              "en": "Does the statute clause violate mandatory §§ 26 et seq. BGB rules?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s29",
+      "enbez": "§ 29",
+      "unit_slug": "s29_notbestellung_durch_amtsgericht",
+      "citation": "BGB § 29",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 58631,
+      "byte_end": 58936,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Amtsgericht des Vereinsregisters bestellt einen Notvorstand bis zur Behebung des Mangels.",
+        "consequence_en": "The local register court appoints an emergency board member until the defect is cured."
+      },
+      "elements": [
+        {
+          "id": "erforderliche_vorstandsmitglieder_fehlen",
+          "kind": "BOOL",
+          "label_de": "Die zur Vertretung oder Beschlussfassung erforderlichen Vorstandsmitglieder fehlen (§ 29)",
+          "label_en": "Required board members for representation or action are lacking (§ 29)",
+          "xml_anchor": "Soweit die erforderlichen Mitglieder des Vorstands fehlen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "dringender_fall_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Es liegt ein dringender Fall bis zur regulären Mangelbehebung vor (§ 29)",
+          "label_en": "An urgent case exists pending regular cure of the defect (§ 29)",
+          "xml_anchor": "in dringenden Fällen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "antrag_beteiligter_gestellt",
+          "kind": "BOOL",
+          "label_de": "Antrag eines Beteiligten (Mitglied, Gläubiger, Dritter) liegt vor (§ 29)",
+          "label_en": "Application by an interested party (member, creditor, third party) is filed (§ 29)",
+          "xml_anchor": "auf Antrag eines Beteiligten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zustaendiges_registergericht",
+          "kind": "BOOL",
+          "label_de": "Zuständigkeit des Amtsgerichts, das am Vereinssitz das Vereinsregister führt (§ 29)",
+          "label_en": "Jurisdiction of local court keeping the association register at the seat (§ 29)",
+          "xml_anchor": "das für den Bezirk, in dem der Verein seinen Sitz hat, das Vereinsregister führt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "antrag_beteiligter_gestellt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "antrag_beteiligter_gestellt"
+          },
+          {
+            "var": "erforderliche_vorstandsmitglieder_fehlen"
+          },
+          {
+            "var": "dringender_fall_vorhanden"
+          },
+          {
+            "var": "zustaendiges_registergericht"
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s26",
+          "relation": "requires",
+          "xml_anchor": "Mitglieder des Vorstands",
+          "note": "Vertretungsorgan nach § 26 BGB."
+        }
+      ],
+      "defeater_note": "Encodes missing board members, urgency threshold (both tier2_penumbra), interested-party motion, and register-court venue.",
+      "seats": [
+        {
+          "party_id": "antragsteller_beteiligter",
+          "role_de": "Antragsteller / Beteiligter",
+          "role_en": "Applicant / Interested party",
+          "questions": {
+            "erforderliche_vorstandsmitglieder_fehlen": {
+              "de": "Ist der Verein mangels gesetzlicher oder satzungsmäßiger Vorstände handlungsunfähig?",
+              "en": "Is the association unable to act due to missing board members?"
+            },
+            "dringender_fall_vorhanden": {
+              "de": "Droht ohne sofortige Notbestellung ein nicht hinnehmbarer Schaden oder Prozessverlust?",
+              "en": "Is unacceptable harm or litigation loss threatened without immediate appointment?"
+            },
+            "antrag_beteiligter_gestellt": {
+              "de": "Habe ich als rechtlich Betroffener den Bestellungsantrag gestellt?",
+              "en": "Did I file the appointment motion as an interested party?"
+            },
+            "zustaendiges_registergericht": {
+              "de": "Ist das angerufene Amtsgericht für den Vereinssitz als Registergericht zuständig?",
+              "en": "Is the seized local court the register court for the association seat?"
+            }
+          }
+        },
+        {
+          "party_id": "verein_widersprechender",
+          "role_de": "Verein / Restvorstand",
+          "role_en": "Association / Remaining board",
+          "questions": {
+            "erforderliche_vorstandsmitglieder_fehlen": {
+              "de": "Reichen die verbliebenen Vorstandsmitglieder zur Vertretung noch aus?",
+              "en": "Are remaining board members still sufficient for representation?"
+            },
+            "dringender_fall_vorhanden": {
+              "de": "Kann die Mitgliederversammlung den Vorstand noch rechtzeitig selbst wählen?",
+              "en": "Can the general meeting still elect the board in time itself?"
+            },
+            "antrag_beteiligter_gestellt": {
+              "de": "Fehlt dem Antragsteller die rechtliche Beteiligtenstellung?",
+              "en": "Does the applicant lack legal interested-party standing?"
+            },
+            "zustaendiges_registergericht": {
+              "de": "Wurde das Verfahren bei einem örtlich unzuständigen Amtsgericht eingeleitet?",
+              "en": "Were proceedings filed at a locally non-competent court?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s32",
+      "enbez": "§ 32",
+      "unit_slug": "s32_mitgliederversammlung_beschlussfassung",
+      "citation": "BGB § 32 Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 62698,
+      "byte_end": 63992,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Beschluss der Mitgliederversammlung (in Präsenz, hybrid, virtuell oder im Umlaufverfahren in Textform) ist rechtswirksam gefasst.",
+        "consequence_en": "The resolution of the general meeting (in-person, hybrid, virtual, or unanimous text-form circulation) is validly adopted."
+      },
+      "elements": [
+        {
+          "id": "gegenstand_bei_berufung_bezeichnet",
+          "kind": "BOOL",
+          "label_de": "Erforderliche Bezeichnung des Beschlussgegenstands bei Einberufung (bzw. elektronischer Ausübungshinweis bei hybrid/virtuell, § 32 Abs. 1–2)",
+          "label_en": "Required specification of agenda item upon convocation (plus electronic-participation info if hybrid/virtual, § 32(1)–(2))",
+          "xml_anchor": "Zur Gültigkeit des Beschlusses ist erforderlich, dass der Gegenstand bei der Berufung bezeichnet wird",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "hybrid_oder_virtuell_zulaessig",
+          "kind": "BOOL",
+          "label_de": "Präsenzversammlung oder zulässige hybride/beschlossene virtuelle Versammlung mit Kommunikationshinweis (§ 32 Abs. 2)",
+          "label_en": "In-person meeting or valid hybrid/authorized virtual meeting with participation instructions (§ 32(2))",
+          "xml_anchor": "hybride Versammlung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ja_stimmen",
+          "kind": "COUNT",
+          "label_de": "Abgegebene Ja-Stimmen in der Mitgliederversammlung (§ 32 Abs. 1 S. 3)",
+          "label_en": "Affirmative votes cast in the general meeting (§ 32(1) s. 3)",
+          "xml_anchor": "Mehrheit der abgegebenen Stimmen",
+          "min": 0,
+          "max": 10000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nein_stimmen",
+          "kind": "COUNT",
+          "label_de": "Abgegebene Nein-Stimmen in der Mitgliederversammlung (§ 32 Abs. 1 S. 3)",
+          "label_en": "Negative votes cast in the general meeting (§ 32(1) s. 3)",
+          "xml_anchor": "Bei der Beschlussfassung entscheidet die Mehrheit",
+          "min": 0,
+          "max": 10000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "alle_mitglieder_textform_zustimmung",
+          "kind": "BOOL",
+          "label_de": "Allstimmige Zustimmung sämtlicher Mitglieder in Textform ohne Versammlung (§ 32 Abs. 3)",
+          "label_en": "Unanimous text-form consent of all members without a meeting (§ 32(3))",
+          "xml_anchor": "wenn alle Mitglieder ihre Zustimmung zu dem Beschluss in Textform erklären",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "gt": [
+              {
+                "var": "ja_stimmen"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "var": "alle_mitglieder_textform_zustimmung"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "var": "gegenstand_bei_berufung_bezeichnet"
+              },
+              {
+                "var": "hybrid_oder_virtuell_zulaessig"
+              },
+              {
+                "gt": [
+                  {
+                    "var": "ja_stimmen"
+                  },
+                  {
+                    "var": "nein_stimmen"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "var": "alle_mitglieder_textform_zustimmung"
+          }
+        ]
+      },
+      "defeater_note": "Encodes agenda-notice prerequisite, hybrid/virtual electronic-rights disclosure, strict majority voting (ja > nein), and unanimous text-form circulation alternative (Abs. 3).",
+      "seats": [
+        {
+          "party_id": "verein_mehrheit",
+          "role_de": "Vorstand / Versammlungsleitung",
+          "role_en": "Board / Meeting chair",
+          "questions": {
+            "gegenstand_bei_berufung_bezeichnet": {
+              "de": "War der Beschlussgegenstand in der Einladung ordnungsgemäß angekündigt?",
+              "en": "Was the resolution subject properly specified in the convocation?"
+            },
+            "hybrid_oder_virtuell_zulaessig": {
+              "de": "Wurden bei digitaler Teilnahme die Ausübungswege rechtzeitig mitgeteilt?",
+              "en": "Were electronic participation instructions communicated timely?"
+            },
+            "ja_stimmen": {
+              "de": "Wie viele gültige Ja-Stimmen wurden abgegeben?",
+              "en": "How many valid affirmative votes were cast?"
+            },
+            "nein_stimmen": {
+              "de": "Wie viele gültige Nein-Stimmen wurden abgegeben?",
+              "en": "How many valid negative votes were cast?"
+            },
+            "alle_mitglieder_textform_zustimmung": {
+              "de": "Haben alle Vereinsmitglieder dem Umlaufbeschluss in Textform zugestimmt?",
+              "en": "Did all members consent to the written-circulation resolution in text form?"
+            }
+          }
+        },
+        {
+          "party_id": "ueberstimmtes_mitglied",
+          "role_de": "Anfechtendes Mitglied",
+          "role_en": "Challenging member",
+          "questions": {
+            "gegenstand_bei_berufung_bezeichnet": {
+              "de": "Wurde überraschend über einen nicht angekündigten Tagesordnungspunkt abgestimmt?",
+              "en": "Was a vote taken unexpectedly on an unannounced agenda item?"
+            },
+            "hybrid_oder_virtuell_zulaessig": {
+              "de": "Fehlte für eine rein virtuelle Versammlung der erforderliche Grundlagenbeschluss?",
+              "en": "Did a purely virtual meeting lack the required authorizing resolution?"
+            },
+            "ja_stimmen": {
+              "de": "Blieben die Ja-Stimmen nicht eindeutig über den Gegenstimmen?",
+              "en": "Did affirmative votes fail to strictly exceed opposing votes?"
+            },
+            "nein_stimmen": {
+              "de": "Erreichten die Nein-Stimmen mindestens die Anzahl der Ja-Stimmen?",
+              "en": "Did negative votes at least equal affirmative votes?"
+            },
+            "alle_mitglieder_textform_zustimmung": {
+              "de": "Fehlte im Umlaufverfahren die Textform-Zustimmung auch nur eines Mitglieds?",
+              "en": "Was text-form consent of even a single member missing in circulation?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s34",
+      "enbez": "§ 34",
+      "unit_slug": "s34_ausschluss_vom_stimmrecht",
+      "citation": "BGB § 34",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 64980,
+      "byte_end": 65209,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Das Vereinsmitglied ist bei der betreffenden Beschlussfassung wegen Interessenkollision vom Stimmrecht ausgeschlossen.",
+        "consequence_en": "The association member is excluded from voting on the resolution due to conflict of interest."
+      },
+      "elements": [
+        {
+          "id": "ist_vereinsmitglied",
+          "kind": "BOOL",
+          "label_de": "Stimmrechtsprüfung betrifft ein Mitglied des Vereins (§ 34)",
+          "label_en": "Voting-right check concerns a member of the association (§ 34)",
+          "xml_anchor": "Ein Mitglied ist nicht stimmberechtigt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtsgeschaeft_mit_mitglied",
+          "kind": "BOOL",
+          "label_de": "Beschlussfassung betrifft die Vornahme eines Rechtsgeschäfts mit diesem Mitglied (§ 34)",
+          "label_en": "Resolution concerns entering into a legal transaction with that member (§ 34)",
+          "xml_anchor": "Vornahme eines Rechtsgeschäfts mit ihm",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtsstreit_einleitung_erledigung",
+          "kind": "BOOL",
+          "label_de": "Beschlussfassung betrifft Einleitung oder Erledigung eines Rechtsstreits zwischen Mitglied und Verein (§ 34)",
+          "label_en": "Resolution concerns initiating or settling litigation between member and association (§ 34)",
+          "xml_anchor": "Einleitung oder Erledigung eines Rechtsstreits zwischen ihm und dem Verein",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "ist_vereinsmitglied"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "ist_vereinsmitglied"
+          },
+          {
+            "any": [
+              {
+                "var": "rechtsgeschaeft_mit_mitglied"
+              },
+              {
+                "var": "rechtsstreit_einleitung_erledigung"
+              }
+            ]
+          }
+        ]
+      },
+      "defeater_note": "Encodes both statutory conflict-of-interest voting bars: counterparty transaction or litigation between member and association.",
+      "seats": [
+        {
+          "party_id": "verein_versammlung",
+          "role_de": "Versammlungsleitung / Verein",
+          "role_en": "Meeting chair / Association",
+          "questions": {
+            "ist_vereinsmitglied": {
+              "de": "Steht das Stimmrecht eines stimmberechtigten Vereinsmitglieds in Rede?",
+              "en": "Is the voting right of an association member at issue?"
+            },
+            "rechtsgeschaeft_mit_mitglied": {
+              "de": "Betrifft der Beschluss unmittelbar den Abschluss eines Vertrags mit dem Mitglied?",
+              "en": "Does the resolution directly concern concluding a contract with the member?"
+            },
+            "rechtsstreit_einleitung_erledigung": {
+              "de": "Geht es um Klageerhebung oder Vergleich zwischen dem Mitglied und dem Verein?",
+              "en": "Is initiating or settling a lawsuit between member and association at stake?"
+            }
+          }
+        },
+        {
+          "party_id": "betroffenes_mitglied",
+          "role_de": "Betroffenes Mitglied",
+          "role_en": "Affected member",
+          "questions": {
+            "ist_vereinsmitglied": {
+              "de": "Bin ich als ordentliches Vereinsmitglied stimmberechtigt?",
+              "en": "Am I a voting member of the association?"
+            },
+            "rechtsgeschaeft_mit_mitglied": {
+              "de": "Betrifft die Wahl oder Organbestellung keinen schuldrechtlichen Vertrag mit mir?",
+              "en": "Does an organ election rather than a bilateral contract apply?"
+            },
+            "rechtsstreit_einleitung_erledigung": {
+              "de": "Handelt es sich lediglich um eine interne Vereinsmaßnahme ohne Rechtsstreit?",
+              "en": "Is it merely an internal association matter without litigation?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s36",
+      "enbez": "§ 36",
+      "unit_slug": "s36_berufung_der_mitgliederversammlung",
+      "citation": "BGB § 36",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 65872,
+      "byte_end": 66039,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Pflicht zur Einberufung der Mitgliederversammlung durch das zuständige Vereinsorgan ist ausgelöst.",
+        "consequence_en": "The duty of the competent association organ to convene the general meeting is triggered."
+      },
+      "elements": [
+        {
+          "id": "satzungsfall_eingetreten",
+          "kind": "BOOL",
+          "label_de": "Ein in der Vereinssatzung bestimmter Einberufungsfall (z.B. Jahreshauptversammlung) ist eingetreten (§ 36)",
+          "label_en": "A convocation trigger specified in the statutes (e.g. annual meeting) has occurred (§ 36)",
+          "xml_anchor": "in den durch die Satzung bestimmten Fällen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vereinsinteresse_erfordert_berufung",
+          "kind": "BOOL",
+          "label_de": "Das wohlverstandene Interesse des Vereins macht die Einberufung sachlich geboten (§ 36)",
+          "label_en": "The association's interest objectively calls for convening a meeting (§ 36)",
+          "xml_anchor": "wenn das Interesse des Vereins es erfordert",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "einberufungsorgan_handlungsfaehig",
+          "kind": "BOOL",
+          "label_de": "Zuständiges Einberufungsorgan (Vorstand) besteht und ist zur Einberufung verpflichtet (§ 36)",
+          "label_en": "Competent convening organ (board) exists and bears convocation duty (§ 36)",
+          "xml_anchor": "Die Mitgliederversammlung ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "einberufungsorgan_handlungsfaehig"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "einberufungsorgan_handlungsfaehig"
+          },
+          {
+            "any": [
+              {
+                "var": "satzungsfall_eingetreten"
+              },
+              {
+                "var": "vereinsinteresse_erfordert_berufung"
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s37",
+          "relation": "modifies",
+          "xml_anchor": "Die Mitgliederversammlung ist",
+          "note": "Ergänzendes Minderheiten-Einberufungsrecht ergibt sich aus § 37 BGB."
+        }
+      ],
+      "defeater_note": "Distinguishes mandatory statutory convocation triggers from open-textured association-interest convocation (tier2_penumbra).",
+      "seats": [
+        {
+          "party_id": "mitglieder_begehrende",
+          "role_de": "Mitglieder / Aufsichtsorgan",
+          "role_en": "Members / Supervisory organ",
+          "questions": {
+            "satzungsfall_eingetreten": {
+              "de": "Ist der turnusmäßige oder satzungsmäßige Einberufungstermin fällig?",
+              "en": "Is the periodic or statutory convocation date due?"
+            },
+            "vereinsinteresse_erfordert_berufung": {
+              "de": "Gebieten schwerwiegende wirtschaftliche oder personelle Fragen die sofortige Einberufung?",
+              "en": "Do grave financial or personnel issues demand immediate convocation?"
+            },
+            "einberufungsorgan_handlungsfaehig": {
+              "de": "Trifft den amtierenden Vorstand die gesetzliche Einberufungspflicht?",
+              "en": "Does the acting board bear the statutory convocation duty?"
+            }
+          }
+        },
+        {
+          "party_id": "vorstand",
+          "role_de": "Vereinsvorstand",
+          "role_en": "Association board",
+          "questions": {
+            "satzungsfall_eingetreten": {
+              "de": "Steht nach der Satzung aktuell noch kein Pflichttermin an?",
+              "en": "Is no mandatory convocation date currently due under the statutes?"
+            },
+            "vereinsinteresse_erfordert_berufung": {
+              "de": "Kann die Angelegenheit im Rahmen der laufenden Vorstandsgeschäfte ohne Versammlung erledigt werden?",
+              "en": "Can the matter be handled within ongoing board duties without a meeting?"
+            },
+            "einberufungsorgan_handlungsfaehig": {
+              "de": "Fehlt es an einem beschlussfähigen Einberufungsorgan?",
+              "en": "Is a quorum-capable convening organ absent?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s43",
+      "enbez": "§ 43",
+      "unit_slug": "s43_entziehung_der_rechtsfaehigkeit",
+      "citation": "BGB § 43",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 70945,
+      "byte_end": 71146,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Dem rechtsfähigen wirtschaftlichen Verein wird wegen satzungswidriger Zweckverfolgung die verliehene Rechtsfähigkeit entzogen; die Fortführung als rechtsfähiger Verein ist ausgeschlossen.",
+        "consequence_en": "Legal capacity conferred on the economic association is withdrawn for pursuing an ultra-vires purpose; continued legal-capacity status is excluded."
+      },
+      "elements": [
+        {
+          "id": "rechtsfaehigkeit_auf_verleihung",
+          "kind": "BOOL",
+          "label_de": "Rechtsfähigkeit des Vereins beruht auf staatlicher Verleihung (§ 22 BGB) (§ 43)",
+          "label_en": "Association's legal capacity rests on state conferral (§ 22 BGB) (§ 43)",
+          "xml_anchor": "dessen Rechtsfähigkeit auf Verleihung beruht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "satzungszweck_ueberschritten",
+          "kind": "BOOL",
+          "label_de": "Verein verfolgt tatsächlich einen anderen als den in der Satzung bestimmten Zweck (§ 43)",
+          "label_en": "Association actually pursues a purpose other than that fixed in its statutes (§ 43)",
+          "xml_anchor": "einen anderen als den in der Satzung bestimmten Zweck verfolgt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zweckabweichung_beseitigt",
+          "kind": "BOOL",
+          "label_de": "Satzungsgenehmigte Zweckänderung liegt vor oder Abweichung wurde behoben (§ 43)",
+          "label_en": "Approved statutory purpose amendment exists or deviation was cured (§ 43)",
+          "xml_anchor": "kann die Rechtsfähigkeit entzogen werden",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "rechtsfaehigkeit_auf_verleihung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "rechtsfaehigkeit_auf_verleihung"
+          },
+          {
+            "var": "satzungszweck_ueberschritten"
+          },
+          {
+            "not": {
+              "var": "zweckabweichung_beseitigt"
+            }
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s22",
+          "relation": "requires",
+          "xml_anchor": "Rechtsfähigkeit auf Verleihung beruht",
+          "note": "Betrifft wirtschaftliche Vereine mit staatlicher Verleihung nach § 22 BGB."
+        }
+      ],
+      "defeater_note": "Applies exclusively to conferred-capacity associations (§ 22) pursuing ultra-vires purposes without approved statutory amendment.",
+      "seats": [
+        {
+          "party_id": "aufsichtsbehoerde",
+          "role_de": "Zuständige Landesbehörde",
+          "role_en": "Competent Land authority",
+          "questions": {
+            "rechtsfaehigkeit_auf_verleihung": {
+              "de": "Beruht die Rechtsfähigkeit des Vereins auf staatlicher Verleihung nach § 22 BGB?",
+              "en": "Does the association's legal capacity rest on a § 22 BGB state grant?"
+            },
+            "satzungszweck_ueberschritten": {
+              "de": "Betreibt der Verein nachhaltig einen anderen als den genehmigten Satzungszweck?",
+              "en": "Does the association persistently pursue a purpose outside its approved statutes?"
+            },
+            "zweckabweichung_beseitigt": {
+              "de": "Blieb eine behördliche Genehmigung der Zweckänderung aus?",
+              "en": "Was official approval of a purpose amendment not obtained?"
+            }
+          }
+        },
+        {
+          "party_id": "wirtschaftlicher_verein",
+          "role_de": "Konzessionierter Verein",
+          "role_en": "Chartered association",
+          "questions": {
+            "rechtsfaehigkeit_auf_verleihung": {
+              "de": "Handelt es sich um einen eingetragenen Idealverein nach § 21 statt § 22?",
+              "en": "Is it a registered non-profit association under § 21 rather than § 22?"
+            },
+            "satzungszweck_ueberschritten": {
+              "de": "Halten sich unsere Geschäfte im Rahmen des satzungsmäßigen Zwecks?",
+              "en": "Do our operations stay within the statutory purpose?"
+            },
+            "zweckabweichung_beseitigt": {
+              "de": "Haben wir die beanstandete Betätigung eingestellt oder eine Genehmigung erwirkt?",
+              "en": "Did we cease the criticized activity or obtain approval?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s45",
+      "enbez": "§ 45",
+      "unit_slug": "s45_anfall_des_vereinsvermoegens",
+      "citation": "BGB § 45 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 71849,
+      "byte_end": 72790,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Vereinsvermögen fällt nach Auflösung oder Entziehung der Rechtsfähigkeit dem satzungsmäßigen, beschlossenen oder gesetzlichen Anfallberechtigten zu.",
+        "consequence_en": "Upon dissolution or withdrawal of legal capacity, association assets devolve to the statutory, resolved, or statutory-default recipient."
+      },
+      "elements": [
+        {
+          "id": "aufloesung_oder_rechtsfaehigkeitsentzug",
+          "kind": "BOOL",
+          "label_de": "Auflösung des Vereins oder Entziehung der Rechtsfähigkeit ist eingetreten (§ 45 Abs. 1)",
+          "label_en": "Dissolution of the association or withdrawal of legal capacity has occurred (§ 45(1))",
+          "xml_anchor": "Mit der Auflösung des Vereins oder der Entziehung der Rechtsfähigkeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "satzung_oder_beschluss_anfallberechtigter",
+          "kind": "BOOL",
+          "label_de": "Anfallberechtigter durch Satzung oder zulässigen Organbeschluss bestimmt (§ 45 Abs. 1–2)",
+          "label_en": "Recipient designated by statutes or valid organ resolution (§ 45(1)–(2))",
+          "xml_anchor": "fällt das Vermögen an die in der Satzung bestimmten Personen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "diente_ausschliesslich_mitgliederinteressen",
+          "kind": "BOOL",
+          "label_de": "Fehlt Bestimmung: Verein diente nach Satzung ausschließlich Mitgliederinteressen (sonst Landesfiskus, § 45 Abs. 3)",
+          "label_en": "Absent designation: association exclusively served members' interests (otherwise Land treasury, § 45(3))",
+          "xml_anchor": "ausschließlich den Interessen seiner Mitglieder diente",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorhandene_mitglieder_anzahl",
+          "kind": "COUNT",
+          "label_de": "Anzahl vorhandener Mitglieder bei Auflösung für Verteilung zu gleichen Teilen (§ 45 Abs. 3)",
+          "label_en": "Number of existing members at dissolution for equal-share distribution (§ 45(3))",
+          "xml_anchor": "vorhandenen Mitglieder zu gleichen Teilen",
+          "min": 0,
+          "max": 10000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "reinvermoegen_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Zu verteilendes Vereinsvermögen nach Befriedigung in Cent (§ 45 Abs. 1–3)",
+          "label_en": "Distributable association net assets in cents (§ 45(1)–(3))",
+          "xml_anchor": "fällt das Vermögen",
+          "min": 0,
+          "max": 1000000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "aufloesung_oder_rechtsfaehigkeitsentzug"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "aufloesung_oder_rechtsfaehigkeitsentzug"
+          },
+          {
+            "gt": [
+              {
+                "var": "reinvermoegen_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "satzung_oder_beschluss_anfallberechtigter"
+              },
+              {
+                "all": [
+                  {
+                    "var": "diente_ausschliesslich_mitgliederinteressen"
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "vorhandene_mitglieder_anzahl"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "kopfteil_vermoegen_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Kopfteil je Mitglied bei Anfall an die Mitglieder zu gleichen Teilen (Cent, § 45 Abs. 3)",
+          "label_en": "Equal share per member when assets devolve to members (cents, § 45(3))",
+          "xml_anchor": "zu gleichen Teilen",
+          "when_holds": {
+            "div_floor": [
+              {
+                "var": "reinvermoegen_cents"
+              },
+              {
+                "max": [
+                  {
+                    "var": "vorhandene_mitglieder_anzahl"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "defeater_note": "Encodes statutory/resolved beneficiary cascade, exclusive member-interest test, Land treasury fallback, and Z3-safe equal-share div_floor remedy.",
+      "seats": [
+        {
+          "party_id": "anfallberechtigter_mitglied",
+          "role_de": "Satzungsmäßiger Anfallberechtigter / Mitglied",
+          "role_en": "Designated beneficiary / Member",
+          "questions": {
+            "aufloesung_oder_rechtsfaehigkeitsentzug": {
+              "de": "Ist der Verein aufgelöst oder wurde ihm die Rechtsfähigkeit entzogen?",
+              "en": "Was the association dissolved or stripped of legal capacity?"
+            },
+            "satzung_oder_beschluss_anfallberechtigter": {
+              "de": "Benennt Satzung oder Mitgliederbeschluss uns als Anfallberechtigte?",
+              "en": "Do statutes or member resolution designate us as beneficiaries?"
+            },
+            "diente_ausschliesslich_mitgliederinteressen": {
+              "de": "Diente der Verein mangels Satzungsbestimmung ausschließlich den Mitgliederinteressen?",
+              "en": "Did the association exclusively serve member interests absent designation?"
+            },
+            "vorhandene_mitglieder_anzahl": {
+              "de": "Wie viele Mitglieder bestanden im Zeitpunkt der Auflösung?",
+              "en": "How many members existed at the time of dissolution?"
+            },
+            "reinvermoegen_cents": {
+              "de": "Wie hoch ist das nach Schuldenbereinigung verbleibende Reinvermögen in Cent?",
+              "en": "What is the remaining net asset value in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "landesfiskus",
+          "role_de": "Fiskus des Sitzlandes",
+          "role_en": "Land treasury",
+          "questions": {
+            "aufloesung_oder_rechtsfaehigkeitsentzug": {
+              "de": "Liegt ein Beendigungstatbestand nach Absatz 1 vor?",
+              "en": "Did a termination event under § 45(1) occur?"
+            },
+            "satzung_oder_beschluss_anfallberechtigter": {
+              "de": "Fehlt es an einer wirksamen Satzungs- oder Beschlusszuweisung?",
+              "en": "Is a valid statutory or resolution designation lacking?"
+            },
+            "diente_ausschliesslich_mitgliederinteressen": {
+              "de": "Verfolgte der Verein gemeinnützige oder fremdnützige Zwecke statt reiner Mitgliederinteressen?",
+              "en": "Did the association pursue charitable or public purposes rather than pure member interests?"
+            },
+            "vorhandene_mitglieder_anzahl": {
+              "de": "Wie viele Mitglieder sind bei fehlender Zuweisung anteilsberechtigt?",
+              "en": "How many members are share-entitled absent designation?"
+            },
+            "reinvermoegen_cents": {
+              "de": "Welcher Betrag steht dem Fiskus als letztem Anfallberechtigten zu?",
+              "en": "What amount devolves to the treasury as default beneficiary?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s47",
+      "enbez": "§ 47",
+      "unit_slug": "s47_liquidation_erfordernis",
+      "citation": "BGB § 47",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 73574,
+      "byte_end": 73769,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Nach Auflösung oder Entziehung der Rechtsfähigkeit muss eine vereinsrechtliche Liquidation stattfinden.",
+        "consequence_en": "Following dissolution or withdrawal of legal capacity, association liquidation must take place."
+      },
+      "elements": [
+        {
+          "id": "verein_beendet_oder_aufgeloest",
+          "kind": "BOOL",
+          "label_de": "Auflösung des Vereins oder Entziehung der Rechtsfähigkeit liegt vor (§ 47)",
+          "label_en": "Dissolution of association or withdrawal of legal capacity has occurred (§ 47)",
+          "xml_anchor": "muss eine Liquidation stattfinden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vermoegen_an_fiskus_gefallen",
+          "kind": "BOOL",
+          "label_de": "Vereinsvermögen fällt nach § 45 Abs. 3 an den Landesfiskus (schließt Liquidation aus, § 47)",
+          "label_en": "Assets devolve to Land treasury under § 45(3) (precludes liquidation, § 47)",
+          "xml_anchor": "Fällt das Vereinsvermögen nicht an den Fiskus",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "insolvenzverfahren_eroeffnet",
+          "kind": "BOOL",
+          "label_de": "Über das Vermögen des Vereins ist das Insolvenzverfahren eröffnet (schließt Liquidation aus, § 47)",
+          "label_en": "Insolvency proceedings have been opened over the association's assets (precludes liquidation, § 47)",
+          "xml_anchor": "sofern nicht über das Vermögen des Vereins das Insolvenzverfahren eröffnet ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "verein_beendet_oder_aufgeloest"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "verein_beendet_oder_aufgeloest"
+          },
+          {
+            "not": {
+              "var": "vermoegen_an_fiskus_gefallen"
+            }
+          },
+          {
+            "not": {
+              "var": "insolvenzverfahren_eroeffnet"
+            }
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s45",
+          "relation": "excludes",
+          "xml_anchor": "nicht an den Fiskus",
+          "note": "Bei Fiskusanfall nach § 45 Abs. 3 BGB entfällt die Liquidation."
+        },
+        {
+          "target_law_slug": "inso",
+          "target_norm_id": "s15",
+          "relation": "excludes",
+          "xml_anchor": "Insolvenzverfahren eröffnet ist",
+          "note": "Eröffnetes Insolvenzverfahren verdrängt die Liquidation."
+        }
+      ],
+      "defeater_note": "Encodes both statutory bars to liquidation: devolution to treasury (§ 45(3)) and opened insolvency proceedings.",
+      "seats": [
+        {
+          "party_id": "glaeubiger_mitglied",
+          "role_de": "Gläubiger / Vereinsmitglied",
+          "role_en": "Creditor / Member",
+          "questions": {
+            "verein_beendet_oder_aufgeloest": {
+              "de": "Wurde der Verein wirksam aufgelöst oder ihm die Rechtsfähigkeit entzogen?",
+              "en": "Was the association validly dissolved or stripped of legal capacity?"
+            },
+            "vermoegen_an_fiskus_gefallen": {
+              "de": "Fällt das Vermögen gerade nicht an den Fiskus, sondern an private Berechtigte?",
+              "en": "Do assets devolve to private beneficiaries rather than the treasury?"
+            },
+            "insolvenzverfahren_eroeffnet": {
+              "de": "Unterbleibt ein Insolvenzverfahren, sodass nach Vereinsrecht abzuwickeln ist?",
+              "en": "Are insolvency proceedings absent so association liquidation applies?"
+            }
+          }
+        },
+        {
+          "party_id": "vorstand_fiskus",
+          "role_de": "Vorstand / Fiskus / Insolvenzverwalter",
+          "role_en": "Board / Treasury / Insolvency administrator",
+          "questions": {
+            "verein_beendet_oder_aufgeloest": {
+              "de": "Besteht der Verein werbend fort ohne Auflösungsgrund?",
+              "en": "Does the association continue actively without dissolution ground?"
+            },
+            "vermoegen_an_fiskus_gefallen": {
+              "de": "Tritt der Landesfiskus als Gesamtrechtsnachfolger ohne Liquidation ein?",
+              "en": "Does the Land treasury succeed directly without liquidation?"
+            },
+            "insolvenzverfahren_eroeffnet": {
+              "de": "Hat das Insolvenzgericht bereits die Eröffnung des Insolvenzverfahrens beschlossen?",
+              "en": "Has the insolvency court already opened insolvency proceedings?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s48",
+      "enbez": "§ 48",
+      "unit_slug": "s48_liquidatoren_bestellung_vertretung",
+      "citation": "BGB § 48 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 74009,
+      "byte_end": 74571,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Liquidatoren sind wirksam bestellt, besitzen Vorstandsstellung im Liquidationszweck und handeln bei Mehrheit gemeinschaftlich/einstimmig bzw. satzungskonform.",
+        "consequence_en": "The liquidators are validly appointed, hold board status within liquidation scope, and act jointly/unanimously or per deviating provision."
+      },
+      "elements": [
+        {
+          "id": "vorstand_oder_bestellter_liquidator",
+          "kind": "BOOL",
+          "label_de": "Liquidation durch Vorstand oder nach Vorstands-Bestellungsvorschriften gewählte andere Liquidatoren (§ 48 Abs. 1)",
+          "label_en": "Liquidation by board or other liquidators appointed under board-appointment rules (§ 48(1))",
+          "xml_anchor": "Die Liquidation erfolgt durch den Vorstand",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vom_liquidationszweck_gedeckt",
+          "kind": "BOOL",
+          "label_de": "Handlung entspricht der Vorstandsstellung innerhalb des Liquidationszwecks (§ 48 Abs. 2)",
+          "label_en": "Act aligns with board legal status within liquidation purpose (§ 48(2))",
+          "xml_anchor": "soweit sich nicht aus dem Zwecke der Liquidation ein anderes ergibt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "liquidatoren_anzahl",
+          "kind": "COUNT",
+          "label_de": "Anzahl bestellter Liquidatoren (bei > 1 Gesamtvertretung und Einstimmigkeit als Regel, § 48 Abs. 3)",
+          "label_en": "Number of appointed liquidators (joint representation and unanimity default when > 1, § 48(3))",
+          "xml_anchor": "Sind mehrere Liquidatoren vorhanden",
+          "min": 0,
+          "max": 20,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gemeinschaftlich_einstimmig_oder_abweichend",
+          "kind": "BOOL",
+          "label_de": "Bei mehreren Liquidatoren gemeinschaftliche Vertretung und einstimmiger Beschluss bzw. abweichende Satzungsregelung (§ 48 Abs. 3)",
+          "label_en": "For multiple liquidators, joint representation and unanimous vote or deviating statute rule (§ 48(3))",
+          "xml_anchor": "nur gemeinschaftlich zur Vertretung befugt und können Beschlüsse nur einstimmig fassen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "vorstand_oder_bestellter_liquidator"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vorstand_oder_bestellter_liquidator"
+          },
+          {
+            "var": "vom_liquidationszweck_gedeckt"
+          },
+          {
+            "ge": [
+              {
+                "var": "liquidatoren_anzahl"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "eq": [
+                  {
+                    "var": "liquidatoren_anzahl"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "var": "gemeinschaftlich_einstimmig_oder_abweichend"
+              }
+            ]
+          }
+        ]
+      },
+      "defeater_note": "Encodes board/elected liquidator capacity, liquidation-purpose limit (Abs. 2), and joint-representation/unanimity rule when multiple liquidators act (Abs. 3).",
+      "seats": [
+        {
+          "party_id": "liquidator",
+          "role_de": "Liquidator",
+          "role_en": "Liquidator",
+          "questions": {
+            "vorstand_oder_bestellter_liquidator": {
+              "de": "Bin ich als Vorstandsmitglied oder bestellter Liquidator legitimiert?",
+              "en": "Am I authorized as board member or appointed liquidator?"
+            },
+            "vom_liquidationszweck_gedeckt": {
+              "de": "Hält sich das Rechtsgeschäft im Rahmen des Abwicklungszwecks?",
+              "en": "Does the transaction stay within the winding-up purpose?"
+            },
+            "liquidatoren_anzahl": {
+              "de": "Wie viele Liquidatoren sind für den Verein bestellt?",
+              "en": "How many liquidators are appointed for the association?"
+            },
+            "gemeinschaftlich_einstimmig_oder_abweichend": {
+              "de": "Haben wir gemeinschaftlich und einstimmig bzw. nach Einzelbefugnis gehandelt?",
+              "en": "Did we act jointly and unanimously or under an authorized exception?"
+            }
+          }
+        },
+        {
+          "party_id": "vertragspartner_mitglied",
+          "role_de": "Vertragspartner / Mitglied",
+          "role_en": "Counterparty / Member",
+          "questions": {
+            "vorstand_oder_bestellter_liquidator": {
+              "de": "Fehlt der handelnden Person eine wirksame Bestellung nach Vorstandsregeln?",
+              "en": "Does the acting person lack a valid appointment under board rules?"
+            },
+            "vom_liquidationszweck_gedeckt": {
+              "de": "Überschreitet die Maßnahme den beschränkten Zweck der Liquidation?",
+              "en": "Does the act exceed the restricted liquidation purpose?"
+            },
+            "liquidatoren_anzahl": {
+              "de": "Sind tatsächlich mehrere Liquidatoren vorhanden?",
+              "en": "Are multiple liquidators in fact in office?"
+            },
+            "gemeinschaftlich_einstimmig_oder_abweichend": {
+              "de": "Handelte ein einzelner von mehreren Liquidatoren eigenmächtig ohne Satzungsgrundlage?",
+              "en": "Did one of several liquidators act unilaterally without statute authorization?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s49",
+      "enbez": "§ 49",
+      "unit_slug": "s49_aufgaben_der_liquidatoren",
+      "citation": "BGB § 49 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 74826,
+      "byte_end": 75548,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Liquidationsmaßnahmen der Beendigung laufender Geschäfte, Gläubigerbefriedigung und Überschussverteilung unter Fortbestand des Vereins sind rechtmäßig.",
+        "consequence_en": "Liquidation acts winding up pending affairs, satisfying creditors, and distributing surplus while the association continues are lawful."
+      },
+      "elements": [
+        {
+          "id": "abwicklung_beendigung_glaeubiger_ueberschuss",
+          "kind": "BOOL",
+          "label_de": "Beendigung laufender Geschäfte, Gläubigerbefriedigung und Ausantwortung des Überschusses an Anfallberechtigte (§ 49 Abs. 1 S. 1)",
+          "label_en": "Winding up pending affairs, paying creditors, and handing surplus to beneficiaries (§ 49(1) s. 1)",
+          "xml_anchor": "die laufenden Geschäfte zu beendigen, die Forderungen einzuziehen, das übrige Vermögen in Geld umzusetzen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "neugeschaeft_dient_beendigung",
+          "kind": "BOOL",
+          "label_de": "Eingegangene neue Geschäfte dienen ausschließlich der Beendigung schwebender Geschäfte (§ 49 Abs. 1 S. 2)",
+          "label_en": "New transactions entered into serve solely to wind up pending affairs (§ 49(1) s. 2)",
+          "xml_anchor": "Zur Beendigung schwebender Geschäfte können die Liquidatoren auch neue Geschäfte eingehen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vermoegensumsetzung_erforderlich_oder_entbehrlich",
+          "kind": "BOOL",
+          "label_de": "Forderungseinziehung/Versilberung erfolgt bzw. unterbleibt nur soweit zur Befriedigung/Verteilung nicht erforderlich (§ 49 Abs. 1 S. 3)",
+          "label_en": "Collection/liquidation carried out or omitted only insofar as not required for paying creditors/distributing surplus (§ 49(1) s. 3)",
+          "xml_anchor": "zur Befriedigung der Gläubiger oder zur Verteilung des Überschusses unter die Anfallberechtigten erforderlich sind",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "fortbestand_soweit_zweck_erfordert",
+          "kind": "BOOL",
+          "label_de": "Verein gilt bis Beendigung als fortbestehend, soweit der Liquidationszweck es erfordert (§ 49 Abs. 2)",
+          "label_en": "Association deemed continuing until completion insofar as liquidation purpose requires (§ 49(2))",
+          "xml_anchor": "soweit der Zweck der Liquidation es erfordert",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "abwicklung_beendigung_glaeubiger_ueberschuss"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "abwicklung_beendigung_glaeubiger_ueberschuss"
+          },
+          {
+            "var": "neugeschaeft_dient_beendigung"
+          },
+          {
+            "var": "vermoegensumsetzung_erforderlich_oder_entbehrlich"
+          },
+          {
+            "var": "fortbestand_soweit_zweck_erfordert"
+          }
+        ]
+      },
+      "defeater_note": "Encodes winding-up duties, new-business limitation, necessity exemption for asset conversion, and functional continuity (Abs. 2).",
+      "seats": [
+        {
+          "party_id": "liquidator",
+          "role_de": "Liquidator",
+          "role_en": "Liquidator",
+          "questions": {
+            "abwicklung_beendigung_glaeubiger_ueberschuss": {
+              "de": "Wurden laufende Geschäfte abgewickelt und alle Gläubiger vorrangig befriedigt?",
+              "en": "Were pending affairs wound up and all creditors satisfied first?"
+            },
+            "neugeschaeft_dient_beendigung": {
+              "de": "Diente ein neues Rechtsgeschäft lediglich der Abwicklung schwebender Verträge?",
+              "en": "Did any new transaction merely serve winding up pending contracts?"
+            },
+            "vermoegensumsetzung_erforderlich_oder_entbehrlich": {
+              "de": "War eine Veräußerung einzelner Vermögensgegenstände zur Schuldendeckung entbehrlich?",
+              "en": "Was converting certain assets into cash unnecessary for creditor satisfaction?"
+            },
+            "fortbestand_soweit_zweck_erfordert": {
+              "de": "Trägt die Rechtsfähigkeit im Liquidationsstadium das konkrete Handeln?",
+              "en": "Does continued legal capacity in liquidation support the act?"
+            }
+          }
+        },
+        {
+          "party_id": "glaeubiger_anfallberechtigter",
+          "role_de": "Gläubiger / Anfallberechtigter",
+          "role_en": "Creditor / Beneficiary",
+          "questions": {
+            "abwicklung_beendigung_glaeubiger_ueberschuss": {
+              "de": "Blieben fällige Forderungen trotz Liquidationsüberschuss unbeglichen?",
+              "en": "Did due claims remain unpaid despite liquidation surplus?"
+            },
+            "neugeschaeft_dient_beendigung": {
+              "de": "Wurden unzulässige neue werbende Geschäfte außerhalb der Abwicklung begründet?",
+              "en": "Were impermissible new active-business transactions entered outside winding-up?"
+            },
+            "vermoegensumsetzung_erforderlich_oder_entbehrlich": {
+              "de": "Unterblieb eine zur Befriedigung oder Verteilung erforderliche Verwertung?",
+              "en": "Was asset liquidation omitted despite being required for payment or distribution?"
+            },
+            "fortbestand_soweit_zweck_erfordert": {
+              "de": "Ist die Liquidation bereits vollständig beendet, sodass keine Rechtsfähigkeit mehr besteht?",
+              "en": "Is liquidation already completely finished so legal capacity ceased?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s52",
+      "enbez": "§ 52",
+      "unit_slug": "s52_sicherung_fuer_glaeubiger",
+      "citation": "BGB § 52 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 77665,
+      "byte_end": 78097,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Pflicht zur Hinterlegung für nicht gemeldete bekannte Gläubiger bzw. Sicherheitsleistung bei streitigen/nicht ausführbaren Verbindlichkeiten vor Vermögensauskehrung ist gewahrt.",
+        "consequence_en": "The duty to deposit for non-reporting known creditors or post security for disputed/unpayable debts before asset distribution is satisfied."
+      },
+      "elements": [
+        {
+          "id": "bekannter_glaeubiger_nicht_gemeldet",
+          "kind": "BOOL",
+          "label_de": "Bekannter Gläubiger hat sich im Liquidationsaufruf nicht gemeldet (§ 52 Abs. 1)",
+          "label_en": "Known creditor did not come forward in liquidation notice (§ 52(1))",
+          "xml_anchor": "Meldet sich ein bekannter Gläubiger nicht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hinterlegung_erfolgt_bei_berechtigung",
+          "kind": "BOOL",
+          "label_de": "Geschuldeter Betrag bei vorhandener Hinterlegungsberechtigung für den Gläubiger hinterlegt (§ 52 Abs. 1)",
+          "label_en": "Owed sum deposited for the creditor where deposit entitlement exists (§ 52(1))",
+          "xml_anchor": "für den Gläubiger zu hinterlegen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verbindlichkeit_streitig_oder_nicht_ausfuehrbar",
+          "kind": "BOOL",
+          "label_de": "Berichtigung der Verbindlichkeit ist zur Zeit nicht ausführbar oder Verbindlichkeit ist streitig (§ 52 Abs. 2)",
+          "label_en": "Settlement of obligation is currently impracticable or obligation is disputed (§ 52(2))",
+          "xml_anchor": "Verbindlichkeit zur Zeit nicht ausführbar oder ist eine Verbindlichkeit streitig",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sicherheit_geleistet",
+          "kind": "BOOL",
+          "label_de": "Dem Gläubiger wurde vor Ausantwortung des Vermögens Sicherheit geleistet (§ 52 Abs. 2)",
+          "label_en": "Security was posted for the creditor prior to distributing assets (§ 52(2))",
+          "xml_anchor": "wenn dem Gläubiger Sicherheit geleistet ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "bekannter_glaeubiger_nicht_gemeldet"
+          },
+          {
+            "var": "verbindlichkeit_streitig_oder_nicht_ausfuehrbar"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "bekannter_glaeubiger_nicht_gemeldet"
+                }
+              },
+              {
+                "var": "hinterlegung_erfolgt_bei_berechtigung"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "verbindlichkeit_streitig_oder_nicht_ausfuehrbar"
+                }
+              },
+              {
+                "var": "sicherheit_geleistet"
+              }
+            ]
+          }
+        ]
+      },
+      "defeater_note": "Encodes both creditor-protection prerequisites before surplus distribution: deposit (Abs. 1) and security posting (Abs. 2).",
+      "seats": [
+        {
+          "party_id": "liquidator",
+          "role_de": "Liquidator",
+          "role_en": "Liquidator",
+          "questions": {
+            "bekannter_glaeubiger_nicht_gemeldet": {
+              "de": "Hat sich ein bekannter Gläubiger trotz Aufrufs nicht gemeldet?",
+              "en": "Did a known creditor fail to report despite public call?"
+            },
+            "hinterlegung_erfolgt_bei_berechtigung": {
+              "de": "Haben wir den geschuldeten Betrag ordnungsgemäß zugunsten des Gläubigers hinterlegt?",
+              "en": "Did we properly deposit the owed amount for the creditor?"
+            },
+            "verbindlichkeit_streitig_oder_nicht_ausfuehrbar": {
+              "de": "Ist die Forderung rechtshängig streitig oder derzeit nicht erfüllbar?",
+              "en": "Is the claim disputed or currently impossible to discharge?"
+            },
+            "sicherheit_geleistet": {
+              "de": "Wurde vor der Auskehrung an die Anfallberechtigten volle Sicherheit geleistet?",
+              "en": "Was full security provided before handing over surplus?"
+            }
+          }
+        },
+        {
+          "party_id": "glaeubiger",
+          "role_de": "Betroffener Gläubiger",
+          "role_en": "Affected creditor",
+          "questions": {
+            "bekannter_glaeubiger_nicht_gemeldet": {
+              "de": "War unsere Forderung dem Liquidator positiv bekannt?",
+              "en": "Was our claim positively known to the liquidator?"
+            },
+            "hinterlegung_erfolgt_bei_berechtigung": {
+              "de": "Unterblieb trotz Hinterlegungsrechts die Hinterlegung bei der Hinterlegungsstelle?",
+              "en": "Was deposit omitted despite statutory deposit entitlement?"
+            },
+            "verbindlichkeit_streitig_oder_nicht_ausfuehrbar": {
+              "de": "Besteht zwischen uns und dem Verein ein unbefriedigter Streit über die Forderung?",
+              "en": "Is there an unresolved dispute over our claim against the association?"
+            },
+            "sicherheit_geleistet": {
+              "de": "Wurde das Vereinsvermögen ohne Sicherheitsleistung an mich ausgeantwortet?",
+              "en": "Were assets distributed without posting security in my favor?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s53",
+      "enbez": "§ 53",
+      "unit_slug": "s53_schadensersatzpflicht_der_liquidatoren",
+      "citation": "BGB § 53",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 78364,
+      "byte_end": 78746,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Liquidatoren haften den Vereinsgläubigern als Gesamtschuldner auf Ersatz des durch Pflichtverletzung und Verschulden entstandenen Schadens.",
+        "consequence_en": "The liquidators are jointly and severally liable to the association's creditors for damages caused by culpable breach of liquidation duties."
+      },
+      "elements": [
+        {
+          "id": "pflichtverletzung_insolvenz_bekanntmachung_sperrjahr",
+          "kind": "BOOL",
+          "label_de": "Verletzung der Pflichten nach § 42 Abs. 2, §§ 50, 51 oder 52 BGB durch Liquidatoren (§ 53)",
+          "label_en": "Breach by liquidators of duties under § 42(2), §§ 50, 51, or 52 BGB (§ 53)",
+          "xml_anchor": "dem § 42 Abs. 2 und den §§ 50, 51 und 52 obliegenden Verpflichtungen verletzen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vermoegen_vor_befriedigung_ausgeantwortet",
+          "kind": "BOOL",
+          "label_de": "Vorzeitige Ausantwortung von Vereinsvermögen an Anfallberechtigte vor Gläubigerbefriedigung (§ 53)",
+          "label_en": "Premature handover of association assets to beneficiaries before satisfying creditors (§ 53)",
+          "xml_anchor": "vor der Befriedigung der Gläubiger Vermögen den Anfallberechtigten ausantworten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verschulden_liquidator",
+          "kind": "BOOL",
+          "label_de": "Den Liquidatoren fällt hinsichtlich der Pflichtverletzung ein Verschulden zur Last (§ 53)",
+          "label_en": "Fault (intent or negligence) is attributable to the liquidators (§ 53)",
+          "xml_anchor": "wenn ihnen ein Verschulden zur Last fällt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "glaeubigerschaden_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Dem Gläubiger aus der Pflichtverletzung kausal entstandener Schaden in Cent (§ 53)",
+          "label_en": "Damage causally suffered by creditor from the breach in cents (§ 53)",
+          "xml_anchor": "den Gläubigern für den daraus entstehenden Schaden verantwortlich",
+          "min": 0,
+          "max": 100000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "pflichtverletzung_insolvenz_bekanntmachung_sperrjahr"
+          },
+          {
+            "var": "vermoegen_vor_befriedigung_ausgeantwortet"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "var": "pflichtverletzung_insolvenz_bekanntmachung_sperrjahr"
+              },
+              {
+                "var": "vermoegen_vor_befriedigung_ausgeantwortet"
+              }
+            ]
+          },
+          {
+            "var": "verschulden_liquidator"
+          },
+          {
+            "gt": [
+              {
+                "var": "glaeubigerschaden_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "gesamtschuldnerischer_schadensersatz_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gesamtschuldnerischer Schadensersatzanspruch der Gläubiger nach § 53 BGB (Cent)",
+          "label_en": "Joint and several damages claim of creditors under § 53 BGB (cents)",
+          "xml_anchor": "haften als Gesamtschuldner",
+          "when_holds": {
+            "var": "glaeubigerschaden_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s42",
+          "relation": "requires",
+          "xml_anchor": "§ 42 Abs. 2",
+          "note": "Insolvenzantragspflicht nach § 42 Abs. 2 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s51",
+          "relation": "requires",
+          "xml_anchor": "§§ 50, 51 und 52",
+          "note": "Sperrjahr nach § 51 und Gläubigersicherung nach § 52 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s421",
+          "relation": "requires",
+          "xml_anchor": "haften als Gesamtschuldner",
+          "note": "Gesamtschuldnerische Haftung mehrerer Liquidatoren (§§ 421 ff. BGB)."
+        }
+      ],
+      "defeater_note": "Encodes both breach prongs (duty violation / premature payout), culpability requirement (tier2_penumbra), causal creditor loss, and joint/several damages remedy.",
+      "seats": [
+        {
+          "party_id": "glaeubiger",
+          "role_de": "Geschädigter Gläubiger",
+          "role_en": "Injured creditor",
+          "questions": {
+            "pflichtverletzung_insolvenz_bekanntmachung_sperrjahr": {
+              "de": "Verletzten die Liquidatoren Sperrjahr-, Bekanntmachungs- oder Insolvenzpflichten?",
+              "en": "Did liquidators violate waiting-year, notice, or insolvency duties?"
+            },
+            "vermoegen_vor_befriedigung_ausgeantwortet": {
+              "de": "Wurde Vereinsvermögen vor meiner Befriedigung an Anfallberechtigte verteilt?",
+              "en": "Were association assets distributed before satisfying my claim?"
+            },
+            "verschulden_liquidator": {
+              "de": "Handelten die Liquidatoren bei dieser Pflichtverletzung vorsätzlich oder fahrlässig?",
+              "en": "Did liquidators act intentionally or negligently in breaching?"
+            },
+            "glaeubigerschaden_cents": {
+              "de": "Welcher Ausfallschaden in Cent ist mir dadurch entstanden?",
+              "en": "What shortfall damage in cents did I suffer as a result?"
+            }
+          }
+        },
+        {
+          "party_id": "liquidator",
+          "role_de": "In Anspruch genommener Liquidator",
+          "role_en": "Liquidator sued for damages",
+          "questions": {
+            "pflichtverletzung_insolvenz_bekanntmachung_sperrjahr": {
+              "de": "Habe ich alle Pflichten nach §§ 42 Absatz 2, 50 bis 52 BGB eingehalten?",
+              "en": "Did I comply with all duties under §§ 42(2), 50 to 52 BGB?"
+            },
+            "vermoegen_vor_befriedigung_ausgeantwortet": {
+              "de": "Erfolgte eine Ausantwortung erst nach Ablauf des Sperrjahres und Befriedigung?",
+              "en": "Did handover occur only after the waiting year and creditor payment?"
+            },
+            "verschulden_liquidator": {
+              "de": "Fehlt mir jegliches Verschulden, weil die Forderung nicht erkennbar war?",
+              "en": "Do I lack any fault because the claim was unrecognizable?"
+            },
+            "glaeubigerschaden_cents": {
+              "de": "Wäre der Gläubiger auch bei pflichtgemäßem Verhalten ausgefallen (kein Schaden)?",
+              "en": "Would the creditor have suffered the same shortfall even with proper conduct?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s54",
+      "enbez": "§ 54",
+      "unit_slug": "s54_vereine_ohne_rechtspersoenlichkeit",
+      "citation": "BGB § 54 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 79008,
+      "byte_end": 79736,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Auf den Verein ohne Rechtspersönlichkeit finden §§ 24–53 bzw. Gesellschaftsrecht Anwendung und der Handelnde haftet Dritten persönlich.",
+        "consequence_en": "For an association without legal personality, §§ 24–53 or partnership rules apply and the acting person is personally liable to third parties."
+      },
+      "elements": [
+        {
+          "id": "nicht_wirtschaftlich_ohne_eintragung",
+          "kind": "BOOL",
+          "label_de": "Nichtwirtschaftlicher Verein ohne Registereintragung (entsprechende Anwendung der §§ 24–53, § 54 Abs. 1 S. 1)",
+          "label_en": "Non-economic association without registration (§§ 24–53 apply analogously, § 54(1) s. 1)",
+          "xml_anchor": "nicht auf einen wirtschaftlichen Geschäftsbetrieb gerichtet ist und die nicht durch Eintragung in das Vereinsregister Rechtspersönlichkeit erlangt haben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wirtschaftlich_ohne_verleihung",
+          "kind": "BOOL",
+          "label_de": "Wirtschaftlicher Verein ohne staatliche Verleihung (entsprechende Anwendung des Gesellschaftsrechts, § 54 Abs. 1 S. 2)",
+          "label_en": "Economic association without state conferral (partnership rules apply analogously, § 54(1) s. 2)",
+          "xml_anchor": "auf einen wirtschaftlichen Geschäftsbetrieb gerichtet ist und die nicht durch staatliche Verleihung Rechtspersönlichkeit erlangt haben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtsgeschaeft_im_namen_des_vereins",
+          "kind": "BOOL",
+          "label_de": "Vornahme eines Rechtsgeschäfts im Namen des Vereins ohne Rechtspersönlichkeit gegenüber Drittem (§ 54 Abs. 2)",
+          "label_en": "Legal transaction concluded in the name of the non-incorporated association with a third party (§ 54(2))",
+          "xml_anchor": "im Namen eines Vereins ohne Rechtspersönlichkeit einem Dritten gegenüber vorgenommen wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "handelnde_anzahl",
+          "kind": "COUNT",
+          "label_de": "Anzahl der für den nichtrechtsfähigen Verein Handelnden (bei > 1 Gesamtschuldner, § 54 Abs. 2)",
+          "label_en": "Number of persons acting for the association (> 1 jointly and severally liable, § 54(2))",
+          "xml_anchor": "handeln mehrere, haften sie als Gesamtschuldner",
+          "min": 0,
+          "max": 20,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "nicht_wirtschaftlich_ohne_eintragung"
+          },
+          {
+            "var": "wirtschaftlich_ohne_verleihung"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "var": "nicht_wirtschaftlich_ohne_eintragung"
+              },
+              {
+                "var": "wirtschaftlich_ohne_verleihung"
+              }
+            ]
+          },
+          {
+            "var": "rechtsgeschaeft_im_namen_des_vereins"
+          },
+          {
+            "ge": [
+              {
+                "var": "handelnde_anzahl"
+              },
+              {
+                "int": 1
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s24",
+          "relation": "analogous",
+          "xml_anchor": "Vorschriften der §§ 24 bis 53 entsprechend anzuwenden",
+          "note": "Entsprechende Anwendung der §§ 24–53 BGB auf nichtwirtschaftliche Vereine ohne Rechtspersönlichkeit."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s421",
+          "relation": "requires",
+          "xml_anchor": "haften sie als Gesamtschuldner",
+          "note": "Mehrere Handelnde haften als Gesamtschuldner."
+        }
+      ],
+      "defeater_note": "Distinguishes non-economic (§§ 24–53) vs economic (partnership law) unincorporated associations and encodes personal/joint liability of acting persons (Abs. 2).",
+      "seats": [
+        {
+          "party_id": "glaeubiger_dritter",
+          "role_de": "Dritter / Vertragspartner",
+          "role_en": "Third-party creditor",
+          "questions": {
+            "nicht_wirtschaftlich_ohne_eintragung": {
+              "de": "Handelt es sich um einen nicht eingetragenen Idealverein?",
+              "en": "Is it an unregistered non-economic association?"
+            },
+            "wirtschaftlich_ohne_verleihung": {
+              "de": "Handelt es sich um einen wirtschaftlichen Verein ohne Verleihung?",
+              "en": "Is it an economic association without state charter?"
+            },
+            "rechtsgeschaeft_im_namen_des_vereins": {
+              "de": "Schloss der Handelnde den Vertrag mir gegenüber im Namen des Vereins ab?",
+              "en": "Did the acting person conclude the contract with me in the association's name?"
+            },
+            "handelnde_anzahl": {
+              "de": "Wie viele Personen traten beim Vertragsschluss handelnd auf?",
+              "en": "How many persons acted in concluding the transaction?"
+            }
+          }
+        },
+        {
+          "party_id": "handelnder_vorstand",
+          "role_de": "Handelnde Person",
+          "role_en": "Acting person",
+          "questions": {
+            "nicht_wirtschaftlich_ohne_eintragung": {
+              "de": "Ist der Verein tatsächlich nicht bereits im Vereinsregister eingetragen?",
+              "en": "Is the association actually not yet registered in the register?"
+            },
+            "wirtschaftlich_ohne_verleihung": {
+              "de": "Betreibt der Verein überhaupt einen wirtschaftlichen Geschäftsbetrieb?",
+              "en": "Does the association even run an economic business operation?"
+            },
+            "rechtsgeschaeft_im_namen_des_vereins": {
+              "de": "Habe ich lediglich als Bote gehandelt oder wurde die Haftung wirksam beschränkt?",
+              "en": "Did I act merely as messenger or was personal liability validly excluded?"
+            },
+            "handelnde_anzahl": {
+              "de": "Hafte ich mangels eigenen Handelns überhaupt als Gesamtschuldner?",
+              "en": "Am I even liable jointly and severally absent my own act?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s60",
+      "enbez": "§ 60",
+      "unit_slug": "s60_zurueckweisung_der_anmeldung",
+      "citation": "BGB § 60",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 85498,
+      "byte_end": 85666,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die Anmeldung zum Vereinsregister ist durch das Amtsgericht unter Angabe der Gründe zurückzuweisen.",
+        "consequence_en": "The application for registration in the association register must be dismissed by the local court stating reasons."
+      },
+      "elements": [
+        {
+          "id": "anmeldung_vereinsregister_gestellt",
+          "kind": "BOOL",
+          "label_de": "Anmeldung des Vereins zur Eintragung in das Vereinsregister liegt vor (§ 60)",
+          "label_en": "Application for entry of association into the register is filed (§ 60)",
+          "xml_anchor": "Die Anmeldung ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erfordernisse_56_59_verletzt",
+          "kind": "BOOL",
+          "label_de": "Mindestmitgliederzahl, Satzungsinhalt oder Anmeldeanlagen nach §§ 56 bis 59 BGB sind nicht erfüllt (§ 60)",
+          "label_en": "Minimum member count, statute content, or filing attachments under §§ 56–59 BGB are not met (§ 60)",
+          "xml_anchor": "wenn den Erfordernissen der §§ 56 bis 59 nicht genügt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gruende_angegeben",
+          "kind": "BOOL",
+          "label_de": "Zurückweisungsbeschluss des Amtsgerichts enthält die Angabe der Gründe (§ 60)",
+          "label_en": "Dismissal order of the local court states the reasons (§ 60)",
+          "xml_anchor": "von dem Amtsgericht unter Angabe der Gründe zurückzuweisen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "anmeldung_vereinsregister_gestellt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "anmeldung_vereinsregister_gestellt"
+          },
+          {
+            "var": "erfordernisse_56_59_verletzt"
+          },
+          {
+            "var": "gruende_angegeben"
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s57",
+          "relation": "requires",
+          "xml_anchor": "Erfordernissen der §§ 56 bis 59",
+          "note": "Mindestanforderungen an die Vereinssatzung nach §§ 57–58 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s59",
+          "relation": "requires",
+          "xml_anchor": "Erfordernissen der §§ 56 bis 59",
+          "note": "Anmeldeunterlagen nach § 59 BGB."
+        }
+      ],
+      "defeater_note": "Encodes § 60 mandatory register-court dismissal when §§ 56–59 prerequisites fail and reasons are stated.",
+      "seats": [
+        {
+          "party_id": "registergericht",
+          "role_de": "Amtsgericht (Vereinsregister)",
+          "role_en": "Local court (Association register)",
+          "questions": {
+            "anmeldung_vereinsregister_gestellt": {
+              "de": "Liegt ein Eintragungsantrag des Vereinsvorstands vor?",
+              "en": "Has a registration filing by the association board been submitted?"
+            },
+            "erfordernisse_56_59_verletzt": {
+              "de": "Fehlt es an sieben Mitgliedern, Pflichtinhalten der Satzung oder Anlagen nach §§ 56–59?",
+              "en": "Are 7 members, mandatory statute clauses, or §§ 56–59 attachments missing?"
+            },
+            "gruende_angegeben": {
+              "de": "Begründet der Zurückweisungsbeschluss die konkret fehlenden Erfordernisse?",
+              "en": "Does the dismissal ruling state the specifically missing requirements?"
+            }
+          }
+        },
+        {
+          "party_id": "anmeldender_vorstand",
+          "role_de": "Anmeldender Vorstand",
+          "role_en": "Filing board",
+          "questions": {
+            "anmeldung_vereinsregister_gestellt": {
+              "de": "Haben wir die Anmeldung formgerecht eingereicht?",
+              "en": "Did we submit the filing in proper form?"
+            },
+            "erfordernisse_56_59_verletzt": {
+              "de": "Sind alle Vorgaben der §§ 56 bis 59 BGB tatsächlich vollständig erfüllt?",
+              "en": "Are all requirements of §§ 56 to 59 BGB in fact fully satisfied?"
+            },
+            "gruende_angegeben": {
+              "de": "Fehlt der Ablehnung eine nachvollziehbare Begründung?",
+              "en": "Does the refusal lack a comprehensible statement of reasons?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s68",
+      "enbez": "§ 68",
+      "unit_slug": "s68_vertrauensschutz_vereinsregister",
+      "citation": "BGB § 68",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 87919,
+      "byte_end": 88412,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Änderung des Vorstands kann dem Dritten bei Vornahme des Rechtsgeschäfts mit den bisherigen Vorstandsmitgliedern rechtlich entgegengesetzt werden.",
+        "consequence_en": "The change of board may be legally asserted against the third party in a transaction with the former board members."
+      },
+      "elements": [
+        {
+          "id": "geschaeft_mit_bisherigem_vorstand",
+          "kind": "BOOL",
+          "label_de": "Rechtsgeschäft wird zwischen den bisherigen Vorstandsmitgliedern und einem Dritten vorgenommen (§ 68 S. 1)",
+          "label_en": "Transaction is entered into between former board members and a third party (§ 68 s. 1)",
+          "xml_anchor": "zwischen den bisherigen Mitgliedern des Vorstands und einem Dritten ein Rechtsgeschäft vorgenommen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aenderung_eingetragen_zur_zeit_geschaeft",
+          "kind": "BOOL",
+          "label_de": "Vorstandsänderung war zur Zeit der Vornahme des Rechtsgeschäfts im Vereinsregister eingetragen (§ 68 S. 1)",
+          "label_en": "Board change was registered in association register at time of transaction (§ 68 s. 1)",
+          "xml_anchor": "zur Zeit der Vornahme des Rechtsgeschäfts im Vereinsregister eingetragen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "dritter_kennt_aenderung",
+          "kind": "BOOL",
+          "label_de": "Vorstandsänderung war dem Dritten bei Vornahme des Rechtsgeschäfts positiv bekannt (§ 68 S. 1–2)",
+          "label_en": "Board change was positively known to the third party at transaction time (§ 68 s. 1–2)",
+          "xml_anchor": "oder dem Dritten bekannt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unkenntnis_auf_fahrlaessigkeit",
+          "kind": "BOOL",
+          "label_de": "Unkenntnis des Dritten von der eingetragenen Änderung beruht auf Fahrlässigkeit (§ 68 S. 2)",
+          "label_en": "Third party's ignorance of the registered change rests on negligence (§ 68 s. 2)",
+          "xml_anchor": "seine Unkenntnis auch nicht auf Fahrlässigkeit beruht",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "geschaeft_mit_bisherigem_vorstand"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "geschaeft_mit_bisherigem_vorstand"
+          },
+          {
+            "any": [
+              {
+                "var": "dritter_kennt_aenderung"
+              },
+              {
+                "all": [
+                  {
+                    "var": "aenderung_eingetragen_zur_zeit_geschaeft"
+                  },
+                  {
+                    "var": "unkenntnis_auf_fahrlaessigkeit"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "defeater_note": "Encodes negative register publicity (unregistered -> only if known) and sentence-2 non-negligent-ignorance exception even when registered.",
+      "seats": [
+        {
+          "party_id": "verein",
+          "role_de": "Verein",
+          "role_en": "Association",
+          "questions": {
+            "geschaeft_mit_bisherigem_vorstand": {
+              "de": "Kontrahierte der Dritte noch mit abberufenen bisherigen Vorstandsmitgliedern?",
+              "en": "Did the third party contract with recalled former board members?"
+            },
+            "aenderung_eingetragen_zur_zeit_geschaeft": {
+              "de": "War der Vorstandsausscheid im Zeitpunkt des Geschäftsabschlusses bereits eingetragen?",
+              "en": "Was the board change already registered at transaction time?"
+            },
+            "dritter_kennt_aenderung": {
+              "de": "Hatte der Dritte anderweitig positive Kenntnis von der Abberufung?",
+              "en": "Did the third party otherwise have positive knowledge of the recall?"
+            },
+            "unkenntnis_auf_fahrlaessigkeit": {
+              "de": "Beruhte eine behauptete Unkenntnis von der Registereintragung auf Fahrlässigkeit?",
+              "en": "Did claimed ignorance of the registered change rest on negligence?"
+            }
+          }
+        },
+        {
+          "party_id": "dritter",
+          "role_de": "Gutgläubiger Dritter",
+          "role_en": "Good-faith third party",
+          "questions": {
+            "geschaeft_mit_bisherigem_vorstand": {
+              "de": "Handelte ich mit Personen, die mir gegenüber als Vorstand auftraten?",
+              "en": "Did I deal with persons appearing as the board?"
+            },
+            "aenderung_eingetragen_zur_zeit_geschaeft": {
+              "de": "War das Vereinsregister bei Vertragsschluss noch unberichtigt?",
+              "en": "Was the association register still uncorrected at contract conclusion?"
+            },
+            "dritter_kennt_aenderung": {
+              "de": "War mir das Ausscheiden des bisherigen Vorstands gänzlich unbekannt?",
+              "en": "Was departure of the former board wholly unknown to me?"
+            },
+            "unkenntnis_auf_fahrlaessigkeit": {
+              "de": "Hatte ich trotz Registereintragung schuldlos keine Kenntnis von der Änderung?",
+              "en": "Was I ignorant of the change without negligence despite registration?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s71",
+      "enbez": "§ 71",
+      "unit_slug": "s71_aenderungen_der_satzung",
+      "citation": "BGB § 71 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 89655,
+      "byte_end": 90426,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Satzungsänderung des eingetragenen Vereins wird durch ordnungsgemäße Anmeldung mit Beschlussabschrift und Wortlaut sowie Eintragung wirksam.",
+        "consequence_en": "The amendment of the registered association's statutes becomes effective upon proper filing with resolution copy, full text, and registration."
+      },
+      "elements": [
+        {
+          "id": "satzungsaenderung_beschlossen_angemeldet",
+          "kind": "BOOL",
+          "label_de": "Beschlossene Satzungsänderung vom Vorstand zur Eintragung angemeldet (§ 71 Abs. 1 S. 2)",
+          "label_en": "Adopted statute amendment filed for registration by the board (§ 71(1) s. 2)",
+          "xml_anchor": "Die Änderung ist von dem Vorstand zur Eintragung anzumelden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beschlussabschrift_und_wortlaut_beigefuegt",
+          "kind": "BOOL",
+          "label_de": "Abschrift des Änderungsbeschlusses und vollständiger Wortlaut der Satzung beigefügt (§ 71 Abs. 1 S. 3)",
+          "label_en": "Copy of amending resolution and complete statute text attached (§ 71(1) s. 3)",
+          "xml_anchor": "Abschrift des die Änderung enthaltenden Beschlusses und der Wortlaut der Satzung beizufügen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wortlaut_stimmt_ueberein",
+          "kind": "BOOL",
+          "label_de": "Geänderte und unveränderte Bestimmungen stimmen mit Beschluss und letztem Wortlaut überein (§ 71 Abs. 1 S. 4)",
+          "label_en": "Amended and unamended clauses match resolution and latest text (§ 71(1) s. 4)",
+          "xml_anchor": "mit dem zuletzt eingereichten vollständigen Wortlaut der Satzung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "in_vereinsregister_eingetragen",
+          "kind": "BOOL",
+          "label_de": "Konstitutive Eintragung der Satzungsänderung in das Vereinsregister ist erfolgt (§ 71 Abs. 1 S. 1)",
+          "label_en": "Constitutive registration of the statute amendment in the association register occurred (§ 71(1) s. 1)",
+          "xml_anchor": "bedürfen zu ihrer Wirksamkeit der Eintragung in das Vereinsregister",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "satzungsaenderung_beschlossen_angemeldet"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "satzungsaenderung_beschlossen_angemeldet"
+          },
+          {
+            "var": "beschlussabschrift_und_wortlaut_beigefuegt"
+          },
+          {
+            "var": "wortlaut_stimmt_ueberein"
+          },
+          {
+            "var": "in_vereinsregister_eingetragen"
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s60",
+          "relation": "requires",
+          "xml_anchor": "Vorschriften der §§ 60, 64 und 66",
+          "note": "Zurückweisung fehlerhafter Anmeldungen entsprechend § 60 BGB."
+        }
+      ],
+      "defeater_note": "Encodes constitutive registration, board filing, required attachments, and textual consistency verification.",
+      "seats": [
+        {
+          "party_id": "vorstand",
+          "role_de": "Vereinsvorstand",
+          "role_en": "Association board",
+          "questions": {
+            "satzungsaenderung_beschlossen_angemeldet": {
+              "de": "Wurde der Änderungsbeschluss ordnungsgemäß zur Eintragung angemeldet?",
+              "en": "Was the amending resolution properly filed for registration?"
+            },
+            "beschlussabschrift_und_wortlaut_beigefuegt": {
+              "de": "Lagen Protokollabschrift und konsolidierter Satzungswortlaut bei?",
+              "en": "Were resolution copy and consolidated statute text attached?"
+            },
+            "wortlaut_stimmt_ueberein": {
+              "de": "Stimmt der eingereichte Wortlaut exakt mit Beschluss und Altsatzung überein?",
+              "en": "Does the submitted text match the resolution and prior statutes?"
+            },
+            "in_vereinsregister_eingetragen": {
+              "de": "Ist die Eintragung im Vereinsregister bereits vollzogen?",
+              "en": "Has entry in the association register already been completed?"
+            }
+          }
+        },
+        {
+          "party_id": "registergericht_mitglied",
+          "role_de": "Registergericht / Mitglied",
+          "role_en": "Register court / Member",
+          "questions": {
+            "satzungsaenderung_beschlossen_angemeldet": {
+              "de": "Fehlt eine wirksame Anmeldung durch vertretungsberechtigte Vorstände?",
+              "en": "Is a valid filing by authorized board members missing?"
+            },
+            "beschlussabschrift_und_wortlaut_beigefuegt": {
+              "de": "Fehlt der vollständige aktuelle Satzungswortlaut in den Registerakten?",
+              "en": "Is the complete current statute text missing from the court files?"
+            },
+            "wortlaut_stimmt_ueberein": {
+              "de": "Weicht der eingereichte Wortlaut unzulässig vom Beschlusstext ab?",
+              "en": "Does the submitted text impermissibly deviate from the resolution?"
+            },
+            "in_vereinsregister_eingetragen": {
+              "de": "Fehlt mangels Registereintragung noch die rechtliche Wirksamkeit?",
+              "en": "Does legal effectiveness still fail for lack of registration?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s75",
+      "enbez": "§ 75",
+      "unit_slug": "s75_eintragungen_bei_insolvenz",
+      "citation": "BGB § 75 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 92362,
+      "byte_end": 93894,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die insolvenzbezogenen Tatsachen sind von Amts wegen einzutragen bzw. die Vereinsfortsetzung ist vom Vorstand zur Eintragung anzumelden.",
+        "consequence_en": "Insolvency-related events must be registered ex officio, or continuation of the association must be filed by the board."
+      },
+      "elements": [
+        {
+          "id": "insolvenztatbestand_amtswegig",
+          "kind": "BOOL",
+          "label_de": "Eröffnung, Abweisung mangels Masse, Auflösung nach § 42 Abs. 2 S. 1 oder Maßnahmen nach Nr. 1–5 (§ 75 Abs. 1)",
+          "label_en": "Insolvency opening, dismissal for lack of assets, § 42(2) s. 1 dissolution, or nos. 1–5 orders (§ 75(1))",
+          "xml_anchor": "Eröffnung des Insolvenzverfahrens und der Beschluss, durch den die Eröffnung des Insolvenzverfahrens mangels Masse rechtskräftig abgewiesen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fortsetzungsbeschluss_abs2",
+          "kind": "BOOL",
+          "label_de": "Fortsetzungsbeschluss der Mitgliederversammlung nach § 42 Abs. 1 S. 2 (§ 75 Abs. 2 S. 1)",
+          "label_en": "Continuation resolution of general meeting under § 42(1) s. 2 (§ 75(2) s. 1)",
+          "xml_anchor": "durch Beschluss der Mitgliederversammlung nach § 42 Absatz 1 Satz 2 fortgesetzt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fortsetzung_mit_beschluss_angemeldet",
+          "kind": "BOOL",
+          "label_de": "Anmeldung der Fortsetzung durch Vorstand unter Beifügung einer Beschlussabschrift (§ 75 Abs. 2 S. 1–2)",
+          "label_en": "Filing of continuation by board with resolution copy attached (§ 75(2) s. 1–2)",
+          "xml_anchor": "Der Anmeldung ist eine Abschrift des Beschlusses beizufügen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "insolvenztatbestand_amtswegig"
+          },
+          {
+            "var": "fortsetzungsbeschluss_abs2"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "var": "insolvenztatbestand_amtswegig"
+          },
+          {
+            "all": [
+              {
+                "var": "fortsetzungsbeschluss_abs2"
+              },
+              {
+                "var": "fortsetzung_mit_beschluss_angemeldet"
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s42",
+          "relation": "requires",
+          "xml_anchor": "§ 42 Absatz 2 Satz 1",
+          "note": "Insolvenzauflösung (§ 42 Abs. 2) und Fortsetzungsbeschluss (§ 42 Abs. 1 S. 2)."
+        }
+      ],
+      "non_numeric_reason": "Enumerated items 1.–5. represent insolvency register categories rather than quantitative thresholds.",
+      "defeater_note": "Separates ex officio insolvency entries (Abs. 1) from board-filed continuation requiring resolution copy (Abs. 2).",
+      "seats": [
+        {
+          "party_id": "registergericht_vorstand",
+          "role_de": "Registergericht / Vorstand",
+          "role_en": "Register court / Board",
+          "questions": {
+            "insolvenztatbestand_amtswegig": {
+              "de": "Liegt ein von Amts wegen einzutragender Insolvenzbeschluss vor?",
+              "en": "Does an insolvency order subject to ex officio entry exist?"
+            },
+            "fortsetzungsbeschluss_abs2": {
+              "de": "Hat die Mitgliederversammlung die Fortsetzung des Vereins beschlossen?",
+              "en": "Did the general meeting resolve to continue the association?"
+            },
+            "fortsetzung_mit_beschluss_angemeldet": {
+              "de": "Wurde die Fortsetzung mit Beschlussabschrift ordnungsgemäß angemeldet?",
+              "en": "Was continuation properly filed with resolution copy attached?"
+            }
+          }
+        },
+        {
+          "party_id": "glaeubiger_beteiligter",
+          "role_de": "Insolvenzgläubiger / Beteiligter",
+          "role_en": "Insolvency creditor / Interested party",
+          "questions": {
+            "insolvenztatbestand_amtswegig": {
+              "de": "Fehlt es an einer rechtskräftigen Abweisung oder Eröffnungsmaßnahme?",
+              "en": "Is a final dismissal or opening measure absent?"
+            },
+            "fortsetzungsbeschluss_abs2": {
+              "de": "Fehlt ein wirksamer Fortsetzungsbeschluss nach § 42 Absatz 1 Satz 2?",
+              "en": "Is a valid continuation resolution under § 42(1) s. 2 missing?"
+            },
+            "fortsetzung_mit_beschluss_angemeldet": {
+              "de": "Blieb die Anmeldung oder die Beschlussabschrift beim Registergericht aus?",
+              "en": "Was the filing or resolution copy omitted at the register court?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s79",
+      "enbez": "§ 79",
+      "unit_slug": "s79_einsicht_in_vereinsregister",
+      "citation": "BGB § 79 Abs. 1–5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 96649,
+      "byte_end": 98890,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Einsicht in das Vereinsregister, das Erteilen von Abschriften oder die Teilnahme am automatisierten Abrufverfahren ist zulässig.",
+        "consequence_en": "Inspection of the association register, issuance of copies, or participation in automated retrieval is permissible."
+      },
+      "elements": [
+        {
+          "id": "einsicht_oder_abschrift_begehrt",
+          "kind": "BOOL",
+          "label_de": "Einsichtnahme in Vereinsregister/Dokumente oder Verlangen eines (amtlichen) Ausdrucks (§ 79 Abs. 1)",
+          "label_en": "Inspection of association register/documents or request for (certified) printout (§ 79(1))",
+          "xml_anchor": "Einsicht des Vereinsregisters sowie der von dem Verein bei dem Amtsgericht eingereichten Dokumente ist jedem gestattet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "automatisierter_abruf_genutzt",
+          "kind": "BOOL",
+          "label_de": "Nutzung des automatisierten elektronischen Abrufverfahrens (§ 79 Abs. 2)",
+          "label_en": "Use of automated electronic retrieval system (§ 79(2))",
+          "xml_anchor": "Übermittlung von Daten aus maschinell geführten Vereinsregistern durch Abruf",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abruf_protokolliert_und_begrenzt",
+          "kind": "BOOL",
+          "label_de": "Abrufgrenze nach Abs. 1, Protokollierungskontrolle und Informationszweck-Hinweis gesichert (§ 79 Abs. 2–3)",
+          "label_en": "Retrieval scope within § 79(1), audit-log control, and info-purpose notice ensured (§ 79(2)–(3))",
+          "xml_anchor": "auf der Grundlage einer Protokollierung kontrolliert werden kann",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "missbrauch_oder_funktionsgefaehrdung",
+          "kind": "BOOL",
+          "label_de": "Gefährdung der Funktionsfähigkeit, Überschreitung der Einsicht oder Missbrauch der Daten (drohend/eingetreten, § 79 Abs. 3–4)",
+          "label_en": "Endangerment of system function, excess retrieval, or data misuse (imminent or actual, § 79(3)–(4))",
+          "xml_anchor": "Funktionsfähigkeit der Abrufeinrichtung gefährdet",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "einsicht_oder_abschrift_begehrt"
+          },
+          {
+            "var": "automatisierter_abruf_genutzt"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "var": "einsicht_oder_abschrift_begehrt"
+              },
+              {
+                "not": {
+                  "var": "automatisierter_abruf_genutzt"
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "automatisierter_abruf_genutzt"
+              },
+              {
+                "var": "abruf_protokolliert_und_begrenzt"
+              },
+              {
+                "not": {
+                  "var": "missbrauch_oder_funktionsgefaehrdung"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "defeater_note": "Encodes free public inspection (Abs. 1) vs automated retrieval with logging controls and system-risk/misuse exclusion (Abs. 2–4).",
+      "seats": [
+        {
+          "party_id": "nutzer_einsehender",
+          "role_de": "Einsichtsuchender / Nutzer",
+          "role_en": "Inspector / Portal user",
+          "questions": {
+            "einsicht_oder_abschrift_begehrt": {
+              "de": "Begehre ich allgemeine Einsicht oder einen beglaubigten Registerausdruck?",
+              "en": "Am I requesting general inspection or a certified register printout?"
+            },
+            "automatisierter_abruf_genutzt": {
+              "de": "Nutze ich das automatisierte Online-Abrufverfahren?",
+              "en": "Am I using the automated online retrieval procedure?"
+            },
+            "abruf_protokolliert_und_begrenzt": {
+              "de": "Verwende ich die abgerufenen Daten ausschließlich zu zulässigen Informationszwecken?",
+              "en": "Do I use retrieved data solely for permitted information purposes?"
+            },
+            "missbrauch_oder_funktionsgefaehrdung": {
+              "de": "Beeinträchtige ich durch mein Abrufverhalten weder Technik noch Datenschutz?",
+              "en": "Does my retrieval avoid impairing system stability or data privacy?"
+            }
+          }
+        },
+        {
+          "party_id": "landesjustizverwaltung",
+          "role_de": "Landesjustizverwaltung / Registergericht",
+          "role_en": "Land Justice Administration / Register court",
+          "questions": {
+            "einsicht_oder_abschrift_begehrt": {
+              "de": "Handelt es sich um registeröffentliche Dokumente nach Absatz 1?",
+              "en": "Are the documents part of the public register under § 79(1)?"
+            },
+            "automatisierter_abruf_genutzt": {
+              "de": "Erfolgt der Zugriff über die automatisierte Abrufeinrichtung?",
+              "en": "Is access taking place via the automated retrieval facility?"
+            },
+            "abruf_protokolliert_und_begrenzt": {
+              "de": "Gewährleistet die Einrichtung Protokollierung und Einhaltung von Absatz 1?",
+              "en": "Does the system ensure logging and compliance with § 79(1)?"
+            },
+            "missbrauch_oder_funktionsgefaehrdung": {
+              "de": "Droht durch Massenabrufe oder zweckwidrige Nutzung ein Ausschluss nach Absatz 4?",
+              "en": "Does mass scraping or misuse justify exclusion under § 79(4)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s81",
+      "enbez": "§ 81",
+      "unit_slug": "s81_stiftungsgeschaeft",
+      "citation": "BGB § 81 Abs. 1–4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 102055,
+      "byte_end": 104227,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Stiftungsgeschäft genügt den gesetzlichen Mindestanforderungen (gegebenenfalls nach behördlicher Satzungsergänzung gemäß Abs. 4).",
+        "consequence_en": "The foundation endowment act satisfies statutory minimum requirements (including authority supplementation under § 81(4) if applicable)."
+      },
+      "elements": [
+        {
+          "id": "satzung_zweck_name_sitz_vorstand",
+          "kind": "BOOL",
+          "label_de": "Satzung enthält Zweck, Name, Sitz und Vorstandsregelung (oder Stifter hat Zweck und Vermögen bei Tod festgelegt) (§ 81 Abs. 1, 4)",
+          "label_en": "Statutes state purpose, name, seat, and board formation (or decedent fixed purpose and assets) (§ 81(1), (4))",
+          "xml_anchor": "den Zweck der Stiftung, b) den Namen der Stiftung, c) den Sitz der Stiftung und d) die Bildung des Vorstands",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vermoegen_gewidmet_ueberlassen",
+          "kind": "EUR_CENTS",
+          "label_de": "Zur Erfüllung des Stiftungszwecks gewidmetes Vermögen in Cent (§ 81 Abs. 1 Nr. 2)",
+          "label_en": "Assets dedicated to fulfilling foundation purpose in cents (§ 81(1) no. 2)",
+          "xml_anchor": "ein Vermögen widmen (gewidmetes Vermögen)",
+          "min": 0,
+          "max": 1000000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ist_verbrauchsstiftung",
+          "kind": "BOOL",
+          "label_de": "Errichtung als zeitlich befristete Verbrauchsstiftung (§ 81 Abs. 2)",
+          "label_en": "Establishment as time-limited consumption foundation (§ 81(2))",
+          "xml_anchor": "Satzung einer Verbrauchsstiftung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verbrauchsstiftung_laufzeit_jahre",
+          "kind": "YEARS",
+          "label_de": "Festgelegte Bestandszeit der Verbrauchsstiftung in Jahren mit Verbrauchsbestimmungen (§ 81 Abs. 2)",
+          "label_en": "Fixed duration of consumption foundation in years with asset-spenddown rules (§ 81(2))",
+          "xml_anchor": "Festlegung der Zeit, für die die Stiftung errichtet wird",
+          "min": 0,
+          "max": 100,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schriftform_oder_testament",
+          "kind": "BOOL",
+          "label_de": "Schriftform (oder strengere Form) bzw. Verfügung von Todes wegen gewahrt (§ 81 Abs. 3)",
+          "label_en": "Written form (or stricter statutory form) or testamentary disposition observed (§ 81(3))",
+          "xml_anchor": "bedarf der schriftlichen Form",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "gt": [
+          {
+            "var": "vermoegen_gewidmet_ueberlassen"
+          },
+          {
+            "int": 0
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "satzung_zweck_name_sitz_vorstand"
+          },
+          {
+            "gt": [
+              {
+                "var": "vermoegen_gewidmet_ueberlassen"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "ist_verbrauchsstiftung"
+                }
+              },
+              {
+                "ge": [
+                  {
+                    "var": "verbrauchsstiftung_laufzeit_jahre"
+                  },
+                  {
+                    "int": 10
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "var": "schriftform_oder_testament"
+          }
+        ]
+      },
+      "defeater_note": "Encodes mandatory charter elements, asset dedication, consumption-foundation term requirement (Abs. 2), written/testamentary form (Abs. 3), and post-mortem agency supplementation (Abs. 4).",
+      "seats": [
+        {
+          "party_id": "stifter_erbe",
+          "role_de": "Stifter / Erbe",
+          "role_en": "Founder / Heir",
+          "questions": {
+            "satzung_zweck_name_sitz_vorstand": {
+              "de": "Sind Zweck, Name, Sitz und Vorstandsbildung im Stiftungsgeschäft festgelegt?",
+              "en": "Are purpose, name, seat, and board formation fixed in the endowment act?"
+            },
+            "vermoegen_gewidmet_ueberlassen": {
+              "de": "Wie viel Vermögen in Cent wird der Stiftung zur eigenen Verfügung gewidmet?",
+              "en": "How much assets in cents is dedicated to the foundation?"
+            },
+            "ist_verbrauchsstiftung": {
+              "de": "Soll die Stiftung als zeitlich begrenzte Verbrauchsstiftung errichtet werden?",
+              "en": "Is the foundation established as a time-limited consumption foundation?"
+            },
+            "verbrauchsstiftung_laufzeit_jahre": {
+              "de": "Für welche bestimmte Laufzeit in Jahren soll das Vermögen verbraucht werden?",
+              "en": "For what fixed term in years is the endowment to be consumed?"
+            },
+            "schriftform_oder_testament": {
+              "de": "Wurde die gesetzliche Schriftform bzw. Testamentsform eingehalten?",
+              "en": "Was written form or testamentary form observed?"
+            }
+          }
+        },
+        {
+          "party_id": "stiftungsbehoerde",
+          "role_de": "Stiftungsaufsichtsbehörde",
+          "role_en": "Foundation supervisory authority",
+          "questions": {
+            "satzung_zweck_name_sitz_vorstand": {
+              "de": "Bedarf es beim Tod des Stifters noch einer Satzungsergänzung nach Absatz 4?",
+              "en": "Is authority charter supplementation under § 81(4) needed on founder's death?"
+            },
+            "vermoegen_gewidmet_ueberlassen": {
+              "de": "Fehlt eine wirksame Widmung eigenen Stiftungsvermögens?",
+              "en": "Is an effective dedication of foundation assets missing?"
+            },
+            "ist_verbrauchsstiftung": {
+              "de": "Fehlen bei einer Verbrauchsstiftung die gesetzlichen Zusatzklauseln?",
+              "en": "Does a consumption foundation lack the mandatory additional clauses?"
+            },
+            "verbrauchsstiftung_laufzeit_jahre": {
+              "de": "Ist die Bestandszeit nachhaltig und konkret festgelegt?",
+              "en": "Is the duration sustainably and concretely specified?"
+            },
+            "schriftform_oder_testament": {
+              "de": "Leidet das Stiftungsgeschäft an einem Formmangel nach Absatz 3?",
+              "en": "Does the endowment act suffer from a formal defect under § 81(3)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s81a",
+      "enbez": "§ 81a",
+      "unit_slug": "s81a_widerruf_des_stiftungsgeschaefts",
+      "citation": "BGB § 81a",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 104488,
+      "byte_end": 105035,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Widerruf des Stiftungsgeschäfts vor Anerkennung der Stiftung ist wirksam erklärt.",
+        "consequence_en": "Revocation of the foundation endowment act prior to recognition of the foundation is validly declared."
+      },
+      "elements": [
+        {
+          "id": "stiftung_bereits_anerkannt",
+          "kind": "BOOL",
+          "label_de": "Stiftung wurde von der Landesbehörde bereits anerkannt (schließt Widerruf aus, § 81a S. 1)",
+          "label_en": "Foundation has already been recognized by Land authority (bars revocation, § 81a s. 1)",
+          "xml_anchor": "Bis zur Anerkennung der Stiftung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anerkennung_beantragt",
+          "kind": "BOOL",
+          "label_de": "Anerkennung ist bereits bei der zuständigen Landesbehörde beantragt (oder Notar betraut) (§ 81a S. 2–3)",
+          "label_en": "Recognition has already been applied for with Land authority (or notary entrusted) (§ 81a s. 2–3)",
+          "xml_anchor": "Anerkennung bei der zuständigen Behörde des Landes beantragt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "widerruf_gegenueber_behoerde",
+          "kind": "BOOL",
+          "label_de": "Widerruf wurde gegenüber der zuständigen Landesbehörde erklärt (§ 81a S. 2)",
+          "label_en": "Revocation was declared to the competent Land authority (§ 81a s. 2)",
+          "xml_anchor": "so ist der Widerruf dieser gegenüber zu erklären",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "widerrufender_ist_erbe",
+          "kind": "BOOL",
+          "label_de": "Widerruf wird vom Erben des Stifters statt vom Stifter selbst erklärt (§ 81a S. 3)",
+          "label_en": "Revocation is declared by founder's heir rather than founder himself (§ 81a s. 3)",
+          "xml_anchor": "Erbe des Stifters ist zum Widerruf des Stiftungsgeschäfts nicht berechtigt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "not": {
+          "var": "stiftung_bereits_anerkannt"
+        }
+      },
+      "holds": {
+        "all": [
+          {
+            "not": {
+              "var": "stiftung_bereits_anerkannt"
+            }
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "anerkennung_beantragt"
+                }
+              },
+              {
+                "all": [
+                  {
+                    "var": "widerruf_gegenueber_behoerde"
+                  },
+                  {
+                    "not": {
+                      "var": "widerrufender_ist_erbe"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "defeater_note": "Encodes pre-recognition revocation window, mandatory declaration to authority once filed, and heir revocation bar after filing/notary instruction.",
+      "seats": [
+        {
+          "party_id": "stifter_erbe",
+          "role_de": "Stifter / Erbe",
+          "role_en": "Founder / Heir",
+          "questions": {
+            "stiftung_bereits_anerkannt": {
+              "de": "Steht die behördliche Anerkennung der Stiftung noch aus?",
+              "en": "Is official recognition of the foundation still pending?"
+            },
+            "anerkennung_beantragt": {
+              "de": "Wurde bereits ein Anerkennungsantrag gestellt oder der Notar damit betraut?",
+              "en": "Was a recognition application filed or the notary instructed?"
+            },
+            "widerruf_gegenueber_behoerde": {
+              "de": "Habe ich meinen Widerruf unmittelbar gegenüber der Stiftungsbehörde erklärt?",
+              "en": "Did I declare revocation directly to the foundation authority?"
+            },
+            "widerrufender_ist_erbe": {
+              "de": "Erkläre ich den Widerruf als lebender Stifter selbst?",
+              "en": "Am I declaring revocation myself as the living founder?"
+            }
+          }
+        },
+        {
+          "party_id": "stiftungsbehoerde",
+          "role_de": "Landesstiftungsbehörde",
+          "role_en": "Land foundation authority",
+          "questions": {
+            "stiftung_bereits_anerkannt": {
+              "de": "War die Anerkennungsurkunde bei Zugang des Widerrufs bereits wirksam?",
+              "en": "Was the recognition decree already effective upon receipt of revocation?"
+            },
+            "anerkennung_beantragt": {
+              "de": "Lag der Antrag bereits bei uns oder beim beauftragten Notar vor?",
+              "en": "Was the application already before us or the instructed notary?"
+            },
+            "widerruf_gegenueber_behoerde": {
+              "de": "Ging der Widerruf mangels Adressierung an unsere Behörde ins Leere?",
+              "en": "Did revocation fail because it was not addressed to our authority?"
+            },
+            "widerrufender_ist_erbe": {
+              "de": "Versucht der Erbe trotz Antragstellung durch den Erblasser zu widerrufen?",
+              "en": "Is the heir attempting revocation despite application by the decedent?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s82a",
+      "enbez": "§ 82a",
+      "unit_slug": "s82a_uebertragung_uebergang_vermoegen",
+      "citation": "BGB § 82a",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 106030,
+      "byte_end": 106361,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Mit Anerkennung der Stiftung entsteht die Übertragungspflicht des Stifters bzw. der gesetzliche Rechtsübergang abtretbarer Rechte.",
+        "consequence_en": "Upon recognition of the foundation, the founder's transfer duty and automatic transfer of assignable rights take effect."
+      },
+      "elements": [
+        {
+          "id": "stiftung_anerkannt",
+          "kind": "BOOL",
+          "label_de": "Die Stiftung ist behördlich anerkannt (§ 82a S. 1)",
+          "label_en": "The foundation is officially recognized (§ 82a s. 1)",
+          "xml_anchor": "Ist die Stiftung anerkannt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "durch_abtretung_uebertragbares_recht",
+          "kind": "BOOL",
+          "label_de": "Betroffenes Vermögensrecht kann durch bloße Abtretung übertragen werden (§ 82a S. 2)",
+          "label_en": "Affected asset right is transferable by simple assignment (§ 82a s. 2)",
+          "xml_anchor": "Rechte, zu deren Übertragung eine Abtretung genügt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anderer_stifterwille_im_geschaeft",
+          "kind": "BOOL",
+          "label_de": "Abweichender Wille des Stifters im Stiftungsgeschäft schließt Direkterwerb aus (§ 82a S. 2)",
+          "label_en": "Contrary founder intent in endowment act excludes automatic transfer (§ 82a s. 2)",
+          "xml_anchor": "sofern sich nicht aus dem Stiftungsgeschäft ein anderer Wille des Stifters ergibt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "stiftung_anerkannt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "stiftung_anerkannt"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "durch_abtretung_uebertragbares_recht"
+                }
+              },
+              {
+                "not": {
+                  "var": "anderer_stifterwille_im_geschaeft"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s81",
+          "relation": "requires",
+          "xml_anchor": "aus dem Stiftungsgeschäft",
+          "note": "Abweichender Stifterwille muss sich aus dem Stiftungsgeschäft nach § 81 BGB ergeben."
+        }
+      ],
+      "defeater_note": "Distinguishes general transfer duty (s. 1) from automatic assignment-transfer upon recognition unless contrary founder intent appears (s. 2).",
+      "seats": [
+        {
+          "party_id": "stiftung",
+          "role_de": "Anerkannte Stiftung",
+          "role_en": "Recognized foundation",
+          "questions": {
+            "stiftung_anerkannt": {
+              "de": "Liegt die rechtswirksame Anerkennung der Stiftung vor?",
+              "en": "Is valid recognition of the foundation in place?"
+            },
+            "durch_abtretung_uebertragbares_recht": {
+              "de": "Handelt es sich um Forderungen oder abtretbare Rechte?",
+              "en": "Does the asset consist of claims or assignable rights?"
+            },
+            "anderer_stifterwille_im_geschaeft": {
+              "de": "Fehlt im Stiftungsgeschäft ein Vorbehalt gegen den sofortigen Übergang?",
+              "en": "Does the endowment act lack a reservation against immediate transfer?"
+            }
+          }
+        },
+        {
+          "party_id": "stifter_erbe",
+          "role_de": "Stifter / Erbe",
+          "role_en": "Founder / Heir",
+          "questions": {
+            "stiftung_anerkannt": {
+              "de": "Fehlt bisher die behördliche Anerkennung?",
+              "en": "Is official recognition still lacking?"
+            },
+            "durch_abtretung_uebertragbares_recht": {
+              "de": "Erfordert das Grundstück oder der Anteil eine förmliche Übereignung/Auflassung?",
+              "en": "Does real property or share require formal conveyance?"
+            },
+            "anderer_stifterwille_im_geschaeft": {
+              "de": "Ergibt sich aus dem Stiftungsgeschäft ein aufgeschobener Übergang?",
+              "en": "Does the endowment act show a deferred transfer intent?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s83",
+      "enbez": "§ 83",
+      "unit_slug": "s83_stiftungsverfassung_und_stifterwille",
+      "citation": "BGB § 83 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 106625,
+      "byte_end": 107089,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Verfassung und die Organ-/Aufsichtsentscheidung richten sich nach Satzung und erkennbarem oder mutmaßlichem Stifterwillen.",
+        "consequence_en": "The foundation's constitution and organ/supervisory decisions conform to its charter and the founder's expressed or presumed intent."
+      },
+      "elements": [
+        {
+          "id": "zwingendes_bundes_landesrecht_entgegen",
+          "kind": "BOOL",
+          "label_de": "Entgegenstehendes Bundes- oder Landesrecht hat Vorrang vor der Satzung (§ 83 Abs. 1)",
+          "label_en": "Conflicting federal or Land statute takes precedence over the charter (§ 83(1))",
+          "xml_anchor": "soweit sie nicht auf Bundes- oder Landesgesetz beruht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "satzung_und_stiftungsgeschaeft_beachtet",
+          "kind": "BOOL",
+          "label_de": "Stiftungsgeschäft und Satzung bilden die Verfassungsgrundlage der Maßnahme (§ 83 Abs. 1)",
+          "label_en": "Endowment act and charter form the constitutional basis of the measure (§ 83(1))",
+          "xml_anchor": "durch das Stiftungsgeschäft und insbesondere die Satzung bestimmt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stifterwille_tatsaechlich_oder_mutmasslich_gewahrt",
+          "kind": "BOOL",
+          "label_de": "Stiftungsorgane und Aufsicht beachten den bei Errichtung geäußerten oder mutmaßlichen Stifterwillen (§ 83 Abs. 2)",
+          "label_en": "Foundation organs and supervisor respect expressed or presumed founder intent (§ 83(2))",
+          "xml_anchor": "bei der Errichtung der Stiftung zum Ausdruck gekommenen Willen, hilfsweise den mutmaßlichen Willen des Stifters",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "satzung_und_stiftungsgeschaeft_beachtet"
+      },
+      "holds": {
+        "all": [
+          {
+            "not": {
+              "var": "zwingendes_bundes_landesrecht_entgegen"
+            }
+          },
+          {
+            "var": "satzung_und_stiftungsgeschaeft_beachtet"
+          },
+          {
+            "var": "stifterwille_tatsaechlich_oder_mutmasslich_gewahrt"
+          }
+        ]
+      },
+      "defeater_note": "Encodes statutory hierarchy (federal/Land law > charter > organ discretion) and historical vs presumed founder-intent binding (Abs. 2).",
+      "seats": [
+        {
+          "party_id": "stiftungsorgan",
+          "role_de": "Stiftungsvorstand",
+          "role_en": "Foundation board",
+          "questions": {
+            "zwingendes_bundes_landesrecht_entgegen": {
+              "de": "Stehen der Satzungsausführung keine zwingenden Landes- oder Bundesgesetze entgegen?",
+              "en": "Do no mandatory Land or federal statutes oppose charter execution?"
+            },
+            "satzung_und_stiftungsgeschaeft_beachtet": {
+              "de": "Stützt sich unsere Entscheidung auf Satzung und Stiftungsgeschäft?",
+              "en": "Does our decision rest on the charter and endowment act?"
+            },
+            "stifterwille_tatsaechlich_oder_mutmasslich_gewahrt": {
+              "de": "Entspricht die Maßnahme dem historischen oder mutmaßlichen Stifterwillen?",
+              "en": "Does the measure honor the founder's historical or presumed intent?"
+            }
+          }
+        },
+        {
+          "party_id": "stiftungsaufsicht",
+          "role_de": "Stiftungsaufsichtsbehörde",
+          "role_en": "Supervisory authority",
+          "questions": {
+            "zwingendes_bundes_landesrecht_entgegen": {
+              "de": "Widerspricht die Satzungsregelung zwingendem Stiftungsgesetz?",
+              "en": "Does the charter rule conflict with mandatory foundation statute?"
+            },
+            "satzung_und_stiftungsgeschaeft_beachtet": {
+              "de": "Weicht das Organhandeln von der gültigen Stiftungssatzung ab?",
+              "en": "Does organ action deviate from the valid foundation charter?"
+            },
+            "stifterwille_tatsaechlich_oder_mutmasslich_gewahrt": {
+              "de": "Verfehlt das Organ den bei Errichtung geäußerten Stifterwillen?",
+              "en": "Does the organ disregard the founder's intent expressed at creation?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s83c",
+      "enbez": "§ 83c",
+      "unit_slug": "s83c_verwaltung_des_grundstockvermoegens",
+      "citation": "BGB § 83c Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 109032,
+      "byte_end": 110076,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Verwaltung des Grundstockvermögens (Erhaltung, Umschichtungsgewinne oder satzungs-/behördlich zugelassener Verbrauch mit Wiederaufstockung) ist nach § 83c BGB zulässig.",
+        "consequence_en": "Administration of basic endowment capital (preservation, reallocation gains, or authorized consumption with replenishment) is lawful under § 83c BGB."
+      },
+      "elements": [
+        {
+          "id": "grundstockvermoegen_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Stiftung verfügt über ein zu verwaltendes Grundstockvermögen (§ 83c Abs. 1)",
+          "label_en": "Foundation holds basic endowment capital subject to administration (§ 83c(1))",
+          "xml_anchor": "Grundstockvermögen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "grundstockvermoegen_erhalten",
+          "kind": "BOOL",
+          "label_de": "Grundstockvermögen wird ungeschmälert erhalten und Zweck aus Nutzungen bzw. nicht ausgeschlossenen Umschichtungszuwächsen erfüllt (§ 83c Abs. 1)",
+          "label_en": "Basic endowment is preserved intact and purpose pursued via yields or permitted reallocation gains (§ 83c(1))",
+          "xml_anchor": "Das Grundstockvermögen ist ungeschmälert zu erhalten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "teilverbrauch_satzung_wiederaufstockung",
+          "kind": "BOOL",
+          "label_de": "Satzung erlaubt Teilverbrauch bei Pflicht zur Wiederaufstockung in absehbarer Zeit (§ 83c Abs. 2)",
+          "label_en": "Charter permits partial consumption with duty to replenish within foreseeable time (§ 83c(2))",
+          "xml_anchor": "in absehbarer Zeit wieder um den verbrauchten Teil aufzustocken",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "behoerdenausnahme_ohne_beeintraechtigung",
+          "kind": "BOOL",
+          "label_de": "Landesrechtliche Behördenausnahme ohne Beeinträchtigung der dauernden und nachhaltigen Zweckerfüllung (§ 83c Abs. 3)",
+          "label_en": "Land-law authority exemption without impairing lasting sustainable purpose fulfillment (§ 83c(3))",
+          "xml_anchor": "dauernde und nachhaltige Erfüllung des Stiftungszwecks nicht beeinträchtigt wird",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "grundstockvermoegen_vorhanden"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "grundstockvermoegen_vorhanden"
+          },
+          {
+            "any": [
+              {
+                "var": "grundstockvermoegen_erhalten"
+              },
+              {
+                "var": "teilverbrauch_satzung_wiederaufstockung"
+              },
+              {
+                "var": "behoerdenausnahme_ohne_beeintraechtigung"
+              }
+            ]
+          }
+        ]
+      },
+      "defeater_note": "Encodes capital-preservation default (Abs. 1), charter-based temporary consumption with replenishment duty (Abs. 2), and non-impairing authority exemption (Abs. 3).",
+      "seats": [
+        {
+          "party_id": "stiftungsvorstand",
+          "role_de": "Stiftungsvorstand",
+          "role_en": "Foundation board",
+          "questions": {
+            "grundstockvermoegen_erhalten": {
+              "de": "Bleibt das Grundstockvermögen ungeschmälert und werden nur Nutzungen/Umschichtungsgewinne verwendet?",
+              "en": "Does basic endowment remain intact while using only yields or reallocation gains?"
+            },
+            "teilverbrauch_satzung_wiederaufstockung": {
+              "de": "Sieht unsere Satzung den Teilverbrauch samt Wiederaufstockungspflicht vor?",
+              "en": "Does our charter authorize partial consumption with replenishment duty?"
+            },
+            "behoerdenausnahme_ohne_beeintraechtigung": {
+              "de": "Liegt eine landesrechtliche Ausnahmezulassung ohne Gefährdung des Stiftungszwecks vor?",
+              "en": "Has the Land authority granted an exemption without impairing purpose?"
+            },
+            "grundstockvermoegen_vorhanden": {
+              "de": "Verwaltet die Stiftung ein dem § 83c BGB unterliegendes Grundstockvermögen?",
+              "en": "Does the foundation administer basic endowment capital governed by § 83c BGB?"
+            }
+          }
+        },
+        {
+          "party_id": "stiftungsaufsicht",
+          "role_de": "Stiftungsaufsicht",
+          "role_en": "Foundation supervisor",
+          "questions": {
+            "grundstockvermoegen_erhalten": {
+              "de": "Wurde das Grundstockvermögen rechtswidrig angegriffen oder die Satzung verletzt?",
+              "en": "Was basic endowment unlawfully depleted or charter breached?"
+            },
+            "teilverbrauch_satzung_wiederaufstockung": {
+              "de": "Fehlt ein belastbarer Plan zur Wiederaufstockung in absehbarer Zeit?",
+              "en": "Is a viable plan to replenish within foreseeable time missing?"
+            },
+            "behoerdenausnahme_ohne_beeintraechtigung": {
+              "de": "Beeinträchtigt der beantragte Kapitalverzehr die nachhaltige Zweckerfüllung?",
+              "en": "Does requested capital consumption impair sustainable purpose fulfillment?"
+            },
+            "grundstockvermoegen_vorhanden": {
+              "de": "Gehören die betroffenen Mittel tatsächlich zum geschützten Grundstockvermögen?",
+              "en": "Do the funds at issue actually belong to protected basic endowment capital?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
