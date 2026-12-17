@@ -1,0 +1,2002 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "lbg",
+  "jurabk": "LBG",
+  "batch_id": "lbg_w1",
+  "domain_id": "admin_data_env",
+  "wave": 1,
+  "xml_sha256": "ca8353b537acbd86e481c4393b02577e870a59b0707dbbaa4affa9914cdba167",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s18",
+      "enbez": "§ 18",
+      "unit_slug": "s18_entschaedigung_rechtsverlust",
+      "citation": "LBG § 18 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 21853,
+      "byte_end": 22871,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Entschädigung für den Rechtsverlust bemisst sich nach dem gemeinen Wert abzüglich berücksichtigter Drittrechte bzw. zeitanteilig bei befristeten Bauwerken.",
+        "consequence_en": "Compensation for loss of rights is assessed at market value less accounted third-party rights or pro rata for temporary structures."
+      },
+      "elements": [
+        {
+          "id": "enteignung_rechtsverlust",
+          "kind": "BOOL",
+          "label_de": "Rechtsverlust durch Enteignung eines Grundstücks oder Gegenstands (§ 18 Abs. 1)",
+          "label_en": "Loss of right through expropriation of land or object (§ 18(1))",
+          "xml_anchor": "durch die Enteignung eintretenden Rechtsverlust",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abbruch_entschaedigungslos_billigkeit",
+          "kind": "BOOL",
+          "label_de": "Falls entschädigungsloser Abbruch eines Bauwerks gefordert werden kann: Gewährung aus Billigkeit geboten (§ 18 Abs. 2 S. 1)",
+          "label_en": "If uncompensated demolition could be demanded: grant warranted by equity (§ 18(2) s. 1)",
+          "xml_anchor": "aus Gründen der Billigkeit geboten ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "befristetes_bauwerk",
+          "kind": "BOOL",
+          "label_de": "Befristet zugelassenes Bauwerk, dessen Abbruch nach Fristablauf verlangt werden kann (§ 18 Abs. 2 S. 2)",
+          "label_en": "Temporarily permitted structure subject to demolition after expiry (§ 18(2) s. 2)",
+          "xml_anchor": "bei befristet zugelassenen Bauwerken",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bauwerk_vollwert_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gemeiner Wert des befristet zugelassenen Bauwerks in Cent (§ 18 Abs. 1, 2)",
+          "label_en": "Market value of temporary structure in cents (§ 18(1), (2))",
+          "xml_anchor": "nach dem gemeinen Wert des enteigneten Grundstücks",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "restliche_frist_monate",
+          "kind": "MONTHS",
+          "label_de": "Noch nicht abgelaufene Restfrist der Bauwerkszulassung in Monaten (§ 18 Abs. 2 S. 2)",
+          "label_en": "Unexpired remaining term of building permit in months (§ 18(2) s. 2)",
+          "xml_anchor": "Verhältnis der restlichen Frist zu der gesamten Frist",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 600
+        },
+        {
+          "id": "gesamte_frist_monate",
+          "kind": "MONTHS",
+          "label_de": "Gesamte Zulassungsfrist des befristeten Bauwerks in Monaten (§ 18 Abs. 2 S. 2)",
+          "label_en": "Total permit duration of temporary structure in months (§ 18(2) s. 2)",
+          "xml_anchor": "zu der gesamten Frist zu bemessen",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 600
+        }
+      ],
+      "trigger": {
+        "var": "enteignung_rechtsverlust"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "enteignung_rechtsverlust"
+          },
+          {
+            "gt": [
+              {
+                "var": "bauwerk_vollwert_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "befristetes_bauwerk"
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "restliche_frist_monate"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "restliche_frist_monate"
+                      },
+                      {
+                        "var": "gesamte_frist_monate"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "befristetes_bauwerk"
+                    }
+                  },
+                  {
+                    "var": "abbruch_entschaedigungslos_billigkeit"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "entschaedigungsberechtigter",
+          "role_de": "Eigentümer / Entschädigungsberechtigter",
+          "role_en": "Owner / Claimant",
+          "questions": {
+            "enteignung_rechtsverlust": {
+              "de": "Ist durch die Enteignung ein Rechtsverlust am Grundstück oder Bauwerk eingetreten?",
+              "en": "Did the expropriation cause a loss of rights in the land or structure?"
+            },
+            "abbruch_entschaedigungslos_billigkeit": {
+              "de": "Ist bei abruchpflichtigen Bauwerken eine Entschädigung aus Billigkeit geboten?",
+              "en": "Is compensation warranted on equitable grounds for structures subject to demolition?"
+            },
+            "befristetes_bauwerk": {
+              "de": "Handelt es sich um ein befristet zugelassenes Bauwerk vor Fristablauf?",
+              "en": "Is this a temporarily approved structure prior to permit expiry?"
+            },
+            "bauwerk_vollwert_cents": {
+              "de": "Wie hoch ist der gemeine Wert als Bemessungsgrundlage (Cent)?",
+              "en": "What is the market value baseline (cents)?"
+            },
+            "restliche_frist_monate": {
+              "de": "Wie viele Monate betrug die noch laufende Restfrist des Bauwerks?",
+              "en": "How many months remained on the structure's approval period?"
+            },
+            "gesamte_frist_monate": {
+              "de": "Wie viele Monate betrug die gesamte genehmigte Standfrist?",
+              "en": "How many months was the total approved duration?"
+            }
+          }
+        },
+        {
+          "party_id": "bund_enteigner",
+          "role_de": "Bund / Enteignungsbehörde",
+          "role_en": "Federal Republic / Expropriation authority",
+          "questions": {
+            "enteignung_rechtsverlust": {
+              "de": "Fehlt es an einem enteignungsbedingten Rechtsverlust?",
+              "en": "Is an expropriation-induced loss of rights absent?"
+            },
+            "abbruch_entschaedigungslos_billigkeit": {
+              "de": "Schließt die entschädigungslose Abbruchpflicht eine Billigkeitsentschädigung aus?",
+              "en": "Does uncompensated demolition liability preclude equitable compensation?"
+            },
+            "befristetes_bauwerk": {
+              "de": "Ist das Bauwerk unbefristet oder bereits über die Frist hinaus belassen?",
+              "en": "Is the structure unpermitted or already past its approved term?"
+            },
+            "bauwerk_vollwert_cents": {
+              "de": "Muss der Verkehrswert um gesondert entschädigte Drittrechte gemindert werden?",
+              "en": "Must market value be reduced for separately compensated third-party rights?"
+            },
+            "restliche_frist_monate": {
+              "de": "Ist die Zulassungsfrist bereits vollständig abgelaufen (0 Restmonate)?",
+              "en": "Has the permit period already expired (0 remaining months)?"
+            },
+            "gesamte_frist_monate": {
+              "de": "Welche Gesamtlaufzeit bestimmt den Bruchteil nach Absatz 2 Satz 2?",
+              "en": "Which total term determines the pro-rata fraction under subsec. 2 s. 2?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "zeitanteilige_bauwerksentschaedigung_s18",
+          "kind": "EUR_CENTS",
+          "label_de": "Zeitanteilige Bauwerksentschädigung nach Restfrist zu Gesamtfrist (Cent)",
+          "label_en": "Pro-rata structure compensation by remaining to total term (cents)",
+          "xml_anchor": "Verhältnis der restlichen Frist zu der gesamten Frist",
+          "when_holds": {
+            "div_floor": [
+              {
+                "mul": [
+                  {
+                    "var": "bauwerk_vollwert_cents"
+                  },
+                  {
+                    "var": "restliche_frist_monate"
+                  }
+                ]
+              },
+              {
+                "var": "gesamte_frist_monate"
+              }
+            ]
+          }
+        }
+      ],
+      "defeater_note": "Equity exception for demolition-liable buildings and pro-rata remaining-term formula (Abs. 2) modeled."
+    },
+    {
+      "norm_id": "s29",
+      "enbez": "§ 29",
+      "unit_slug": "s29_beteiligte_enteignungsverfahren",
+      "citation": "LBG § 29 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 33642,
+      "byte_end": 35341,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Person ist am Enteignungsverfahren als Beteiligter förmlich zu beteiligen.",
+        "consequence_en": "The person holds formal party status in the expropriation proceedings."
+      },
+      "elements": [
+        {
+          "id": "bund_oder_grundbuch_beteiligter_nr1_2",
+          "kind": "BOOL",
+          "label_de": "Bund (Nr. 1) oder Eigentümer/im Grundbuch eingetragener bzw. gesicherter Rechtsinhaber (Nr. 2) (§ 29 Abs. 1 Nr. 1, 2)",
+          "label_en": "Federal Republic (no. 1) or owner/land-register recorded right holder (no. 2) (§ 29(1) nos. 1, 2)",
+          "xml_anchor": "im Grundbuch eingetragen oder durch Eintragung gesichert",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nicht_eingetragenes_recht_nr3",
+          "kind": "BOOL",
+          "label_de": "Inhaber eines nicht im Grundbuch eingetragenen Rechts, Befriedigungsanspruchs oder Besitz-/Nutzungsrechts (Nr. 3) (§ 29 Abs. 1 Nr. 3)",
+          "label_en": "Holder of unrecorded property right, satisfaction claim, or possession/use right (no. 3) (§ 29(1) no. 3)",
+          "xml_anchor": "nicht im Grundbuch eingetragenen Rechts an dem von der Enteignung betroffenen Grundstück",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtzeitige_anmeldung_abs2",
+          "kind": "BOOL",
+          "label_de": "Anmeldung des nicht eingetragenen Rechts der Enteignungsbehörde spätestens in letzter mündlicher Verhandlung zugegangen (§ 29 Abs. 2)",
+          "label_en": "Registration of unrecorded right received by authority no later than final oral hearing (§ 29(2))",
+          "xml_anchor": "spätestens in der letzten mündlichen Verhandlung mit den Beteiligten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zweifel_glaubhaftmachung_frist_gewahrt",
+          "kind": "BOOL",
+          "label_de": "Bei Zweifeln wurde angemeldetes Recht innerhalb unverzüglich gesetzter Frist glaubhaft gemacht (§ 29 Abs. 3)",
+          "label_en": "Where doubted, registered right was substantiated within promptly set deadline (§ 29(3))",
+          "xml_anchor": "unverzüglich eine Frist zur Glaubhaftmachung seines Rechts zu setzen",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "bund_oder_grundbuch_beteiligter_nr1_2"
+          },
+          {
+            "var": "nicht_eingetragenes_recht_nr3"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "var": "bund_oder_grundbuch_beteiligter_nr1_2"
+          },
+          {
+            "all": [
+              {
+                "var": "nicht_eingetragenes_recht_nr3"
+              },
+              {
+                "var": "rechtzeitige_anmeldung_abs2"
+              },
+              {
+                "var": "zweifel_glaubhaftmachung_frist_gewahrt"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligter",
+          "role_de": "Rechtsinhaber / Anmelder",
+          "role_en": "Right holder / Claimant",
+          "questions": {
+            "bund_oder_grundbuch_beteiligter_nr1_2": {
+              "de": "Bin ich Eigentümer oder im Grundbuch eingetragener Rechtsinhaber?",
+              "en": "Am I the owner or a right holder registered in the land register?"
+            },
+            "nicht_eingetragenes_recht_nr3": {
+              "de": "Steht mir ein nicht eingetragenes Besitz-, Nutzungs- oder Befriedigungsrecht zu?",
+              "en": "Do I hold an unregistered possession, use, or satisfaction right?"
+            },
+            "rechtzeitige_anmeldung_abs2": {
+              "de": "Ging meine Anmeldung spätestens in der letzten mündlichen Verhandlung ein?",
+              "en": "Was my registration received no later than the final oral hearing?"
+            },
+            "zweifel_glaubhaftmachung_frist_gewahrt": {
+              "de": "Habe ich mein Recht auf behördliche Fristsetzung rechtzeitig glaubhaft gemacht?",
+              "en": "Did I timely substantiate my right upon the authority's deadline?"
+            }
+          }
+        },
+        {
+          "party_id": "enteignungsbehoerde",
+          "role_de": "Enteignungsbehörde",
+          "role_en": "Expropriation authority",
+          "questions": {
+            "bund_oder_grundbuch_beteiligter_nr1_2": {
+              "de": "Fehlt es an einer Grundbucheintragung oder gesetzlichen Beteiligtenstellung nach Nr. 1–2?",
+              "en": "Is a land-register entry or statutory party status under nos. 1–2 lacking?"
+            },
+            "nicht_eingetragenes_recht_nr3": {
+              "de": "Besteht überhaupt ein grundstücksbezogenes Recht im Sinne der Nummer 3?",
+              "en": "Does a land-related right under no. 3 exist at all?"
+            },
+            "rechtzeitige_anmeldung_abs2": {
+              "de": "Erfolgte die Anmeldung erst nach Schluss der letzten mündlichen Verhandlung?",
+              "en": "Was the registration submitted only after the final oral hearing?"
+            },
+            "zweifel_glaubhaftmachung_frist_gewahrt": {
+              "de": "Blieb die zur Glaubhaftmachung gesetzte Frist fruchtlos ungenutzt?",
+              "en": "Did the deadline set for substantiation expire without success?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s31",
+          "relation": "requires",
+          "xml_anchor": "§ 31 Abs. 3 Satz 3",
+          "note": "Zugangszeitpunkt der Anmeldung richtet sich nach § 31 Abs. 3 S. 3 LBG."
+        }
+      ]
+    },
+    {
+      "norm_id": "s29a",
+      "enbez": "§ 29a",
+      "unit_slug": "s29a_vertreterbestellung_abwesende",
+      "citation": "LBG § 29a Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 35532,
+      "byte_end": 36565,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das örtlich zuständige Betreuungs- oder Familiengericht bestellt auf Ersuchen binnen zwei Wochen einen rechts- und sachkundigen Vertreter.",
+        "consequence_en": "The locally competent guardianship or family court appoints a legally and technically qualified representative within two weeks upon request."
+      },
+      "elements": [
+        {
+          "id": "beteiligter_ohne_vertreter",
+          "kind": "BOOL",
+          "label_de": "Beteiligter unbekannt, Beteiligung ungewiss, abwesend mit unbekanntem Aufenthalt oder an Vermögenssorge verhindert und ohne Vertreter (§ 29a Abs. 1)",
+          "label_en": "Party unknown, participation uncertain, absent/unknown whereabouts or prevented from asset care, and unrepresented (§ 29a(1))",
+          "xml_anchor": "dessen Person unbekannt, oder für eine Person, deren Beteiligung ungewiß ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ersuchen_enteignungsbehoerde",
+          "kind": "BOOL",
+          "label_de": "Ersuchen der Enteignungsbehörde an zuständiges Betreuungs-/Familiengericht der belegenen Sache (§ 29a Abs. 1, 2)",
+          "label_en": "Request by expropriation authority to locally competent guardianship/family court (§ 29a(1), (2))",
+          "xml_anchor": "Auf Ersuchen der Enteignungsbehörde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bestellung_tage",
+          "kind": "DAYS",
+          "label_de": "Tage ab Ersuchen bis Bestellung des Vertreters (§ 29a Abs. 1 S. 2: soll binnen 2 Wochen = 14 Tage)",
+          "label_en": "Days from request until representative appointment (§ 29a(1) s. 2: target within 2 weeks = 14 days)",
+          "xml_anchor": "binnen zwei Wochen vorgenommen werden",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 60
+        }
+      ],
+      "trigger": {
+        "var": "beteiligter_ohne_vertreter"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "beteiligter_ohne_vertreter"
+          },
+          {
+            "var": "ersuchen_enteignungsbehoerde"
+          },
+          {
+            "le": [
+              {
+                "var": "bestellung_tage"
+              },
+              {
+                "int": 14
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "enteignungsbehoerde",
+          "role_de": "Enteignungsbehörde",
+          "role_en": "Expropriation authority",
+          "questions": {
+            "beteiligter_ohne_vertreter": {
+              "de": "Ist ein Beteiligter unbekannt, abwesend oder verhindert und unvertreten?",
+              "en": "Is a party unknown, absent, or incapacitated and without a representative?"
+            },
+            "ersuchen_enteignungsbehoerde": {
+              "de": "Wurde das am Belegenheitsort zuständige Betreuungs- bzw. Familiengericht ersucht?",
+              "en": "Was the guardianship or family court at the property's location petitioned?"
+            },
+            "bestellung_tage": {
+              "de": "Erfolgte die Vertreterbestellung binnen der Soll-Frist von zwei Wochen?",
+              "en": "Was the representative appointed within the two-week target period?"
+            }
+          }
+        },
+        {
+          "party_id": "gericht",
+          "role_de": "Betreuungs- / Familiengericht",
+          "role_en": "Guardianship / Family court",
+          "questions": {
+            "beteiligter_ohne_vertreter": {
+              "de": "Ist der Beteiligte bekannt und handlungsfähig oder bereits vertreten?",
+              "en": "Is the party known and capable or already represented?"
+            },
+            "ersuchen_enteignungsbehoerde": {
+              "de": "Fehlt ein formelles Ersuchen der Enteignungsbehörde oder die örtliche Zuständigkeit?",
+              "en": "Is a formal authority request or local court jurisdiction lacking?"
+            },
+            "bestellung_tage": {
+              "de": "Wurde die zweiwöchige Bestellungsfrist überschritten?",
+              "en": "Was the two-week appointment period exceeded?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s33",
+      "enbez": "§ 33",
+      "unit_slug": "s33_planpruefungstermin_ladung",
+      "citation": "LBG § 33 Abs. 1–6",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 41665,
+      "byte_end": 43157,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Planprüfungstermin wird nach Ablauf der Einwendungsfrist mit zweiwöchiger Ladungsfrist und ordnungsgemäßer Bekanntmachung durchgeführt.",
+        "consequence_en": "The plan-review hearing is conducted after the objection period with a two-week summons notice and proper public announcement."
+      },
+      "elements": [
+        {
+          "id": "einwendungsfrist_abgelaufen",
+          "kind": "BOOL",
+          "label_de": "Auslegungs-/Einwendungsfrist nach § 31 Abs. 2 bzw. § 32 Abs. 2 ist abgelaufen (§ 33 Abs. 1)",
+          "label_en": "Inspection/objection deadline under § 31(2) or § 32(2) has expired (§ 33(1))",
+          "xml_anchor": "Nach Ablauf der Frist (§ 31 Abs. 2, § 32 Abs. 2)",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "pflichtbeteiligte_geladen_bekanntgemacht",
+          "kind": "BOOL",
+          "label_de": "Bund, Eigentümer, Einwender, Gemeinde und Landkreis geladen (mit Planauszug/Abs. 4-Hinweis) und Termin bekanntgemacht (§ 33 Abs. 2, 3, 5, 6)",
+          "label_en": "Federation, owner, objectors, municipality, and district summoned (with plan excerpt/subsec. 4 notice) and announced (§ 33(2), (3), (5), (6))",
+          "xml_anchor": "Auszug aus dem Plan, der die ihn berührenden Teile des Plans enthält",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ladungsfrist_tage",
+          "kind": "DAYS",
+          "label_de": "Ladungsfrist vor dem Planprüfungstermin in Tagen (§ 33 Abs. 2 S. 2: >= 2 Wochen = 14 Tage)",
+          "label_en": "Summons notice period before hearing in days (§ 33(2) s. 2: >= 2 weeks = 14 days)",
+          "xml_anchor": "Die Ladungsfrist beträgt zwei Wochen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 60
+        }
+      ],
+      "trigger": {
+        "var": "einwendungsfrist_abgelaufen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "einwendungsfrist_abgelaufen"
+          },
+          {
+            "var": "pflichtbeteiligte_geladen_bekanntgemacht"
+          },
+          {
+            "ge": [
+              {
+                "var": "ladungsfrist_tage"
+              },
+              {
+                "int": 14
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "enteignungsbehoerde",
+          "role_de": "Enteignungsbehörde",
+          "role_en": "Expropriation authority",
+          "questions": {
+            "einwendungsfrist_abgelaufen": {
+              "de": "Ist die vorgelagerte Frist nach § 31 Abs. 2 bzw. § 32 Abs. 2 abgelaufen?",
+              "en": "Has the preceding deadline under § 31(2) or § 32(2) expired?"
+            },
+            "pflichtbeteiligte_geladen_bekanntgemacht": {
+              "de": "Wurden alle Pflichtbeteiligten samt Planauszug und Hinweis geladen sowie öffentlich bekanntgemacht?",
+              "en": "Were all mandatory parties summoned with plan excerpts and notice, and publicly announced?"
+            },
+            "ladungsfrist_tage": {
+              "de": "Wurde die zweiwöchige Ladungsfrist vor dem Termin eingehalten?",
+              "en": "Was the two-week summons notice period before the hearing observed?"
+            }
+          }
+        },
+        {
+          "party_id": "eigentuemer_einwender",
+          "role_de": "Eigentümer / Einwender",
+          "role_en": "Owner / Objector",
+          "questions": {
+            "einwendungsfrist_abgelaufen": {
+              "de": "Läuft die Auslegungs- oder Einwendungsfrist noch?",
+              "en": "Is the inspection or objection deadline still running?"
+            },
+            "pflichtbeteiligte_geladen_bekanntgemacht": {
+              "de": "Fehlte die Ladung, der Planauszug, der Hinweis auf § 33 Abs. 4/§ 34 oder die Bekanntmachung?",
+              "en": "Were summons, plan excerpt, § 33(4)/§ 34 warning, or public notice missing?"
+            },
+            "ladungsfrist_tage": {
+              "de": "Wurde die gesetzliche Ladungsfrist von zwei Wochen unterschritten?",
+              "en": "Was the statutory two-week summons period shortened?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s31",
+          "relation": "requires",
+          "xml_anchor": "§ 31 Abs. 2",
+          "note": "Verweist auf Fristablauf nach § 31 Abs. 2 LBG."
+        },
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s32",
+          "relation": "requires",
+          "xml_anchor": "§ 32 Abs. 2",
+          "note": "Verweist auf abgekürztes Verfahren nach § 32 Abs. 2 LBG."
+        },
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s34",
+          "relation": "requires",
+          "xml_anchor": "des Absatzes 4 und des § 34",
+          "note": "Ladung muss auf Rechtsfolgen nach Abs. 4 und § 34 LBG hinweisen."
+        }
+      ]
+    },
+    {
+      "norm_id": "s38",
+      "enbez": "§ 38",
+      "unit_slug": "s38_vorzeitige_besitzeinweisung",
+      "citation": "LBG § 38 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 46780,
+      "byte_end": 48349,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Enteignungsbehörde weist den Begünstigten vorzeitig in den Besitz ein; der Bund leistet Besitzeinweisungsentschädigung.",
+        "consequence_en": "The expropriation authority orders premature possession transfer to the beneficiary; the Federal Republic pays possession compensation."
+      },
+      "elements": [
+        {
+          "id": "sofortige_ausfuehrung_dringend_geboten",
+          "kind": "BOOL",
+          "label_de": "Sofortige Ausführung des Vorhabens und Besitzeinweisung dringend geboten (§ 38 Abs. 1)",
+          "label_en": "Immediate execution of project and possession transfer urgently required (§ 38(1))",
+          "xml_anchor": "sofortige Ausführung eines Vorhabens und die Besitzeinweisung für die Durchführung der beabsichtigten Maßnahmen dringend geboten",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "verhandlung_vorausgegangen",
+          "kind": "BOOL",
+          "label_de": "Verhandlung mit Eigentümer und betroffenem Besitzer ist vorausgegangen (§ 38 Abs. 2)",
+          "label_en": "Hearing with owner and affected possessor preceded the order (§ 38(2))",
+          "xml_anchor": "Verhandlung mit dem Eigentümer",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wirksamkeit_ab_zustellung_tage",
+          "kind": "DAYS",
+          "label_de": "Tage nach Zustellung bis Wirksamwerden auf Antrag des unmittelbaren Besitzers (§ 38 Abs. 3 S. 1: >= 2 Wochen = 14 Tage)",
+          "label_en": "Days after service until effective date on direct possessor's request (§ 38(3) s. 1: >= 2 weeks = 14 days)",
+          "xml_anchor": "auf mindestens zwei Wochen nach Zustellung des Beschlusses",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 90
+        },
+        {
+          "id": "wohn_oder_betriebsunterbringung_gesichert",
+          "kind": "BOOL",
+          "label_de": "Bei Wohngebäuden/Betrieben/Anlagen ist angemessene anderweitige Unterbringung gesichert (§ 38 Abs. 3 S. 2, 3)",
+          "label_en": "Where residential/commercial/utility structures exist, appropriate alternative accommodation is secured (§ 38(3) s. 2, 3)",
+          "xml_anchor": "angemessene anderweitige Unterbringung der durch die Besitzeinweisung Betroffenen gesichert",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "sofortige_ausfuehrung_dringend_geboten"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "sofortige_ausfuehrung_dringend_geboten"
+          },
+          {
+            "var": "verhandlung_vorausgegangen"
+          },
+          {
+            "ge": [
+              {
+                "var": "wirksamkeit_ab_zustellung_tage"
+              },
+              {
+                "int": 14
+              }
+            ]
+          },
+          {
+            "var": "wohn_oder_betriebsunterbringung_gesichert"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beguenstigter_bund",
+          "role_de": "Begünstigter / Bund",
+          "role_en": "Beneficiary / Federal Republic",
+          "questions": {
+            "sofortige_ausfuehrung_dringend_geboten": {
+              "de": "Sind sofortige Ausführung und Besitzeinweisung zur Vorhabendurchführung dringend geboten?",
+              "en": "Are immediate execution and possession transfer urgently required for the project?"
+            },
+            "verhandlung_vorausgegangen": {
+              "de": "Hat eine ordnungsgemäß geladene Verhandlung mit Eigentümer und Besitzer stattgefunden?",
+              "en": "Did a properly summoned hearing with owner and possessor take place?"
+            },
+            "wirksamkeit_ab_zustellung_tage": {
+              "de": "Liegt der Wirksamkeitszeitpunkt mindestens zwei Wochen nach Beschlusszustellung?",
+              "en": "Is the effective date set at least two weeks after order service?"
+            },
+            "wohn_oder_betriebsunterbringung_gesichert": {
+              "de": "Ist bei Wohngebäuden oder Betrieben eine angemessene Ersatzunterbringung gewährleistet?",
+              "en": "Is appropriate alternative accommodation secured for residences or businesses?"
+            }
+          }
+        },
+        {
+          "party_id": "besitzer_eigentuemer",
+          "role_de": "Unmittelbarer Besitzer / Eigentümer",
+          "role_en": "Direct possessor / Owner",
+          "questions": {
+            "sofortige_ausfuehrung_dringend_geboten": {
+              "de": "Fehlt es an der besonderen Dringlichkeit für eine Vorweg-Besitzeinweisung?",
+              "en": "Is urgent necessity for premature possession transfer lacking?"
+            },
+            "verhandlung_vorausgegangen": {
+              "de": "Unterblieb eine vorherige mündliche Verhandlung samt § 33 Abs. 4-Hinweis?",
+              "en": "Was a prior oral hearing with § 33(4) notice omitted?"
+            },
+            "wirksamkeit_ab_zustellung_tage": {
+              "de": "Wurde trotz Antrag eine kürzere Frist als zwei Wochen nach Zustellung festgesetzt?",
+              "en": "Was an effective date earlier than two weeks after service ordered despite request?"
+            },
+            "wohn_oder_betriebsunterbringung_gesichert": {
+              "de": "Ist die angemessene anderweitige Unterbringung der Bewohner oder Betriebe ungesichert?",
+              "en": "Is appropriate alternative housing for residents or businesses still unsecured?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s33",
+          "relation": "requires",
+          "xml_anchor": "§ 33 Abs. 4 ist anzuwenden",
+          "note": "Säumnisregelung des § 33 Abs. 4 LBG gilt entsprechend."
+        }
+      ]
+    },
+    {
+      "norm_id": "s42",
+      "enbez": "§ 42",
+      "unit_slug": "s42_aufhebung_aenderung_besitzeinweisung",
+      "citation": "LBG § 42 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 52170,
+      "byte_end": 53249,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Besitzeinweisungsbeschluss ist aufzuheben oder zu ändern, und der Bund hat besondere Vermögensnachteile zu entschädigen bzw. den früheren Zustand wiederherzustellen.",
+        "consequence_en": "The possession-transfer order must be revoked or modified, and the Federal Republic must compensate special losses or restore the prior state."
+      },
+      "elements": [
+        {
+          "id": "besitzeinweisung_wirksam",
+          "kind": "BOOL",
+          "label_de": "Vorzeitiger Besitzeinweisungsbeschluss nach § 38 ist wirksam geworden (§ 42 Abs. 1)",
+          "label_en": "Premature possession-transfer order under § 38 became effective (§ 42(1))",
+          "xml_anchor": "nachdem die Besitzeinweisung wirksam geworden ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "enteignungsbeschluss_erlassen",
+          "kind": "BOOL",
+          "label_de": "Enteignungsbeschluss wurde erlassen (§ 42 Abs. 1 S. 1)",
+          "label_en": "Expropriation order was issued (§ 42(1) s. 1)",
+          "xml_anchor": "der Enteignungsbeschluß erlassen wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jahre_seit_besitzeinweisung",
+          "kind": "YEARS",
+          "label_de": "Jahre seit Wirksamwerden der Besitzeinweisung (1 Jahr, verlängerbar um bis zu 1 weiteres Jahr = max. 2, § 42 Abs. 1 S. 1, 2)",
+          "label_en": "Years since possession order took effect (1 year, extendable up to 1 additional year = max 2, § 42(1) s. 1, 2)",
+          "xml_anchor": "binnen eines Jahres, nachdem die Besitzeinweisung wirksam geworden ist",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 5
+        },
+        {
+          "id": "verlaengerung_besondere_umstaende",
+          "kind": "BOOL",
+          "label_de": "Behörde hat Frist wegen besonderer Verfahrensumstände bei fortbestehenden § 38 Abs. 1-Gründen verlängert (§ 42 Abs. 1 S. 2)",
+          "label_en": "Authority extended deadline due to special procedural circumstances while § 38(1) grounds persist (§ 42(1) s. 2)",
+          "xml_anchor": "aus besonderen, durch das Verfahren bedingten Umständen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "voraussetzungen_s38_weggefallen",
+          "kind": "BOOL",
+          "label_de": "Voraussetzungen des § 38 Abs. 1 für Besitzeinweisung sind weggefallen (§ 42 Abs. 1 S. 3)",
+          "label_en": "Prerequisites of § 38(1) for possession transfer have ceased (§ 42(1) s. 3)",
+          "xml_anchor": "erforderlichen Voraussetzungen nicht mehr gegeben sind",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "besitzeinweisung_wirksam"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "besitzeinweisung_wirksam"
+          },
+          {
+            "any": [
+              {
+                "var": "voraussetzungen_s38_weggefallen"
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "enteignungsbeschluss_erlassen"
+                    }
+                  },
+                  {
+                    "any": [
+                      {
+                        "gt": [
+                          {
+                            "var": "jahre_seit_besitzeinweisung"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "ge": [
+                              {
+                                "var": "jahre_seit_besitzeinweisung"
+                              },
+                              {
+                                "int": 1
+                              }
+                            ]
+                          },
+                          {
+                            "not": {
+                              "var": "verlaengerung_besondere_umstaende"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer / Betroffener",
+          "role_en": "Owner / Affected party",
+          "questions": {
+            "besitzeinweisung_wirksam": {
+              "de": "Ist der vorzeitige Besitzeinweisungsbeschluss bereits wirksam geworden?",
+              "en": "Has the premature possession-transfer order already taken effect?"
+            },
+            "enteignungsbeschluss_erlassen": {
+              "de": "Fehlt es bislang an dem endgültigen Enteignungsbeschluss?",
+              "en": "Is the final expropriation order still missing?"
+            },
+            "jahre_seit_besitzeinweisung": {
+              "de": "Ist seit Wirksamwerden der Besitzeinweisung mindestens ein Jahr bzw. zwei Jahre vergangen?",
+              "en": "Has at least one year or two years passed since possession transfer took effect?"
+            },
+            "verlaengerung_besondere_umstaende": {
+              "de": "Unterblieb eine wirksame Fristverlängerung um ein weiteres Jahr?",
+              "en": "Was a valid one-year deadline extension absent?"
+            },
+            "voraussetzungen_s38_weggefallen": {
+              "de": "Sind die Dringlichkeitsvoraussetzungen des § 38 Abs. 1 nachträglich entfallen?",
+              "en": "Have the urgency prerequisites of § 38(1) subsequently ceased?"
+            }
+          }
+        },
+        {
+          "party_id": "bund_behoerde",
+          "role_de": "Bund / Enteignungsbehörde",
+          "role_en": "Federal Republic / Authority",
+          "questions": {
+            "besitzeinweisung_wirksam": {
+              "de": "Wurde der Besitzeinweisungsbeschluss noch gar nicht wirksam?",
+              "en": "Has the possession-transfer order not yet taken effect?"
+            },
+            "enteignungsbeschluss_erlassen": {
+              "de": "Ergangs der Enteignungsbeschluss rechtzeitig innerhalb der Jahresfrist?",
+              "en": "Was the expropriation order issued timely within the one-year deadline?"
+            },
+            "jahre_seit_besitzeinweisung": {
+              "de": "Läuft die Jahres- bzw. verlängerte Zweijahresfrist noch?",
+              "en": "Is the one-year or extended two-year period still running?"
+            },
+            "verlaengerung_besondere_umstaende": {
+              "de": "Wurde die Frist rechtmäßig wegen besonderer Verfahrensumstände verlängert?",
+              "en": "Was the deadline lawfully extended due to special procedural circumstances?"
+            },
+            "voraussetzungen_s38_weggefallen": {
+              "de": "Bestehen die Gründe des § 38 Abs. 1 weiterhin fort?",
+              "en": "Do the § 38(1) urgency grounds continue to apply?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s38",
+          "relation": "requires",
+          "xml_anchor": "§ 38 Abs. 1",
+          "note": "Aufhebung knüpft an Wegfall der § 38 Abs. 1-Voraussetzungen an."
+        },
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s39",
+          "relation": "requires",
+          "xml_anchor": "§ 39 Abs. 1 Nr. 5",
+          "note": "Wirksamkeitszeitpunkt folgt aus § 39 Abs. 1 Nr. 5 LBG."
+        },
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s30",
+          "relation": "analogous",
+          "xml_anchor": "§ 30 Abs. 1 Satz 4 und Abs. 2",
+          "note": "Wiederherstellungs- und Entschädigungsfolgen nach § 30 Abs. 1 S. 4, Abs. 2 LBG."
+        }
+      ]
+    },
+    {
+      "norm_id": "s44",
+      "enbez": "§ 44",
+      "unit_slug": "s44_entschaedigungsverfahren_termin",
+      "citation": "LBG § 44 Abs. 1–4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 54095,
+      "byte_end": 54904,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Mangels Einigung findet das Entschädigungsverfahren mit Erörterung im Entschädigungstermin nach zweiwöchiger Ladungsfrist statt.",
+        "consequence_en": "Absent agreement, the compensation proceeding takes place with a compensation hearing following a two-week summons notice."
+      },
+      "elements": [
+        {
+          "id": "keine_einigung_entschaedigung",
+          "kind": "BOOL",
+          "label_de": "Einigung über Geldentschädigung, Naturalwertrente (§ 25), Zusatzentschädigung oder Ausgleich (§ 24) kommt nicht zustande (§ 44 Abs. 1)",
+          "label_en": "Agreement on monetary compensation, annuity (§ 25), extra compensation, or equalization (§ 24) fails (§ 44(1))",
+          "xml_anchor": "Kommt eine Einigung über die Entschädigung nicht zustande",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beteiligte_geladen_bekanntgemacht",
+          "kind": "BOOL",
+          "label_de": "Beteiligte mit § 33 Abs. 4-Hinweis geladen und Termin gemäß § 33 Abs. 6 bekanntgemacht (§ 44 Abs. 3, 4)",
+          "label_en": "Parties summoned with § 33(4) notice and hearing announced under § 33(6) (§ 44(3), (4))",
+          "xml_anchor": "Zum Termin sind die Beteiligten zu laden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ladungsfrist_tage",
+          "kind": "DAYS",
+          "label_de": "Ladungsfrist zum Entschädigungstermin in Tagen (§ 44 Abs. 3 S. 2: >= 2 Wochen = 14 Tage)",
+          "label_en": "Summons notice period for compensation hearing in days (§ 44(3) s. 2: >= 2 weeks = 14 days)",
+          "xml_anchor": "Die Ladungsfrist beträgt zwei Wochen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 60
+        }
+      ],
+      "trigger": {
+        "var": "keine_einigung_entschaedigung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "keine_einigung_entschaedigung"
+          },
+          {
+            "var": "beteiligte_geladen_bekanntgemacht"
+          },
+          {
+            "ge": [
+              {
+                "var": "ladungsfrist_tage"
+              },
+              {
+                "int": 14
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "enteignungsbehoerde",
+          "role_de": "Enteignungsbehörde",
+          "role_en": "Expropriation authority",
+          "questions": {
+            "keine_einigung_entschaedigung": {
+              "de": "Ist eine gütliche Einigung über die Entschädigung gescheitert?",
+              "en": "Has an amicable settlement on compensation failed to materialize?"
+            },
+            "beteiligte_geladen_bekanntgemacht": {
+              "de": "Wurden die Beteiligten mit § 33 Abs. 4-Hinweis geladen und öffentlich bekanntgemacht?",
+              "en": "Were the parties summoned with § 33(4) warning and publicly notified?"
+            },
+            "ladungsfrist_tage": {
+              "de": "Betrug die Ladungsfrist vor dem Entschädigungstermin mindestens zwei Wochen?",
+              "en": "Was the summons notice period before the compensation hearing at least two weeks?"
+            }
+          }
+        },
+        {
+          "party_id": "beteiligter",
+          "role_de": "Entschädigungsbeteiligter",
+          "role_en": "Compensation party",
+          "questions": {
+            "keine_einigung_entschaedigung": {
+              "de": "Wurde bereits eine verbindliche Einigung über die Entschädigung erzielt?",
+              "en": "Was a binding agreement on compensation already concluded?"
+            },
+            "beteiligte_geladen_bekanntgemacht": {
+              "de": "Fehlte es an einer ordnungsgemäßen Ladung oder Bekanntmachung nach § 33 Abs. 6?",
+              "en": "Was proper summons or public announcement under § 33(6) omitted?"
+            },
+            "ladungsfrist_tage": {
+              "de": "Wurde die zweiwöchige Ladungsfrist des Absatzes 3 verkürzt?",
+              "en": "Was the two-week summons period under subsection 3 cut short?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s24",
+          "relation": "requires",
+          "xml_anchor": "zusätzlichen Geldentschädigung (§ 24 Satz 1)",
+          "note": "Betrifft auch Verfahren über Ansprüche nach § 24 LBG."
+        },
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s25",
+          "relation": "requires",
+          "xml_anchor": "Naturalwertrente (§ 25)",
+          "note": "Betrifft Festsetzung einer Naturalwertrente nach § 25 LBG."
+        },
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s33",
+          "relation": "requires",
+          "xml_anchor": "§ 33 Abs. 4 ist anzuwenden",
+          "note": "Säumnis- und Bekanntmachungsregeln des § 33 Abs. 4, 6 gelten entsprechend."
+        }
+      ]
+    },
+    {
+      "norm_id": "s55",
+      "enbez": "§ 55",
+      "unit_slug": "s55_nachtraegliche_entschaedigungsfestsetzung",
+      "citation": "LBG § 55",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 69194,
+      "byte_end": 69753,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Entschädigungsbehörde setzt auf rechtzeitigen Antrag nachträglich eine Entschädigung für nach dem Enteignungsbeschluss entstandene Vermögensnachteile fest.",
+        "consequence_en": "Upon timely application, the expropriation authority subsequently assesses compensation for pecuniary losses arising after the expropriation order."
+      },
+      "elements": [
+        {
+          "id": "nachteil_s19_nach_beschluss",
+          "kind": "BOOL",
+          "label_de": "Nach Erlass des Enteignungsbeschlusses entstandener Vermögensnachteil nach § 19, der zuvor nicht festgesetzt werden konnte (§ 55 S. 1)",
+          "label_en": "Pecuniary loss under § 19 arising after expropriation order that could not be assessed earlier (§ 55 s. 1)",
+          "xml_anchor": "Vermögensnachteile der in § 19 bezeichneten Art",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "keine_einigung_erzielt",
+          "kind": "BOOL",
+          "label_de": "Eine gütliche Einigung über die nachträgliche Entschädigung kommt nicht zustande (§ 55 S. 1)",
+          "label_en": "An amicable agreement on subsequent compensation is not reached (§ 55 s. 1)",
+          "xml_anchor": "sofern eine Einigung nicht zustande kommt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "antrag_jahre_nach_unanfechtbarkeit",
+          "kind": "YEARS",
+          "label_de": "Jahre seit Unanfechtbarkeit des Enteignungsbeschlusses bis Antragstellung (§ 55 S. 2: <= 10 Jahre)",
+          "label_en": "Years since finality of expropriation order until application (§ 55 s. 2: <= 10 years)",
+          "xml_anchor": "binnen zehn Jahren nach der Unanfechtbarkeit des Enteignungsbeschlusses",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 20
+        }
+      ],
+      "trigger": {
+        "var": "nachteil_s19_nach_beschluss"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "nachteil_s19_nach_beschluss"
+          },
+          {
+            "var": "keine_einigung_erzielt"
+          },
+          {
+            "le": [
+              {
+                "var": "antrag_jahre_nach_unanfechtbarkeit"
+              },
+              {
+                "int": 10
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "entschaedigungsberechtigter",
+          "role_de": "Entschädigungsberechtigter",
+          "role_en": "Claimant",
+          "questions": {
+            "nachteil_s19_nach_beschluss": {
+              "de": "Sind nach Erlass des Beschlusses zuvor nicht absehbare § 19-Vermögensnachteile entstanden?",
+              "en": "Did § 19 pecuniary losses arise after the order that could not be assessed earlier?"
+            },
+            "keine_einigung_erzielt": {
+              "de": "Blieben Einigungsverhandlungen über die Nachfestsetzung erfolglos?",
+              "en": "Did settlement negotiations on subsequent assessment fail?"
+            },
+            "antrag_jahre_nach_unanfechtbarkeit": {
+              "de": "Wurde der Antrag binnen zehn Jahren nach Unanfechtbarkeit gestellt?",
+              "en": "Was the application filed within ten years of finality?"
+            }
+          }
+        },
+        {
+          "party_id": "enteignungsbehoerde",
+          "role_de": "Bund / Enteignungsbehörde",
+          "role_en": "Federal Republic / Authority",
+          "questions": {
+            "nachteil_s19_nach_beschluss": {
+              "de": "Konnte der Nachteil bereits im Enteignungsbeschluss berücksichtigt werden?",
+              "en": "Could the loss already have been accounted for in the expropriation order?"
+            },
+            "keine_einigung_erzielt": {
+              "de": "Liegt bereits eine abschließende Entschädigungsvereinbarung vor?",
+              "en": "Is a final compensation settlement already in place?"
+            },
+            "antrag_jahre_nach_unanfechtbarkeit": {
+              "de": "Ist die zehnjährige Ausschlussfrist ab Unanfechtbarkeit bereits abgelaufen?",
+              "en": "Has the ten-year statutory cutoff from finality already expired?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s19",
+          "relation": "requires",
+          "xml_anchor": "in § 19 bezeichneten Art",
+          "note": "Erfasst nachträgliche Vermögensnachteile im Sinne des § 19 LBG."
+        },
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s48",
+          "relation": "analogous",
+          "xml_anchor": "§ 48 Abs. 1 sinngemäß",
+          "note": "Für den Festsetzungsbescheid gilt § 48 Abs. 1 LBG sinngemäß."
+        }
+      ]
+    },
+    {
+      "norm_id": "s56",
+      "enbez": "§ 56",
+      "unit_slug": "s56_grundpfandrechte_ersatzland",
+      "citation": "LBG § 56 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 69941,
+      "byte_end": 70992,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Erwerber des Ersatzlandes kann Grundpfandrechte innerhalb eines Jahres ohne Kündigungsfrist zur sofortigen Rückzahlung kündigen.",
+        "consequence_en": "The acquirer of replacement land may terminate mortgages within one year without notice period for immediate repayment."
+      },
+      "elements": [
+        {
+          "id": "erwerb_zur_landentschaedigung",
+          "kind": "BOOL",
+          "label_de": "Grundstück oder Grundstücksteil wurde zur Entschädigung in Land erworben (§ 56 Abs. 1)",
+          "label_en": "Land or parcel acquired for compensation in land (§ 56(1))",
+          "xml_anchor": "zur Entschädigung in Land erworben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kuendigung_monate_nach_erwerb",
+          "kind": "MONTHS",
+          "label_de": "Monate ab Erwerb bis Kündigung des Grundpfandrechts (§ 56 Abs. 2 S. 1: <= 12 Monate)",
+          "label_en": "Months from acquisition until mortgage termination (§ 56(2) s. 1: <= 12 months)",
+          "xml_anchor": "innerhalb eines Jahres nach dem Erwerb",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 36
+        },
+        {
+          "id": "deckung_schuldverschreibung_kein_rueckkauf",
+          "kind": "BOOL",
+          "label_de": "Grundpfandrecht deckt Schuldverschreibungen eines Kreditinstituts ohne Rückkaufsberechtigung (§ 56 Abs. 2 S. 2: erst zum nächsten Termin)",
+          "label_en": "Mortgage backs bonds of credit institution lacking repurchase right (§ 56(2) s. 2: deferred to next redemption date)",
+          "xml_anchor": "zur Deckung von Schuldverschreibungen eines Kreditinstituts",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "erwerb_zur_landentschaedigung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "erwerb_zur_landentschaedigung"
+          },
+          {
+            "le": [
+              {
+                "var": "kuendigung_monate_nach_erwerb"
+              },
+              {
+                "int": 12
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "deckung_schuldverschreibung_kein_rueckkauf"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "erwerber",
+          "role_de": "Erwerber / Enteignungsbehörde",
+          "role_en": "Acquirer / Expropriation authority",
+          "questions": {
+            "erwerb_zur_landentschaedigung": {
+              "de": "Erfolgte der Grundstückserwerb zum Zweck der Entschädigung in Land?",
+              "en": "Was the land acquired for the purpose of compensation in kind?"
+            },
+            "kuendigung_monate_nach_erwerb": {
+              "de": "Wurde das Grundpfandrecht innerhalb eines Jahres nach dem Erwerb gekündigt?",
+              "en": "Was the mortgage terminated within one year after acquisition?"
+            },
+            "deckung_schuldverschreibung_kein_rueckkauf": {
+              "de": "Dient das Grundpfandrecht nicht der Deckung unkündbarer Bankschuldverschreibungen?",
+              "en": "Does the mortgage not back non-repurchasable bank bonds?"
+            }
+          }
+        },
+        {
+          "party_id": "grundpfandglaeubiger",
+          "role_de": "Grundpfandgläubiger",
+          "role_en": "Mortgage creditor",
+          "questions": {
+            "erwerb_zur_landentschaedigung": {
+              "de": "Handelt es sich um einen regulären Kauf außerhalb der Landentschädigung?",
+              "en": "Was this a regular purchase outside land-compensation rules?"
+            },
+            "kuendigung_monate_nach_erwerb": {
+              "de": "Ging die Kündigung erst nach Ablauf eines Jahres seit Erwerb zu?",
+              "en": "Was termination received only after one year from acquisition?"
+            },
+            "deckung_schuldverschreibung_kein_rueckkauf": {
+              "de": "Deckt das Recht Pfandbriefe/Schuldverschreibungen ohne Rückkaufbefugnis (Aufschub bis Rückzahlungstermin)?",
+              "en": "Does the mortgage cover bonds without repurchase right (deferring until redemption)?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Bond-cover deferral exception (Abs. 2 s. 2) modeled as defeater against immediate repayment."
+    },
+    {
+      "norm_id": "s57",
+      "enbez": "§ 57",
+      "unit_slug": "s57_rueckenteignung",
+      "citation": "LBG § 57 Abs. 1–5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 71182,
+      "byte_end": 73106,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der frühere Eigentümer oder Rechtsinhaber kann die Rückenteignung des Grundstücks bzw. Wiederbegründung seines Rechts verlangen.",
+        "consequence_en": "The former owner or right holder may demand re-expropriation of the land or re-establishment of the extinguished right."
+      },
+      "elements": [
+        {
+          "id": "nicht_mehr_benoetigt_oder_verzug_2j",
+          "kind": "BOOL",
+          "label_de": "Grundstück wird nicht mehr für § 1-Aufgaben benötigt oder Vorhabenausführung nicht binnen 2 Jahren ab Unanfechtbarkeit begonnen (§ 57 Abs. 1)",
+          "label_en": "Land no longer needed for § 1 tasks or project execution not started within 2 years of finality (§ 57(1))",
+          "xml_anchor": "nicht mehr für Aufgaben im Sinne des § 1 benötigt wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jahre_seit_kenntnis",
+          "kind": "YEARS",
+          "label_de": "Jahre seit behördlicher Kenntnisgabe bis Rückenteignungsverlangen (§ 57 Abs. 2 S. 1: <= 1 Jahr)",
+          "label_en": "Years since agency notice of facts until re-expropriation demand (§ 57(2) s. 1: <= 1 year)",
+          "xml_anchor": "binnen eines Jahres, nachdem die das Grundstück verwaltende Stelle",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10
+        },
+        {
+          "id": "jahre_seit_unanfechtbarkeit",
+          "kind": "YEARS",
+          "label_de": "Jahre seit Unanfechtbarkeit des Enteignungsbeschlusses Teil A (§ 57 Abs. 2 S. 1: <= 30 Jahre)",
+          "label_en": "Years since finality of expropriation order Part A (§ 57(2) s. 1: <= 30 years)",
+          "xml_anchor": "spätestens binnen dreißig Jahren",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 40
+        },
+        {
+          "id": "grundstueck_erheblich_veraendert_oder_landentschaedigt",
+          "kind": "BOOL",
+          "label_de": "Ablehnungsgrund: Grundstück erheblich verändert oder ganz/überwiegend in Land entschädigt (§ 57 Abs. 3)",
+          "label_en": "Refusal ground: land materially altered or wholly/predominantly compensated in land (§ 57(3))",
+          "xml_anchor": "erheblich verändert oder ganz oder überwiegend Entschädigung in Land",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "nicht_mehr_benoetigt_oder_verzug_2j"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "nicht_mehr_benoetigt_oder_verzug_2j"
+          },
+          {
+            "le": [
+              {
+                "var": "jahre_seit_kenntnis"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "jahre_seit_unanfechtbarkeit"
+              },
+              {
+                "int": 30
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "grundstueck_erheblich_veraendert_oder_landentschaedigt"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "frueherer_eigentuemer",
+          "role_de": "Früherer Eigentümer / Rechtsinhaber",
+          "role_en": "Former owner / Right holder",
+          "questions": {
+            "nicht_mehr_benoetigt_oder_verzug_2j": {
+              "de": "Wird das Grundstück nicht mehr benötigt oder wurde das Vorhaben zwei Jahre lang nicht begonnen?",
+              "en": "Is the land no longer needed or was execution not started within two years?"
+            },
+            "jahre_seit_kenntnis": {
+              "de": "Habe ich die Rückenteignung binnen eines Jahres nach Kenntnismitteilung verlangt?",
+              "en": "Did I demand re-expropriation within one year of official notice?"
+            },
+            "jahre_seit_unanfechtbarkeit": {
+              "de": "Liegt die Unanfechtbarkeit des Teils A höchstens 30 Jahre zurück?",
+              "en": "Is finality of Part A at most 30 years ago?"
+            },
+            "grundstueck_erheblich_veraendert_oder_landentschaedigt": {
+              "de": "Ist das Grundstück im Wesentlichen unverändert und überwiegend in Geld entschädigt?",
+              "en": "Is the land substantially unaltered and predominantly compensated in money?"
+            }
+          }
+        },
+        {
+          "party_id": "verwaltende_stelle",
+          "role_de": "Verwaltende Stelle / Enteignungsbehörde",
+          "role_en": "Administering agency / Authority",
+          "questions": {
+            "nicht_mehr_benoetigt_oder_verzug_2j": {
+              "de": "Besteht der öffentliche Bedarf fort bzw. wurde binnen zweier Jahre begonnen?",
+              "en": "Does public need continue or did execution begin within two years?"
+            },
+            "jahre_seit_kenntnis": {
+              "de": "Verstrich seit Kenntnisgabe mehr als ein Jahr vor Zugang des Verlangens?",
+              "en": "Did more than one year elapse from notice before receipt of demand?"
+            },
+            "jahre_seit_unanfechtbarkeit": {
+              "de": "Ist die dreißigjährige Höchstfrist seit Unanfechtbarkeit bereits abgelaufen?",
+              "en": "Has the thirty-year outer limit since finality already expired?"
+            },
+            "grundstueck_erheblich_veraendert_oder_landentschaedigt": {
+              "de": "Kann der Antrag wegen erheblicher Veränderung oder Landentschädigung abgelehnt werden?",
+              "en": "Can the demand be refused due to material alteration or land compensation?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s1",
+          "relation": "requires",
+          "xml_anchor": "im Sinne des § 1",
+          "note": "Zweckwegfall misst sich an § 1 LBG."
+        },
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s12",
+          "relation": "requires",
+          "xml_anchor": "§ 12 Abs. 1",
+          "note": "Gilt sinngemäß für nach § 12 Abs. 1 begründete Rechte."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s203",
+          "relation": "analogous",
+          "xml_anchor": "§ 203 Abs. 2 des Bürgerlichen Gesetzbuchs",
+          "note": "Verjährungshemmung bei Verhandlungen nach § 203 Abs. 2 BGB sinngemäß."
+        }
+      ],
+      "defeater_note": "1-year knowledge deadline, 30-year outer limit (Abs. 2), and alteration/land-compensation refusal grounds (Abs. 3) modeled."
+    },
+    {
+      "norm_id": "s61",
+      "enbez": "§ 61",
+      "unit_slug": "s61_klagefrist_entschaedigungsklage",
+      "citation": "LBG § 61 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 75498,
+      "byte_end": 76173,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Entschädigungsklage ist innerhalb der zweimonatigen Notfrist ab Unanfechtbarkeit bzw. Zustellung rechtzeitig erhoben.",
+        "consequence_en": "The compensation lawsuit is timely filed within the two-month statutory deadline from finality or service."
+      },
+      "elements": [
+        {
+          "id": "fristanlauf_besitzeinweisung_oder_teil_a",
+          "kind": "BOOL",
+          "label_de": "Fristlauf hat begonnen: Besitzeinweisungsbeschluss verwaltungsgerichtlich bestandskräftig oder Zustellung Unanfechtbarkeit Teil A (§ 61 Abs. 2)",
+          "label_en": "Limitation period started: possession order administratively final or service of finality notice for Part A (§ 61(2))",
+          "xml_anchor": "Mitteilung über die Unanfechtbarkeit des Teils A des Enteignungsbeschlusses",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "klage_erhoben",
+          "kind": "BOOL",
+          "label_de": "Entschädigungsklage bei zuständigem Gericht erhoben (§ 61 Abs. 1)",
+          "label_en": "Compensation lawsuit filed at competent court (§ 61(1))",
+          "xml_anchor": "Die Klage ist innerhalb von zwei Monaten zu erheben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monate_seit_fristanlauf",
+          "kind": "MONTHS",
+          "label_de": "Monate ab Fristbeginn bis Klageerhebung (§ 61 Abs. 1, 3: Notfrist <= 2 Monate)",
+          "label_en": "Months from period start until lawsuit filing (§ 61(1), (3): statutory <= 2 months)",
+          "xml_anchor": "innerhalb von zwei Monaten zu erheben",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 12
+        }
+      ],
+      "trigger": {
+        "var": "fristanlauf_besitzeinweisung_oder_teil_a"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "fristanlauf_besitzeinweisung_oder_teil_a"
+          },
+          {
+            "var": "klage_erhoben"
+          },
+          {
+            "le": [
+              {
+                "var": "monate_seit_fristanlauf"
+              },
+              {
+                "int": 2
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Entschädigungskläger",
+          "role_en": "Compensation claimant",
+          "questions": {
+            "fristanlauf_besitzeinweisung_oder_teil_a": {
+              "de": "Wurde der maßgebliche Fristbeginn nach Absatz 2 bereits ausgelöst?",
+              "en": "Was the triggering event for the deadline under subsection 2 already reached?"
+            },
+            "klage_erhoben": {
+              "de": "Habe ich Klage gegen die Entschädigungsfestsetzung erhoben?",
+              "en": "Did I file suit challenging the compensation determination?"
+            },
+            "monate_seit_fristanlauf": {
+              "de": "Ging die Klage innerhalb der zweimonatigen Notfrist ein?",
+              "en": "Was the lawsuit filed within the two-month statutory deadline?"
+            }
+          }
+        },
+        {
+          "party_id": "bund_beklagter",
+          "role_de": "Beklagter Bund / Beteiligter",
+          "role_en": "Defendant Federal Republic / Party",
+          "questions": {
+            "fristanlauf_besitzeinweisung_oder_teil_a": {
+              "de": "Läuft noch ein Anfechtungsverfahren oder fehlt die Zustellung nach Absatz 2?",
+              "en": "Is an administrative challenge still pending or is service under subsec. 2 missing?"
+            },
+            "klage_erhoben": {
+              "de": "Fehlt es an einer wirksamen Klageerhebung?",
+              "en": "Is a valid lawsuit filing absent?"
+            },
+            "monate_seit_fristanlauf": {
+              "de": "Wurde die zweimonatige Notfrist im Sinne der ZPO versäumt?",
+              "en": "Was the two-month statutory ZPO deadline missed?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s63",
+      "enbez": "§ 63",
+      "unit_slug": "s63_klage_nachtraegliche_entschaedigung",
+      "citation": "LBG § 63",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 76979,
+      "byte_end": 77471,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Klage wegen nachträglicher Entschädigungsfestsetzung (§ 55) ist binnen zweier Monate nach Zustellung oder als Untätigkeitsklage nach sechs Monaten zulässig.",
+        "consequence_en": "Suit regarding subsequent compensation assessment (§ 55) is admissible within two months of service or after six months of agency inaction."
+      },
+      "elements": [
+        {
+          "id": "antrag_s55_gestellt",
+          "kind": "BOOL",
+          "label_de": "Antrag auf nachträgliche Entschädigungsfestsetzung nach § 55 gestellt (§ 63 S. 1)",
+          "label_en": "Application for subsequent compensation under § 55 submitted (§ 63 s. 1)",
+          "xml_anchor": "nachträglicher Festsetzung einer Entschädigung (§ 55)",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "festsetzungsbescheid_zugestellt",
+          "kind": "BOOL",
+          "label_de": "Festsetzungsbescheid wurde dem Beteiligten zugestellt (§ 63 S. 2)",
+          "label_en": "Assessment order was served on the party (§ 63 s. 2)",
+          "xml_anchor": "seit Zustellung des Festsetzungsbescheids",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monate_seit_zustellung",
+          "kind": "MONTHS",
+          "label_de": "Monate seit Zustellung des Festsetzungsbescheids bis Klage (§ 63 S. 2: Notfrist <= 2 Monate)",
+          "label_en": "Months from service of assessment order until suit (§ 63 s. 2: statutory <= 2 months)",
+          "xml_anchor": "Frist von zwei Monaten seit Zustellung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 12
+        },
+        {
+          "id": "monate_ohne_entscheidung",
+          "kind": "MONTHS",
+          "label_de": "Monate seit Antragstellung ohne Entscheidung der Enteignungsbehörde (§ 63 S. 3: >= 6 Monate Untätigkeit)",
+          "label_en": "Months since application without agency decision (§ 63 s. 3: >= 6 months inaction)",
+          "xml_anchor": "innerhalb von sechs Monaten eine Entscheidung nicht getroffen hat",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 24
+        }
+      ],
+      "trigger": {
+        "var": "antrag_s55_gestellt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "antrag_s55_gestellt"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "festsetzungsbescheid_zugestellt"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "monate_seit_zustellung"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "festsetzungsbescheid_zugestellt"
+                    }
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "monate_ohne_entscheidung"
+                      },
+                      {
+                        "int": 6
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Antragsteller / Kläger",
+          "role_en": "Applicant / Claimant",
+          "questions": {
+            "antrag_s55_gestellt": {
+              "de": "Habe ich einen Antrag auf nachträgliche Entschädigung nach § 55 gestellt?",
+              "en": "Did I file an application for subsequent compensation under § 55?"
+            },
+            "festsetzungsbescheid_zugestellt": {
+              "de": "Hat die Enteignungsbehörde bereits einen Festsetzungsbescheid zugestellt?",
+              "en": "Did the expropriation authority already serve an assessment order?"
+            },
+            "monate_seit_zustellung": {
+              "de": "Erfolgte die Klage innerhalb der zweimonatigen Notfrist ab Zustellung?",
+              "en": "Was suit filed within the two-month statutory deadline from service?"
+            },
+            "monate_ohne_entscheidung": {
+              "de": "Ist die Behörde seit mindestens sechs Monaten untätig geblieben?",
+              "en": "Has the authority failed to decide for at least six months?"
+            }
+          }
+        },
+        {
+          "party_id": "enteignungsbehoerde",
+          "role_de": "Enteignungsbehörde / Bund",
+          "role_en": "Expropriation authority / Federation",
+          "questions": {
+            "antrag_s55_gestellt": {
+              "de": "Fehlt ein vorheriger Antrag auf nachträgliche Festsetzung nach § 55?",
+              "en": "Is a prior application for subsequent assessment under § 55 lacking?"
+            },
+            "festsetzungsbescheid_zugestellt": {
+              "de": "Wurde bereits ein Bescheid zugestellt, der die Untätigkeitsklage sperrt?",
+              "en": "Was an order already served barring an inaction suit?"
+            },
+            "monate_seit_zustellung": {
+              "de": "Ist die zweimonatige Notfrist nach Bescheidzustellung verstrichen?",
+              "en": "Has the two-month statutory deadline after service expired?"
+            },
+            "monate_ohne_entscheidung": {
+              "de": "Läuft die sechsmonatige behördliche Entscheidungsfrist noch?",
+              "en": "Is the six-month agency decision period still running?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s55",
+          "relation": "requires",
+          "xml_anchor": "Festsetzung einer Entschädigung (§ 55)",
+          "bind_elem_id": "antrag_s55_gestellt",
+          "note": "Klageweg betrifft Anträge nach § 55 LBG."
+        },
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s59",
+          "relation": "analogous",
+          "xml_anchor": "gelten §§ 59 und 60 entsprechend",
+          "note": "Verweist auf §§ 59, 60 LBG für Gerichtsweg und Verfahren."
+        },
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s60",
+          "relation": "analogous",
+          "xml_anchor": "gelten §§ 59 und 60 entsprechend",
+          "note": "Verweist auf § 60 LBG."
+        },
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s62",
+          "relation": "analogous",
+          "xml_anchor": "§ 62 gilt sinngemäß",
+          "note": "Verweist auf § 62 LBG."
+        }
+      ]
+    },
+    {
+      "norm_id": "s64",
+      "enbez": "§ 64",
+      "unit_slug": "s64_uebergang_inanspruchnahme_streitkraefte",
+      "citation": "LBG § 64 Abs. 1–4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 78054,
+      "byte_end": 81221,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Grundstück darf für Botschafts- oder Streitkräftebedarf vorzeitig besitzeingewiesen bleiben bzw. auf Eigentümerantrag binnen sechs Monaten enteignet werden.",
+        "consequence_en": "The land may remain under transitional possession for embassy/armed-forces needs or proceed to expropriation within six months upon owner request."
+      },
+      "elements": [
+        {
+          "id": "inanspruchnahme_datum",
+          "kind": "ISO_DATE",
+          "label_de": "Datum der Inanspruchnahme durch beteiligte Macht (<= 05.05.1955 bzw. Fortbestand am 31.12.1956, JJJJMMTT, § 64 Abs. 1, 2)",
+          "label_en": "Date of requisition by allied power (<= May 5, 1955 or continuing Dec 31, 1956, YYYYMMDD, § 64(1), (2))",
+          "xml_anchor": "vor dem 5. Mai 1955",
+          "epistemic": "tier1_fact",
+          "min": 19000101,
+          "max": 21001231
+        },
+        {
+          "id": "fortdauernder_bedarf_s1",
+          "kind": "BOOL",
+          "label_de": "Bedarf für § 1 Abs. 1-Zwecke oder Botschafts-/Truppenvertrag-Verpflichtungen besteht fort (§ 64 Abs. 1–3)",
+          "label_en": "Need for § 1(1) purposes or embassy/forces-treaty obligations continues (§ 64(1)–(3))",
+          "xml_anchor": "für die in § 1 Abs. 1 genannten Zwecke weiterhin benötigt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "antrag_vorlauf_monate",
+          "kind": "MONTHS",
+          "label_de": "Vorlaufzeit des behördlichen Aufrechterhaltungsantrags vor dem 31.12.1968 in Monaten (>= 2 Monate, § 64 Abs. 3)",
+          "label_en": "Lead time of authority continuation request before Dec 31, 1968 in months (>= 2 months, § 64(3))",
+          "xml_anchor": "zwei Monate vorher eingegangen sein soll",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 12
+        },
+        {
+          "id": "eigentuemer_antrag_entscheidung_monate",
+          "kind": "MONTHS",
+          "label_de": "Entscheidungsfrist über Eigentümerantrag auf unverzügliche Enteignung in Monaten (<= 6 Monate, § 64 Abs. 3 S. 3)",
+          "label_en": "Decision period on owner's motion for immediate expropriation in months (<= 6 months, § 64(3) s. 3)",
+          "xml_anchor": "binnen sechs Monaten zu entscheiden",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 24
+        }
+      ],
+      "trigger": {
+        "var": "fortdauernder_bedarf_s1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "fortdauernder_bedarf_s1"
+          },
+          {
+            "le": [
+              {
+                "var": "inanspruchnahme_datum"
+              },
+              {
+                "int": 19561231
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "antrag_vorlauf_monate"
+              },
+              {
+                "int": 2
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "eigentuemer_antrag_entscheidung_monate"
+              },
+              {
+                "int": 6
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "bund_behoerde",
+          "role_de": "Zuständige Behörde / Bund",
+          "role_en": "Competent authority / Federation",
+          "questions": {
+            "inanspruchnahme_datum": {
+              "de": "Erfolgte die Inanspruchnahme vor dem 5. Mai 1955 bzw. bestand sie am 31. Dezember 1956 fort?",
+              "en": "Did requisition occur before May 5, 1955 or continue on Dec 31, 1956?"
+            },
+            "fortdauernder_bedarf_s1": {
+              "de": "Besteht der Bedarf nach § 1 Abs. 1 oder völkerrechtlichen Verpflichtungen fort?",
+              "en": "Does need under § 1(1) or international treaty obligations persist?"
+            },
+            "antrag_vorlauf_monate": {
+              "de": "Ging der behördliche Aufrechterhaltungsantrag mindestens zwei Monate vor Fristende ein?",
+              "en": "Was the authority continuation request received at least two months before cutoff?"
+            },
+            "eigentuemer_antrag_entscheidung_monate": {
+              "de": "Wurde über den Eigentümerantrag auf Durchführung der Enteignung binnen sechs Monaten entschieden?",
+              "en": "Was the owner's motion for expropriation decided within six months?"
+            }
+          }
+        },
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Grundstückseigentümer",
+          "role_en": "Landowner",
+          "questions": {
+            "inanspruchnahme_datum": {
+              "de": "Fehlt es an einer historischen Alt-Inanspruchnahme bis 1955/1956?",
+              "en": "Is a historical requisition up to 1955/1956 absent?"
+            },
+            "fortdauernder_bedarf_s1": {
+              "de": "Ist der Bedarf fortgefallen (Pflicht zur Aufhebung der Besitzeinweisung)?",
+              "en": "Has the need ceased (triggering mandatory revocation of possession)?"
+            },
+            "antrag_vorlauf_monate": {
+              "de": "Wurde der Aufrechterhaltungsantrag weniger als zwei Monate vorher eingereicht?",
+              "en": "Was the continuation motion submitted less than two months beforehand?"
+            },
+            "eigentuemer_antrag_entscheidung_monate": {
+              "de": "Überschritt die Behörde die sechsmonatige Entscheidungsfrist über meinen Enteignungsantrag?",
+              "en": "Did the authority exceed the six-month decision period on my expropriation motion?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s1",
+          "relation": "requires",
+          "xml_anchor": "§ 1 Abs. 1 genannten Zwecke",
+          "note": "Fortbestand setzt Zweckbindung nach § 1 Abs. 1 LBG voraus."
+        },
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s38",
+          "relation": "analogous",
+          "xml_anchor": "Besitzeinweisung im Sinne des § 38",
+          "note": "Alt-Inanspruchnahme gilt als vorzeitige Besitzeinweisung nach § 38 LBG."
+        },
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s50",
+          "relation": "analogous",
+          "xml_anchor": "Besitzübertragung im Sinne des § 50",
+          "note": "Wirkt wie Angebot nach § 50 für sofortige Fälligkeit."
+        },
+        {
+          "target_law_slug": "lbg",
+          "target_norm_id": "s63",
+          "relation": "analogous",
+          "xml_anchor": "§ 63 gilt entsprechend",
+          "note": "Klagefrist bei Entschädigungsfestsetzung folgt § 63 LBG."
+        }
+      ]
+    }
+  ]
+}
