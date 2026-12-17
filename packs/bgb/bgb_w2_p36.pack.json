@@ -1,0 +1,3878 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "bgb",
+  "jurabk": "BGB",
+  "batch_id": "bgb_w2_p36",
+  "wave": 2,
+  "domain_id": "civil_commercial",
+  "xml_sha256": "a23b44376676f54567a3e219d5c188b3fdcb7b5acc1408a43cdfcff4a7fe503c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Batch Agent",
+  "norms": [
+    {
+      "norm_id": "s1612c",
+      "enbez": "§ 1612c",
+      "unit_slug": "s1612c_anrechnung_anderer_kindbezogener_leistungen",
+      "citation": "BGB § 1612c",
+      "byte_start": 1904048,
+      "byte_end": 1904212,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Auf regelmäßig wiederkehrende kindbezogene Leistungen, soweit sie den Kindergeldanspruch verdrängen, wird § 1612b entsprechend zur bedarfsmindernden Anrechnung (hälftig bei Betreuungsunterhalt, sonst voll) angewandt.",
+        "consequence_en": "For periodically recurring child-related benefits, insofar as they displace entitlement to child benefit, § 1612b applies accordingly to reduce the child's cash maintenance need (by half where a parent cares for the child, otherwise in full)."
+      },
+      "elements": [
+        {
+          "id": "wiederkehrende_kindbezogene_leistung",
+          "kind": "BOOL",
+          "label_de": "Es wird eine regelmäßig wiederkehrende kindbezogene Leistung gewährt",
+          "label_en": "A periodically recurring child-related benefit is granted",
+          "xml_anchor": "für regelmäßig wiederkehrende kindbezogene Leistungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verdraengt_kindergeldanspruch",
+          "kind": "BOOL",
+          "label_de": "Die Leistung verdrängt insoweit den gesetzlichen Anspruch auf Kindergeld",
+          "label_en": "The benefit displaces the statutory entitlement to child benefit to that extent",
+          "xml_anchor": "soweit sie den Anspruch auf Kindergeld ausschließen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ein_elternteil_erfuellt_durch_betreuung",
+          "kind": "BOOL",
+          "label_de": "Ein Elternteil erfüllt seine Unterhaltspflicht durch Betreuung des Kindes (§ 1612b Abs. 1 Nr. 1: hälftige Anrechnung; sonst voll)",
+          "label_en": "One parent fulfills maintenance duty through child care (§ 1612b(1) no. 1: half credit; otherwise full)",
+          "xml_anchor": "§ 1612b gilt entsprechend",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kindbezogene_leistung_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Monatliche kindbezogene Leistung in Cent",
+          "label_en": "Monthly child-related benefit in cents",
+          "xml_anchor": "kindbezogene Leistungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "barbedarf_kind_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Monatlicher Barunterhaltsbedarf des Kindes in Cent",
+          "label_en": "Monthly cash maintenance need of the child in cents",
+          "xml_anchor": "§ 1612b gilt entsprechend",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "wiederkehrende_kindbezogene_leistung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "wiederkehrende_kindbezogene_leistung"
+          },
+          {
+            "var": "verdraengt_kindergeldanspruch"
+          },
+          {
+            "gt": [
+              {
+                "var": "kindbezogene_leistung_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "ein_elternteil_erfuellt_durch_betreuung"
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "barbedarf_kind_cents"
+                      },
+                      {
+                        "div_floor": [
+                          {
+                            "var": "kindbezogene_leistung_cents"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "ein_elternteil_erfuellt_durch_betreuung"
+                    }
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "barbedarf_kind_cents"
+                      },
+                      {
+                        "var": "kindbezogene_leistung_cents"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "barunterhaltspflichtiger",
+          "role_de": "Barunterhaltspflichtiger Elternteil",
+          "role_en": "Cash-obligated parent",
+          "questions": {
+            "wiederkehrende_kindbezogene_leistung": {
+              "de": "Wird eine regelmäßig wiederkehrende kindbezogene Leistung gezahlt?",
+              "en": "Is a periodically recurring child-related benefit paid?"
+            },
+            "verdraengt_kindergeldanspruch": {
+              "de": "Schließt diese Leistung den Anspruch auf Kindergeld aus?",
+              "en": "Does this benefit exclude child-benefit entitlement?"
+            },
+            "ein_elternteil_erfuellt_durch_betreuung": {
+              "de": "Erfüllt ein Elternteil den Unterhalt durch Betreuung (§ 1612b Abs. 1 Nr. 1)?",
+              "en": "Does one parent fulfill maintenance via care (§ 1612b(1) no. 1)?"
+            },
+            "kindbezogene_leistung_cents": {
+              "de": "Wie hoch ist die monatliche kindbezogene Leistung in Cent?",
+              "en": "What is the monthly child-related benefit in cents?"
+            },
+            "barbedarf_kind_cents": {
+              "de": "Wie hoch ist der monatliche Barbedarf des Kindes in Cent?",
+              "en": "What is the child's monthly cash need in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "betreuender_oder_kind",
+          "role_de": "Betreuender Elternteil / Kind",
+          "role_en": "Caring parent / Child",
+          "questions": {
+            "wiederkehrende_kindbezogene_leistung": {
+              "de": "Fließt eine wiederkehrende kindbezogene Leistung?",
+              "en": "Is a recurring child-related benefit received?"
+            },
+            "verdraengt_kindergeldanspruch": {
+              "de": "Entfällt wegen der Leistung das Kindergeld?",
+              "en": "Does child benefit cease due to this benefit?"
+            },
+            "ein_elternteil_erfuellt_durch_betreuung": {
+              "de": "Betreue ich das Kind schwerpunktmäßig?",
+              "en": "Do I primarily care for the child?"
+            },
+            "kindbezogene_leistung_cents": {
+              "de": "Welcher Monatsbetrag in Cent wird ausgezahlt?",
+              "en": "What monthly amount in cents is paid?"
+            },
+            "barbedarf_kind_cents": {
+              "de": "Welcher Barunterhaltsbedarf in Cent besteht?",
+              "en": "What cash maintenance need in cents exists?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "remedies": [
+        {
+          "id": "anrechnungsbetrag_haelftig_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Hälftiger Anrechnungsbetrag bei Betreuung (§§ 1612c, 1612b Abs. 1 Nr. 1 BGB)",
+          "label_en": "Half credit upon care (§§ 1612c, 1612b(1) no. 1 BGB)",
+          "xml_anchor": "§ 1612b gilt entsprechend",
+          "when_holds": {
+            "div_floor": [
+              {
+                "var": "kindbezogene_leistung_cents"
+              },
+              {
+                "int": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "anrechnungsbetrag_voll_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Voller Anrechnungsbetrag ohne alleinige Betreuung (§§ 1612c, 1612b Abs. 1 Nr. 2 BGB)",
+          "label_en": "Full credit otherwise (§§ 1612c, 1612b(1) no. 2 BGB)",
+          "xml_anchor": "§ 1612b gilt entsprechend",
+          "when_holds": {
+            "var": "kindbezogene_leistung_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1612b",
+          "relation": "requires",
+          "xml_anchor": "§ 1612b gilt entsprechend",
+          "note": "Anrechnungsquote für Kindergeld (§ 1612b)"
+        }
+      ]
+    },
+    {
+      "norm_id": "s1614",
+      "enbez": "§ 1614",
+      "unit_slug": "s1614_verzicht_den_unterhaltsanspruch_vorausleistung",
+      "citation": "BGB § 1614 Abs. 1–2",
+      "byte_start": 1906688,
+      "byte_end": 1907067,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Auf künftigen Verwandtenunterhalt kann nicht verzichtet werden (Abs. 1); eine Vorausleistung befreit bei erneuter Bedürftigkeit nur für den Zeitabschnitt des § 760 Abs. 2 (3 Monate bei Geldrente) bzw. einen den Umständen nach angemessenen Zeitabschnitt (Abs. 2).",
+        "consequence_en": "Future relative maintenance cannot be waived (Abs. 1); upon renewed need, an advance payment discharges the obligor only for the § 760(2) period (3 months for a monetary annuity) or a period reasonable under the circumstances (Abs. 2)."
+      },
+      "elements": [
+        {
+          "id": "unterhaltsverzicht_zukunft_erklaert_abs1",
+          "kind": "BOOL",
+          "label_de": "Sperre Abs. 1: Es wurde ein Verzicht auf künftigen Verwandtenunterhalt erklärt (Defeater)",
+          "label_en": "Bar Abs. 1: A waiver of future relative maintenance was declared (defeater)",
+          "xml_anchor": "Für die Zukunft kann auf den Unterhalt nicht verzichtet werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorausleistung_und_erneute_beduerftigkeit_abs2",
+          "kind": "BOOL",
+          "label_de": "Der Verpflichtete hat vorausgeleistet und der Berechtigte wird erneut bedürftig (Abs. 2)",
+          "label_en": "Obligor made advance payment and claimant faces renewed need (Abs. 2)",
+          "xml_anchor": "Durch eine Vorausleistung wird der Verpflichtete bei erneuter Bedürftigkeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geldrente_oder_eigene_bestimmung_angemessen_abs2",
+          "kind": "BOOL",
+          "label_de": "Befreiungszeitraum entspricht § 760 Abs. 2 (3 Monate bei Geldrente) oder bei eigener Bestimmung den Umständen nach angemessenem Zeitraum (Abs. 2)",
+          "label_en": "Discharge period corresponds to § 760(2) (3 months for monetary annuity) or a period reasonable under circumstances (Abs. 2)",
+          "xml_anchor": "für einen den Umständen nach angemessenen Zeitabschnitt befreit",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Bei Geldrenten pauschal 3 Monate (§ 760 Abs. 2), sonst Einzelfallangemessenheit."
+        },
+        {
+          "id": "vorausleistungszeitraum_monate_abs2",
+          "kind": "MONTHS",
+          "min": 0,
+          "max": 24,
+          "label_de": "Vorausleistungszeitraum in Monaten (Abs. 2 / § 760 Abs. 2: max. 3 Monate bei Geldrente)",
+          "label_en": "Advance payment period in months (Abs. 2 / § 760(2): max 3 months for cash annuity)",
+          "xml_anchor": "für den im § 760 Abs. 2 bestimmten Zeitabschnitt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "unterhaltsverzicht_zukunft_erklaert_abs1"
+          },
+          {
+            "var": "vorausleistung_und_erneute_beduerftigkeit_abs2"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "not": {
+              "var": "unterhaltsverzicht_zukunft_erklaert_abs1"
+            }
+          },
+          {
+            "var": "vorausleistung_und_erneute_beduerftigkeit_abs2"
+          },
+          {
+            "var": "geldrente_oder_eigene_bestimmung_angemessen_abs2"
+          },
+          {
+            "ge": [
+              {
+                "var": "vorausleistungszeitraum_monate_abs2"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "vorausleistungszeitraum_monate_abs2"
+              },
+              {
+                "int": 3
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "unterhaltspflichtiger",
+          "role_de": "Vorausleistender Pflichtiger",
+          "role_en": "Advance-paying obligor",
+          "questions": {
+            "unterhaltsverzicht_zukunft_erklaert_abs1": {
+              "de": "Wurde auf den Unterhalt für die Zukunft verzichtet (Abs. 1)?",
+              "en": "Was future maintenance waived (Abs. 1)?"
+            },
+            "vorausleistung_und_erneute_beduerftigkeit_abs2": {
+              "de": "Wurde vorausgeleistet und trat erneut Bedürftigkeit ein (Abs. 2)?",
+              "en": "Was advance payment made followed by renewed need (Abs. 2)?"
+            },
+            "geldrente_oder_eigene_bestimmung_angemessen_abs2": {
+              "de": "Liegt eine Geldrente nach § 760 Abs. 2 oder angemessener Bestimmungszeitraum vor (Abs. 2)?",
+              "en": "Does § 760(2) cash annuity or a reasonable period apply (Abs. 2)?"
+            },
+            "vorausleistungszeitraum_monate_abs2": {
+              "de": "Wie viele Monate umfasst die befreiende Vorausleistung (1–3 Monate)?",
+              "en": "How many months does the discharging advance span (1–3 months)?"
+            }
+          }
+        },
+        {
+          "party_id": "unterhaltsberechtigter",
+          "role_de": "Erneut bedürftiger Berechtigter",
+          "role_en": "Renewed-need claimant",
+          "questions": {
+            "unterhaltsverzicht_zukunft_erklaert_abs1": {
+              "de": "Liegt ein unzulässiger Zukunftsverzicht vor (Abs. 1)?",
+              "en": "Is an impermissible future waiver present (Abs. 1)?"
+            },
+            "vorausleistung_und_erneute_beduerftigkeit_abs2": {
+              "de": "Bin ich trotz früherer Vorausleistung erneut bedürftig?",
+              "en": "Am I in renewed need despite prior advance payment?"
+            },
+            "geldrente_oder_eigene_bestimmung_angemessen_abs2": {
+              "de": "Ist der Befreiungszeitraum gesetzlich bzw. angemessen bemessen?",
+              "en": "Is the discharge period statutory or reasonable?"
+            },
+            "vorausleistungszeitraum_monate_abs2": {
+              "de": "Für wie viele Monate tritt Befreiung ein?",
+              "en": "For how many months does discharge apply?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s760",
+          "relation": "quantifies",
+          "xml_anchor": "im § 760 Abs. 2 bestimmten Zeitabschnitt",
+          "note": "Dreimonats-Vorauszahlungszeitraum für Geldrenten (§ 760 Abs. 2)"
+        }
+      ],
+      "defeater_note": "Abs. 1 erklärt jeden Verzicht auf künftigen Unterhalt für unwirksam; Abs. 2 begrenzt die Befreiungswirkung von Vorausleistungen auf 3 Monate (§ 760 Abs. 2) bzw. einen angemessenen Zeitabschnitt."
+    },
+    {
+      "norm_id": "s1615",
+      "enbez": "§ 1615",
+      "unit_slug": "s1615_erloeschen_unterhaltsanspruchs",
+      "citation": "BGB § 1615 Abs. 1–2",
+      "byte_start": 1907334,
+      "byte_end": 1907854,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Beim Tod des Berechtigten oder Verpflichteten bestehen Erfüllungs-/Schadensersatzansprüche für die Vergangenheit sowie bei Tod bereits fällige Vorausleistungen fort (Abs. 1); beim Tod des Berechtigten trägt der Verpflichtete zudem die Beerdigungskosten, soweit nicht vom Erben zu erlangen (Abs. 2).",
+        "consequence_en": "Upon death of the claimant or obligor, claims for past performance/damages and advance installments already due at death survive (Abs. 1); upon the claimant's death, the obligor must bear funeral expenses insofar as unrecoverable from the heir (Abs. 2)."
+      },
+      "elements": [
+        {
+          "id": "tod_berechtigter_oder_verpflichteter_abs1",
+          "kind": "BOOL",
+          "label_de": "Der Unterhaltsberechtigte oder der Unterhaltspflichtige ist gestorben (Abs. 1)",
+          "label_en": "The maintenance claimant or obligor has died (Abs. 1)",
+          "xml_anchor": "mit dem Tode des Berechtigten oder des Verpflichteten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rueckstand_oder_faellige_vorausleistung_abs1",
+          "kind": "BOOL",
+          "label_de": "Forderung richtet sich auf Erfüllung/Schadensersatz für Vergangenheit oder bei Tod fällige Vorausleistung (Abs. 1)",
+          "label_en": "Claim targets past performance/damages or advance payment due at death (Abs. 1)",
+          "xml_anchor": "auf Erfüllung oder Schadensersatz wegen Nichterfüllung für die Vergangenheit oder auf solche im Voraus zu bewirkende Leistungen gerichtet ist, die zur Zeit des Todes des Berechtigten oder des Verpflichteten fällig sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tod_berechtigten_beerdigungskosten_nicht_vom_erben_abs2",
+          "kind": "BOOL",
+          "label_de": "Beim Tod des Berechtigten ist Bezahlung der Beerdigungskosten nicht vom Erben zu erlangen (Abs. 2)",
+          "label_en": "Upon claimant's death, funeral expenses cannot be obtained from the heir (Abs. 2)",
+          "xml_anchor": "soweit ihre Bezahlung nicht von dem Erben zu erlangen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anspruch_oder_beerdigungskosten_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Betrag der fortbestehenden Rückstände/Vorausleistungen bzw. Beerdigungskosten in Cent",
+          "label_en": "Amount of surviving arrears/due advances or funeral costs in cents",
+          "xml_anchor": "die Kosten der Beerdigung zu tragen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "tod_berechtigter_oder_verpflichteter_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "tod_berechtigter_oder_verpflichteter_abs1"
+          },
+          {
+            "any": [
+              {
+                "var": "rueckstand_oder_faellige_vorausleistung_abs1"
+              },
+              {
+                "var": "tod_berechtigten_beerdigungskosten_nicht_vom_erben_abs2"
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "anspruch_oder_beerdigungskosten_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "berechtigter_oder_kostentraeger",
+          "role_de": "Erbe / Bestattungskostengläubiger",
+          "role_en": "Heir / Funeral-cost claimant",
+          "questions": {
+            "tod_berechtigter_oder_verpflichteter_abs1": {
+              "de": "Ist der Unterhaltsberechtigte oder der Verpflichtete gestorben?",
+              "en": "Has the maintenance claimant or obligor died?"
+            },
+            "rueckstand_oder_faellige_vorausleistung_abs1": {
+              "de": "Geht es um Vergangenheitsrückstände, Schadensersatz oder bei Tod fällige Vorausleistung (Abs. 1)?",
+              "en": "Does the claim target past arrears, damages, or due advance payments (Abs. 1)?"
+            },
+            "tod_berechtigten_beerdigungskosten_nicht_vom_erben_abs2": {
+              "de": "Sind beim Tod des Berechtigten Beerdigungskosten vom Erben nicht zu erlangen (Abs. 2)?",
+              "en": "Are funeral expenses unrecoverable from the deceased claimant's heir (Abs. 2)?"
+            },
+            "anspruch_oder_beerdigungskosten_cents": {
+              "de": "Wie hoch ist der fortbestehende Anspruch bzw. Beerdigungsbetrag in Cent?",
+              "en": "What is the surviving claim or funeral amount in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "verpflichteter_oder_erbe",
+          "role_de": "Verpflichteter / Erbe des Verpflichteten",
+          "role_en": "Obligor / Obligor's heir",
+          "questions": {
+            "tod_berechtigter_oder_verpflichteter_abs1": {
+              "de": "Ist ein Todesfall eingetreten?",
+              "en": "Has a death occurred?"
+            },
+            "rueckstand_oder_faellige_vorausleistung_abs1": {
+              "de": "Bestand die Forderung schon für Vergangenheit oder als fällige Vorausleistung?",
+              "en": "Did the claim already exist for the past or as due advance?"
+            },
+            "tod_berechtigten_beerdigungskosten_nicht_vom_erben_abs2": {
+              "de": "Haftet der Erbe des Berechtigten nicht leistungsfähig für die Beerdigung?",
+              "en": "Is the claimant's heir unable to pay funeral costs?"
+            },
+            "anspruch_oder_beerdigungskosten_cents": {
+              "de": "Welcher Betrag in Cent bleibt geschuldet?",
+              "en": "What amount in cents remains owed?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "remedies": [
+        {
+          "id": "fortbestehender_oder_beerdigungsanspruch_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Fortbestehende Unterhalts- bzw. Beerdigungskostenpflicht (§ 1615 Abs. 1–2 BGB)",
+          "label_en": "Surviving maintenance or funeral cost liability (§ 1615(1)–(2) BGB)",
+          "xml_anchor": "die Kosten der Beerdigung zu tragen",
+          "when_holds": {
+            "var": "anspruch_oder_beerdigungskosten_cents"
+          }
+        }
+      ],
+      "norm_refs": []
+    },
+    {
+      "norm_id": "s1615a",
+      "enbez": "§ 1615a",
+      "unit_slug": "s1615a_anwendbare_vorschriften",
+      "citation": "BGB § 1615a",
+      "byte_start": 1908576,
+      "byte_end": 1908897,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Besteht keine eheliche Vaterschaft nach §§ 1592 Nr. 1, 1593 und wurde das Kind weder in der Ehe gezeugt noch durch spätere Heirat der Eltern ehelich, gelten die allgemeinen Unterhaltsvorschriften vorbehaltlich der Sonderregeln der §§ 1615l ff.",
+        "consequence_en": "Where no paternity under §§ 1592 no. 1, 1593 exists and the parents neither conceived the child during marriage nor married after its birth, general maintenance provisions apply subject to special provisions in the following sections."
+      },
+      "elements": [
+        {
+          "id": "keine_vaterschaft_1592_nr1_oder_1593",
+          "kind": "BOOL",
+          "label_de": "Für das Kind besteht keine Vaterschaft nach § 1592 Nr. 1 oder § 1593",
+          "label_en": "No paternity exists for the child under § 1592 no. 1 or § 1593",
+          "xml_anchor": "Besteht für ein Kind keine Vaterschaft nach § 1592 Nr. 1, § 1593",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nicht_waehrend_ehe_gezeugt",
+          "kind": "BOOL",
+          "label_de": "Die Eltern haben das Kind nicht während ihrer Ehe gezeugt",
+          "label_en": "Parents did not conceive the child during their marriage",
+          "xml_anchor": "haben die Eltern das Kind auch nicht während ihrer Ehe gezeugt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "keine_heirat_nach_geburt",
+          "kind": "BOOL",
+          "label_de": "Die Eltern haben auch nach Geburt des Kindes nicht miteinander die Ehe geschlossen",
+          "label_en": "Parents did not marry each other after the child's birth",
+          "xml_anchor": "oder nach seiner Geburt die Ehe miteinander geschlossen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "keine_sondervorschrift_abweichend",
+          "kind": "BOOL",
+          "label_de": "Aus den nachfolgenden Sondervorschriften (§§ 1615l ff.) ergibt sich keine abweichende Regelung (Subsidiarität)",
+          "label_en": "No deviating rule follows from the subsequent special provisions (§§ 1615l ff., subsidiarity)",
+          "xml_anchor": "soweit sich nichts anderes aus den folgenden Vorschriften ergibt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "keine_vaterschaft_1592_nr1_oder_1593"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "keine_vaterschaft_1592_nr1_oder_1593"
+          },
+          {
+            "var": "nicht_waehrend_ehe_gezeugt"
+          },
+          {
+            "var": "keine_heirat_nach_geburt"
+          },
+          {
+            "var": "keine_sondervorschrift_abweichend"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "kind_oder_mutter",
+          "role_de": "Kind / Nicht verheiratete Mutter",
+          "role_en": "Child / Unmarried mother",
+          "questions": {
+            "keine_vaterschaft_1592_nr1_oder_1593": {
+              "de": "Fehlt eine Ehevaterschaft nach §§ 1592 Nr. 1, 1593?",
+              "en": "Is marital paternity under §§ 1592 no. 1, 1593 absent?"
+            },
+            "nicht_waehrend_ehe_gezeugt": {
+              "de": "Wurde das Kind nicht während einer Ehe der Eltern gezeugt?",
+              "en": "Was the child not conceived during a marriage of the parents?"
+            },
+            "keine_heirat_nach_geburt": {
+              "de": "Haben die Eltern nach Geburt nicht geheiratet?",
+              "en": "Did parents not marry after birth?"
+            },
+            "keine_sondervorschrift_abweichend": {
+              "de": "Greift keine abweichende Sonderregelung der §§ 1615l ff. ein?",
+              "en": "Does no deviating special provision in §§ 1615l ff. apply?"
+            }
+          }
+        },
+        {
+          "party_id": "vater",
+          "role_de": "Vater (nicht verheiratet)",
+          "role_en": "Unmarried father",
+          "questions": {
+            "keine_vaterschaft_1592_nr1_oder_1593": {
+              "de": "Bestand bei Geburt keine Ehe mit der Mutter?",
+              "en": "Was there no marriage with the mother at birth?"
+            },
+            "nicht_waehrend_ehe_gezeugt": {
+              "de": "Erfolgte die Zeugung außerhalb der Ehe?",
+              "en": "Did conception occur outside marriage?"
+            },
+            "keine_heirat_nach_geburt": {
+              "de": "Blieben die Eltern auch nach Geburt unverheiratet?",
+              "en": "Did the parents remain unmarried after birth?"
+            },
+            "keine_sondervorschrift_abweichend": {
+              "de": "Gelten mangels Sondervorschrift die allgemeinen Regeln?",
+              "en": "Do general rules apply absent special rules?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1592",
+          "relation": "excludes",
+          "xml_anchor": "nach § 1592 Nr. 1",
+          "note": "Keine Geburtsvaterschaft aus bestehender Ehe (§ 1592 Nr. 1)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1593",
+          "relation": "excludes",
+          "xml_anchor": "§ 1593",
+          "note": "Keine Vaterschaft nach Tod innerhalb 300 Tagen (§ 1593)"
+        }
+      ]
+    },
+    {
+      "norm_id": "s1615m",
+      "enbez": "§ 1615m",
+      "unit_slug": "s1615m_beerdigungskosten_mutter",
+      "citation": "BGB § 1615m",
+      "byte_start": 1911179,
+      "byte_end": 1911395,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Stirbt die nicht mit dem Vater verheiratete Mutter infolge der Schwangerschaft oder Entbindung, hat der Vater die Beerdigungskosten zu tragen, soweit ihre Bezahlung nicht von dem Erben der Mutter zu erlangen ist.",
+        "consequence_en": "If the mother dies as a result of pregnancy or delivery, the father must bear the funeral expenses insofar as payment cannot be obtained from the mother's heir."
+      },
+      "elements": [
+        {
+          "id": "mutter_gestorben_infolge_schwangerschaft_entbindung",
+          "kind": "BOOL",
+          "label_de": "Die Mutter stirbt infolge der Schwangerschaft oder der Entbindung",
+          "label_en": "The mother dies as a result of the pregnancy or delivery",
+          "xml_anchor": "Stirbt die Mutter infolge der Schwangerschaft oder der Entbindung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vaterschaft_feststehend",
+          "kind": "BOOL",
+          "label_de": "Die Vaterschaft des in Anspruch genommenen Mannes steht fest",
+          "label_en": "Paternity of the claimed man is established",
+          "xml_anchor": "hat der Vater die Kosten der Beerdigung zu tragen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zahlung_nicht_vom_erben_erlangbar",
+          "kind": "BOOL",
+          "label_de": "Die Bezahlung der Beerdigungskosten ist nicht von dem Erben der Mutter zu erlangen",
+          "label_en": "Payment of funeral expenses cannot be obtained from the mother's heir",
+          "xml_anchor": "soweit ihre Bezahlung nicht von dem Erben der Mutter zu erlangen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beerdigungskosten_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Nicht vom Erben gedeckte Beerdigungskosten der Mutter in Cent",
+          "label_en": "Mother's funeral expenses uncovered by heir in cents",
+          "xml_anchor": "die Kosten der Beerdigung zu tragen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "mutter_gestorben_infolge_schwangerschaft_entbindung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "mutter_gestorben_infolge_schwangerschaft_entbindung"
+          },
+          {
+            "var": "vaterschaft_feststehend"
+          },
+          {
+            "var": "zahlung_nicht_vom_erben_erlangbar"
+          },
+          {
+            "gt": [
+              {
+                "var": "beerdigungskosten_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "kostentraeger_oder_erbe",
+          "role_de": "Kostengläubiger / Bestatter",
+          "role_en": "Expense claimant / Undertaker",
+          "questions": {
+            "mutter_gestorben_infolge_schwangerschaft_entbindung": {
+              "de": "Starb die Mutter infolge Schwangerschaft oder Entbindung?",
+              "en": "Did the mother die as a result of pregnancy or delivery?"
+            },
+            "vaterschaft_feststehend": {
+              "de": "Steht die Vaterschaft des Verpflichteten fest?",
+              "en": "Is the obligor's paternity established?"
+            },
+            "zahlung_nicht_vom_erben_erlangbar": {
+              "de": "Ist Zahlung vom Erben der Mutter nicht zu erlangen?",
+              "en": "Is payment unrecoverable from the mother's heir?"
+            },
+            "beerdigungskosten_cents": {
+              "de": "Wie hoch sind die ungedeckten Beerdigungskosten in Cent?",
+              "en": "What are the uncovered funeral costs in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "vater",
+          "role_de": "Vater des Kindes",
+          "role_en": "Father of the child",
+          "questions": {
+            "mutter_gestorben_infolge_schwangerschaft_entbindung": {
+              "de": "War Schwangerschaft/Entbindung Todesursache?",
+              "en": "Was pregnancy/delivery the cause of death?"
+            },
+            "vaterschaft_feststehend": {
+              "de": "Bin ich rechtlicher Vater des Kindes?",
+              "en": "Am I the legal father of the child?"
+            },
+            "zahlung_nicht_vom_erben_erlangbar": {
+              "de": "Kann der Erbe der Mutter die Beerdigungskosten begleichen?",
+              "en": "Can the mother's heir pay the funeral expenses?"
+            },
+            "beerdigungskosten_cents": {
+              "de": "Welcher Kostenbetrag in Cent bleibt offen?",
+              "en": "What cost amount in cents remains unpaid?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "remedies": [
+        {
+          "id": "beerdigungskosten_1615m_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Beerdigungskosten der Mutter (§ 1615m BGB)",
+          "label_en": "Mother's funeral expenses (§ 1615m BGB)",
+          "xml_anchor": "die Kosten der Beerdigung zu tragen",
+          "when_holds": {
+            "var": "beerdigungskosten_cents"
+          }
+        }
+      ],
+      "norm_refs": []
+    },
+    {
+      "norm_id": "s1615n",
+      "enbez": "§ 1615n",
+      "unit_slug": "s1615n_kein_erloeschen_tod_vaters",
+      "citation": "BGB § 1615n",
+      "byte_start": 1911677,
+      "byte_end": 1911931,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Unterhalts- und Beerdigungskostenansprüche nach §§ 1615l, 1615m bestehen auch bei Vorversterben des Vaters vor der Geburt oder bei Totgeburt des Kindes (S. 1) und gelten bei einer Fehlgeburt sinngemäß (S. 2).",
+        "consequence_en": "Maintenance and funeral-expense claims under §§ 1615l, 1615m exist even if the father died before birth or the child was stillborn (S. 1), and apply mutatis mutandis in the event of a miscarriage (S. 2)."
+      },
+      "elements": [
+        {
+          "id": "anspruchsgrund_1615l_oder_1615m",
+          "kind": "BOOL",
+          "label_de": "Dem Grunde nach liegt ein Anspruch der Mutter nach § 1615l oder § 1615m vor (S. 1)",
+          "label_en": "A claim under § 1615l or § 1615m exists in principle (S. 1)",
+          "xml_anchor": "Die Ansprüche nach den §§ 1615l, 1615m bestehen auch dann",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vater_vor_geburt_gestorben",
+          "kind": "BOOL",
+          "label_de": "Der Vater ist bereits vor der Geburt des Kindes gestorben (S. 1 Alt. 1)",
+          "label_en": "The father died before the child's birth (S. 1 alt. 1)",
+          "xml_anchor": "wenn der Vater vor der Geburt des Kindes gestorben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "totgeburt_s1",
+          "kind": "BOOL",
+          "label_de": "Das Kind wird tot geboren (S. 1 Alt. 2)",
+          "label_en": "The child is stillborn (S. 1 alt. 2)",
+          "xml_anchor": "wenn das Kind tot geboren ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fehlgeburt_sinngemaess_s2",
+          "kind": "BOOL",
+          "label_de": "Es tritt eine Fehlgeburt ein (sinngemäße Anwendung nach S. 2)",
+          "label_en": "A miscarriage occurs (mutatis mutandis application under S. 2)",
+          "xml_anchor": "Bei einer Fehlgeburt gelten die Vorschriften der §§ 1615l, 1615m sinngemäß",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anspruchsbetrag_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Fortbestehender Anspruch nach §§ 1615l, 1615m in Cent",
+          "label_en": "Surviving claim under §§ 1615l, 1615m in cents",
+          "xml_anchor": "Die Ansprüche nach den §§ 1615l, 1615m",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "anspruchsgrund_1615l_oder_1615m"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "anspruchsgrund_1615l_oder_1615m"
+          },
+          {
+            "any": [
+              {
+                "var": "vater_vor_geburt_gestorben"
+              },
+              {
+                "var": "totgeburt_s1"
+              },
+              {
+                "var": "fehlgeburt_sinngemaess_s2"
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "anspruchsbetrag_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "mutter",
+          "role_de": "Mutter",
+          "role_en": "Mother",
+          "questions": {
+            "anspruchsgrund_1615l_oder_1615m": {
+              "de": "Liegen die Voraussetzungen nach § 1615l oder § 1615m vor?",
+              "en": "Are conditions of § 1615l or § 1615m met?"
+            },
+            "vater_vor_geburt_gestorben": {
+              "de": "Ist der Vater vor der Geburt gestorben (S. 1)?",
+              "en": "Did the father die before birth (S. 1)?"
+            },
+            "totgeburt_s1": {
+              "de": "Wurde das Kind tot geboren (S. 1)?",
+              "en": "Was the child stillborn (S. 1)?"
+            },
+            "fehlgeburt_sinngemaess_s2": {
+              "de": "Lag eine Fehlgeburt vor (S. 2)?",
+              "en": "Did a miscarriage occur (S. 2)?"
+            },
+            "anspruchsbetrag_cents": {
+              "de": "Wie hoch ist der Anspruch in Cent?",
+              "en": "What is the claim amount in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "vater_oder_erben",
+          "role_de": "Vater / Erben des Vaters",
+          "role_en": "Father / Father's heirs",
+          "questions": {
+            "anspruchsgrund_1615l_oder_1615m": {
+              "de": "Besteht dem Grunde nach ein Anspruch aus § 1615l oder § 1615m?",
+              "en": "Does a claim under § 1615l or § 1615m exist in principle?"
+            },
+            "vater_vor_geburt_gestorben": {
+              "de": "Ist der Vater vorgeburtlich verstorben?",
+              "en": "Did the father pass away before birth?"
+            },
+            "totgeburt_s1": {
+              "de": "Kam es zu einer Totgeburt (S. 1)?",
+              "en": "Did a stillbirth occur (S. 1)?"
+            },
+            "fehlgeburt_sinngemaess_s2": {
+              "de": "Kam es zu einer Fehlgeburt (S. 2)?",
+              "en": "Did a miscarriage occur (S. 2)?"
+            },
+            "anspruchsbetrag_cents": {
+              "de": "Welcher Betrag in Cent steht zu?",
+              "en": "What amount in cents is owed?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "remedies": [
+        {
+          "id": "fortbestand_1615l_m_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Fortbestehender Anspruch trotz Vorversterbens/Tot-/Fehlgeburt (§ 1615n BGB)",
+          "label_en": "Surviving claim despite paternal death/stillbirth/miscarriage (§ 1615n BGB)",
+          "xml_anchor": "Die Ansprüche nach den §§ 1615l, 1615m bestehen auch dann",
+          "when_holds": {
+            "var": "anspruchsbetrag_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1615l",
+          "relation": "requires",
+          "xml_anchor": "nach den §§ 1615l",
+          "note": "Unterhaltsanspruch der nicht verheirateten Mutter (§ 1615l)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1615m",
+          "relation": "requires",
+          "xml_anchor": "1615m bestehen auch dann",
+          "note": "Beerdigungskostenersatz (§ 1615m)"
+        }
+      ]
+    },
+    {
+      "norm_id": "s1617h",
+      "enbez": "§ 1617h",
+      "unit_slug": "s1617h_geburtsname_nach_daenischer_tradition",
+      "citation": "BGB § 1617h Abs. 1–3",
+      "byte_start": 1930321,
+      "byte_end": 1931602,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Für ein der dänischen Minderheit angehörendes minderjähriges Kind kann abweichend von §§ 1616–1617b ein unverbundener Doppelname (Familienname eines nahen Angehörigen + Elternname, Abs. 1) bzw. die Voranstellung bei Ehenamen durch öffentlich beglaubigte Standesamtserklärung (Abs. 2) mit beglaubigter Einwilligung des Angehörigen (außer bei Tod, Abs. 3) bestimmt werden.",
+        "consequence_en": "For a minor child belonging to the Danish minority, deviating from §§ 1616–1617b, an unhyphenated double surname (close relative's surname first + parent's surname second, Abs. 1) or prefixing to a married surname (Abs. 2) may be declared before the registry office in certified form with certified consent of the relative (unless deceased, Abs. 3)."
+      },
+      "elements": [
+        {
+          "id": "minderjaehriges_kind_daenische_minderheit_abs1",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um ein minderjähriges Kind, das der dänischen Minderheit angehört (Abs. 1)",
+          "label_en": "The child is a minor belonging to the Danish minority (Abs. 1)",
+          "xml_anchor": "eines minderjährigen Kindes, das der dänischen Minderheit angehört",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "doppelname_naher_angehoeriger_plus_elternteil_abs1",
+          "kind": "BOOL",
+          "label_de": "Neubestimmung (Abs. 1): Nicht durch Bindestrich verbundener Doppelname aus Familienname eines nahen Angehörigen (1.) + Elternteilname (2.) inkl. § 1617 Abs. 2 Nr. 2",
+          "label_en": "Determination (Abs. 1): Unhyphenated double surname of close relative's surname (1st) + parent's surname (2nd) incl. § 1617(2) no. 2",
+          "xml_anchor": "ein nicht durch Bindestrich verbundener Doppelname bestimmt werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "voranstellung_beglaubigt_ehename_abs2",
+          "kind": "BOOL",
+          "label_de": "Oder im Fall des § 1616 (Abs. 2): Öffentlich beglaubigte Erklärung der sorgeberechtigten Eltern/des Alleinsorgeberechtigten zur Voranstellung nach § 1617g Abs. 2 S. 2–4",
+          "label_en": "Or in § 1616 case (Abs. 2): Publicly certified declaration by custodial parent(s) prefixing the relative's surname under § 1617g(2) S. 2–4",
+          "xml_anchor": "durch Erklärung gegenüber dem Standesamt, die öffentlich zu beglaubigen ist, den Familiennamen eines nahen Angehörigen nach Absatz 1 voranstellen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einwilligung_naher_angehoeriger_beglaubigt_abs3",
+          "kind": "BOOL",
+          "label_de": "Öffentlich beglaubigte Einwilligung des nahen Angehörigen gegenüber dem Standesamt liegt vor (Abs. 3)",
+          "label_en": "Publicly certified consent of the close relative to the registry office is provided (Abs. 3)",
+          "xml_anchor": "bedürfen der Einwilligung des nahen Angehörigen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "naher_angehoeriger_verstorben_abs3",
+          "kind": "BOOL",
+          "label_de": "Ausnahme Abs. 3: Der nahe Angehörige ist bereits verstorben (Einwilligung entbehrlich)",
+          "label_en": "Exception Abs. 3: The close relative is already deceased (consent not required)",
+          "xml_anchor": "es sei denn, dieser ist bereits verstorben",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "minderjaehriges_kind_daenische_minderheit_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "minderjaehriges_kind_daenische_minderheit_abs1"
+          },
+          {
+            "any": [
+              {
+                "var": "doppelname_naher_angehoeriger_plus_elternteil_abs1"
+              },
+              {
+                "var": "voranstellung_beglaubigt_ehename_abs2"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "einwilligung_naher_angehoeriger_beglaubigt_abs3"
+              },
+              {
+                "var": "naher_angehoeriger_verstorben_abs3"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "sorgeberechtigte_eltern",
+          "role_de": "Sorgeberechtigte Eltern",
+          "role_en": "Custodial parents",
+          "questions": {
+            "minderjaehriges_kind_daenische_minderheit_abs1": {
+              "de": "Gehört das minderjährige Kind der dänischen Minderheit an (Abs. 1)?",
+              "en": "Does the minor child belong to the Danish minority (Abs. 1)?"
+            },
+            "doppelname_naher_angehoeriger_plus_elternteil_abs1": {
+              "de": "Wird ein unverbundener Doppelname aus Angehörigen- + Elternname gewählt (Abs. 1)?",
+              "en": "Is an unhyphenated double surname of relative's + parent's name chosen (Abs. 1)?"
+            },
+            "voranstellung_beglaubigt_ehename_abs2": {
+              "de": "Oder wird bei Ehenamen eine beglaubigte Voranstellungserklärung abgegeben (Abs. 2)?",
+              "en": "Or in a married-surname case, is a certified prefix declaration made (Abs. 2)?"
+            },
+            "einwilligung_naher_angehoeriger_beglaubigt_abs3": {
+              "de": "Liegt die öffentlich beglaubigte Einwilligung des nahen Angehörigen vor (Abs. 3)?",
+              "en": "Is publicly certified consent of the close relative provided (Abs. 3)?"
+            },
+            "naher_angehoeriger_verstorben_abs3": {
+              "de": "Ist der nahe Angehörige bereits verstorben (Abs. 3 Ausnahme)?",
+              "en": "Is the close relative already deceased (Abs. 3 exception)?"
+            }
+          }
+        },
+        {
+          "party_id": "naher_angehoeriger_oder_standesamt",
+          "role_de": "Naher Angehöriger / Standesamt",
+          "role_en": "Close relative / Registry office",
+          "questions": {
+            "minderjaehriges_kind_daenische_minderheit_abs1": {
+              "de": "Liegt die Zugehörigkeit zur dänischen Minderheit vor?",
+              "en": "Is membership in the Danish minority established?"
+            },
+            "doppelname_naher_angehoeriger_plus_elternteil_abs1": {
+              "de": "Entspricht der Doppelname den Vorgaben des Abs. 1 Nr. 1–2?",
+              "en": "Does the double surname meet Abs. 1 nos. 1–2?"
+            },
+            "voranstellung_beglaubigt_ehename_abs2": {
+              "de": "Liegt eine beglaubigte Voranstellungserklärung nach Abs. 2 vor?",
+              "en": "Is a certified prefix declaration under Abs. 2 made?"
+            },
+            "einwilligung_naher_angehoeriger_beglaubigt_abs3": {
+              "de": "Habe ich als Angehöriger öffentlich beglaubigt eingewilligt?",
+              "en": "Did I consent in publicly certified form as the relative?"
+            },
+            "naher_angehoeriger_verstorben_abs3": {
+              "de": "Entfällt die Einwilligung wegen Vorversterbens?",
+              "en": "Is consent dispensed with due to prior death?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1616",
+          "relation": "modifies",
+          "xml_anchor": "Abweichend von § 1616",
+          "note": "Abweichung vom Ehenamens-Geburtsnamen (§ 1616)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1617",
+          "relation": "requires",
+          "xml_anchor": "§ 1617 Absatz 2 Nummer 2 gilt entsprechend",
+          "note": "Doppelnamens-Begrenzung (§ 1617 Abs. 2 Nr. 2)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1617b",
+          "relation": "modifies",
+          "xml_anchor": "bis 1617b genannten Möglichkeiten",
+          "note": "Ergänzung zu § 1617b"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1617g",
+          "relation": "requires",
+          "xml_anchor": "§ 1617g Absatz 2 Satz 2 bis 4 gilt entsprechend",
+          "note": "Voranstellungs-Modalitäten analog § 1617g Abs. 2"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s183",
+          "relation": "requires",
+          "xml_anchor": "der Einwilligung des nahen Angehörigen",
+          "note": "Einwilligungserfordernis (§ 183 / Abs. 3)"
+        }
+      ],
+      "defeater_note": "Abs. 3 ('es sei denn') macht die öffentlich beglaubigte Einwilligung des nahen Angehörigen entbehrlich, wenn dieser bereits verstorben ist.",
+      "soweit_verified": true
+    },
+    {
+      "norm_id": "s1617i",
+      "enbez": "§ 1617i",
+      "unit_slug": "s1617i_neubestimmung_familiennamens_durch_volljaehrige",
+      "citation": "BGB § 1617i Abs. 1–5",
+      "byte_start": 1931893,
+      "byte_end": 1934492,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Eine volljährige Person kann einmalig durch öffentlich beglaubigte Erklärung gegenüber dem Standesamt (Abs. 5) ihren als Minderjährige erworbenen Geburtsnamen aus mehreren Namen reduzieren oder mit dem anderen Elternnamen ersetzen/verbinden (Abs. 1, mit Elternteil-Einwilligung außer bei Tod), Minderheitenrechte nach §§ 1617g–h nutzen (Abs. 2) oder Bindestriche ändern (Abs. 4; gemeinsamer Ehename).",
+        "consequence_en": "An adult may once, by publicly certified declaration to the registry office (Abs. 5), redetermine their minor-acquired birth surname by reducing multi-part names or replacing/combining with the other parent's surname (Abs. 1, with that parent's consent unless deceased), exercise §§ 1617g–h minority rules (Abs. 2), or add/remove hyphens (Abs. 4)."
+      },
+      "elements": [
+        {
+          "id": "volljaehrige_person_erstmalig_abs1",
+          "kind": "BOOL",
+          "label_de": "Volljährige Person beantragt erstmalige (einmalige) Neubestimmung des als Minderjährige erworbenen Geburtsnamens (Abs. 1/2/4)",
+          "label_en": "Adult seeks one-time redetermination of birth surname acquired as a minor (Abs. 1/2/4)",
+          "xml_anchor": "Jede volljährige Person kann den Geburtsnamen, den sie als Minderjährige erworben hat, einmalig",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mehrnamige_reduktion_abs1_nr1",
+          "kind": "BOOL",
+          "label_de": "Reduktion eines aus mehreren Namen bestehenden Geburtsnamens auf einen oder einige Namen (Abs. 1 Nr. 1)",
+          "label_en": "Reduction of multi-part birth surname to one or several component names (Abs. 1 no. 1)",
+          "xml_anchor": "wenn ihr Geburtsname aus mehreren Namen besteht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wechsel_oder_verbindung_elternname_abs1_nr2",
+          "kind": "BOOL",
+          "label_de": "Bei Namen nur eines Elternteils: Ersetzen durch bzw. Voranstellen/Anfügen des anderen Elternnamens (Abs. 1 Nr. 2)",
+          "label_en": "Where bearing one parent's name: replacing with or adding the other parent's surname (Abs. 1 no. 2)",
+          "xml_anchor": "wenn sie den Familiennamen nur eines Elternteils als Geburtsnamen erhalten hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "minderheiten_neubestimmung_abs2",
+          "kind": "BOOL",
+          "label_de": "Neubestimmung nach friesischer Tradition (§ 1617g) oder dänischer Minderheit (§ 1617h) durch Angehörige (Abs. 2)",
+          "label_en": "Redetermination under Frisian (§ 1617g) or Danish minority (§ 1617h) rules (Abs. 2)",
+          "xml_anchor": "Gehört eine volljährige Person der friesischen Volksgruppe oder der dänischen Minderheit an",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bindestrich_aenderung_abs4",
+          "kind": "BOOL",
+          "label_de": "Wegfall oder Hinzufügung eines Bindestrichs bei Doppelnamen (bei Ehenamen gemeinsam, Abs. 4)",
+          "label_en": "Removal or addition of hyphen in double surname (jointly if married surname, Abs. 4)",
+          "xml_anchor": "Führt eine volljährige Person einen Doppelnamen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einwilligung_betroffener_elternteil_oder_verstorben_abs1",
+          "kind": "BOOL",
+          "label_de": "Bei Verwendung des anderen Elternnamens (Nr. 2) willigt der Elternteil ein oder ist bereits verstorben (Abs. 1 S. 3)",
+          "label_en": "When adopting/adding the other parent's name (no. 2), that parent consents or is already deceased (Abs. 1 S. 3)",
+          "xml_anchor": "es sei denn, der Elternteil ist bereits verstorben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "standesamtserklaerung_oeffentlich_beglaubigt_abs5",
+          "kind": "BOOL",
+          "label_de": "Die Erklärung wird gegenüber dem Standesamt abgegeben und öffentlich beglaubigt (Abs. 5)",
+          "label_en": "Declaration is made to the registry office and publicly certified (Abs. 5)",
+          "xml_anchor": "gegenüber dem Standesamt abzugeben und öffentlich zu beglaubigen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "volljaehrige_person_erstmalig_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "volljaehrige_person_erstmalig_abs1"
+          },
+          {
+            "any": [
+              {
+                "var": "mehrnamige_reduktion_abs1_nr1"
+              },
+              {
+                "all": [
+                  {
+                    "var": "wechsel_oder_verbindung_elternname_abs1_nr2"
+                  },
+                  {
+                    "var": "einwilligung_betroffener_elternteil_oder_verstorben_abs1"
+                  }
+                ]
+              },
+              {
+                "var": "minderheiten_neubestimmung_abs2"
+              },
+              {
+                "var": "bindestrich_aenderung_abs4"
+              }
+            ]
+          },
+          {
+            "var": "standesamtserklaerung_oeffentlich_beglaubigt_abs5"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "volljaehriges_kind",
+          "role_de": "Volljähriger Namensträger",
+          "role_en": "Adult name-holder",
+          "questions": {
+            "volljaehrige_person_erstmalig_abs1": {
+              "de": "Handelt eine volljährige Person zur erstmaligen Neubestimmung (Abs. 1)?",
+              "en": "Is an adult acting for a one-time redetermination (Abs. 1)?"
+            },
+            "mehrnamige_reduktion_abs1_nr1": {
+              "de": "Wird ein mehrnamiger Geburtsname nach Abs. 1 Nr. 1 reduziert?",
+              "en": "Is a multi-part birth surname reduced under Abs. 1 no. 1?"
+            },
+            "wechsel_oder_verbindung_elternname_abs1_nr2": {
+              "de": "Wird auf den anderen Elternnamen gewechselt oder verbunden (Abs. 1 Nr. 2)?",
+              "en": "Is surname switched to or combined with the other parent's surname (Abs. 1 no. 2)?"
+            },
+            "minderheiten_neubestimmung_abs2": {
+              "de": "Erfolgt eine Minderheiten-Neubestimmung nach §§ 1617g/1617h (Abs. 2)?",
+              "en": "Is a minority redetermination under §§ 1617g/1617h made (Abs. 2)?"
+            },
+            "bindestrich_aenderung_abs4": {
+              "de": "Wird ein Bindestrich bei Doppelnamen entfernt oder hinzugefügt (Abs. 4)?",
+              "en": "Is a hyphen removed or added in a double surname (Abs. 4)?"
+            },
+            "einwilligung_betroffener_elternteil_oder_verstorben_abs1": {
+              "de": "Hat der betroffene Elternteil eingewilligt bzw. ist verstorben (Abs. 1 S. 3)?",
+              "en": "Did the affected parent consent or is deceased (Abs. 1 S. 3)?"
+            },
+            "standesamtserklaerung_oeffentlich_beglaubigt_abs5": {
+              "de": "Wurde die Erklärung gegenüber dem Standesamt öffentlich beglaubigt abgegeben (Abs. 5)?",
+              "en": "Was the declaration submitted to the registry office in publicly certified form (Abs. 5)?"
+            }
+          }
+        },
+        {
+          "party_id": "elternteil_oder_standesamt",
+          "role_de": "Betroffener Elternteil / Standesamt",
+          "role_en": "Affected parent / Registry office",
+          "questions": {
+            "volljaehrige_person_erstmalig_abs1": {
+              "de": "Erfolgt die Neubestimmung volljährig und einmalig?",
+              "en": "Is redetermination made as an adult and for the first time?"
+            },
+            "mehrnamige_reduktion_abs1_nr1": {
+              "de": "Liegt eine Reduktion mehrerer Namen vor (Abs. 1 Nr. 1)?",
+              "en": "Is multi-name reduction chosen (Abs. 1 no. 1)?"
+            },
+            "wechsel_oder_verbindung_elternname_abs1_nr2": {
+              "de": "Wird der Name des anderen Elternteils gewählt (Abs. 1 Nr. 2)?",
+              "en": "Is the other parent's surname adopted/added (Abs. 1 no. 2)?"
+            },
+            "minderheiten_neubestimmung_abs2": {
+              "de": "Greift friesische oder dänische Tradition ein (Abs. 2)?",
+              "en": "Does Frisian or Danish tradition apply (Abs. 2)?"
+            },
+            "bindestrich_aenderung_abs4": {
+              "de": "Geht es um eine Bindestrich-Änderung (Abs. 4)?",
+              "en": "Is hyphen modification at issue (Abs. 4)?"
+            },
+            "einwilligung_betroffener_elternteil_oder_verstorben_abs1": {
+              "de": "Fehlt etwa meine erforderliche Einwilligung zu meinem Namen?",
+              "en": "Is my required consent to my surname missing?"
+            },
+            "standesamtserklaerung_oeffentlich_beglaubigt_abs5": {
+              "de": "Liegt öffentliche Beglaubigung vor dem Standesamt vor?",
+              "en": "Is public certification before the registry office present?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1617",
+          "relation": "requires",
+          "xml_anchor": "gilt § 1617 Absatz 2 Nummer 1",
+          "note": "Namensbildungsregeln (§ 1617 Abs. 1, 2)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1617g",
+          "relation": "modifies",
+          "xml_anchor": "nach § 1617g",
+          "note": "Friesische Namenstradition (Abs. 2)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1617h",
+          "relation": "modifies",
+          "xml_anchor": "oder § 1617h erhalten",
+          "note": "Dänische Minderheitstradition (Abs. 2)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1617c",
+          "relation": "requires",
+          "xml_anchor": "§ 1617c Absatz 2 Nummer 2 und Absatz 3 gilt entsprechend",
+          "note": "Bezugszeitpunkt Geburt/Annahme (Abs. 3)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s183",
+          "relation": "requires",
+          "xml_anchor": "Einwilligung desjenigen Elternteils",
+          "note": "Einwilligungserfordernis des Elternteils (§ 183 / Abs. 1 S. 3)"
+        }
+      ],
+      "defeater_note": "Abs. 1 S. 3 ('es sei denn') befreit von der Einwilligung des betroffenen Elternteils, wenn dieser bereits verstorben ist.",
+      "soweit_verified": true
+    },
+    {
+      "norm_id": "s1624",
+      "enbez": "§ 1624",
+      "unit_slug": "s1624_ausstattung_aus_dem_elternvermoegen",
+      "citation": "BGB § 1624 Abs. 1–2",
+      "byte_start": 1936560,
+      "byte_end": 1937384,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Eine elterliche Ausstattung des Kindes wegen Heirat, Lebenspartnerschaft oder selbständiger Lebensstellung gilt selbst ohne Verpflichtung nur insoweit als Schenkung, als sie das den Vermögensverhältnissen und Umständen entsprechende Maß übersteigt (Abs. 1); Gewährleistung richtet sich stets nach Schenkungsrecht (Abs. 2).",
+        "consequence_en": "An advancement given by a parent for the child's marriage, civil partnership, or independent livelihood counts as a gift even without legal duty only insofar as it exceeds the measure matching parental circumstances and means (Abs. 1); warranty for title/defects always follows gift rules (Abs. 2)."
+      },
+      "elements": [
+        {
+          "id": "zuwendung_an_kind_lebensstellung_abs1",
+          "kind": "BOOL",
+          "label_de": "Vater oder Mutter wenden Kind mit Rücksicht auf Heirat, Lebenspartnerschaft oder selbständige Lebensstellung eine Ausstattung zu (Abs. 1)",
+          "label_en": "Father or mother transfers an advancement to child for marriage, civil partnership, or independent livelihood (Abs. 1)",
+          "xml_anchor": "mit Rücksicht auf seine Verheiratung, auf seine Begründung einer Lebenspartnerschaft oder auf die Erlangung einer selbständigen Lebensstellung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausstattung_gesamtwert_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Gesamtwert der elterlichen Ausstattung in Cent (Abs. 1)",
+          "label_en": "Total value of parental advancement in cents (Abs. 1)",
+          "xml_anchor": "zur Begründung oder zur Erhaltung der Wirtschaft oder der Lebensstellung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "angemessenes_mass_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Den Umständen und elterlichen Vermögensverhältnissen entsprechendes Maß in Cent (Abs. 1)",
+          "label_en": "Measure matching circumstances and parental assets in cents (Abs. 1)",
+          "xml_anchor": "das den Umständen, insbesondere den Vermögensverhältnissen des Vaters oder der Mutter, entsprechende Maß übersteigt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "gewaehrleistung_rechts_sachmangel_abs2",
+          "kind": "BOOL",
+          "label_de": "Für Gewährleistung wegen Rechts- oder Sachmangels gilt Schenkungsrecht auch unterhalb der Übermaßgrenze (Abs. 2)",
+          "label_en": "For warranty of title or defect, gift warranty rules apply even below the excess threshold (Abs. 2)",
+          "xml_anchor": "nach den für die Gewährleistungspflicht des Schenkers geltenden Vorschriften",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "zuwendung_an_kind_lebensstellung_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "zuwendung_an_kind_lebensstellung_abs1"
+          },
+          {
+            "gt": [
+              {
+                "var": "ausstattung_gesamtwert_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "gt": [
+                  {
+                    "var": "ausstattung_gesamtwert_cents"
+                  },
+                  {
+                    "var": "angemessenes_mass_cents"
+                  }
+                ]
+              },
+              {
+                "var": "gewaehrleistung_rechts_sachmangel_abs2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "ausstattende_eltern",
+          "role_de": "Ausstattendes Elternteil / Pflichtteilsberechtigter",
+          "role_en": "Granting parent / Claimant",
+          "questions": {
+            "zuwendung_an_kind_lebensstellung_abs1": {
+              "de": "Erfolgte eine Ausstattung wegen Heirat, Lebenspartnerschaft oder selbständiger Lebensstellung?",
+              "en": "Was an advancement made for marriage, civil partnership, or independent livelihood?"
+            },
+            "ausstattung_gesamtwert_cents": {
+              "de": "Wie hoch ist der Gesamtwert der Ausstattung in Cent?",
+              "en": "What is the total advancement value in cents?"
+            },
+            "angemessenes_mass_cents": {
+              "de": "Welches Maß in Cent entspricht den elterlichen Vermögensverhältnissen?",
+              "en": "What measure in cents matches parental financial circumstances?"
+            },
+            "gewaehrleistung_rechts_sachmangel_abs2": {
+              "de": "Geht es um Gewährleistung wegen Rechts- oder Sachmangels (Abs. 2)?",
+              "en": "Is warranty for title or defect at issue (Abs. 2)?"
+            }
+          }
+        },
+        {
+          "party_id": "ausgestattetes_kind",
+          "role_de": "Ausgestattetes Kind",
+          "role_en": "Recipient child",
+          "questions": {
+            "zuwendung_an_kind_lebensstellung_abs1": {
+              "de": "Liegt eine Ausstattung i.S.d. Abs. 1 vor?",
+              "en": "Is an advancement under Abs. 1 present?"
+            },
+            "ausstattung_gesamtwert_cents": {
+              "de": "Welchen Gesamtwert in Cent hat die Zuwendung?",
+              "en": "What total value in cents does the transfer have?"
+            },
+            "angemessenes_mass_cents": {
+              "de": "Bis zu welchem Betrag in Cent ist die Ausstattung angemessen?",
+              "en": "Up to what amount in cents is the advancement proportionate?"
+            },
+            "gewaehrleistung_rechts_sachmangel_abs2": {
+              "de": "Werden Mängelgewährleistungsrechte nach Abs. 2 geltend gemacht?",
+              "en": "Are defect warranty rights under Abs. 2 asserted?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "remedies": [
+        {
+          "id": "schenkungsanteil_uebermass_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Als Schenkung geltender Übermaßanteil (§ 1624 Abs. 1 BGB)",
+          "label_en": "Excess portion treated as gift (§ 1624(1) BGB)",
+          "xml_anchor": "nur insoweit als Schenkung",
+          "when_holds": {
+            "max": [
+              {
+                "int": 0
+              },
+              {
+                "sub": [
+                  {
+                    "var": "ausstattung_gesamtwert_cents"
+                  },
+                  {
+                    "var": "angemessenes_mass_cents"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": []
+    },
+    {
+      "norm_id": "s1626",
+      "enbez": "§ 1626",
+      "unit_slug": "s1626_elterliche_sorge_grundsaetze",
+      "citation": "BGB § 1626 Abs. 1–3",
+      "byte_start": 1938613,
+      "byte_end": 1939444,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Eltern haben Pflicht und Recht zur elterlichen Sorge für das minderjährige Kind umfassend Personen- und Vermögenssorge (Abs. 1), unter Berücksichtigung wachsender Selbständigkeit und einvernehmlicher Besprechung (Abs. 2) sowie des in der Regel kindeswohldienlichen Umgangs mit beiden Eltern und förderlichen Bindungspersonen (Abs. 3).",
+        "consequence_en": "Parents have the duty and right to care for the minor child comprising personal and property care (Abs. 1), considering growing independence and seeking agreement as appropriate (Abs. 2), and recognizing that contact with both parents and developmental attachment figures generally serves the child's welfare (Abs. 3)."
+      },
+      "elements": [
+        {
+          "id": "minderjaehriges_kind_elterliche_sorge_abs1",
+          "kind": "BOOL",
+          "label_de": "Es besteht elterliche Sorge (Personen- und/oder Vermögenssorge) für ein minderjähriges Kind (Abs. 1)",
+          "label_en": "Parental custody (personal and/or property care) exists for a minor child (Abs. 1)",
+          "xml_anchor": "Die Eltern haben die Pflicht und das Recht, für das minderjährige Kind zu sorgen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "selbstaendigkeit_und_einvernehmen_beruecksichtigt_abs2",
+          "kind": "BOOL",
+          "label_de": "Wachsende Fähigkeit/Bedürfnis zu selbständigem Handeln und entwicklungsangemessene Besprechung/Einvernehmen werden beachtet (Abs. 2)",
+          "label_en": "Growing capacity/need for independent action and developmentally appropriate consultation/agreement are observed (Abs. 2)",
+          "xml_anchor": "die wachsende Fähigkeit und das wachsende Bedürfnis des Kindes zu selbständigem verantwortungsbewusstem Handeln",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Entwicklungsabhängige Partizipation des Kindes an Sorgeentscheidungen."
+        },
+        {
+          "id": "umgang_mit_beiden_eltern_abs3_s1",
+          "kind": "BOOL",
+          "label_de": "Zum Wohl des Kindes gehört in der Regel der Umgang mit beiden Elternteilen (Abs. 3 S. 1)",
+          "label_en": "Contact with both parents generally belongs to the child's welfare (Abs. 3 S. 1)",
+          "xml_anchor": "Zum Wohl des Kindes gehört in der Regel der Umgang mit beiden Elternteilen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "umgang_andere_bindungspersonen_foerderlich_abs3_s2",
+          "kind": "BOOL",
+          "label_de": "Oder Umgang mit anderen Bindungspersonen, wenn Aufrechterhaltung für Entwicklung förderlich ist (Abs. 3 S. 2)",
+          "label_en": "Or contact with other attachment persons where maintaining ties benefits development (Abs. 3 S. 2)",
+          "xml_anchor": "wenn ihre Aufrechterhaltung für seine Entwicklung förderlich ist",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Bindungsbeziehung und Entwicklungsförderlichkeit beim Umgang."
+        }
+      ],
+      "trigger": {
+        "var": "minderjaehriges_kind_elterliche_sorge_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "minderjaehriges_kind_elterliche_sorge_abs1"
+          },
+          {
+            "var": "selbstaendigkeit_und_einvernehmen_beruecksichtigt_abs2"
+          },
+          {
+            "any": [
+              {
+                "var": "umgang_mit_beiden_eltern_abs3_s1"
+              },
+              {
+                "var": "umgang_andere_bindungspersonen_foerderlich_abs3_s2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eltern_oder_bindungsperson",
+          "role_de": "Sorgeberechtigte Eltern / Umgangsberechtigter",
+          "role_en": "Custodial parents / Contact claimant",
+          "questions": {
+            "minderjaehriges_kind_elterliche_sorge_abs1": {
+              "de": "Besteht elterliche Sorge für ein minderjähriges Kind (Abs. 1)?",
+              "en": "Does parental custody exist for a minor child (Abs. 1)?"
+            },
+            "selbstaendigkeit_und_einvernehmen_beruecksichtigt_abs2": {
+              "de": "Werden wachsende Selbständigkeit und entwicklungsangemessenes Einvernehmen beachtet (Abs. 2)?",
+              "en": "Are growing independence and developmental consultation observed (Abs. 2)?"
+            },
+            "umgang_mit_beiden_eltern_abs3_s1": {
+              "de": "Geht es um den regelhaft kindeswohldienlichen Umgang mit beiden Eltern (Abs. 3 S. 1)?",
+              "en": "Is contact with both parents generally serving welfare at issue (Abs. 3 S. 1)?"
+            },
+            "umgang_andere_bindungspersonen_foerderlich_abs3_s2": {
+              "de": "Oder um förderlichen Umgang mit anderen engen Bindungspersonen (Abs. 3 S. 2)?",
+              "en": "Or beneficial contact with other attachment figures (Abs. 3 S. 2)?"
+            }
+          }
+        },
+        {
+          "party_id": "kind_oder_familiengericht",
+          "role_de": "Minderjähriges Kind / Familiengericht",
+          "role_en": "Minor child / Family court",
+          "questions": {
+            "minderjaehriges_kind_elterliche_sorge_abs1": {
+              "de": "Geht es um Personen- oder Vermögenssorge eines Minderjährigen?",
+              "en": "Is personal or property custody of a minor involved?"
+            },
+            "selbstaendigkeit_und_einvernehmen_beruecksichtigt_abs2": {
+              "de": "Wird der Entwicklungsstand des Kindes nach Abs. 2 berücksichtigt?",
+              "en": "Is the child's developmental stage observed under Abs. 2?"
+            },
+            "umgang_mit_beiden_eltern_abs3_s1": {
+              "de": "Betrifft der Umgang die leiblichen Eltern nach Abs. 3 S. 1?",
+              "en": "Does contact concern both parents under Abs. 3 S. 1?"
+            },
+            "umgang_andere_bindungspersonen_foerderlich_abs3_s2": {
+              "de": "Ist die Bindung zu einer dritten Person entwicklungsförderlich (Abs. 3 S. 2)?",
+              "en": "Is contact with a third attachment figure beneficial (Abs. 3 S. 2)?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": []
+    },
+    {
+      "norm_id": "s1626a",
+      "enbez": "§ 1626a",
+      "unit_slug": "s1626a_elterliche_sorge_nicht_miteinander",
+      "citation": "BGB § 1626a Abs. 1–3",
+      "byte_start": 1939751,
+      "byte_end": 1940872,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Nicht miteinander verheiratete Eltern erhalten gemeinsame elterliche Sorge durch Sorgeerklärungen (Nr. 1), Eheschließung (Nr. 2) oder familiengerichtliche Übertragung bei Kindeswohlvereinbarkeit mit gesetzlicher Vermutung mangels entgegenstehender Gründe (Nr. 3, Abs. 1–2); im Übrigen hat die Mutter die Alleinsorge (Abs. 3).",
+        "consequence_en": "Parents unmarried at the child's birth acquire joint parental custody through custody declarations (no. 1), subsequent marriage (no. 2), or family-court transfer where not contrary to child welfare, presumed absent opposing grounds (no. 3, Abs. 1–2); otherwise the mother holds sole custody (Abs. 3)."
+      },
+      "elements": [
+        {
+          "id": "eltern_bei_geburt_nicht_verheiratet_abs1",
+          "kind": "BOOL",
+          "label_de": "Die Eltern waren bei der Geburt des Kindes nicht miteinander verheiratet (Abs. 1)",
+          "label_en": "The parents were not married to each other at the child's birth (Abs. 1)",
+          "xml_anchor": "Sind die Eltern bei der Geburt des Kindes nicht miteinander verheiratet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sorgeerklaerungen_beider_eltern_nr1",
+          "kind": "BOOL",
+          "label_de": "Beide Eltern haben wirksame Sorgeerklärungen abgegeben (Abs. 1 Nr. 1)",
+          "label_en": "Both parents executed valid custody declarations (Abs. 1 no. 1)",
+          "xml_anchor": "wenn sie erklären, dass sie die Sorge gemeinsam übernehmen wollen (Sorgeerklärungen)",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "spaetere_eheschliessung_nr2",
+          "kind": "BOOL",
+          "label_de": "Die Eltern haben einander geheiratet (Abs. 1 Nr. 2)",
+          "label_en": "The parents married each other (Abs. 1 no. 2)",
+          "xml_anchor": "wenn sie einander heiraten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gerichtlicher_antrag_uebertragung_nr3_abs2",
+          "kind": "BOOL",
+          "label_de": "Ein Elternteil beantragt gerichtliche Übertragung gemeinsamer Sorge (Abs. 1 Nr. 3, Abs. 2 S. 1)",
+          "label_en": "One parent petitions for judicial transfer of joint custody (Abs. 1 no. 3, Abs. 2 S. 1)",
+          "xml_anchor": "auf Antrag eines Elternteils die elterliche Sorge oder einen Teil der elterlichen Sorge beiden Eltern gemeinsam",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kindeswohl_nicht_widersprechend_vermutung_abs2",
+          "kind": "BOOL",
+          "label_de": "Übertragung widerspricht dem Kindeswohl nicht (gesetzlich vermutet mangels vorgetragener oder ersichtlicher Gegengründe, Abs. 2 S. 1–2)",
+          "label_en": "Transfer does not conflict with child welfare (statutorily presumed absent asserted or apparent opposing grounds, Abs. 2 S. 1–2)",
+          "xml_anchor": "wenn die Übertragung dem Kindeswohl nicht widerspricht",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Vermutung fehlender Kindeswohlwidrigkeit bei fehlender substantiierter Gegenbegründung."
+        }
+      ],
+      "trigger": {
+        "var": "eltern_bei_geburt_nicht_verheiratet_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "eltern_bei_geburt_nicht_verheiratet_abs1"
+          },
+          {
+            "any": [
+              {
+                "var": "sorgeerklaerungen_beider_eltern_nr1"
+              },
+              {
+                "var": "spaetere_eheschliessung_nr2"
+              },
+              {
+                "all": [
+                  {
+                    "var": "gerichtlicher_antrag_uebertragung_nr3_abs2"
+                  },
+                  {
+                    "var": "kindeswohl_nicht_widersprechend_vermutung_abs2"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragstellender_vater",
+          "role_de": "Vater / Gemeinsame Sorge begehrender Elternteil",
+          "role_en": "Father / Parent seeking joint custody",
+          "questions": {
+            "eltern_bei_geburt_nicht_verheiratet_abs1": {
+              "de": "Waren die Eltern bei der Geburt des Kindes nicht verheiratet?",
+              "en": "Were the parents unmarried at the child's birth?"
+            },
+            "sorgeerklaerungen_beider_eltern_nr1": {
+              "de": "Liegen übereinstimmende Sorgeerklärungen vor (Nr. 1)?",
+              "en": "Are joint custody declarations in place (no. 1)?"
+            },
+            "spaetere_eheschliessung_nr2": {
+              "de": "Haben die Eltern nach Geburt geheiratet (Nr. 2)?",
+              "en": "Did the parents marry after birth (no. 2)?"
+            },
+            "gerichtlicher_antrag_uebertragung_nr3_abs2": {
+              "de": "Wurde Antrag auf gerichtliche Übertragung gemeinsamer Sorge gestellt (Abs. 2)?",
+              "en": "Was a petition filed for court transfer of joint custody (Abs. 2)?"
+            },
+            "kindeswohl_nicht_widersprechend_vermutung_abs2": {
+              "de": "Widerspricht die Übertragung nicht dem Kindeswohl (ggf. Vermutung Abs. 2 S. 2)?",
+              "en": "Is transfer not contrary to child welfare (incl. Abs. 2 S. 2 presumption)?"
+            }
+          }
+        },
+        {
+          "party_id": "mutter",
+          "role_de": "Mutter",
+          "role_en": "Mother",
+          "questions": {
+            "eltern_bei_geburt_nicht_verheiratet_abs1": {
+              "de": "Bestand bei Geburt keine Ehe der Eltern?",
+              "en": "Were the parents not married at birth?"
+            },
+            "sorgeerklaerungen_beider_eltern_nr1": {
+              "de": "Habe ich gemeinsam mit dem Vater Sorgeerklärungen abgegeben?",
+              "en": "Did I execute joint custody declarations with the father?"
+            },
+            "spaetere_eheschliessung_nr2": {
+              "de": "Haben wir einander geheiratet?",
+              "en": "Did we marry each other?"
+            },
+            "gerichtlicher_antrag_uebertragung_nr3_abs2": {
+              "de": "Hat ein Elternteil gerichtliche Übertragung beantragt?",
+              "en": "Did a parent petition for court transfer?"
+            },
+            "kindeswohl_nicht_widersprechend_vermutung_abs2": {
+              "de": "Stehen schwerwiegende Kindeswohlgründe der gemeinsamen Sorge entgegen?",
+              "en": "Do weighty child-welfare grounds oppose joint custody?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [],
+      "soweit_verified": true
+    },
+    {
+      "norm_id": "s1626b",
+      "enbez": "§ 1626b",
+      "unit_slug": "s1626b_besondere_wirksamkeitsvoraussetzungen_sorgeerklaerung",
+      "citation": "BGB § 1626b Abs. 1–3",
+      "byte_start": 1941160,
+      "byte_end": 1941604,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Eine Sorgeerklärung ist (auch vorgeburtlich, Abs. 2) wirksam, sofern sie nicht unter einer Bedingung oder Zeitbestimmung abgegeben wurde (Abs. 1) und keine vorrangige gerichtliche Sorgerechtsentscheidung nach § 1626a Abs. 1 Nr. 3, § 1671 oder Änderungsentscheidung nach § 1696 Abs. 1 S. 1 ergangen ist (Abs. 3).",
+        "consequence_en": "A custody declaration is effective (even prenatally, Abs. 2) provided it is not subject to a condition or time limit (Abs. 1) and no judicial custody decision under § 1626a(1) no. 3, § 1671, or modification under § 1696(1) S. 1 has been rendered (Abs. 3)."
+      },
+      "elements": [
+        {
+          "id": "sorgeerklaerung_vor_oder_nach_geburt_abs2",
+          "kind": "BOOL",
+          "label_de": "Eine Sorgeerklärung wurde (vor oder nach der Geburt des Kindes) abgegeben (Abs. 2)",
+          "label_en": "A custody declaration was executed (before or after the child's birth, Abs. 2)",
+          "xml_anchor": "Die Sorgeerklärung kann schon vor der Geburt des Kindes abgegeben werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bedingung_oder_zeitbestimmung_beigefuegt_abs1",
+          "kind": "BOOL",
+          "label_de": "Sperre Abs. 1: Die Sorgeerklärung wurde unter einer Bedingung oder Zeitbestimmung abgegeben (Defeater)",
+          "label_en": "Bar Abs. 1: Custody declaration was made subject to a condition or time limit (defeater)",
+          "xml_anchor": "Eine Sorgeerklärung unter einer Bedingung oder einer Zeitbestimmung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gerichtliche_entscheidung_1626a_1671_1696_abs3",
+          "kind": "BOOL",
+          "label_de": "Sperre Abs. 3: Es wurde bereits eine gerichtliche Sorgerechtsentscheidung nach § 1626a Abs. 1 Nr. 3, § 1671 oder eine Änderung nach § 1696 Abs. 1 S. 1 getroffen (Defeater)",
+          "label_en": "Bar Abs. 3: A judicial custody order under § 1626a(1) no. 3, § 1671, or § 1696(1) S. 1 modification was already rendered (defeater)",
+          "xml_anchor": "gerichtliche Entscheidung über die elterliche Sorge nach den § 1626a Absatz 1 Nummer 3 oder § 1671 getroffen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "sorgeerklaerung_vor_oder_nach_geburt_abs2"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "sorgeerklaerung_vor_oder_nach_geburt_abs2"
+          },
+          {
+            "not": {
+              "var": "bedingung_oder_zeitbestimmung_beigefuegt_abs1"
+            }
+          },
+          {
+            "not": {
+              "var": "gerichtliche_entscheidung_1626a_1671_1696_abs3"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "erklaerender_elternteil",
+          "role_de": "Erklärender Elternteil",
+          "role_en": "Declaring parent",
+          "questions": {
+            "sorgeerklaerung_vor_oder_nach_geburt_abs2": {
+              "de": "Wurde eine Sorgeerklärung (vor oder nach der Geburt) abgegeben?",
+              "en": "Was a custody declaration executed (before or after birth)?"
+            },
+            "bedingung_oder_zeitbestimmung_beigefuegt_abs1": {
+              "de": "Enthält die Sorgeerklärung eine Bedingung oder Zeitbestimmung (Abs. 1)?",
+              "en": "Does the declaration contain a condition or time limit (Abs. 1)?"
+            },
+            "gerichtliche_entscheidung_1626a_1671_1696_abs3": {
+              "de": "Ergangen bereits gerichtliche Entscheidungen nach §§ 1626a, 1671 oder 1696 (Abs. 3)?",
+              "en": "Were court custody orders under §§ 1626a, 1671, or 1696 already issued (Abs. 3)?"
+            }
+          }
+        },
+        {
+          "party_id": "anderer_elternteil_oder_gericht",
+          "role_de": "Anderer Elternteil / Jugendamt / Gericht",
+          "role_en": "Other parent / Youth office / Court",
+          "questions": {
+            "sorgeerklaerung_vor_oder_nach_geburt_abs2": {
+              "de": "Liegt eine Sorgeerklärung vor (Abs. 2)?",
+              "en": "Is a custody declaration present (Abs. 2)?"
+            },
+            "bedingung_oder_zeitbestimmung_beigefuegt_abs1": {
+              "de": "Wurde die Erklärung bedingt oder befristet abgegeben?",
+              "en": "Was the declaration made conditionally or with a time limit?"
+            },
+            "gerichtliche_entscheidung_1626a_1671_1696_abs3": {
+              "de": "Steht eine gerichtliche Sorgerechtsentscheidung entgegen (Abs. 3)?",
+              "en": "Does a judicial custody decision bar the declaration (Abs. 3)?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1626a",
+          "relation": "excludes",
+          "xml_anchor": "nach den § 1626a Absatz 1 Nummer 3",
+          "note": "Sperre durch gerichtliche Übertragungsentscheidung (§ 1626a Abs. 1 Nr. 3)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1671",
+          "relation": "excludes",
+          "xml_anchor": "oder § 1671 getroffen",
+          "note": "Sperre durch Übertragung der Alleinsorge (§ 1671)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1696",
+          "relation": "excludes",
+          "xml_anchor": "nach § 1696 Absatz 1 Satz 1 geändert",
+          "note": "Sperre durch Abänderungsentscheidung (§ 1696 Abs. 1 S. 1)"
+        }
+      ],
+      "defeater_note": "Abs. 1 (Bedingung/Zeitbestimmung) und Abs. 3 (bereits ergangene gerichtliche Sorgerechtsentscheidung nach §§ 1626a Abs. 1 Nr. 3, 1671, 1696 Abs. 1 S. 1) schließen die Wirksamkeit aus."
+    },
+    {
+      "norm_id": "s1626c",
+      "enbez": "§ 1626c",
+      "unit_slug": "s1626c_persoenliche_abgabe_beschraenkt_geschaeftsfaehiger",
+      "citation": "BGB § 1626c Abs. 1–2",
+      "byte_start": 1941899,
+      "byte_end": 1942406,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Sorgeerklärungen und Zustimmungen hierzu sind höchstpersönlich abzugeben (Abs. 1, Abs. 2 S. 2); ein beschränkt geschäftsfähiger Elternteil bedarf der unbedingten Zustimmung seines gesetzlichen Vertreters, die auf Antrag vom Familiengericht zu ersetzen ist, sofern die Sorgeerklärung seinem Wohl nicht widerspricht (Abs. 2).",
+        "consequence_en": "Custody declarations and consents thereto must be given personally (Abs. 1, Abs. 2 S. 2); a parent with limited legal capacity requires unconditional consent of their legal representative, which the family court must substitute on petition if the declaration is not contrary to that parent's welfare (Abs. 2)."
+      },
+      "elements": [
+        {
+          "id": "eltern_geben_persoenlich_ab_abs1",
+          "kind": "BOOL",
+          "label_de": "Die Eltern geben die Sorgeerklärungen höchstpersönlich selbst ab (Abs. 1)",
+          "label_en": "Parents execute custody declarations personally (Abs. 1)",
+          "xml_anchor": "Die Eltern können die Sorgeerklärungen nur selbst abgeben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beschraenkt_geschaeftsfaehig_abs2",
+          "kind": "BOOL",
+          "label_de": "Ein erklärender Elternteil ist beschränkt geschäftsfähig (Abs. 2)",
+          "label_en": "A declaring parent has limited legal capacity (Abs. 2)",
+          "xml_anchor": "eines beschränkt geschäftsfähigen Elternteils",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vertreter_persoenlich_unbedingt_zugestimmt_abs2",
+          "kind": "BOOL",
+          "label_de": "Der gesetzliche Vertreter stimmt höchstpersönlich und unbedingt (§ 1626b Abs. 1, 2) zu (Abs. 2 S. 1–2)",
+          "label_en": "The legal representative consents personally and unconditionally (§ 1626b(1), (2)) (Abs. 2 S. 1–2)",
+          "xml_anchor": "bedarf der Zustimmung seines gesetzlichen Vertreters. Die Zustimmung kann nur von diesem selbst abgegeben werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "familiengericht_ersetzt_bei_wohlvereinbarkeit_abs2",
+          "kind": "BOOL",
+          "label_de": "Oder das Familiengericht ersetzt auf Antrag die Zustimmung, da die Sorgeerklärung dem Wohl des beschränkt geschäftsfähigen Elternteils nicht widerspricht (Abs. 2 S. 3)",
+          "label_en": "Or family court substitutes consent on petition as custody declaration is not contrary to limited-capacity parent's welfare (Abs. 2 S. 3)",
+          "xml_anchor": "wenn die Sorgeerklärung dem Wohl dieses Elternteils nicht widerspricht",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Wohl des minderjährigen bzw. beschränkt geschäftsfähigen Elternteils."
+        }
+      ],
+      "trigger": {
+        "var": "eltern_geben_persoenlich_ab_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "eltern_geben_persoenlich_ab_abs1"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "beschraenkt_geschaeftsfaehig_abs2"
+                }
+              },
+              {
+                "var": "vertreter_persoenlich_unbedingt_zugestimmt_abs2"
+              },
+              {
+                "var": "familiengericht_ersetzt_bei_wohlvereinbarkeit_abs2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eltern_oder_minderjaehriger_elternteil",
+          "role_de": "Erklärender Elternteil",
+          "role_en": "Declaring parent",
+          "questions": {
+            "eltern_geben_persoenlich_ab_abs1": {
+              "de": "Haben die Eltern die Sorgeerklärungen höchstpersönlich abgegeben (Abs. 1)?",
+              "en": "Did parents execute the declarations personally (Abs. 1)?"
+            },
+            "beschraenkt_geschaeftsfaehig_abs2": {
+              "de": "Ist ein erklärender Elternteil beschränkt geschäftsfähig (Abs. 2)?",
+              "en": "Does a declaring parent have limited legal capacity (Abs. 2)?"
+            },
+            "vertreter_persoenlich_unbedingt_zugestimmt_abs2": {
+              "de": "Hat der gesetzliche Vertreter selbst und unbedingt zugestimmt (Abs. 2)?",
+              "en": "Did the legal representative consent personally and unconditionally (Abs. 2)?"
+            },
+            "familiengericht_ersetzt_bei_wohlvereinbarkeit_abs2": {
+              "de": "Wurde fehlende Zustimmung mangels Wohlwidrigkeit gerichtlich ersetzt (Abs. 2 S. 3)?",
+              "en": "Was missing consent judicially substituted as not contrary to welfare (Abs. 2 S. 3)?"
+            }
+          }
+        },
+        {
+          "party_id": "gesetzlicher_vertreter",
+          "role_de": "Gesetzlicher Vertreter / Familiengericht",
+          "role_en": "Legal representative / Family court",
+          "questions": {
+            "eltern_geben_persoenlich_ab_abs1": {
+              "de": "Erfolgte persönliche Abgabe ohne Stellvertretung (Abs. 1)?",
+              "en": "Was execution made personally without agency (Abs. 1)?"
+            },
+            "beschraenkt_geschaeftsfaehig_abs2": {
+              "de": "Besteht beschränkte Geschäftsfähigkeit beim Elternteil?",
+              "en": "Does limited legal capacity apply to the parent?"
+            },
+            "vertreter_persoenlich_unbedingt_zugestimmt_abs2": {
+              "de": "Habe ich als gesetzlicher Vertreter selbst unbedingt zugestimmt?",
+              "en": "Did I as legal representative personally consent unconditionally?"
+            },
+            "familiengericht_ersetzt_bei_wohlvereinbarkeit_abs2": {
+              "de": "Widerspricht die Sorgeerklärung etwa dem Wohl des jungen Elternteils?",
+              "en": "Is the declaration contrary to the young parent's welfare?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1626b",
+          "relation": "requires",
+          "xml_anchor": "§ 1626b Abs. 1 und 2 gilt entsprechend",
+          "note": "Unbedingtheit und Vorgeburtlichkeit der Vertreterzustimmung (§ 1626b Abs. 1, 2)"
+        }
+      ]
+    },
+    {
+      "norm_id": "s1626e",
+      "enbez": "§ 1626e",
+      "unit_slug": "s1626e_unwirksamkeit",
+      "citation": "BGB § 1626e",
+      "byte_start": 1943423,
+      "byte_end": 1943577,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Sorgeerklärungen und Zustimmungen sind nur dann unwirksam, wenn sie den Erfordernissen der vorstehenden Vorschriften (§§ 1626a–1626d) nicht genügen (abschließender Nichtigkeitskanon).",
+        "consequence_en": "Custody declarations and consents are void only if they fail to satisfy the requirements of the preceding provisions (§§ 1626a–1626d) (exhaustive invalidity rule)."
+      },
+      "elements": [
+        {
+          "id": "sorgeerklaerung_oder_zustimmung_abgegeben",
+          "kind": "BOOL",
+          "label_de": "Es liegt eine abgegebene Sorgeerklärung oder Zustimmung nach §§ 1626a ff. vor",
+          "label_en": "A custody declaration or consent under §§ 1626a ff. was executed",
+          "xml_anchor": "Sorgeerklärungen und Zustimmungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mangel_gegen_1626a_bis_d",
+          "kind": "BOOL",
+          "label_de": "Die Erklärung/Zustimmung verstößt gegen ein Wirksamkeitserfordernis der vorstehenden Vorschriften (§§ 1626a–1626d)",
+          "label_en": "The declaration/consent violates a validity requirement of the preceding provisions (§§ 1626a–1626d)",
+          "xml_anchor": "den Erfordernissen der vorstehenden Vorschriften nicht genügen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beurkundungs_oder_persoenlichkeitsverstoss",
+          "kind": "BOOL",
+          "label_de": "Insbesondere fehlt öffentliche Beurkundung (§ 1626d), Unbedingtheit (§ 1626b) oder Höchstpersönlichkeit/Vertreterzustimmung (§ 1626c)",
+          "label_en": "Specifically, public recording (§ 1626d), unconditionality (§ 1626b), or personal execution/representative consent (§ 1626c) is absent",
+          "xml_anchor": "nur unwirksam, wenn",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "sorgeerklaerung_oder_zustimmung_abgegeben"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "sorgeerklaerung_oder_zustimmung_abgegeben"
+          },
+          {
+            "any": [
+              {
+                "var": "mangel_gegen_1626a_bis_d"
+              },
+              {
+                "var": "beurkundungs_oder_persoenlichkeitsverstoss"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "anfechtender_oder_gericht",
+          "role_de": "Bestreitender Beteiligter / Gericht",
+          "role_en": "Contesting party / Court",
+          "questions": {
+            "sorgeerklaerung_oder_zustimmung_abgegeben": {
+              "de": "Wurde eine Sorgeerklärung oder Zustimmung abgegeben?",
+              "en": "Was a custody declaration or consent executed?"
+            },
+            "mangel_gegen_1626a_bis_d": {
+              "de": "Genügt sie nicht den Erfordernissen der §§ 1626a–1626d?",
+              "en": "Does it fail to meet the requirements of §§ 1626a–1626d?"
+            },
+            "beurkundungs_oder_persoenlichkeitsverstoss": {
+              "de": "Fehlt es speziell an Beurkundung (§ 1626d), Unbedingtheit (§ 1626b) oder Zustimmung (§ 1626c)?",
+              "en": "Is recording (§ 1626d), unconditionality (§ 1626b), or consent (§ 1626c) lacking?"
+            }
+          }
+        },
+        {
+          "party_id": "erklarender_elternteil",
+          "role_de": "Erklärender Elternteil",
+          "role_en": "Declaring parent",
+          "questions": {
+            "sorgeerklaerung_oder_zustimmung_abgegeben": {
+              "de": "Liegt eine Sorgeerklärung bzw. Zustimmung vor?",
+              "en": "Is a custody declaration or consent present?"
+            },
+            "mangel_gegen_1626a_bis_d": {
+              "de": "Liegt ein Verstoß gegen §§ 1626a–1626d vor?",
+              "en": "Is there a breach of §§ 1626a–1626d?"
+            },
+            "beurkundungs_oder_persoenlichkeitsverstoss": {
+              "de": "Liegt ein solcher konkreter Form-/Inhaltsmangel vor?",
+              "en": "Does such concrete form/content defect apply?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "norm_refs": []
+    },
+    {
+      "norm_id": "s1629",
+      "enbez": "§ 1629",
+      "unit_slug": "s1629_vertretung_kindes",
+      "citation": "BGB § 1629 Abs. 1–3",
+      "byte_start": 1945024,
+      "byte_end": 1947082,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Eltern vertreten das Kind grundsätzlich gemeinschaftlich (Alleinvertretung bei Alleinsorge, § 1628-Übertragung oder Gefahr im Verzug; Passivempfang durch einen Elternteil, Abs. 1), unter Ausschluss bei § 1824-Interessenkonflikt, Entziehung nach § 1789 oder § 1598a Abs. 2-Verfahren (Abs. 2, 2a); Kindesunterhalt gegen den anderen Elternteil macht der Obhutselternteil bzw. bei verheirateten/getrennten Eltern im eigenen Namen geltend (Abs. 2–3).",
+        "consequence_en": "Parents represent the child jointly in principle (sole representation upon sole custody, § 1628 transfer, or emergency; passive receipt by one parent, Abs. 1), subject to exclusions under § 1824 conflict of interest, § 1789 withdrawal, or § 1598a(2) proceedings (Abs. 2, 2a); child maintenance against the other parent is enforced by the custodial/caregiving parent, or in own name during marital separation/pendency (Abs. 2–3)."
+      },
+      "elements": [
+        {
+          "id": "gemeinschaftliche_oder_alleinige_vertretung_abs1",
+          "kind": "BOOL",
+          "label_de": "Vertretung erfolgt gemeinschaftlich, bei Alleinsorge/§ 1628 allein oder durch Passivempfang eines Elternteils (Abs. 1 S. 1–3)",
+          "label_en": "Representation occurs jointly, solely upon sole custody/§ 1628, or by passive receipt by one parent (Abs. 1 S. 1–3)",
+          "xml_anchor": "Die Eltern vertreten das Kind gemeinschaftlich",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "notvertretung_gefahr_im_verzug_abs1",
+          "kind": "BOOL",
+          "label_de": "Bei Gefahr im Verzug nimmt ein Elternteil für das Kindeswohl notwendige Rechtshandlungen unter unverzüglicher Unterrichtung vor (Abs. 1 S. 4)",
+          "label_en": "Upon danger in delay, one parent performs necessary acts for child welfare with prompt notification (Abs. 1 S. 4)",
+          "xml_anchor": "Bei Gefahr im Verzug ist jeder Elternteil dazu berechtigt, alle Rechtshandlungen vorzunehmen, die zum Wohl des Kindes notwendig sind; der andere Elternteil ist unverzüglich zu unterrichten",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Dringlichkeit und unverzügliche Unterrichtungspflicht."
+        },
+        {
+          "id": "unterhaltsklage_obhut_oder_eigenname_abs2_3",
+          "kind": "BOOL",
+          "label_de": "Obhutselternteil (bei Ehe/Partnerschaft getrennt/anhängig nach Abs. 3 im eigenen Namen) macht Kindesunterhalt gegen den anderen Elternteil geltend (Abs. 2 S. 2 / Abs. 3)",
+          "label_en": "Caregiving parent (in own name during separation/pendency under Abs. 3) enforces child maintenance against the other parent (Abs. 2 S. 2 / Abs. 3)",
+          "xml_anchor": "kann der Elternteil, in dessen Obhut sich das Kind befindet, Unterhaltsansprüche des Kindes gegen den anderen Elternteil geltend machen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausschluss_1824_abs2",
+          "kind": "BOOL",
+          "label_de": "Sperre Abs. 2 S. 1: Vertretung ist wegen § 1824 (Insichgeschäft/Interessenkonflikt) ausgeschlossen (Defeater)",
+          "label_en": "Bar Abs. 2 S. 1: Representation is excluded under § 1824 (self-dealing/conflict of interest, defeater)",
+          "xml_anchor": "als nach § 1824 ein Betreuer von der Vertretung des Betreuten ausgeschlossen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "entziehung_1789_ausser_vaterschaft_abs2",
+          "kind": "BOOL",
+          "label_de": "Sperre Abs. 2 S. 3: Familiengericht hat Vertretung nach § 1789 Abs. 2 S. 3–4 entzogen (außer Vaterschaftsfeststellung, Defeater)",
+          "label_en": "Bar Abs. 2 S. 3: Family court withdrew representation under § 1789(2) S. 3–4 (except paternity suit, defeater)",
+          "xml_anchor": "nach § 1789 Absatz 2 Satz 3 und 4 die Vertretung entziehen; dies gilt nicht für die Feststellung der Vaterschaft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausschluss_1598a_abs2a",
+          "kind": "BOOL",
+          "label_de": "Sperre Abs. 2a: Verfahren nach § 1598a Abs. 2 (genetische Abstammungsuntersuchung, Defeater)",
+          "label_en": "Bar Abs. 2a: Proceeding under § 1598a(2) (genetic parentage test, defeater)",
+          "xml_anchor": "in einem gerichtlichen Verfahren nach § 1598a Abs. 2 nicht vertreten",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "gemeinschaftliche_oder_alleinige_vertretung_abs1"
+          },
+          {
+            "var": "notvertretung_gefahr_im_verzug_abs1"
+          },
+          {
+            "var": "unterhaltsklage_obhut_oder_eigenname_abs2_3"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "var": "gemeinschaftliche_oder_alleinige_vertretung_abs1"
+              },
+              {
+                "var": "notvertretung_gefahr_im_verzug_abs1"
+              },
+              {
+                "var": "unterhaltsklage_obhut_oder_eigenname_abs2_3"
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "ausschluss_1824_abs2"
+            }
+          },
+          {
+            "not": {
+              "var": "entziehung_1789_ausser_vaterschaft_abs2"
+            }
+          },
+          {
+            "not": {
+              "var": "ausschluss_1598a_abs2a"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "handelnder_elternteil",
+          "role_de": "Vertretender Elternteil",
+          "role_en": "Representing parent",
+          "questions": {
+            "gemeinschaftliche_oder_alleinige_vertretung_abs1": {
+              "de": "Handeln die Eltern gemeinschaftlich bzw. bei Alleinsorge/§ 1628 allein (Abs. 1)?",
+              "en": "Do parents act jointly, or solely under sole custody/§ 1628 (Abs. 1)?"
+            },
+            "notvertretung_gefahr_im_verzug_abs1": {
+              "de": "Oder liegt Gefahr im Verzug mit unverzüglicher Unterrichtung vor (Abs. 1 S. 4)?",
+              "en": "Or is there danger in delay with prompt notice (Abs. 1 S. 4)?"
+            },
+            "unterhaltsklage_obhut_oder_eigenname_abs2_3": {
+              "de": "Macht der Obhutselternteil Kindesunterhalt (ggf. im eigenen Namen nach Abs. 3) geltend?",
+              "en": "Is the caregiving parent enforcing child maintenance (in own name under Abs. 3 if applicable)?"
+            },
+            "ausschluss_1824_abs2": {
+              "de": "Greift ein Ausschluss wegen § 1824 ein (Abs. 2 S. 1)?",
+              "en": "Does an exclusion under § 1824 apply (Abs. 2 S. 1)?"
+            },
+            "entziehung_1789_ausser_vaterschaft_abs2": {
+              "de": "Wurde die Vertretung nach § 1789 entzogen (außer Vaterschaftsfeststellung, Abs. 2 S. 3)?",
+              "en": "Was representation withdrawn under § 1789 (except paternity suit, Abs. 2 S. 3)?"
+            },
+            "ausschluss_1598a_abs2a": {
+              "de": "Handelt es sich um ein Verfahren nach § 1598a Abs. 2 (Abs. 2a)?",
+              "en": "Is a proceeding under § 1598a(2) involved (Abs. 2a)?"
+            }
+          }
+        },
+        {
+          "party_id": "anderer_elternteil_oder_dritter",
+          "role_de": "Anderer Elternteil / Geschäftsgegner",
+          "role_en": "Other parent / Counterparty",
+          "questions": {
+            "gemeinschaftliche_oder_alleinige_vertretung_abs1": {
+              "de": "Liegt ordnungsgemäße Gesamt- oder Alleinvertretung nach Abs. 1 vor?",
+              "en": "Is proper joint or sole representation under Abs. 1 present?"
+            },
+            "notvertretung_gefahr_im_verzug_abs1": {
+              "de": "Bestand akute Gefahr im Verzug nach Abs. 1 S. 4?",
+              "en": "Was there acute danger in delay under Abs. 1 S. 4?"
+            },
+            "unterhaltsklage_obhut_oder_eigenname_abs2_3": {
+              "de": "Besteht Obhut bzw. Getrenntleben/Ehesache nach Abs. 2–3?",
+              "en": "Does care or separation/matrimonial suit under Abs. 2–3 apply?"
+            },
+            "ausschluss_1824_abs2": {
+              "de": "Liegt ein Insichgeschäft/Interessenkonflikt nach § 1824 vor?",
+              "en": "Does a § 1824 conflict of interest apply?"
+            },
+            "entziehung_1789_ausser_vaterschaft_abs2": {
+              "de": "Besteht eine Vertretungsentziehung nach § 1789?",
+              "en": "Is representation withdrawn under § 1789?"
+            },
+            "ausschluss_1598a_abs2a": {
+              "de": "Sperrt Abs. 2a die Vertretung im Abstammungsverfahren?",
+              "en": "Does Abs. 2a bar representation in parentage proceedings?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1628",
+          "relation": "requires",
+          "xml_anchor": "nach § 1628 übertragen ist",
+          "note": "Alleinvertretung bei gerichtlicher Entscheidungsübertragung (§ 1628)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1824",
+          "relation": "excludes",
+          "xml_anchor": "nach § 1824 ein Betreuer",
+          "note": "Ausschluss bei Interessenkonflikt / Insichgeschäft (§ 1824)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1789",
+          "relation": "excludes",
+          "xml_anchor": "nach § 1789 Absatz 2 Satz 3 und 4",
+          "note": "Gerichtliche Entziehung der Vertretung (§ 1789)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1598a",
+          "relation": "excludes",
+          "xml_anchor": "nach § 1598a Abs. 2 nicht vertreten",
+          "note": "Vertretungsverbot im Abstammungsklärungsverfahren (§ 1598a Abs. 2)"
+        }
+      ],
+      "defeater_note": "Abs. 2 S. 1 (§ 1824 Ausschluss), Abs. 2 S. 3 (§ 1789 Entziehung außer Vaterschaftsfeststellung) und Abs. 2a (§ 1598a Abs. 2 Verfahren) schließen elterliche Vertretung aus.",
+      "soweit_verified": true
+    },
+    {
+      "norm_id": "s1630",
+      "enbez": "§ 1630",
+      "unit_slug": "s1630_elterliche_sorge_pflegerbestellung_oder",
+      "citation": "BGB § 1630 Abs. 1–3",
+      "byte_start": 1949893,
+      "byte_end": 1950695,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die elterliche Sorge greift nicht in Angelegenheiten eines bestellten Pflegers ein (Abs. 1); bei Meinungsverschiedenheiten über gemischte Personen-/Vermögenssachen entscheidet das Familiengericht (Abs. 2); bei längerer Familienpflege kann das Gericht auf Antrag (mit Elternzustimmung bei Pflegepersonenantrag) Sorgeangelegenheiten auf die Pflegeperson übertragen (Abs. 3).",
+        "consequence_en": "Parental custody does not extend to matters assigned to a curator (Abs. 1); the family court resolves deadlocks between parents and curator over mixed personal/property matters (Abs. 2); in long-term foster care, the court may on petition (with parental consent if petitioned by the foster carer) transfer custody matters to the foster carer (Abs. 3)."
+      },
+      "elements": [
+        {
+          "id": "pfleger_bestellt_oder_familienpflege_abs1_3",
+          "kind": "BOOL",
+          "label_de": "Für Teilangelegenheiten ist ein Pfleger bestellt (Abs. 1–2) oder das Kind lebt längere Zeit in Familienpflege (Abs. 3)",
+          "label_en": "A curator is appointed for specific matters (Abs. 1–2) or the child lives long-term in foster care (Abs. 3)",
+          "xml_anchor": "Angelegenheiten des Kindes, für die ein Pfleger bestellt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einigungsmangel_gemischte_sache_abs2",
+          "kind": "BOOL",
+          "label_de": "Bei getrennter Personen-/Vermögenssorge mit Pfleger können sich Eltern und Pfleger in gemischter Angelegenheit nicht einigen (Abs. 2)",
+          "label_en": "With split personal/property care, parents and curator fail to agree on a mixed matter (Abs. 2)",
+          "xml_anchor": "in einer Angelegenheit nicht einigen können, die sowohl die Person als auch das Vermögen des Kindes betrifft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "laengere_familienpflege_antrag_abs3",
+          "kind": "BOOL",
+          "label_de": "Das Kind befindet sich für längere Zeit in Familienpflege und Eltern oder Pflegeperson beantragen Übertragung (Abs. 3 S. 1)",
+          "label_en": "Child is in long-term foster care and parents or foster carer petition for transfer (Abs. 3 S. 1)",
+          "xml_anchor": "Geben die Eltern das Kind für längere Zeit in Familienpflege",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Längere Dauer der Familienpflege."
+        },
+        {
+          "id": "elternzustimmung_bei_pflegepersonenantrag_abs3",
+          "kind": "BOOL",
+          "label_de": "Bei Antrag durch die Pflegeperson liegt die erforderliche Zustimmung der Eltern vor (Abs. 3 S. 2)",
+          "label_en": "Upon petition by the foster carer, required parental consent is given (Abs. 3 S. 2)",
+          "xml_anchor": "Für die Übertragung auf Antrag der Pflegeperson ist die Zustimmung der Eltern erforderlich",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Freiwillige Einwilligung der sorgeberechtigten Eltern bei Pflegepersonenantrag."
+        }
+      ],
+      "trigger": {
+        "var": "pfleger_bestellt_oder_familienpflege_abs1_3"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "pfleger_bestellt_oder_familienpflege_abs1_3"
+          },
+          {
+            "any": [
+              {
+                "var": "einigungsmangel_gemischte_sache_abs2"
+              },
+              {
+                "all": [
+                  {
+                    "var": "laengere_familienpflege_antrag_abs3"
+                  },
+                  {
+                    "var": "elternzustimmung_bei_pflegepersonenantrag_abs3"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "pflegeperson_oder_pfleger",
+          "role_de": "Pfleger / Pflegeperson",
+          "role_en": "Curator / Foster carer",
+          "questions": {
+            "pfleger_bestellt_oder_familienpflege_abs1_3": {
+              "de": "Ist ein Pfleger bestellt oder befindet sich das Kind in längerer Familienpflege?",
+              "en": "Is a curator appointed or is the child in long-term foster care?"
+            },
+            "einigungsmangel_gemischte_sache_abs2": {
+              "de": "Fehlt eine Einigung über eine sowohl Person als auch Vermögen betreffende Sache (Abs. 2)?",
+              "en": "Is agreement lacking on a matter affecting both person and property (Abs. 2)?"
+            },
+            "laengere_familienpflege_antrag_abs3": {
+              "de": "Besteht längere Familienpflege mit Übertragungsantrag (Abs. 3 S. 1)?",
+              "en": "Is long-term foster care with a transfer petition present (Abs. 3 S. 1)?"
+            },
+            "elternzustimmung_bei_pflegepersonenantrag_abs3": {
+              "de": "Liegt bei Antrag der Pflegeperson die Zustimmung der Eltern vor (Abs. 3 S. 2)?",
+              "en": "Is parental consent given where petitioned by the foster carer (Abs. 3 S. 2)?"
+            }
+          }
+        },
+        {
+          "party_id": "eltern",
+          "role_de": "Eltern",
+          "role_en": "Parents",
+          "questions": {
+            "pfleger_bestellt_oder_familienpflege_abs1_3": {
+              "de": "Besteht eine Pflegschaft oder Familienpflege (Abs. 1–3)?",
+              "en": "Is curatorship or foster care in place (Abs. 1–3)?"
+            },
+            "einigungsmangel_gemischte_sache_abs2": {
+              "de": "Besteht Uneinigkeit mit dem Pfleger in gemischter Sache?",
+              "en": "Is there disagreement with the curator on a mixed matter?"
+            },
+            "laengere_familienpflege_antrag_abs3": {
+              "de": "Wurde eine Übertragung nach längerer Familienpflege beantragt?",
+              "en": "Was transfer after long-term foster care petitioned?"
+            },
+            "elternzustimmung_bei_pflegepersonenantrag_abs3": {
+              "de": "Haben wir der Übertragung auf die Pflegeperson zugestimmt?",
+              "en": "Did we consent to transferring custody matters to the foster carer?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": []
+    },
+    {
+      "norm_id": "s1631b",
+      "enbez": "§ 1631b",
+      "unit_slug": "s1631b_freiheitsentziehende_unterbringung_freiheitsentziehende_massnahmen",
+      "citation": "BGB § 1631b Abs. 1–2",
+      "byte_start": 1952266,
+      "byte_end": 1953221,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Freiheitsentziehende Unterbringung (Abs. 1) sowie regelmäßige/längere nicht altersgerechte freiheitsentziehende Maßnahmen in Einrichtungen (Abs. 2) bedürfen familiengerichtlicher Genehmigung (unverzüglich nachzuholen bei Eilgefahr) und sind nur zulässig, soweit zum Kindeswohl insb. gegen erhebliche Selbst-/Fremdgefährdung erforderlich und durch keine mildere Hilfe abwendbar.",
+        "consequence_en": "Deprivation-of-liberty placement (Abs. 1) and regular/prolonged non-age-appropriate liberty-restricting measures in facilities (Abs. 2) require family-court approval (obtained promptly if urgent danger) and are permissible only while necessary for child welfare against substantial self- or third-party danger with no milder alternative."
+      },
+      "elements": [
+        {
+          "id": "freiheitsentziehende_unterbringung_oder_massnahme_abs1_2",
+          "kind": "BOOL",
+          "label_de": "Kind soll freiheitsentziehend untergebracht (Abs. 1) oder länger/regelmäßig nicht altersgerecht in seiner Freiheit beschränkt werden (Abs. 2)",
+          "label_en": "Child is to be placed with deprivation of liberty (Abs. 1) or subjected to non-age-appropriate liberty restrictions in a facility (Abs. 2)",
+          "xml_anchor": "Eine Unterbringung des Kindes, die mit Freiheitsentziehung verbunden ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erforderlich_gegen_erhebliche_gefaehrdung_abs1",
+          "kind": "BOOL",
+          "label_de": "Maßnahme ist zum Kindeswohl, insb. zur Abwendung einer erheblichen Selbst- oder Fremdgefährdung, erforderlich (Abs. 1 S. 2)",
+          "label_en": "Measure is necessary for child welfare, esp. to avert substantial danger to self or others (Abs. 1 S. 2)",
+          "xml_anchor": "zur Abwendung einer erheblichen Selbst- oder Fremdgefährdung, erforderlich",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Konkrete schwerwiegende Gefahrenlage für Leben, Gesundheit oder Rechtsgüter Dritter."
+        },
+        {
+          "id": "keine_milderen_oeffentlichen_hilfen_abs1",
+          "kind": "BOOL",
+          "label_de": "Der Gefahr kann nicht auf andere Weise, auch nicht durch andere öffentliche Hilfen, begegnet werden (Ultima-Ratio Abs. 1 S. 2)",
+          "label_en": "Danger cannot be countered otherwise, including by other public support services (ultima ratio Abs. 1 S. 2)",
+          "xml_anchor": "und der Gefahr nicht auf andere Weise, auch nicht durch andere öffentliche Hilfen, begegnet werden kann",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Strenge Verhältnismäßigkeitsprüfung ambulanter/milderer Alternativen."
+        },
+        {
+          "id": "familiengericht_genehmigung_erteilt_abs1",
+          "kind": "BOOL",
+          "label_de": "Vorherige Genehmigung des Familiengerichts liegt vor (Abs. 1 S. 1 / Abs. 2)",
+          "label_en": "Prior family-court approval is granted (Abs. 1 S. 1 / Abs. 2)",
+          "xml_anchor": "bedarf der Genehmigung des Familiengerichts",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Richtervorbehalt vor Freiheitsentziehung."
+        },
+        {
+          "id": "eilfall_gefahr_im_verzug_nachholung_abs1",
+          "kind": "BOOL",
+          "label_de": "Oder bei Gefahr im Verzug erfolgt vorläufige Maßnahme mit unverzüglicher Nachholung der Genehmigung (Abs. 1 S. 3)",
+          "label_en": "Or upon danger in delay, provisional measure is taken with prompt subsequent court approval (Abs. 1 S. 3)",
+          "xml_anchor": "wenn mit dem Aufschub Gefahr verbunden ist; die Genehmigung ist unverzüglich nachzuholen",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Unverzügliche Nachholung ohne schuldhaftes Zögern bei Eileingriff."
+        }
+      ],
+      "trigger": {
+        "var": "freiheitsentziehende_unterbringung_oder_massnahme_abs1_2"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "freiheitsentziehende_unterbringung_oder_massnahme_abs1_2"
+          },
+          {
+            "var": "erforderlich_gegen_erhebliche_gefaehrdung_abs1"
+          },
+          {
+            "var": "keine_milderen_oeffentlichen_hilfen_abs1"
+          },
+          {
+            "any": [
+              {
+                "var": "familiengericht_genehmigung_erteilt_abs1"
+              },
+              {
+                "var": "eilfall_gefahr_im_verzug_nachholung_abs1"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eltern_oder_einrichtung",
+          "role_de": "Sorgeberechtigte Eltern / Einrichtung",
+          "role_en": "Custodial parents / Facility",
+          "questions": {
+            "freiheitsentziehende_unterbringung_oder_massnahme_abs1_2": {
+              "de": "Handelt es sich um eine freiheitsentziehende Unterbringung (Abs. 1) oder Maßnahme (Abs. 2)?",
+              "en": "Is liberty-depriving placement (Abs. 1) or facility restriction (Abs. 2) planned?"
+            },
+            "erforderlich_gegen_erhebliche_gefaehrdung_abs1": {
+              "de": "Ist sie zur Abwendung erheblicher Selbst- oder Fremdgefährdung erforderlich?",
+              "en": "Is it necessary to avert substantial danger to self or others?"
+            },
+            "keine_milderen_oeffentlichen_hilfen_abs1": {
+              "de": "Sind mildere Maßnahmen oder öffentliche Hilfen ausgeschöpft/unzureichend?",
+              "en": "Are milder measures or public assistance exhausted/insufficient?"
+            },
+            "familiengericht_genehmigung_erteilt_abs1": {
+              "de": "Liegt eine vorherige familiengerichtliche Genehmigung vor (Abs. 1 S. 1)?",
+              "en": "Was prior family-court approval granted (Abs. 1 S. 1)?"
+            },
+            "eilfall_gefahr_im_verzug_nachholung_abs1": {
+              "de": "Oder liegt Gefahr im Verzug mit unverzüglicher Nachholung vor (Abs. 1 S. 3)?",
+              "en": "Or is there danger in delay with prompt subsequent approval (Abs. 1 S. 3)?"
+            }
+          }
+        },
+        {
+          "party_id": "kind_oder_familiengericht",
+          "role_de": "Kind / Verfahrensbeistand / Familiengericht",
+          "role_en": "Child / Guardian ad litem / Family court",
+          "questions": {
+            "freiheitsentziehende_unterbringung_oder_massnahme_abs1_2": {
+              "de": "Greift die Maßnahme in die Fortbewegungsfreiheit des Kindes ein?",
+              "en": "Does the measure restrict the child's liberty?"
+            },
+            "erforderlich_gegen_erhebliche_gefaehrdung_abs1": {
+              "de": "Besteht eine akute erhebliche Selbst- oder Fremdgefährdung?",
+              "en": "Is there acute substantial danger to self or others?"
+            },
+            "keine_milderen_oeffentlichen_hilfen_abs1": {
+              "de": "Könnte der Gefahr auch durch mildere Hilfen begegnet werden?",
+              "en": "Could the danger be addressed by milder support?"
+            },
+            "familiengericht_genehmigung_erteilt_abs1": {
+              "de": "Hat das Familiengericht vorab genehmigt?",
+              "en": "Did the family court approve in advance?"
+            },
+            "eilfall_gefahr_im_verzug_nachholung_abs1": {
+              "de": "Fehlt sowohl Vorabgenehmigung als auch Eilgefahr?",
+              "en": "Are both prior approval and danger in delay absent?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s184",
+          "relation": "requires",
+          "xml_anchor": "Genehmigung des Familiengerichts",
+          "note": "Familiengerichtliche Genehmigung (§ 184 / Abs. 1)"
+        }
+      ]
+    },
+    {
+      "norm_id": "s1631c",
+      "enbez": "§ 1631c",
+      "unit_slug": "s1631c_verbot_sterilisation",
+      "citation": "BGB § 1631c",
+      "byte_start": 1953476,
+      "byte_end": 1953670,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Eine Einwilligung in die Sterilisation eines minderjährigen Kindes ist absolut ausgeschlossen (weder durch die Eltern noch durch das Kind selbst noch über einen Ergänzungspfleger nach § 1809).",
+        "consequence_en": "Consent to sterilization of a minor child is strictly prohibited (neither parents nor the child itself nor an appointed supplementary curator under § 1809 may consent)."
+      },
+      "elements": [
+        {
+          "id": "sterilisation_eines_kindes_beabsichtigt",
+          "kind": "BOOL",
+          "label_de": "Es soll in die Sterilisation eines minderjährigen Kindes eingewilligt werden",
+          "label_en": "Consent to sterilization of a minor child is sought",
+          "xml_anchor": "in eine Sterilisation des Kindes einwilligen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einwilligung_durch_eltern_s1",
+          "kind": "BOOL",
+          "label_de": "Die Eltern wollen in die Sterilisation des Kindes einwilligen (S. 1)",
+          "label_en": "Parents seek to consent to the child's sterilization (S. 1)",
+          "xml_anchor": "Die Eltern können nicht in eine Sterilisation des Kindes einwilligen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einwilligung_durch_kind_selbst_s2",
+          "kind": "BOOL",
+          "label_de": "Das minderjährige Kind selbst will einwilligen (S. 2)",
+          "label_en": "The minor child itself seeks to consent (S. 2)",
+          "xml_anchor": "Auch das Kind selbst kann nicht in die Sterilisation einwilligen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "pflegerbestellung_1809_beabsichtigt_s3",
+          "kind": "BOOL",
+          "label_de": "Bestellung eines Ergänzungspflegers nach § 1809 zur Einwilligung wird begehrt (S. 3)",
+          "label_en": "Appointment of a supplementary curator under § 1809 to consent is sought (S. 3)",
+          "xml_anchor": "§ 1809 findet keine Anwendung",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "sterilisation_eines_kindes_beabsichtigt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "sterilisation_eines_kindes_beabsichtigt"
+          },
+          {
+            "any": [
+              {
+                "var": "einwilligung_durch_eltern_s1"
+              },
+              {
+                "var": "einwilligung_durch_kind_selbst_s2"
+              },
+              {
+                "var": "pflegerbestellung_1809_beabsichtigt_s3"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "familiengericht_oder_kind",
+          "role_de": "Kind / Familiengericht / Arzt",
+          "role_en": "Child / Family court / Physician",
+          "questions": {
+            "sterilisation_eines_kindes_beabsichtigt": {
+              "de": "Betrifft die Einwilligung eine Sterilisation eines Minderjährigen?",
+              "en": "Does consent concern sterilization of a minor?"
+            },
+            "einwilligung_durch_eltern_s1": {
+              "de": "Wollen die Eltern in die Sterilisation einwilligen (S. 1)?",
+              "en": "Do the parents intend to consent to sterilization (S. 1)?"
+            },
+            "einwilligung_durch_kind_selbst_s2": {
+              "de": "Will das Kind selbst einwilligen (S. 2)?",
+              "en": "Does the child itself intend to consent (S. 2)?"
+            },
+            "pflegerbestellung_1809_beabsichtigt_s3": {
+              "de": "Wird eine Pflegschaft nach § 1809 beantragt (S. 3)?",
+              "en": "Is curatorship under § 1809 requested (S. 3)?"
+            }
+          }
+        },
+        {
+          "party_id": "eltern",
+          "role_de": "Eltern",
+          "role_en": "Parents",
+          "questions": {
+            "sterilisation_eines_kindes_beabsichtigt": {
+              "de": "Geht es um eine Sterilisation des minderjährigen Kindes?",
+              "en": "Is sterilization of the minor child at issue?"
+            },
+            "einwilligung_durch_eltern_s1": {
+              "de": "Beabsichtigen wir als Eltern eine Einwilligung?",
+              "en": "Do we as parents intend to consent?"
+            },
+            "einwilligung_durch_kind_selbst_s2": {
+              "de": "Möchte das Kind selbst einwilligen?",
+              "en": "Does the child itself intend to consent?"
+            },
+            "pflegerbestellung_1809_beabsichtigt_s3": {
+              "de": "Soll ein Ergänzungspfleger nach § 1809 einwilligen?",
+              "en": "Should a curator under § 1809 consent?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1809",
+          "relation": "excludes",
+          "xml_anchor": "§ 1809 findet keine Anwendung",
+          "note": "Ausschluss der Ergänzungspflegschaft (§ 1809)"
+        }
+      ],
+      "defeater_note": "Satz 3 schließt zusätzlich die Bestellung eines Ergänzungspflegers nach § 1809 aus ('findet keine Anwendung')."
+    },
+    {
+      "norm_id": "s1632",
+      "enbez": "§ 1632",
+      "unit_slug": "s1632_herausgabe_kindes_bestimmung_umgangs",
+      "citation": "BGB § 1632 Abs. 1–4",
+      "byte_start": 1960502,
+      "byte_end": 1961967,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Personensorge gewährt Herausgabeanspruch gegen widerrechtliches Vorenthalten (Abs. 1) und Umgangsbestimmungsrecht auch gegen Dritte (Abs. 2), gerichtlich entscheidbar nach Abs. 3; bei längerer Familienpflege kann das Familiengericht jedoch Verbleib (auch auf Dauer bei fehlender Erziehungsbesserung und Kindeswohlerforderlichkeit) anordnen (Abs. 4).",
+        "consequence_en": "Personal custody includes the right to demand return of the child from anyone unlawfully withholding it (Abs. 1) and to determine contact even with effect against third parties (Abs. 2), adjudicated on petition (Abs. 3); however, in long-term foster care, the court may order continued placement (including permanently if parental conditions fail to improve and child welfare requires it) (Abs. 4)."
+      },
+      "elements": [
+        {
+          "id": "herausgabe_widerrechtlich_vorenthalten_abs1",
+          "kind": "BOOL",
+          "label_de": "Personensorgeberechtigter Elternteil verlangt Herausgabe des Kindes von jemandem, der es widerrechtlich vorenthält (Abs. 1, 3)",
+          "label_en": "Parent with personal custody demands child's return from someone unlawfully withholding it (Abs. 1, 3)",
+          "xml_anchor": "die Herausgabe des Kindes von jedem zu verlangen, der es den Eltern oder einem Elternteil widerrechtlich vorenthält",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "umgangsbestimmung_gegen_dritte_abs2",
+          "kind": "BOOL",
+          "label_de": "Personensorgeberechtigter bestimmt Umgang des Kindes mit Wirkung für und gegen Dritte (Abs. 2, 3)",
+          "label_en": "Parent with personal custody determines child's contact with effect for and against third parties (Abs. 2, 3)",
+          "xml_anchor": "den Umgang des Kindes auch mit Wirkung für und gegen Dritte zu bestimmen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "laengere_familienpflege_verbleibensanordnung_abs4",
+          "kind": "BOOL",
+          "label_de": "Defeater Abs. 4 S. 1: Kind lebt seit längerer Zeit in Familienpflege und Wegnahme durch Eltern würde Kindeswohl gefährden (Verbleibensanordnung)",
+          "label_en": "Defeater Abs. 4 S. 1: Child has lived long-term in foster care and removal would endanger child welfare (retention order)",
+          "xml_anchor": "wenn und solange das Kindeswohl durch die Wegnahme gefährdet würde",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Bindung an Pflegefamilie und Gefährdung durch Herausreißen."
+        },
+        {
+          "id": "dauerhafter_verbleib_erforderlich_abs4_s2",
+          "kind": "BOOL",
+          "label_de": "Daueranordnung Abs. 4 S. 2: Elternverhältnisse haben sich trotz Beratung/Hilfe in vertretbarem Zeitraum nachhaltig nicht gebessert und Dauerverbleib ist zum Kindeswohl erforderlich",
+          "label_en": "Permanent order Abs. 4 S. 2: Parental conditions failed to sustainably improve despite support within reasonable time and permanent retention is required for child welfare",
+          "xml_anchor": "innerhalb eines im Hinblick auf die Entwicklung des Kindes vertretbaren Zeitraums trotz angebotener geeigneter Beratungs- und Unterstützungsmaßnahmen die Erziehungsverhältnisse bei den Eltern nicht nachhaltig verbessert haben",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Unwahrscheinlichkeit künftiger Besserung und Verhältnismäßigkeit des Dauerverbleibs."
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "herausgabe_widerrechtlich_vorenthalten_abs1"
+          },
+          {
+            "var": "umgangsbestimmung_gegen_dritte_abs2"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "var": "herausgabe_widerrechtlich_vorenthalten_abs1"
+              },
+              {
+                "var": "umgangsbestimmung_gegen_dritte_abs2"
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "laengere_familienpflege_verbleibensanordnung_abs4"
+            }
+          },
+          {
+            "not": {
+              "var": "dauerhafter_verbleib_erforderlich_abs4_s2"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eltern_personensorge",
+          "role_de": "Personensorgeberechtigter Elternteil",
+          "role_en": "Parent with personal custody",
+          "questions": {
+            "herausgabe_widerrechtlich_vorenthalten_abs1": {
+              "de": "Wird das Kind den Eltern widerrechtlich vorenthalten (Abs. 1)?",
+              "en": "Is the child unlawfully withheld from the parents (Abs. 1)?"
+            },
+            "umgangsbestimmung_gegen_dritte_abs2": {
+              "de": "Wird der Umgang des Kindes gegenüber Dritten bestimmt (Abs. 2)?",
+              "en": "Is the child's contact determined against third parties (Abs. 2)?"
+            },
+            "laengere_familienpflege_verbleibensanordnung_abs4": {
+              "de": "Lebt das Kind seit längerer Zeit in Familienpflege mit Wegnahmegefahr fürs Kindeswohl (Abs. 4 S. 1)?",
+              "en": "Has the child been in long-term foster care with removal endangering welfare (Abs. 4 S. 1)?"
+            },
+            "dauerhafter_verbleib_erforderlich_abs4_s2": {
+              "de": "Sind die Voraussetzungen für eine Dauerverbleibensanordnung nach Abs. 4 S. 2 Nr. 1–2 erfüllt?",
+              "en": "Are requirements for a permanent retention order under Abs. 4 S. 2 nos. 1–2 met?"
+            }
+          }
+        },
+        {
+          "party_id": "dritter_oder_pflegeperson",
+          "role_de": "Vorenthaltender Dritter / Pflegeperson",
+          "role_en": "Withholding third party / Foster carer",
+          "questions": {
+            "herausgabe_widerrechtlich_vorenthalten_abs1": {
+              "de": "Besteht ein Herausgabeanspruch nach Abs. 1?",
+              "en": "Does a return claim under Abs. 1 exist?"
+            },
+            "umgangsbestimmung_gegen_dritte_abs2": {
+              "de": "Steht den Eltern die Umgangsbestimmung nach Abs. 2 zu?",
+              "en": "Do parents hold contact determination under Abs. 2?"
+            },
+            "laengere_familienpflege_verbleibensanordnung_abs4": {
+              "de": "Gefährdet eine Herausgabe an die Eltern das Kindeswohl in der Pflegefamilie?",
+              "en": "Would removal from foster care endanger the child's welfare?"
+            },
+            "dauerhafter_verbleib_erforderlich_abs4_s2": {
+              "de": "Verbesserten sich die elterlichen Erziehungsverhältnisse trotz Hilfe nicht nachhaltig?",
+              "en": "Did parental care conditions fail to improve despite offered support?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [],
+      "defeater_note": "Abs. 4 S. 1 (befristeter Verbleib bei Kindeswohlgefährdung) und Abs. 4 S. 2 (Dauerverbleibensanordnung) schränken den elterlichen Herausgabeanspruch in der Familienpflege ein."
+    },
+    {
+      "norm_id": "s1638",
+      "enbez": "§ 1638",
+      "unit_slug": "s1638_beschraenkung_vermoegenssorge",
+      "citation": "BGB § 1638 Abs. 1–3",
+      "byte_start": 1962780,
+      "byte_end": 1963663,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die elterliche Vermögenssorge (auch für Surrogate nach Abs. 2) ist ausgeschlossen für Vermögen, das das Kind von Todes wegen oder unentgeltlich unter entsprechender Verwaltungsentziehung durch Erblasser/Zuwendenden erwirbt (Abs. 1); ist nur ein Elternteil ausgeschlossen, verwaltet und vertritt allein der andere Elternteil (Abs. 3).",
+        "consequence_en": "Parental property custody (including subrogates under Abs. 2) is excluded for assets acquired by the child upon death or gratuitously where the testator or donor excluded parental administration (Abs. 1); if only one parent is excluded, the other parent solely administers and represents (Abs. 3)."
+      },
+      "elements": [
+        {
+          "id": "erwerb_todes_wegen_oder_unentgeltlich_abs1",
+          "kind": "BOOL",
+          "label_de": "Kind erwirbt Vermögen von Todes wegen oder durch unentgeltliche Zuwendung auf den Todesfall oder unter Lebenden (Abs. 1)",
+          "label_en": "Child acquires assets upon death or by gratuitous transfer mortis causa or inter vivos (Abs. 1)",
+          "xml_anchor": "von Todes wegen, durch unentgeltliche Zuwendung auf den Todesfall oder unter Lebenden erwirbt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verwaltungsentziehung_bestimmt_abs1_3",
+          "kind": "BOOL",
+          "label_de": "Erblasser (letztwillige Verfügung) oder Zuwendender (bei Zuwendung) hat bestimmt, dass Eltern (bzw. ein Elternteil, Abs. 3) nicht verwalten sollen",
+          "label_en": "Testator (by will) or donor (at transfer) stipulated that parents (or one parent, Abs. 3) shall not administer",
+          "xml_anchor": "dass die Eltern das Vermögen nicht verwalten sollen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "surrogationserwerb_abs2",
+          "kind": "BOOL",
+          "label_de": "Oder Erwerb aufgrund eines solchen Rechts, Ersatzes oder darauf bezogenen Rechtsgeschäfts (Abs. 2)",
+          "label_en": "Or acquisition based on such right, compensation, or transaction relating to the excluded property (Abs. 2)",
+          "xml_anchor": "als Ersatz für die Zerstörung, Beschädigung oder Entziehung eines zu dem Vermögen gehörenden Gegenstands",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ein_elternteil_ausgenommen_abs3",
+          "kind": "BOOL",
+          "label_de": "Nur ein Elternteil wurde ausgeschlossen, sodass der andere Elternteil verwaltet und vertritt (Abs. 3)",
+          "label_en": "Only one parent was excluded, leaving sole administration and representation to the other parent (Abs. 3)",
+          "xml_anchor": "dass ein Elternteil das Vermögen nicht verwalten soll",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "erwerb_todes_wegen_oder_unentgeltlich_abs1"
+          },
+          {
+            "var": "surrogationserwerb_abs2"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "var": "erwerb_todes_wegen_oder_unentgeltlich_abs1"
+              },
+              {
+                "var": "surrogationserwerb_abs2"
+              }
+            ]
+          },
+          {
+            "var": "verwaltungsentziehung_bestimmt_abs1_3"
+          },
+          {
+            "not": {
+              "var": "ein_elternteil_ausgenommen_abs3"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "kind_oder_pfleger_oder_anderer_elternteil",
+          "role_de": "Kind / Bestimmter Verwalter / Nicht ausgeschlossener Elternteil",
+          "role_en": "Child / Designated administrator / Non-excluded parent",
+          "questions": {
+            "erwerb_todes_wegen_oder_unentgeltlich_abs1": {
+              "de": "Erwarb das Kind von Todes wegen oder unentgeltlich (Abs. 1)?",
+              "en": "Did the child acquire upon death or gratuitously (Abs. 1)?"
+            },
+            "verwaltungsentziehung_bestimmt_abs1_3": {
+              "de": "Wurde der Ausschluss elterlicher Verwaltung angeordnet (Abs. 1/3)?",
+              "en": "Was exclusion of parental administration stipulated (Abs. 1/3)?"
+            },
+            "surrogationserwerb_abs2": {
+              "de": "Handelt es sich um einen Surrogationserwerb nach Abs. 2?",
+              "en": "Is a subrogated acquisition under Abs. 2 involved?"
+            },
+            "ein_elternteil_ausgenommen_abs3": {
+              "de": "Wurde nur ein Elternteil ausgeschlossen (Alleinverwaltung des anderen, Abs. 3)?",
+              "en": "Was only one parent excluded (sole administration by the other, Abs. 3)?"
+            }
+          }
+        },
+        {
+          "party_id": "ausgeschlossene_eltern",
+          "role_de": "Ausgeschlossene Eltern (bzw. Elternteil)",
+          "role_en": "Excluded parents (or parent)",
+          "questions": {
+            "erwerb_todes_wegen_oder_unentgeltlich_abs1": {
+              "de": "Stammt das Vermögen aus Erbfall oder unentgeltlicher Zuwendung?",
+              "en": "Does the property stem from inheritance or gift?"
+            },
+            "verwaltungsentziehung_bestimmt_abs1_3": {
+              "de": "Bestimmte der Erblasser/Zuwendende den Verwaltungsausschluss?",
+              "en": "Did the testator/donor order administration exclusion?"
+            },
+            "surrogationserwerb_abs2": {
+              "de": "Beruht der Erwerb auf Surrogation nach Abs. 2?",
+              "en": "Does the acquisition rest on subrogation under Abs. 2?"
+            },
+            "ein_elternteil_ausgenommen_abs3": {
+              "de": "Darf nach Abs. 3 der andere Elternteil allein verwalten?",
+              "en": "May the other parent solely administer under Abs. 3?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "norm_refs": [],
+      "defeater_note": "Abs. 3 belässt Alleinverwaltung und Vertretung beim anderen Elternteil, wenn die Verwaltungsentziehung auf nur einen Elternteil beschränkt war."
+    },
+    {
+      "norm_id": "s1641",
+      "enbez": "§ 1641",
+      "unit_slug": "s1641_schenkungsverbot",
+      "citation": "BGB § 1641",
+      "byte_start": 1965945,
+      "byte_end": 1966174,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Schenkungen der Eltern in Vertretung des minderjährigen Kindes aus dem Kindesvermögen sind grundsätzlich ausgeschlossen/verboten (S. 1), ausgenommen sind nur Pflicht- und Anstandsschenkungen (S. 2).",
+        "consequence_en": "Gifts made by parents acting as representatives of the minor child are prohibited (S. 1), except gifts fulfilling a moral duty or consideration of decency (S. 2)."
+      },
+      "elements": [
+        {
+          "id": "schenkung_in_vertretung_des_kindes_s1",
+          "kind": "BOOL",
+          "label_de": "Die Eltern wollen in Vertretung des Kindes eine Schenkung aus dessen Vermögen vornehmen (S. 1)",
+          "label_en": "Parents seek to make a gift on behalf of the child from the child's property (S. 1)",
+          "xml_anchor": "Die Eltern können nicht in Vertretung des Kindes Schenkungen machen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unentgeltliche_zuwendung_aus_kindesvermoegen",
+          "kind": "BOOL",
+          "label_de": "Die Zuwendung erfolgt unentgeltlich ohne Entgelt oder Gegenleistung zulasten des Kindesvermögens",
+          "label_en": "The transfer is gratuitous without consideration at the expense of the child's assets",
+          "xml_anchor": "Schenkungen machen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sittliche_pflicht_oder_anstandsgeschenk_s2",
+          "kind": "BOOL",
+          "label_de": "Ausnahme S. 2: Durch die Schenkung wird einer sittlichen Pflicht oder einer auf den Anstand zu nehmenden Rücksicht entsprochen (Defeater des Verbots)",
+          "label_en": "Exception S. 2: The gift fulfills a moral duty or consideration of decency (defeater of prohibition)",
+          "xml_anchor": "durch die einer sittlichen Pflicht oder einer auf den Anstand zu nehmenden Rücksicht entsprochen wird",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Sozialübliche kleine Gelegenheitsgeschenke im Familienkreis."
+        }
+      ],
+      "trigger": {
+        "var": "schenkung_in_vertretung_des_kindes_s1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "schenkung_in_vertretung_des_kindes_s1"
+          },
+          {
+            "var": "unentgeltliche_zuwendung_aus_kindesvermoegen"
+          },
+          {
+            "not": {
+              "var": "sittliche_pflicht_oder_anstandsgeschenk_s2"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "kind_oder_pfleger",
+          "role_de": "Minderjähriges Kind / Ergänzungspfleger",
+          "role_en": "Minor child / Curator",
+          "questions": {
+            "schenkung_in_vertretung_des_kindes_s1": {
+              "de": "Wollen Eltern in Vertretung des Kindes schenken (S. 1)?",
+              "en": "Do parents intend to make a gift as child's representatives (S. 1)?"
+            },
+            "unentgeltliche_zuwendung_aus_kindesvermoegen": {
+              "de": "Erfolgt eine unentgeltliche Vermögensminderung beim Kind?",
+              "en": "Does a gratuitous diminution of the child's assets occur?"
+            },
+            "sittliche_pflicht_oder_anstandsgeschenk_s2": {
+              "de": "Handelt es sich um eine Pflicht- oder Anstandsschenkung nach S. 2?",
+              "en": "Does the gift fulfill a moral duty or decency under S. 2?"
+            }
+          }
+        },
+        {
+          "party_id": "eltern_vertreter",
+          "role_de": "Vertretende Eltern",
+          "role_en": "Representing parents",
+          "questions": {
+            "schenkung_in_vertretung_des_kindes_s1": {
+              "de": "Handeln die Eltern stellvertretend für das Kind bei einer Schenkung?",
+              "en": "Are parents acting as representatives in making a gift?"
+            },
+            "unentgeltliche_zuwendung_aus_kindesvermoegen": {
+              "de": "Wird Kindesvermögen unentgeltlich weggegeben?",
+              "en": "Are the child's assets transferred gratuitously?"
+            },
+            "sittliche_pflicht_oder_anstandsgeschenk_s2": {
+              "de": "Entspricht die Schenkung einer sittlichen Pflicht oder Anstandsrücksicht?",
+              "en": "Does the gift correspond to a moral duty or decency?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [],
+      "defeater_note": "Satz 2 ('Ausgenommen sind') nimmt Pflicht- und Anstandsschenkungen vom Schenkungsverbot des Satzes 1 aus."
+    },
+    {
+      "norm_id": "s1642",
+      "enbez": "§ 1642",
+      "unit_slug": "s1642_anlegung_geld",
+      "citation": "BGB § 1642",
+      "byte_start": 1966423,
+      "byte_end": 1966658,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Eltern haben das ihrer Verwaltung unterliegende Geld des Kindes nach den Grundsätzen einer wirtschaftlichen Vermögensverwaltung anzulegen, soweit es nicht zur Bestreitung laufender Ausgaben bereitzuhalten ist.",
+        "consequence_en": "Parents must invest the child's money subject to their administration in accordance with principles of sound economic asset management, insofar as it need not be kept liquid to cover expenses."
+      },
+      "elements": [
+        {
+          "id": "kindesgeld_unterliegt_elternverwaltung",
+          "kind": "BOOL",
+          "label_de": "Das Geld des Kindes unterliegt der elterlichen Vermögensverwaltung",
+          "label_en": "The child's money is subject to parental asset administration",
+          "xml_anchor": "das ihrer Verwaltung unterliegende Geld des Kindes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wirtschaftliche_vermoegensverwaltung_geboten",
+          "kind": "BOOL",
+          "label_de": "Anlage erfolgt nach den Grundsätzen einer wirtschaftlichen Vermögensverwaltung (Sicherheit/Rentabilität/Streuung)",
+          "label_en": "Investment follows principles of sound economic asset management (safety/yield/diversification)",
+          "xml_anchor": "nach den Grundsätzen einer wirtschaftlichen Vermögensverwaltung anzulegen",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Mündelsichere bzw. risikoadäquate rentable Anlage ohne Spekulationsgefahr."
+        },
+        {
+          "id": "fuer_laufende_ausgaben_bereitzuhalten",
+          "kind": "BOOL",
+          "label_de": "Ausnahme: Geld ist zur Bestreitung laufender Ausgaben des Kindes liquide bereitzuhalten (Defeater der Anlagepflicht)",
+          "label_en": "Exception: Money must be kept liquid to cover ongoing expenses of the child (defeater of investment duty)",
+          "xml_anchor": "soweit es nicht zur Bestreitung von Ausgaben bereitzuhalten ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anzulegender_geldbetrag_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Anzulegender (nicht für Ausgaben bereitzuhaltender) Geldbetrag des Kindes in Cent",
+          "label_en": "Child's money to be invested (above expense reserve) in cents",
+          "xml_anchor": "Geld des Kindes",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "kindesgeld_unterliegt_elternverwaltung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "kindesgeld_unterliegt_elternverwaltung"
+          },
+          {
+            "var": "wirtschaftliche_vermoegensverwaltung_geboten"
+          },
+          {
+            "not": {
+              "var": "fuer_laufende_ausgaben_bereitzuhalten"
+            }
+          },
+          {
+            "gt": [
+              {
+                "var": "anzulegender_geldbetrag_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "kind_oder_familiengericht",
+          "role_de": "Kind / Familiengericht",
+          "role_en": "Child / Family court",
+          "questions": {
+            "kindesgeld_unterliegt_elternverwaltung": {
+              "de": "Unterliegt das Geld des Kindes elterlicher Vermögensverwaltung?",
+              "en": "Is the child's money subject to parental administration?"
+            },
+            "wirtschaftliche_vermoegensverwaltung_geboten": {
+              "de": "Entspricht die Anlage den Grundsätzen wirtschaftlicher Vermögensverwaltung?",
+              "en": "Does investment follow sound economic asset management?"
+            },
+            "fuer_laufende_ausgaben_bereitzuhalten": {
+              "de": "Muss der Betrag zur Bestreitung laufender Ausgaben liquide bleiben?",
+              "en": "Must the sum be kept liquid for ongoing expenses?"
+            },
+            "anzulegender_geldbetrag_cents": {
+              "de": "Welcher Betrag in Cent ist anzulegen?",
+              "en": "What amount in cents must be invested?"
+            }
+          }
+        },
+        {
+          "party_id": "verwaltende_eltern",
+          "role_de": "Vermögensverwaltende Eltern",
+          "role_en": "Administering parents",
+          "questions": {
+            "kindesgeld_unterliegt_elternverwaltung": {
+              "de": "Verwalten wir als Eltern dieses Kindesvermögen?",
+              "en": "Do we as parents administer these child funds?"
+            },
+            "wirtschaftliche_vermoegensverwaltung_geboten": {
+              "de": "Wird sicher und wirtschaftlich sinnvoll angelegt?",
+              "en": "Is investment safe and economically sound?"
+            },
+            "fuer_laufende_ausgaben_bereitzuhalten": {
+              "de": "Wird das Geld unmittelbar für laufende Ausgaben benötigt?",
+              "en": "Is the money needed immediately for ongoing expenses?"
+            },
+            "anzulegender_geldbetrag_cents": {
+              "de": "Wie hoch ist der anzulegende Geldbetrag in Cent?",
+              "en": "What money amount in cents is to be invested?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "remedies": [
+        {
+          "id": "anzulegendes_kindesgeld_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Wirtschaftlich anzulegendes Kindesgeld (§ 1642 BGB)",
+          "label_en": "Child's funds to be prudently invested (§ 1642 BGB)",
+          "xml_anchor": "anzulegen",
+          "when_holds": {
+            "var": "anzulegender_geldbetrag_cents"
+          }
+        }
+      ],
+      "norm_refs": [],
+      "defeater_note": "Soweit das Geld zur Bestreitung von Ausgaben des Kindes liquide bereitzuhalten ist, besteht keine Anlagepflicht."
+    },
+    {
+      "norm_id": "s1644",
+      "enbez": "§ 1644",
+      "unit_slug": "s1644_ergaenzende_vorschriften_genehmigungsbeduerftige_rechtsgeschaefte",
+      "citation": "BGB § 1644 Abs. 1–3",
+      "byte_start": 1969105,
+      "byte_end": 1969615,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Familiengericht genehmigt ein genehmigungsbedürftiges Rechtsgeschäft der Eltern, wenn es dem Kindeswohl unter Grundsätzen wirtschaftlicher Vermögensverwaltung nicht widerspricht (Abs. 1; § 1860 Abs. 2 gilt nach Abs. 2); verfahrensrechtlich gelten §§ 1855–1856 Abs. 2, 1857–1858 bzw. Eigengenehmigung des volljährig gewordenen Kindes (Abs. 3).",
+        "consequence_en": "The family court approves a transaction requiring approval if it does not conflict with the child's welfare under sound asset-management principles (Abs. 1; § 1860(2) applies per Abs. 2); procedurally §§ 1855–1856(2), 1857–1858 apply, with the child's own ratification replacing court approval upon reaching majority (Abs. 3)."
+      },
+      "elements": [
+        {
+          "id": "genehmigungsbeduerftiges_rechtsgeschaeft_abs1",
+          "kind": "BOOL",
+          "label_de": "Es liegt ein familiengerichtlich genehmigungsbedürftiges Rechtsgeschäft der Eltern für das Kind vor (Abs. 1)",
+          "label_en": "A parental legal transaction requiring family-court approval exists (Abs. 1)",
+          "xml_anchor": "wenn das Rechtsgeschäft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kindeswohl_nicht_widersprechend_abs1",
+          "kind": "BOOL",
+          "label_de": "Das Rechtsgeschäft widerspricht dem Wohl des Kindes nicht (Abs. 1)",
+          "label_en": "The transaction does not conflict with the child's welfare (Abs. 1)",
+          "xml_anchor": "dem Wohl des Kindes",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Persönliche und vermögensbezogene Kindeswohlverträglichkeit."
+        },
+        {
+          "id": "wirtschaftliche_vermoegensverwaltung_abs1",
+          "kind": "BOOL",
+          "label_de": "Die Grundsätze einer wirtschaftlichen Vermögensverwaltung werden berücksichtigt und gewahrt (Abs. 1)",
+          "label_en": "Principles of sound economic asset management are considered and preserved (Abs. 1)",
+          "xml_anchor": "unter Berücksichtigung der Grundsätze einer wirtschaftlichen Vermögensverwaltung nicht widerspricht",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Erhaltungs- und Ertragsmaßstab der Vermögenssorge."
+        },
+        {
+          "id": "kind_volljaehrig_eigengenehmigung_abs3",
+          "kind": "BOOL",
+          "label_de": "Falls das Kind inzwischen volljährig geworden ist, erteilt es selbst die Genehmigung (Abs. 3 S. 2)",
+          "label_en": "If the child has reached majority, the child itself grants ratification (Abs. 3 S. 2)",
+          "xml_anchor": "Ist das Kind volljährig geworden, so tritt seine Genehmigung an die Stelle der Genehmigung des Familiengerichts",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mitteilung_und_widerrufsschutz_1855_1858_abs3",
+          "kind": "BOOL",
+          "label_de": "Erteilung gegenüber Eltern/Kind und Mitteilung an Vertragspartner richten sich nach §§ 1855–1858 (Abs. 3 S. 1)",
+          "label_en": "Grant to parents/child and notice to counterparty follow §§ 1855–1858 (Abs. 3 S. 1)",
+          "xml_anchor": "gelten die §§ 1855 bis 1856 Absatz 2 sowie die §§ 1857 und 1858 entsprechend",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "genehmigungsbeduerftiges_rechtsgeschaeft_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "genehmigungsbeduerftiges_rechtsgeschaeft_abs1"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "kindeswohl_nicht_widersprechend_abs1"
+                  },
+                  {
+                    "var": "wirtschaftliche_vermoegensverwaltung_abs1"
+                  }
+                ]
+              },
+              {
+                "var": "kind_volljaehrig_eigengenehmigung_abs3"
+              }
+            ]
+          },
+          {
+            "var": "mitteilung_und_widerrufsschutz_1855_1858_abs3"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eltern_oder_volljaehriges_kind",
+          "role_de": "Eltern / Volljährig gewordenes Kind",
+          "role_en": "Parents / Child now of age",
+          "questions": {
+            "genehmigungsbeduerftiges_rechtsgeschaeft_abs1": {
+              "de": "Liegt ein genehmigungsbedürftiges Rechtsgeschäft vor?",
+              "en": "Does a transaction requiring approval exist?"
+            },
+            "kindeswohl_nicht_widersprechend_abs1": {
+              "de": "Steht das Geschäft im Einklang mit dem Kindeswohl (Abs. 1)?",
+              "en": "Does the transaction accord with child welfare (Abs. 1)?"
+            },
+            "wirtschaftliche_vermoegensverwaltung_abs1": {
+              "de": "Werden die Grundsätze wirtschaftlicher Vermögensverwaltung gewahrt (Abs. 1)?",
+              "en": "Are sound economic asset-management principles preserved (Abs. 1)?"
+            },
+            "kind_volljaehrig_eigengenehmigung_abs3": {
+              "de": "Ist das Kind volljährig geworden und genehmigt selbst (Abs. 3 S. 2)?",
+              "en": "Has the child reached majority and ratified personally (Abs. 3 S. 2)?"
+            },
+            "mitteilung_und_widerrufsschutz_1855_1858_abs3": {
+              "de": "Sind §§ 1855–1858 bei Erteilung und Mitteilung eingehalten (Abs. 3 S. 1)?",
+              "en": "Are §§ 1855–1858 observed for grant and notice (Abs. 3 S. 1)?"
+            }
+          }
+        },
+        {
+          "party_id": "familiengericht_oder_vertragspartner",
+          "role_de": "Familiengericht / Vertragspartner",
+          "role_en": "Family court / Counterparty",
+          "questions": {
+            "genehmigungsbeduerftiges_rechtsgeschaeft_abs1": {
+              "de": "Bedarf das Rechtsgeschäft familiengerichtlicher Genehmigung?",
+              "en": "Does the transaction require family-court approval?"
+            },
+            "kindeswohl_nicht_widersprechend_abs1": {
+              "de": "Widerspricht das Geschäft etwa dem Kindeswohl?",
+              "en": "Does the deal conflict with child welfare?"
+            },
+            "wirtschaftliche_vermoegensverwaltung_abs1": {
+              "de": "Entspricht das Geschäft wirtschaftlicher Vermögensverwaltung?",
+              "en": "Does the deal accord with sound asset management?"
+            },
+            "kind_volljaehrig_eigengenehmigung_abs3": {
+              "de": "Hat das nun volljährige Kind selbst genehmigt?",
+              "en": "Did the now-adult child personally ratify?"
+            },
+            "mitteilung_und_widerrufsschutz_1855_1858_abs3": {
+              "de": "Wurde die Genehmigung ordnungsgemäß mitgeteilt?",
+              "en": "Was approval duly communicated?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1860",
+          "relation": "modifies",
+          "xml_anchor": "§ 1860 Absatz 2 gilt entsprechend",
+          "note": "Befreiungsgrenzen analog § 1860 Abs. 2 (Abs. 2)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1855",
+          "relation": "requires",
+          "xml_anchor": "die §§ 1855",
+          "note": "Genehmigungserklärung nur gegenüber Eltern (§ 1855)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1856",
+          "relation": "requires",
+          "xml_anchor": "bis 1856 Absatz 2",
+          "note": "Schwebende Unwirksamkeit und Mitteilung (§ 1856 Abs. 1–2)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1857",
+          "relation": "requires",
+          "xml_anchor": "die §§ 1857",
+          "note": "Widerrufsrecht des Dritten bei wahrheitswidriger Behauptung (§ 1857)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1858",
+          "relation": "requires",
+          "xml_anchor": "und 1858 entsprechend",
+          "note": "Folgen bei einseitigen Rechtsgeschäften (§ 1858)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s184",
+          "relation": "requires",
+          "xml_anchor": "tritt seine Genehmigung",
+          "note": "Wirkung der Genehmigung (§ 184)"
+        }
+      ]
+    },
+    {
+      "norm_id": "s1646",
+      "enbez": "§ 1646",
+      "unit_slug": "s1646_erwerb_mitteln_kindes",
+      "citation": "BGB § 1646 Abs. 1–2",
+      "byte_start": 1970291,
+      "byte_end": 1970866,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Erwerben Eltern mit Mitteln des Kindes bewegliche Sachen (inkl. Inhaber-/Blankoorderpapiere, Abs. 1) oder abtretbare Rechte/Sachenrechte (Abs. 2), geht das Eigentum bzw. Recht unmittelbar auf das Kind über, sofern die Eltern nicht erkennbar für eigene/fremde Rechnung statt für Rechnung des Kindes erwerben wollen.",
+        "consequence_en": "When parents acquire movables (incl. bearer/blank-endorsed order instruments, Abs. 1) or assignable rights/real rights in such items (Abs. 2) using the child's funds, ownership or the right passes directly to the child unless the parents intend not to acquire for the child's account."
+      },
+      "elements": [
+        {
+          "id": "erwerb_mit_mitteln_des_kindes_abs1",
+          "kind": "BOOL",
+          "label_de": "Die Eltern erwerben einen Gegenstand mit Mitteln des Kindes (Abs. 1)",
+          "label_en": "The parents acquire an item using the child's funds (Abs. 1)",
+          "xml_anchor": "Erwerben die Eltern mit Mitteln des Kindes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bewegliche_sache_oder_inhaberpapier_abs1",
+          "kind": "BOOL",
+          "label_de": "Gegenstand ist eine bewegliche Sache, Inhaber- oder Blankoorderpapier (Abs. 1)",
+          "label_en": "Item is a movable thing, bearer instrument, or blank-endorsed order paper (Abs. 1)",
+          "xml_anchor": "bewegliche Sachen, so geht mit dem Erwerb das Eigentum auf das Kind über",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "recht_an_sache_oder_abtretbares_recht_abs2",
+          "kind": "BOOL",
+          "label_de": "Oder Gegenstand ist ein Recht an einer solchen Sache oder ein durch Abtretungsvertrag übertragbares Recht (Abs. 2)",
+          "label_en": "Or item is a right in such a movable or a right transferable by assignment contract (Abs. 2)",
+          "xml_anchor": "ein Recht an Sachen der bezeichneten Art oder ein anderes Recht erwerben, zu dessen Übertragung der Abtretungsvertrag genügt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nicht_fuer_rechnung_des_kindes_abs1",
+          "kind": "BOOL",
+          "label_de": "Ausnahme Abs. 1 Hs. 2: Die Eltern wollen nicht für Rechnung des Kindes erwerben (Defeater der Dinglichkeits-Surrogation)",
+          "label_en": "Exception Abs. 1 cl. 2: Parents intend not to acquire for the child's account (defeater of automatic title transfer)",
+          "xml_anchor": "es sei denn, dass die Eltern nicht für Rechnung des Kindes erwerben wollen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "erwerb_mit_mitteln_des_kindes_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "erwerb_mit_mitteln_des_kindes_abs1"
+          },
+          {
+            "any": [
+              {
+                "var": "bewegliche_sache_oder_inhaberpapier_abs1"
+              },
+              {
+                "var": "recht_an_sache_oder_abtretbares_recht_abs2"
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "nicht_fuer_rechnung_des_kindes_abs1"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "kind",
+          "role_de": "Kind (Direkterwerber)",
+          "role_en": "Child (direct acquirer)",
+          "questions": {
+            "erwerb_mit_mitteln_des_kindes_abs1": {
+              "de": "Erwarben die Eltern den Gegenstand mit Mitteln des Kindes (Abs. 1)?",
+              "en": "Did parents acquire the asset using the child's funds (Abs. 1)?"
+            },
+            "bewegliche_sache_oder_inhaberpapier_abs1": {
+              "de": "Handelt es sich um eine bewegliche Sache oder ein Inhaber-/Blankoorderpapier (Abs. 1)?",
+              "en": "Is it a movable or bearer/blank-endorsed paper (Abs. 1)?"
+            },
+            "recht_an_sache_oder_abtretbares_recht_abs2": {
+              "de": "Oder um ein Recht daran bzw. ein durch Abtretung übertragbares Recht (Abs. 2)?",
+              "en": "Or a right therein or an assignable right (Abs. 2)?"
+            },
+            "nicht_fuer_rechnung_des_kindes_abs1": {
+              "de": "Wollten die Eltern ausdrücklich/erkennbar nicht für Rechnung des Kindes erwerben (Abs. 1 Hs. 2)?",
+              "en": "Did parents intend not to acquire for the child's account (Abs. 1 cl. 2)?"
+            }
+          }
+        },
+        {
+          "party_id": "eltern_oder_glaeubiger",
+          "role_de": "Eltern / Vollstreckungsgläubiger",
+          "role_en": "Parents / Attaching creditors",
+          "questions": {
+            "erwerb_mit_mitteln_des_kindes_abs1": {
+              "de": "Stammte der Kaufpreis aus dem Vermögen des Kindes?",
+              "en": "Did purchase funds come from the child's assets?"
+            },
+            "bewegliche_sache_oder_inhaberpapier_abs1": {
+              "de": "Betrifft es eine bewegliche Sache i.S.d. Abs. 1?",
+              "en": "Does it concern a movable under Abs. 1?"
+            },
+            "recht_an_sache_oder_abtretbares_recht_abs2": {
+              "de": "Betrifft es ein Recht i.S.d. Abs. 2?",
+              "en": "Does it concern a right under Abs. 2?"
+            },
+            "nicht_fuer_rechnung_des_kindes_abs1": {
+              "de": "Erwarben die Eltern für eigene oder fremde Rechnung statt fürs Kind?",
+              "en": "Did parents acquire for own/third-party account instead of the child?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s398",
+          "relation": "requires",
+          "xml_anchor": "der Abtretungsvertrag genügt",
+          "note": "Durch Abtretungsvertrag (§ 398) übertragbare Rechte (Abs. 2)"
+        }
+      ],
+      "defeater_note": "Abs. 1 Hs. 2 ('es sei denn') schließt den Direkterwerb des Kindes aus, wenn die Eltern (womöglich pflichtwidrig) nicht für Rechnung des Kindes erwerben wollen."
+    },
+    {
+      "norm_id": "s1648",
+      "enbez": "§ 1648",
+      "unit_slug": "s1648_ersatz_aufwendungen",
+      "citation": "BGB § 1648",
+      "byte_start": 1971363,
+      "byte_end": 1971649,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Machen die Eltern bei der Ausübung der Personen- oder Vermögenssorge Aufwendungen, die sie den Umständen nach für erforderlich halten dürfen, können sie vom Kind Ersatz verlangen, sofern die Aufwendungen nicht den Eltern selbst (z.B. aus Unterhaltspflicht) zur Last fallen.",
+        "consequence_en": "Where parents incur expenses in exercising personal or property custody that they may reasonably consider necessary under the circumstances, they may claim reimbursement from the child unless the expenses fall on the parents themselves."
+      },
+      "elements": [
+        {
+          "id": "aufwendungen_bei_personen_oder_vermoegenssorge",
+          "kind": "BOOL",
+          "label_de": "Die Eltern machen Aufwendungen bei der Ausübung der Personen- oder Vermögenssorge für das Kind",
+          "label_en": "Parents incur expenses in exercising personal or property custody for the child",
+          "xml_anchor": "bei der Ausübung der Personensorge oder der Vermögenssorge Aufwendungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "den_umstaenden_nach_fuer_erforderlich_gehalten",
+          "kind": "BOOL",
+          "label_de": "Die Eltern durften die Aufwendungen den Umständen nach für erforderlich halten",
+          "label_en": "Parents could reasonably consider the expenses necessary under the circumstances",
+          "xml_anchor": "die sie den Umständen nach für erforderlich halten dürfen",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Subjektiv-objektiver Maßstab ordentlicher Sorgeführung."
+        },
+        {
+          "id": "aufwendungen_fallen_eltern_selbst_zur_last",
+          "kind": "BOOL",
+          "label_de": "Ausnahme: Die Aufwendungen fallen den Eltern selbst (insb. wegen eigener Unterhaltspflicht) zur Last (Defeater)",
+          "label_en": "Exception: The expenses fall on the parents themselves (esp. under their own maintenance duty, defeater)",
+          "xml_anchor": "sofern nicht die Aufwendungen ihnen selbst zur Last fallen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufwendungsersatz_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Ersatzfähiger Aufwendungsbetrag in Cent",
+          "label_en": "Reimbursable expense amount in cents",
+          "xml_anchor": "von dem Kind Ersatz verlangen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "aufwendungen_bei_personen_oder_vermoegenssorge"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "aufwendungen_bei_personen_oder_vermoegenssorge"
+          },
+          {
+            "var": "den_umstaenden_nach_fuer_erforderlich_gehalten"
+          },
+          {
+            "not": {
+              "var": "aufwendungen_fallen_eltern_selbst_zur_last"
+            }
+          },
+          {
+            "gt": [
+              {
+                "var": "aufwendungsersatz_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eltern",
+          "role_de": "Aufwendende Eltern",
+          "role_en": "Parents incurring expenses",
+          "questions": {
+            "aufwendungen_bei_personen_oder_vermoegenssorge": {
+              "de": "Machten die Eltern Aufwendungen bei der Personen- oder Vermögenssorge?",
+              "en": "Did parents incur expenses during personal or property custody?"
+            },
+            "den_umstaenden_nach_fuer_erforderlich_gehalten": {
+              "de": "Durften die Eltern die Aufwendungen den Umständen nach für erforderlich halten?",
+              "en": "Could parents reasonably deem the expenses necessary under the circumstances?"
+            },
+            "aufwendungen_fallen_eltern_selbst_zur_last": {
+              "de": "Fallen die Aufwendungen den Eltern selbst (z.B. als Unterhalt) zur Last?",
+              "en": "Do the expenses fall on the parents themselves (e.g., as maintenance)?"
+            },
+            "aufwendungsersatz_cents": {
+              "de": "Wie hoch sind die ersatzfähigen Aufwendungen in Cent?",
+              "en": "What are the reimbursable expenses in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "kind_oder_pfleger",
+          "role_de": "Kind / Ergänzungspfleger",
+          "role_en": "Child / Curator",
+          "questions": {
+            "aufwendungen_bei_personen_oder_vermoegenssorge": {
+              "de": "Handelt es sich um Auslagen in der Sorgeausübung?",
+              "en": "Were outlays incurred in exercising custody?"
+            },
+            "den_umstaenden_nach_fuer_erforderlich_gehalten": {
+              "de": "Waren die Aufwendungen nach Sorgepflichten vertretbar erforderlich?",
+              "en": "Were the expenses reasonably deemed necessary?"
+            },
+            "aufwendungen_fallen_eltern_selbst_zur_last": {
+              "de": "Müssen die Eltern diese Kosten selbst als eigene Pflicht tragen?",
+              "en": "Must parents bear these costs themselves?"
+            },
+            "aufwendungsersatz_cents": {
+              "de": "Welcher Betrag in Cent wird als Ersatz verlangt?",
+              "en": "What amount in cents is claimed as reimbursement?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "remedies": [
+        {
+          "id": "aufwendungsersatz_1648_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Aufwendungsersatz der Eltern (§ 1648 BGB)",
+          "label_en": "Parental expense reimbursement (§ 1648 BGB)",
+          "xml_anchor": "von dem Kind Ersatz verlangen",
+          "when_holds": {
+            "var": "aufwendungsersatz_cents"
+          }
+        }
+      ],
+      "norm_refs": [],
+      "defeater_note": "Die Schlussklausel ('sofern nicht') schließt Aufwendungsersatz aus, wenn die Ausgaben den Eltern selbst (z.B. als Unterhaltspflicht) zur Last fallen."
+    }
+  ]
+}
