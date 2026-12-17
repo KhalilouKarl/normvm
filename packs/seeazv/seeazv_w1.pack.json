@@ -1,0 +1,1632 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "seeazv",
+  "jurabk": "SeeAZV",
+  "batch_id": "seeazv_w1",
+  "wave": 1,
+  "domain_id": "social_labor",
+  "xml_sha256": "e2a31ce4b203269e19010a1ad7987fe8f1ffbcad7fde3958a1eff20ac413acf1",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [
+    {
+      "norm_id": "s6",
+      "enbez": "§ 6",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s7",
+      "enbez": "§ 7",
+      "reason": "procedural_housekeeping"
+    }
+  ],
+  "norms": [
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "unit_slug": "s3_arbeitszeit_arbeitnehmerinnen_arbeitnehmer",
+      "citation": "SeeAZV § 3",
+      "byte_start": 3635,
+      "byte_end": 4811,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die gewählte Voraussetzung für Arbeitszeit liegt vor.",
+        "consequence_en": "The selected requirement for working hours is satisfied."
+      },
+      "elements": [
+        {
+          "id": "issue",
+          "kind": "ENUM",
+          "label_de": "Arbeitszeit — 1 Verlängerung und Gesamtzeit / 2 Durchschnitt / 3 Ausgleich",
+          "label_en": "Issue",
+          "xml_anchor": "Arbeitszeit",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 3
+        },
+        {
+          "id": "covered",
+          "kind": "BOOL",
+          "label_de": "Tag mit Arbeit im Geltungsbereich",
+          "label_en": "Covered",
+          "xml_anchor": "Arbeitnehmerinnen und Arbeitnehmer",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "outside",
+          "kind": "COUNT",
+          "label_de": "Arbeitsminuten außerhalb Geltungsbereich",
+          "label_en": "Outside",
+          "xml_anchor": "nicht dem Geltungsbereich",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "total",
+          "kind": "COUNT",
+          "label_de": "Gesamte tägliche Arbeitsminuten einschließlich Fremdzeiten",
+          "label_en": "Total",
+          "xml_anchor": "Gesamtarbeitszeit",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "normal",
+          "kind": "BOOL",
+          "label_de": "Gesamtzeit schon ohne Verlängerung nach ArbZG zulässig",
+          "label_en": "Normal",
+          "xml_anchor": "Arbeitszeitgesetzes",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "urgent",
+          "kind": "BOOL",
+          "label_de": "dringende betriebliche oder dienstliche Gründe",
+          "label_en": "Urgent",
+          "xml_anchor": "dringende betriebliche oder dienstliche Gründe",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "independent",
+          "kind": "BOOL",
+          "label_de": "Ereignis unabhängig vom Willen der Betroffenen",
+          "label_en": "Independent",
+          "xml_anchor": "unabhängig vom Willen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "unavoidable",
+          "kind": "BOOL",
+          "label_de": "Folgen nicht anderweitig abwendbar, insbesondere drohendes Misslingen von Arbeitsergebnissen",
+          "label_en": "Unavoidable",
+          "xml_anchor": "nicht auf andere Weise zu beseitigen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "credit",
+          "kind": "COUNT",
+          "label_de": "Minutenansatz für erfasste Arbeit nach §3 Satz 2 ArbZG",
+          "label_en": "Credit",
+          "xml_anchor": "acht Stunden",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "compensated",
+          "kind": "BOOL",
+          "label_de": "Mehrzeit außerhalb Geltungsbereich nach ArbZG ausgeglichen",
+          "label_en": "Compensated",
+          "xml_anchor": "auszugleichen",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "covered"
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "le": [
+                      {
+                        "var": "outside"
+                      },
+                      {
+                        "var": "total"
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "var": "normal"
+                      },
+                      {
+                        "all": [
+                          {
+                            "var": "urgent"
+                          },
+                          {
+                            "le": [
+                              {
+                                "var": "total"
+                              },
+                              {
+                                "int": 780
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "var": "independent"
+                          },
+                          {
+                            "var": "unavoidable"
+                          },
+                          {
+                            "le": [
+                              {
+                                "var": "total"
+                              },
+                              {
+                                "int": 900
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "var": "credit"
+                  },
+                  {
+                    "int": 480
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "le": [
+                      {
+                        "var": "outside"
+                      },
+                      {
+                        "var": "total"
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "le": [
+                          {
+                            "var": "outside"
+                          },
+                          {
+                            "int": 480
+                          }
+                        ]
+                      },
+                      {
+                        "var": "compensated"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "applicant",
+          "role_de": "Betroffener",
+          "role_en": "Affected party",
+          "questions": {
+            "issue": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Arbeitszeit — 1 Verlängerung und Gesamtzeit / 2 Durchschnitt / 3 Ausgleich“?",
+              "en": "What evidence supports your statement on “Issue”?"
+            },
+            "covered": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Tag mit Arbeit im Geltungsbereich“?",
+              "en": "What evidence supports your statement on “Covered”?"
+            },
+            "outside": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Arbeitsminuten außerhalb Geltungsbereich“?",
+              "en": "What evidence supports your statement on “Outside”?"
+            },
+            "total": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Gesamte tägliche Arbeitsminuten einschließlich Fremdzeiten“?",
+              "en": "What evidence supports your statement on “Total”?"
+            },
+            "normal": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Gesamtzeit schon ohne Verlängerung nach ArbZG zulässig“?",
+              "en": "What evidence supports your statement on “Normal”?"
+            },
+            "urgent": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „dringende betriebliche oder dienstliche Gründe“?",
+              "en": "What evidence supports your statement on “Urgent”?"
+            },
+            "independent": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Ereignis unabhängig vom Willen der Betroffenen“?",
+              "en": "What evidence supports your statement on “Independent”?"
+            },
+            "unavoidable": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Folgen nicht anderweitig abwendbar, insbesondere drohendes Misslingen von Arbeitsergebnissen“?",
+              "en": "What evidence supports your statement on “Unavoidable”?"
+            },
+            "credit": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Minutenansatz für erfasste Arbeit nach §3 Satz 2 ArbZG“?",
+              "en": "What evidence supports your statement on “Credit”?"
+            },
+            "compensated": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Mehrzeit außerhalb Geltungsbereich nach ArbZG ausgeglichen“?",
+              "en": "What evidence supports your statement on “Compensated”?"
+            }
+          }
+        },
+        {
+          "party_id": "reviewer",
+          "role_de": "Prüfstelle",
+          "role_en": "Reviewer",
+          "questions": {
+            "issue": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Arbeitszeit — 1 Verlängerung und Gesamtzeit / 2 Durchschnitt / 3 Ausgleich“?",
+              "en": "What contrary findings does the opposing party identify for “Issue”?"
+            },
+            "covered": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Tag mit Arbeit im Geltungsbereich“?",
+              "en": "What contrary findings does the opposing party identify for “Covered”?"
+            },
+            "outside": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Arbeitsminuten außerhalb Geltungsbereich“?",
+              "en": "What contrary findings does the opposing party identify for “Outside”?"
+            },
+            "total": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Gesamte tägliche Arbeitsminuten einschließlich Fremdzeiten“?",
+              "en": "What contrary findings does the opposing party identify for “Total”?"
+            },
+            "normal": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Gesamtzeit schon ohne Verlängerung nach ArbZG zulässig“?",
+              "en": "What contrary findings does the opposing party identify for “Normal”?"
+            },
+            "urgent": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „dringende betriebliche oder dienstliche Gründe“?",
+              "en": "What contrary findings does the opposing party identify for “Urgent”?"
+            },
+            "independent": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Ereignis unabhängig vom Willen der Betroffenen“?",
+              "en": "What contrary findings does the opposing party identify for “Independent”?"
+            },
+            "unavoidable": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Folgen nicht anderweitig abwendbar, insbesondere drohendes Misslingen von Arbeitsergebnissen“?",
+              "en": "What contrary findings does the opposing party identify for “Unavoidable”?"
+            },
+            "credit": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Minutenansatz für erfasste Arbeit nach §3 Satz 2 ArbZG“?",
+              "en": "What contrary findings does the opposing party identify for “Credit”?"
+            },
+            "compensated": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Mehrzeit außerhalb Geltungsbereich nach ArbZG ausgeglichen“?",
+              "en": "What contrary findings does the opposing party identify for “Compensated”?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "unit_slug": "s4_ruhepausen",
+      "citation": "SeeAZV § 4",
+      "byte_start": 5039,
+      "byte_end": 5669,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Pausenregelung ist eingehalten.",
+        "consequence_en": "The break rule is satisfied."
+      },
+      "elements": [
+        {
+          "id": "worker",
+          "kind": "BOOL",
+          "label_de": "Arbeit im Anwendungsbereich",
+          "label_en": "Worker",
+          "xml_anchor": "Arbeitszeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "work",
+          "kind": "COUNT",
+          "label_de": "Arbeitszeit in Minuten",
+          "label_en": "Work",
+          "xml_anchor": "Arbeitszeit",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "rest",
+          "kind": "BOOL",
+          "label_de": "Unmittelbar anschließende Ruhezeit",
+          "label_en": "Rest",
+          "xml_anchor": "Ruhezeit gewährt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "first",
+          "kind": "COUNT",
+          "label_de": "Arbeitsminuten bis erster Pause",
+          "label_en": "First",
+          "xml_anchor": "spätestens nach sechs Stunden",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "pause",
+          "kind": "COUNT",
+          "label_de": "Gesamte Pausenminuten",
+          "label_en": "Pause",
+          "xml_anchor": "30 Minuten",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "split",
+          "kind": "BOOL",
+          "label_de": "Pause aufgeteilt",
+          "label_en": "Split",
+          "xml_anchor": "aufgeteilt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "minimum",
+          "kind": "COUNT",
+          "label_de": "Kleinster Teil in Minuten",
+          "label_en": "Minimum",
+          "xml_anchor": "mindestens 15 Minuten",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        }
+      ],
+      "trigger": {
+        "var": "worker"
+      },
+      "holds": {
+        "any": [
+          {
+            "lt": [
+              {
+                "var": "work"
+              },
+              {
+                "int": 360
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "rest"
+              },
+              {
+                "le": [
+                  {
+                    "var": "work"
+                  },
+                  {
+                    "int": 390
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "le": [
+                  {
+                    "var": "first"
+                  },
+                  {
+                    "int": 360
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "first"
+                  },
+                  {
+                    "var": "work"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "le": [
+                          {
+                            "var": "work"
+                          },
+                          {
+                            "int": 540
+                          }
+                        ]
+                      },
+                      {
+                        "ge": [
+                          {
+                            "var": "pause"
+                          },
+                          {
+                            "int": 30
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "pause"
+                      },
+                      {
+                        "int": 45
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "not": {
+                      "var": "split"
+                    }
+                  },
+                  {
+                    "all": [
+                      {
+                        "ge": [
+                          {
+                            "var": "minimum"
+                          },
+                          {
+                            "int": 15
+                          }
+                        ]
+                      },
+                      {
+                        "le": [
+                          {
+                            "mul": [
+                              {
+                                "var": "minimum"
+                              },
+                              {
+                                "int": 2
+                              }
+                            ]
+                          },
+                          {
+                            "var": "pause"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "applicant",
+          "role_de": "Betroffener",
+          "role_en": "Affected party",
+          "questions": {
+            "worker": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Arbeit im Anwendungsbereich“?",
+              "en": "What evidence supports your statement on “Worker”?"
+            },
+            "work": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Arbeitszeit in Minuten“?",
+              "en": "What evidence supports your statement on “Work”?"
+            },
+            "rest": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Unmittelbar anschließende Ruhezeit“?",
+              "en": "What evidence supports your statement on “Rest”?"
+            },
+            "first": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Arbeitsminuten bis erster Pause“?",
+              "en": "What evidence supports your statement on “First”?"
+            },
+            "pause": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Gesamte Pausenminuten“?",
+              "en": "What evidence supports your statement on “Pause”?"
+            },
+            "split": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Pause aufgeteilt“?",
+              "en": "What evidence supports your statement on “Split”?"
+            },
+            "minimum": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Kleinster Teil in Minuten“?",
+              "en": "What evidence supports your statement on “Minimum”?"
+            }
+          }
+        },
+        {
+          "party_id": "reviewer",
+          "role_de": "Prüfstelle",
+          "role_en": "Reviewer",
+          "questions": {
+            "worker": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Arbeit im Anwendungsbereich“?",
+              "en": "What contrary findings does the opposing party identify for “Worker”?"
+            },
+            "work": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Arbeitszeit in Minuten“?",
+              "en": "What contrary findings does the opposing party identify for “Work”?"
+            },
+            "rest": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Unmittelbar anschließende Ruhezeit“?",
+              "en": "What contrary findings does the opposing party identify for “Rest”?"
+            },
+            "first": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Arbeitsminuten bis erster Pause“?",
+              "en": "What contrary findings does the opposing party identify for “First”?"
+            },
+            "pause": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Gesamte Pausenminuten“?",
+              "en": "What contrary findings does the opposing party identify for “Pause”?"
+            },
+            "split": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Pause aufgeteilt“?",
+              "en": "What contrary findings does the opposing party identify for “Split”?"
+            },
+            "minimum": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Kleinster Teil in Minuten“?",
+              "en": "What contrary findings does the opposing party identify for “Minimum”?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s5",
+      "enbez": "§ 5",
+      "unit_slug": "s5_ruhezeit",
+      "citation": "SeeAZV § 5",
+      "byte_start": 5895,
+      "byte_end": 7136,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die gewählte Voraussetzung für Ruhezeit liegt vor.",
+        "consequence_en": "The selected requirement for rest period is satisfied."
+      },
+      "elements": [
+        {
+          "id": "issue",
+          "kind": "ENUM",
+          "label_de": "Ruhezeit — 1 Tagesruhe / 2 Ausgleich an arbeitsfreiem Werktag / 3 Nachholung",
+          "label_en": "Issue",
+          "xml_anchor": "Ruhezeit",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 3
+        },
+        {
+          "id": "worker",
+          "kind": "BOOL",
+          "label_de": "Tägliche Ruhezeit im Anwendungsbereich",
+          "label_en": "Worker",
+          "xml_anchor": "tägliche Ruhezeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "periods",
+          "kind": "COUNT",
+          "label_de": "Zahl Ruheabschnitte",
+          "label_en": "Periods",
+          "xml_anchor": "zwei Zeiträume",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "longest",
+          "kind": "COUNT",
+          "label_de": "Längster zusammenhängender Abschnitt in Minuten",
+          "label_en": "Longest",
+          "xml_anchor": "zusammenhängende Stunden",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "daily",
+          "kind": "COUNT",
+          "label_de": "Tagesruhe in Minuten",
+          "label_en": "Daily",
+          "xml_anchor": "elf Stunden",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "exceptional",
+          "kind": "BOOL",
+          "label_de": "Ausnahmsweise Verkürzung wegen Verlängerung nach §3 I",
+          "label_en": "Exceptional",
+          "xml_anchor": "ausnahmsweise verkürzt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "week",
+          "kind": "COUNT",
+          "label_de": "Summe täglicher Ruhezeiten in Minuten über sieben Tage",
+          "label_en": "Week",
+          "xml_anchor": "pro Woche",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "blocked",
+          "kind": "BOOL",
+          "label_de": "Wochenausgleich unmöglich",
+          "label_en": "Blocked",
+          "xml_anchor": "nicht in derselben Woche",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "reason",
+          "kind": "BOOL",
+          "label_de": "Grund Urlaub, Krankheit oder Ersatzruhetage §9",
+          "label_en": "Reason",
+          "xml_anchor": "Urlaubstagen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "earliest",
+          "kind": "BOOL",
+          "label_de": "Ausgleich baldmöglichst gewährt",
+          "label_en": "Earliest",
+          "xml_anchor": "baldmöglichst",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "following",
+          "kind": "BOOL",
+          "label_de": "Voller Ausgleich spätestens in nächster folgender Woche ohne Arbeit im Geltungsbereich",
+          "label_en": "Following",
+          "xml_anchor": "nächsten auf diese Tage folgenden Woche",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "count",
+          "kind": "DAYS",
+          "label_de": "Aufeinanderfolgende Tage mit erfasster Arbeit in Woche",
+          "label_en": "Count",
+          "xml_anchor": "aufeinander folgenden Tagen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 7
+        },
+        {
+          "id": "weekday",
+          "kind": "BOOL",
+          "label_de": "Werktagen dieser Woche",
+          "label_en": "Weekday",
+          "xml_anchor": "Werktagen dieser Woche",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "uncovered",
+          "kind": "BOOL",
+          "label_de": "An diesem Werktag keine Arbeit im Geltungsbereich",
+          "label_en": "Uncovered",
+          "xml_anchor": "keine Arbeit verrichtet",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "worker"
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "ge": [
+                      {
+                        "var": "periods"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "periods"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "longest"
+                      },
+                      {
+                        "int": 360
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "longest"
+                      },
+                      {
+                        "var": "daily"
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "daily"
+                      },
+                      {
+                        "mul": [
+                          {
+                            "var": "periods"
+                          },
+                          {
+                            "var": "longest"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "ge": [
+                          {
+                            "var": "daily"
+                          },
+                          {
+                            "int": 660
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "var": "exceptional"
+                          },
+                          {
+                            "any": [
+                              {
+                                "ge": [
+                                  {
+                                    "var": "week"
+                                  },
+                                  {
+                                    "int": 4620
+                                  }
+                                ]
+                              },
+                              {
+                                "all": [
+                                  {
+                                    "var": "blocked"
+                                  },
+                                  {
+                                    "var": "reason"
+                                  },
+                                  {
+                                    "var": "earliest"
+                                  },
+                                  {
+                                    "var": "following"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "exceptional"
+                  },
+                  {
+                    "lt": [
+                      {
+                        "var": "count"
+                      },
+                      {
+                        "int": 7
+                      }
+                    ]
+                  },
+                  {
+                    "var": "weekday"
+                  },
+                  {
+                    "var": "uncovered"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "exceptional"
+                  },
+                  {
+                    "var": "blocked"
+                  },
+                  {
+                    "var": "reason"
+                  },
+                  {
+                    "var": "earliest"
+                  },
+                  {
+                    "var": "following"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "applicant",
+          "role_de": "Betroffener",
+          "role_en": "Affected party",
+          "questions": {
+            "issue": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Ruhezeit — 1 Tagesruhe / 2 Ausgleich an arbeitsfreiem Werktag / 3 Nachholung“?",
+              "en": "What evidence supports your statement on “Issue”?"
+            },
+            "worker": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Tägliche Ruhezeit im Anwendungsbereich“?",
+              "en": "What evidence supports your statement on “Worker”?"
+            },
+            "periods": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Zahl Ruheabschnitte“?",
+              "en": "What evidence supports your statement on “Periods”?"
+            },
+            "longest": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Längster zusammenhängender Abschnitt in Minuten“?",
+              "en": "What evidence supports your statement on “Longest”?"
+            },
+            "daily": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Tagesruhe in Minuten“?",
+              "en": "What evidence supports your statement on “Daily”?"
+            },
+            "exceptional": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Ausnahmsweise Verkürzung wegen Verlängerung nach §3 I“?",
+              "en": "What evidence supports your statement on “Exceptional”?"
+            },
+            "week": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Summe täglicher Ruhezeiten in Minuten über sieben Tage“?",
+              "en": "What evidence supports your statement on “Week”?"
+            },
+            "blocked": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Wochenausgleich unmöglich“?",
+              "en": "What evidence supports your statement on “Blocked”?"
+            },
+            "reason": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Grund Urlaub, Krankheit oder Ersatzruhetage §9“?",
+              "en": "What evidence supports your statement on “Reason”?"
+            },
+            "earliest": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Ausgleich baldmöglichst gewährt“?",
+              "en": "What evidence supports your statement on “Earliest”?"
+            },
+            "following": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Voller Ausgleich spätestens in nächster folgender Woche ohne Arbeit im Geltungsbereich“?",
+              "en": "What evidence supports your statement on “Following”?"
+            },
+            "count": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Aufeinanderfolgende Tage mit erfasster Arbeit in Woche“?",
+              "en": "What evidence supports your statement on “Count”?"
+            },
+            "weekday": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Werktagen dieser Woche“?",
+              "en": "What evidence supports your statement on “Weekday”?"
+            },
+            "uncovered": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „An diesem Werktag keine Arbeit im Geltungsbereich“?",
+              "en": "What evidence supports your statement on “Uncovered”?"
+            }
+          }
+        },
+        {
+          "party_id": "reviewer",
+          "role_de": "Prüfstelle",
+          "role_en": "Reviewer",
+          "questions": {
+            "issue": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Ruhezeit — 1 Tagesruhe / 2 Ausgleich an arbeitsfreiem Werktag / 3 Nachholung“?",
+              "en": "What contrary findings does the opposing party identify for “Issue”?"
+            },
+            "worker": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Tägliche Ruhezeit im Anwendungsbereich“?",
+              "en": "What contrary findings does the opposing party identify for “Worker”?"
+            },
+            "periods": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Zahl Ruheabschnitte“?",
+              "en": "What contrary findings does the opposing party identify for “Periods”?"
+            },
+            "longest": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Längster zusammenhängender Abschnitt in Minuten“?",
+              "en": "What contrary findings does the opposing party identify for “Longest”?"
+            },
+            "daily": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Tagesruhe in Minuten“?",
+              "en": "What contrary findings does the opposing party identify for “Daily”?"
+            },
+            "exceptional": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Ausnahmsweise Verkürzung wegen Verlängerung nach §3 I“?",
+              "en": "What contrary findings does the opposing party identify for “Exceptional”?"
+            },
+            "week": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Summe täglicher Ruhezeiten in Minuten über sieben Tage“?",
+              "en": "What contrary findings does the opposing party identify for “Week”?"
+            },
+            "blocked": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Wochenausgleich unmöglich“?",
+              "en": "What contrary findings does the opposing party identify for “Blocked”?"
+            },
+            "reason": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Grund Urlaub, Krankheit oder Ersatzruhetage §9“?",
+              "en": "What contrary findings does the opposing party identify for “Reason”?"
+            },
+            "earliest": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Ausgleich baldmöglichst gewährt“?",
+              "en": "What contrary findings does the opposing party identify for “Earliest”?"
+            },
+            "following": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Voller Ausgleich spätestens in nächster folgender Woche ohne Arbeit im Geltungsbereich“?",
+              "en": "What contrary findings does the opposing party identify for “Following”?"
+            },
+            "count": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Aufeinanderfolgende Tage mit erfasster Arbeit in Woche“?",
+              "en": "What contrary findings does the opposing party identify for “Count”?"
+            },
+            "weekday": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Werktagen dieser Woche“?",
+              "en": "What contrary findings does the opposing party identify for “Weekday”?"
+            },
+            "uncovered": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „An diesem Werktag keine Arbeit im Geltungsbereich“?",
+              "en": "What contrary findings does the opposing party identify for “Uncovered”?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s8",
+      "enbez": "§ 8",
+      "unit_slug": "s8_sonn_feiertagsbeschaeftigung",
+      "citation": "SeeAZV § 8",
+      "byte_start": 8927,
+      "byte_end": 9084,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Beschäftigung ist abweichend von §9 ArbZG zulässig.",
+        "consequence_en": "The exception to section 9 ArbZG permits employment."
+      },
+      "elements": [
+        {
+          "id": "employee",
+          "kind": "BOOL",
+          "label_de": "Arbeitnehmer im Anwendungsbereich",
+          "label_en": "Employee",
+          "xml_anchor": "Arbeitnehmerinnen und Arbeitnehmer",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sunday",
+          "kind": "BOOL",
+          "label_de": "Sonntag",
+          "label_en": "Sunday",
+          "xml_anchor": "Sonn-",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "holiday",
+          "kind": "BOOL",
+          "label_de": "Feiertag",
+          "label_en": "Holiday",
+          "xml_anchor": "Feiertagen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "employee"
+      },
+      "holds": {
+        "any": [
+          {
+            "var": "sunday"
+          },
+          {
+            "var": "holiday"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "applicant",
+          "role_de": "Betroffener",
+          "role_en": "Affected party",
+          "questions": {
+            "employee": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Arbeitnehmer im Anwendungsbereich“?",
+              "en": "What evidence supports your statement on “Employee”?"
+            },
+            "sunday": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Sonntag“?",
+              "en": "What evidence supports your statement on “Sunday”?"
+            },
+            "holiday": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Feiertag“?",
+              "en": "What evidence supports your statement on “Holiday”?"
+            }
+          }
+        },
+        {
+          "party_id": "reviewer",
+          "role_de": "Prüfstelle",
+          "role_en": "Reviewer",
+          "questions": {
+            "employee": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Arbeitnehmer im Anwendungsbereich“?",
+              "en": "What contrary findings does the opposing party identify for “Employee”?"
+            },
+            "sunday": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Sonntag“?",
+              "en": "What contrary findings does the opposing party identify for “Sunday”?"
+            },
+            "holiday": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Feiertag“?",
+              "en": "What contrary findings does the opposing party identify for “Holiday”?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s9",
+      "enbez": "§ 9",
+      "unit_slug": "s9_ausgleich_sonn_feiertagsbeschaeftigung",
+      "citation": "SeeAZV § 9",
+      "byte_start": 9350,
+      "byte_end": 10207,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die gewählte Voraussetzung für Ersatzruhetage liegt vor.",
+        "consequence_en": "The selected requirement for compensatory days is satisfied."
+      },
+      "elements": [
+        {
+          "id": "issue",
+          "kind": "ENUM",
+          "label_de": "Ersatzruhetage — 1 Gewährung / 2 Zusammenhängend zulässig / 3 Durchschnitt",
+          "label_en": "Issue",
+          "xml_anchor": "Ersatzruhetag",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 3
+        },
+        {
+          "id": "employee",
+          "kind": "BOOL",
+          "label_de": "Arbeitnehmerinnen und Arbeitnehmer",
+          "label_en": "Employee",
+          "xml_anchor": "Arbeitnehmerinnen und Arbeitnehmer",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "holiday",
+          "kind": "BOOL",
+          "label_de": "Sonn- oder Feiertagen beschäftigt",
+          "label_en": "Holiday",
+          "xml_anchor": "Sonn- oder Feiertagen beschäftigt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "granted",
+          "kind": "BOOL",
+          "label_de": "Ersatzruhetag erhalten",
+          "label_en": "Granted",
+          "xml_anchor": "Ersatzruhetag erhalten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "timely",
+          "kind": "BOOL",
+          "label_de": "möglichst zeitnah",
+          "label_en": "Timely",
+          "xml_anchor": "möglichst zeitnah",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "months",
+          "kind": "MONTHS",
+          "label_de": "Aufgerundete Monate seit Beginn der Teilnahme an Verwendungen bis Gewährung",
+          "label_en": "Months",
+          "xml_anchor": "zwölf Monaten",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 2400
+        },
+        {
+          "id": "port",
+          "kind": "BOOL",
+          "label_de": "Hafen",
+          "label_en": "Port",
+          "xml_anchor": "Hafen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "leave",
+          "kind": "BOOL",
+          "label_de": "Landgang möglich",
+          "label_en": "Leave",
+          "xml_anchor": "Landgang möglich",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "land",
+          "kind": "BOOL",
+          "label_de": "An Land gewährt",
+          "label_en": "Land",
+          "xml_anchor": "an Land",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sea",
+          "kind": "BOOL",
+          "label_de": "Auf See gewährt",
+          "label_en": "Sea",
+          "xml_anchor": "auf See",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "requested",
+          "kind": "BOOL",
+          "label_de": "Auf Wunsch der Beschäftigten",
+          "label_en": "Requested",
+          "xml_anchor": "Auf Wunsch",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "combined",
+          "kind": "BOOL",
+          "label_de": "Zusammenhängende Gewährung mehrerer Ersatzruhetage beabsichtigt",
+          "label_en": "Combined",
+          "xml_anchor": "zusammenhängend",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "outside",
+          "kind": "BOOL",
+          "label_de": "Dort gewährter Ersatzruhetag",
+          "label_en": "Outside",
+          "xml_anchor": "außerhalb des Geltungsbereiches",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "minutes",
+          "kind": "COUNT",
+          "label_de": "Angesetzte Arbeitsminuten je Tag nach §3 Satz 2 ArbZG",
+          "label_en": "Minutes",
+          "xml_anchor": "acht Stunden",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "employee"
+          },
+          {
+            "var": "holiday"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "granted"
+                  },
+                  {
+                    "var": "timely"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "months"
+                      },
+                      {
+                        "int": 12
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "var": "port"
+                          },
+                          {
+                            "var": "leave"
+                          }
+                        ]
+                      },
+                      {
+                        "var": "land"
+                      },
+                      {
+                        "all": [
+                          {
+                            "var": "sea"
+                          },
+                          {
+                            "var": "requested"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "var": "combined"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "outside"
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "minutes"
+                      },
+                      {
+                        "int": 480
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "applicant",
+          "role_de": "Betroffener",
+          "role_en": "Affected party",
+          "questions": {
+            "issue": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Ersatzruhetage — 1 Gewährung / 2 Zusammenhängend zulässig / 3 Durchschnitt“?",
+              "en": "What evidence supports your statement on “Issue”?"
+            },
+            "employee": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Arbeitnehmerinnen und Arbeitnehmer“?",
+              "en": "What evidence supports your statement on “Employee”?"
+            },
+            "holiday": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Sonn- oder Feiertagen beschäftigt“?",
+              "en": "What evidence supports your statement on “Holiday”?"
+            },
+            "granted": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Ersatzruhetag erhalten“?",
+              "en": "What evidence supports your statement on “Granted”?"
+            },
+            "timely": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „möglichst zeitnah“?",
+              "en": "What evidence supports your statement on “Timely”?"
+            },
+            "months": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Aufgerundete Monate seit Beginn der Teilnahme an Verwendungen bis Gewährung“?",
+              "en": "What evidence supports your statement on “Months”?"
+            },
+            "port": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Hafen“?",
+              "en": "What evidence supports your statement on “Port”?"
+            },
+            "leave": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Landgang möglich“?",
+              "en": "What evidence supports your statement on “Leave”?"
+            },
+            "land": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „An Land gewährt“?",
+              "en": "What evidence supports your statement on “Land”?"
+            },
+            "sea": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Auf See gewährt“?",
+              "en": "What evidence supports your statement on “Sea”?"
+            },
+            "requested": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Auf Wunsch der Beschäftigten“?",
+              "en": "What evidence supports your statement on “Requested”?"
+            },
+            "combined": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Zusammenhängende Gewährung mehrerer Ersatzruhetage beabsichtigt“?",
+              "en": "What evidence supports your statement on “Combined”?"
+            },
+            "outside": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Dort gewährter Ersatzruhetag“?",
+              "en": "What evidence supports your statement on “Outside”?"
+            },
+            "minutes": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Angesetzte Arbeitsminuten je Tag nach §3 Satz 2 ArbZG“?",
+              "en": "What evidence supports your statement on “Minutes”?"
+            }
+          }
+        },
+        {
+          "party_id": "reviewer",
+          "role_de": "Prüfstelle",
+          "role_en": "Reviewer",
+          "questions": {
+            "issue": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Ersatzruhetage — 1 Gewährung / 2 Zusammenhängend zulässig / 3 Durchschnitt“?",
+              "en": "What contrary findings does the opposing party identify for “Issue”?"
+            },
+            "employee": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Arbeitnehmerinnen und Arbeitnehmer“?",
+              "en": "What contrary findings does the opposing party identify for “Employee”?"
+            },
+            "holiday": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Sonn- oder Feiertagen beschäftigt“?",
+              "en": "What contrary findings does the opposing party identify for “Holiday”?"
+            },
+            "granted": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Ersatzruhetag erhalten“?",
+              "en": "What contrary findings does the opposing party identify for “Granted”?"
+            },
+            "timely": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „möglichst zeitnah“?",
+              "en": "What contrary findings does the opposing party identify for “Timely”?"
+            },
+            "months": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Aufgerundete Monate seit Beginn der Teilnahme an Verwendungen bis Gewährung“?",
+              "en": "What contrary findings does the opposing party identify for “Months”?"
+            },
+            "port": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Hafen“?",
+              "en": "What contrary findings does the opposing party identify for “Port”?"
+            },
+            "leave": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Landgang möglich“?",
+              "en": "What contrary findings does the opposing party identify for “Leave”?"
+            },
+            "land": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „An Land gewährt“?",
+              "en": "What contrary findings does the opposing party identify for “Land”?"
+            },
+            "sea": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Auf See gewährt“?",
+              "en": "What contrary findings does the opposing party identify for “Sea”?"
+            },
+            "requested": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Auf Wunsch der Beschäftigten“?",
+              "en": "What contrary findings does the opposing party identify for “Requested”?"
+            },
+            "combined": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Zusammenhängende Gewährung mehrerer Ersatzruhetage beabsichtigt“?",
+              "en": "What contrary findings does the opposing party identify for “Combined”?"
+            },
+            "outside": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Dort gewährter Ersatzruhetag“?",
+              "en": "What contrary findings does the opposing party identify for “Outside”?"
+            },
+            "minutes": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Angesetzte Arbeitsminuten je Tag nach §3 Satz 2 ArbZG“?",
+              "en": "What contrary findings does the opposing party identify for “Minutes”?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
