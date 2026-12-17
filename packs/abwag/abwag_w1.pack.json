@@ -1,0 +1,1533 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "abwag",
+  "jurabk": "AbwAG",
+  "batch_id": "abwag_w1",
+  "domain_id": "admin_data_env",
+  "wave": 1,
+  "xml_sha256": "c627b71ded63682e9f981dd45cc76e74ce807152930f599e46f7b2baf1562120",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "unit_slug": "s3_bewertungsgrundlage_schadeinheiten",
+      "citation": "AbwAG § 3 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 4091,
+      "byte_end": 5634,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Schädlichkeit des eingeleiteten Abwassers ist nach § 3 in Schadeinheiten als Bemessungsgrundlage der Abwasserabgabe zu bewerten.",
+        "consequence_en": "The harmfulness of the discharged wastewater must be assessed in damage units under § 3 as the basis for the wastewater levy."
+      },
+      "elements": [
+        {
+          "id": "abwassereinleitung_mit_schadstoffen",
+          "kind": "BOOL",
+          "label_de": "Einleitung von Abwasser mit bewerteten Stoffen oder Fischgiftigkeit (ohne Niederschlag-/Kleineinleitung, § 3 Abs. 1)",
+          "label_en": "Discharge of wastewater containing rated substances or fish-egg toxicity (outside §§ 7, 8, § 3(1))",
+          "xml_anchor": "Die Abwasserabgabe richtet sich nach der Schädlichkeit des Abwassers",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schwellenwert_ueberschritten",
+          "kind": "BOOL",
+          "label_de": "Schadstoffkonzentration oder Jahresmenge überschreitet den Schwellenwert der Anlage (§ 3 Abs. 1 S. 2)",
+          "label_en": "Pollutant concentration or annual mass exceeds the Annex threshold (§ 3(1) s. 2)",
+          "xml_anchor": "die in der Anlage angegebenen Schwellenwerte nicht überschreitet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verduennungsfaktor_g_ei",
+          "kind": "COUNT",
+          "label_de": "Verdünnungsfaktor G_EI der Giftigkeit gegenüber Fischeiern (§ 3 Abs. 1 S. 2)",
+          "label_en": "Dilution factor G_EI for toxicity toward fish eggs (§ 3(1) s. 2)",
+          "xml_anchor": "der Verdünnungsfaktor G(tief)EI nicht mehr als 2 beträgt",
+          "min": 1,
+          "max": 20,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "in_nachklaerteich_beseitigt",
+          "kind": "BOOL",
+          "label_de": "Schädlichkeit wird vollständig in zugeordnetem Nachklärteich beseitigt (Landesbefreiung, § 3 Abs. 3)",
+          "label_en": "Harmfulness is fully eliminated in an assigned polishing pond (Land exemption, § 3(3))",
+          "xml_anchor": "in Nachklärteichen, die einer Abwasserbehandlungsanlage klärtechnisch unmittelbar zugeordnet sind, beseitigt wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verfahrensanpassung_nicht_wesentlich",
+          "kind": "BOOL",
+          "label_de": "Angewandtes Bestimmungsverfahren verändert Bewertung der Schädlichkeit nicht wesentlich (§ 3 Abs. 4)",
+          "label_en": "Applied determination method does not substantially alter harmfulness rating (§ 3(4))",
+          "xml_anchor": "Bewertung der Schädlichkeit nicht wesentlich verändert wird",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "abwassereinleitung_mit_schadstoffen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "abwassereinleitung_mit_schadstoffen"
+          },
+          {
+            "any": [
+              {
+                "var": "schwellenwert_ueberschritten"
+              },
+              {
+                "gt": [
+                  {
+                    "var": "verduennungsfaktor_g_ei"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "in_nachklaerteich_beseitigt"
+            }
+          },
+          {
+            "var": "verfahrensanpassung_nicht_wesentlich"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "fischei_verduennungsschwelle_g_ei",
+          "kind": "COUNT",
+          "label_de": "Schwellenwert des Verdünnungsfaktors G_EI für das Eingreifen der Bewertung (§ 3 Abs. 1 S. 2)",
+          "label_en": "Dilution factor threshold G_EI above which harmfulness rating applies (§ 3(1) s. 2)",
+          "xml_anchor": "Verdünnungsfaktor G(tief)EI nicht mehr als 2",
+          "when_holds": {
+            "int": 2
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "abwag",
+          "target_norm_id": "s7",
+          "relation": "excludes",
+          "xml_anchor": "Niederschlagswasser (§ 7)"
+        },
+        {
+          "target_law_slug": "abwag",
+          "target_norm_id": "s8",
+          "relation": "excludes",
+          "xml_anchor": "Kleineinleitungen (§ 8)"
+        },
+        {
+          "target_law_slug": "abwag",
+          "target_norm_id": "s9",
+          "relation": "modifies",
+          "xml_anchor": "Fällen des § 9 Abs. 3 (Flusskläranlagen)"
+        },
+        {
+          "target_law_slug": "abwag",
+          "target_norm_id": "anl",
+          "relation": "quantifies",
+          "xml_anchor": "nach der Anlage zu diesem Gesetz"
+        }
+      ],
+      "defeater_note": "Triggers damage-unit valuation when Annex thresholds or G_EI > 2 are exceeded, subject to polishing-pond exclusion (§ 3(3)) and non-substantial procedural adaptation (§ 3(4)).",
+      "seats": [
+        {
+          "party_id": "wasserbehoerde_bewertung",
+          "role_de": "Zuständige Wasserbehörde",
+          "role_en": "Competent Water Authority",
+          "questions": {
+            "abwassereinleitung_mit_schadstoffen": {
+              "de": "Liegt eine bewertungspflichtige Abwassereinleitung vor?",
+              "en": "Is there a wastewater discharge subject to valuation?"
+            },
+            "schwellenwert_ueberschritten": {
+              "de": "Überschreiten Konzentration oder Jahresfracht die Schwellenwerte der Anlage?",
+              "en": "Do concentration or annual load exceed the Annex thresholds?"
+            },
+            "verduennungsfaktor_g_ei": {
+              "de": "Welcher Verdünnungsfaktor G_EI wurde im Fischeitest gemessen?",
+              "en": "What dilution factor G_EI was measured in the fish-egg test?"
+            },
+            "in_nachklaerteich_beseitigt": {
+              "de": "Greift keine landesrechtliche Abzugsregelung für Nachklärteiche ein?",
+              "en": "Is a state polishing-pond deduction inapplicable?"
+            },
+            "verfahrensanpassung_nicht_wesentlich": {
+              "de": "Hält sich das Messverfahren im gesetzlichen Bewertungsrahmen?",
+              "en": "Does the measurement method preserve the statutory assessment?"
+            }
+          }
+        },
+        {
+          "party_id": "einleiter_bewertung",
+          "role_de": "Abgabepflichtiger Einleiter",
+          "role_en": "Liable Discharger",
+          "questions": {
+            "abwassereinleitung_mit_schadstoffen": {
+              "de": "Unterfällt die Einleitung stattdessen §§ 7 oder 8 (Niederschlag/Kleineinleitung)?",
+              "en": "Does the discharge instead fall under § 7 or § 8?"
+            },
+            "schwellenwert_ueberschritten": {
+              "de": "Bleiben alle Parameter unterhalb der Konzentrations- und Jahresmengenschwellen?",
+              "en": "Do all parameters stay below concentration and annual thresholds?"
+            },
+            "verduennungsfaktor_g_ei": {
+              "de": "Beträgt der Verdünnungsfaktor G_EI höchstens 2?",
+              "en": "Is the fish-egg dilution factor at most 2?"
+            },
+            "in_nachklaerteich_beseitigt": {
+              "de": "Wird die Fracht in einem unmittelbar zugeordneten Nachklärteich abgebaut?",
+              "en": "Is the pollutant load removed in a directly assigned polishing pond?"
+            },
+            "verfahrensanpassung_nicht_wesentlich": {
+              "de": "Führt das Verfahren zu einer unzulässigen wesentlichen Bewertungsänderung?",
+              "en": "Does the method materially distort the harmfulness rating?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "unit_slug": "s4_ermittlung_bescheid_erklaerung",
+      "citation": "AbwAG § 4 Abs. 1–5",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 6309,
+      "byte_end": 11619,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Zahl der Schadeinheiten wird nach den Überwachungswerten des Zulassungsbescheides (ggf. mit Erhöhung oder erklärtem niedrigerem Wert nach § 4 Abs. 5) festgesetzt.",
+        "consequence_en": "The number of damage units is determined from the discharge permit's monitoring limits (with statutory surcharges or declared lower-value reduction under § 4(5))."
+      },
+      "elements": [
+        {
+          "id": "einleitungsbescheid_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Zulassender Bescheid legt Überwachungswerte und Jahresschmutzwassermenge fest (§ 4 Abs. 1–2)",
+          "label_en": "Discharge permit specifies monitoring limits and annual wastewater volume (§ 4(1)–(2))",
+          "xml_anchor": "nach den Festlegungen des die Abwassereinleitung zulassenden Bescheides",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erklaerung_niedriger_wert_abgegeben",
+          "kind": "BOOL",
+          "label_de": "Einleiter hat Erklärung über niedrigeren Wert und behördliches Messprogramm abgegeben (§ 4 Abs. 5)",
+          "label_en": "Discharger filed declaration of lower monitoring value with approved measurement program (§ 4(5))",
+          "xml_anchor": "einen niedrigeren Wert als den im Bescheid nach Absatz 1 festgelegten Überwachungswert",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erklaerter_zeitraum_monate",
+          "kind": "MONTHS",
+          "label_de": "Beantragter Zeitraum für den erklärten niedrigeren Wert in Monaten (mind. 3 Monate, § 4 Abs. 5 S. 1)",
+          "label_en": "Declared lower-value duration in months (min 3 months, § 4(5) s. 1)",
+          "xml_anchor": "während eines bestimmten Zeitraumes, der nicht kürzer als drei Monate sein darf",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abweichung_prozent_punkte",
+          "kind": "COUNT",
+          "label_de": "Prozentuale Abweichung des erklärten Wertes vom Bescheidwert (mind. 20 Prozentpunkte, § 4 Abs. 5 S. 2)",
+          "label_en": "Percentage reduction of declared value below permit value (min 20 percentage points, § 4(5) s. 2)",
+          "xml_anchor": "Die Abweichung muss mindestens 20 vom Hundert betragen",
+          "min": 0,
+          "max": 100,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorlauffrist_erklaerung_tage",
+          "kind": "DAYS",
+          "label_de": "Vorlaufzeit der Erklärung vor dem beantragten Zeitraum in Tagen (mind. 2 Wochen = 14 Tage, § 4 Abs. 5 S. 3)",
+          "label_en": "Advance notice days prior to requested period (min 2 weeks = 14 days, § 4(5) s. 3)",
+          "xml_anchor": "mindestens zwei Wochen vor dem beantragten Zeitraum abzugeben",
+          "min": 0,
+          "max": 60,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ueberschreitungsanzahl_count",
+          "kind": "COUNT",
+          "label_de": "Anzahl behördlich festgestellter Überschreitungen im Veranlagungszeitraum (0 = eingehalten, 1 = Hälfte, >=2 = voller Zuschlag, § 4 Abs. 4)",
+          "label_en": "Number of official limit exceedances in assessment period (0 = compliant, 1 = half rate, >=2 = full rate, § 4(4))",
+          "xml_anchor": "einmal nicht eingehalten, so bestimmt sich die Erhöhung nach der Hälfte des Vomhundertsatzes",
+          "min": 0,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "einleitungsbescheid_vorhanden"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "einleitungsbescheid_vorhanden"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "erklaerung_niedriger_wert_abgegeben"
+                    }
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "ueberschreitungsanzahl_count"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "erklaerung_niedriger_wert_abgegeben"
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "erklaerter_zeitraum_monate"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "abweichung_prozent_punkte"
+                      },
+                      {
+                        "int": 20
+                      }
+                    ]
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "vorlauffrist_erklaerung_tage"
+                      },
+                      {
+                        "int": 14
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "ueberschreitungsanzahl_count"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "erklaerung_mindestdauer_monate",
+          "kind": "MONTHS",
+          "label_de": "Mindestdauer für eine Erklärung niedrigerer Werte (§ 4 Abs. 5 S. 1)",
+          "label_en": "Minimum duration for lower-value declaration (§ 4(5) s. 1)",
+          "xml_anchor": "nicht kürzer als drei Monate",
+          "when_holds": {
+            "int": 3
+          }
+        },
+        {
+          "id": "erklaerung_mindestabweichung_prozent",
+          "kind": "COUNT",
+          "label_de": "Erforderliche Mindestabweichung in Prozentpunkten (20 v. H., § 4 Abs. 5 S. 2)",
+          "label_en": "Required minimum percentage reduction (20 percent, § 4(5) s. 2)",
+          "xml_anchor": "mindestens 20 vom Hundert",
+          "when_holds": {
+            "int": 20
+          }
+        },
+        {
+          "id": "erklaerung_vorlauffrist_tage",
+          "kind": "DAYS",
+          "label_de": "Mindestvorlauffrist vor Beginn des Erklärungszeitraums (2 Wochen = 14 Tage, § 4 Abs. 5 S. 3)",
+          "label_en": "Minimum advance notice before declared period (2 weeks = 14 days, § 4(5) s. 3)",
+          "xml_anchor": "mindestens zwei Wochen",
+          "when_holds": {
+            "int": 14
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "abwag",
+          "target_norm_id": "s3",
+          "relation": "quantifies",
+          "xml_anchor": "in der Anlage zu § 3"
+        },
+        {
+          "target_law_slug": "abwag",
+          "target_norm_id": "s7",
+          "relation": "excludes",
+          "xml_anchor": "außer bei Niederschlagswasser (§ 7)"
+        },
+        {
+          "target_law_slug": "abwag",
+          "target_norm_id": "s8",
+          "relation": "excludes",
+          "xml_anchor": "bei Kleineinleitungen (§ 8)"
+        },
+        {
+          "target_law_slug": "abwag",
+          "target_norm_id": "s9",
+          "relation": "modifies",
+          "xml_anchor": "In den Fällen des § 9 Abs. 3"
+        }
+      ],
+      "defeater_note": "Captures permit-based load calculation (§ 4(1)), single vs. multiple exceedance surcharge rules (§ 4(4)), and the 3-month / 20% / 14-day / zero-exceedance gates for § 4(5) lower-value declarations.",
+      "seats": [
+        {
+          "party_id": "abgabepflichtiger_einleiter",
+          "role_de": "Einleiter / Bescheidinhaber",
+          "role_en": "Discharger / Permit Holder",
+          "questions": {
+            "einleitungsbescheid_vorhanden": {
+              "de": "Liegt ein wasserrechtlicher Zulassungsbescheid mit Überwachungswerten vor?",
+              "en": "Is there a discharge permit setting monitoring limits?"
+            },
+            "erklaerung_niedriger_wert_abgegeben": {
+              "de": "Habe ich eine Herabsetzungserklärung nach Abs. 5 mit Messprogramm gestellt?",
+              "en": "Did I submit a § 4(5) lower-value declaration with a measurement program?"
+            },
+            "erklaerter_zeitraum_monate": {
+              "de": "Umfasst der beantragte Zeitraum mindestens drei Monate?",
+              "en": "Does the requested declaration period cover at least three months?"
+            },
+            "abweichung_prozent_punkte": {
+              "de": "Unterschreitet mein erklärter Wert den Bescheidwert um mindestens 20 Prozent?",
+              "en": "Is my declared limit at least 20 percent below the permit limit?"
+            },
+            "vorlauffrist_erklaerung_tage": {
+              "de": "Ging die Erklärung mindestens zwei Wochen vor Beginn ein?",
+              "en": "Was the declaration submitted at least two weeks before the period?"
+            },
+            "ueberschreitungsanzahl_count": {
+              "de": "Wurden alle Bescheid- und Erklärungswerte ohne Überschreitung eingehalten?",
+              "en": "Were all permit and declared values met with zero exceedances?"
+            }
+          }
+        },
+        {
+          "party_id": "festsetzungsbehoerde",
+          "role_de": "Zuständige Abgabenbehörde",
+          "role_en": "Levying Water Authority",
+          "questions": {
+            "einleitungsbescheid_vorhanden": {
+              "de": "Fehlen Überwachungswerte im Bescheid, sodass § 6 eingreift?",
+              "en": "Are monitoring values missing from the permit so § 6 applies?"
+            },
+            "erklaerung_niedriger_wert_abgegeben": {
+              "de": "Greift statt einer wirksamen Herabsetzung der Regelbescheid ein?",
+              "en": "Does the standard permit apply instead of an effective reduction?"
+            },
+            "erklaerter_zeitraum_monate": {
+              "de": "Unterschreitet der Erklärungszeitraum die gesetzlichen drei Monate?",
+              "en": "Does the declared period fall below the statutory three months?"
+            },
+            "abweichung_prozent_punkte": {
+              "de": "Bleibt die erklärte Reduktion unterhalb von 20 vom Hundert?",
+              "en": "Does the declared reduction fall short of 20 percent?"
+            },
+            "vorlauffrist_erklaerung_tage": {
+              "de": "Wurde die Zweiwochenvorlauffrist für die Erklärung versäumt?",
+              "en": "Was the two-week advance filing deadline missed?"
+            },
+            "ueberschreitungsanzahl_count": {
+              "de": "Führt eine ein- oder mehrfache Überschreitung zur Erhöhung der Schadeinheiten?",
+              "en": "Does a single or repeated exceedance trigger a damage-unit surcharge?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s6",
+      "enbez": "§ 6",
+      "unit_slug": "s6_ermittlung_sonstige_faelle",
+      "citation": "AbwAG § 6 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 12121,
+      "byte_end": 12976,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Schadeinheiten werden mangels Bescheidfestlegung anhand der rechtzeitigen Einleitererklärung ermittelt (sonst nach höchstem Überwachungsergebnis bzw. Schätzung).",
+        "consequence_en": "Absent permit specifications, damage units are based on the discharger's timely declaration (otherwise highest monitoring reading or official estimate)."
+      },
+      "elements": [
+        {
+          "id": "bescheid_festlegungen_fehlen_erforderlich",
+          "kind": "BOOL",
+          "label_de": "Zur Ermittlung der Schadeinheiten erforderliche Festlegungen fehlen in einem Bescheid nach § 4 Abs. 1 (§ 6 Abs. 1 S. 1)",
+          "label_en": "Specifications necessary to determine damage units are missing from a § 4(1) permit (§ 6(1) s. 1)",
+          "xml_anchor": "Soweit die zur Ermittlung der Schadeinheiten erforderlichen Festlegungen nicht in einem Bescheid nach § 4 Abs. 1 enthalten sind",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "erklaerungsvorlauf_monate",
+          "kind": "MONTHS",
+          "label_de": "Vorlaufzeit der Erklärung vor Beginn des Veranlagungszeitraums in Monaten (spätestens 1 Monat vorher, § 6 Abs. 1 S. 1)",
+          "label_en": "Months before start of assessment period when declaration was filed (at least 1 month ahead, § 6(1) s. 1)",
+          "xml_anchor": "spätestens einen Monat vor Beginn des Veranlagungszeitraums gegenüber der zuständigen Behörde zu erklären",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ueberwachungswert_oder_schaetzung_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Überwachungswert aus rechtzeitiger Erklärung, behördlichem Messergebnis oder Schätzung samt Jahresschmutzwassermenge liegt vor (§ 6 Abs. 1 S. 1–4)",
+          "label_en": "Monitoring value from timely declaration, official measurement, or estimate plus estimated sewage volume exists (§ 6(1) s. 1–4)",
+          "xml_anchor": "jeweils das höchste Messergebnis aus der behördlichen Überwachung zugrunde zu legen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "bescheid_festlegungen_fehlen_erforderlich"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "bescheid_festlegungen_fehlen_erforderlich"
+          },
+          {
+            "ge": [
+              {
+                "var": "erklaerungsvorlauf_monate"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "var": "ueberwachungswert_oder_schaetzung_vorhanden"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "erklaerungsfrist_sonstige_monate",
+          "kind": "MONTHS",
+          "label_de": "Mindestfrist für Überwachungswert-Erklärung vor Veranlagungsbeginn (§ 6 Abs. 1 S. 1)",
+          "label_en": "Minimum notice period for monitoring-value declaration before assessment period (§ 6(1) s. 1)",
+          "xml_anchor": "spätestens einen Monat vor Beginn",
+          "when_holds": {
+            "int": 1
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "abwag",
+          "target_norm_id": "s4",
+          "relation": "requires",
+          "xml_anchor": "§ 4 Abs. 2 bis 5 gilt entsprechend"
+        }
+      ],
+      "defeater_note": "Triggers fallback declaration 1 month ahead when § 4(1) permit parameters are incomplete, falling back to peak official measurements and estimation (§ 6(1)).",
+      "seats": [
+        {
+          "party_id": "einleiter_ohne_bescheid",
+          "role_de": "Erklärender Einleiter",
+          "role_en": "Declaring Discharger",
+          "questions": {
+            "bescheid_festlegungen_fehlen_erforderlich": {
+              "de": "Fehlen im Einleitungsbescheid einzelne für Schadeinheiten erforderliche Werte?",
+              "en": "Are certain parameters needed for damage units absent from the permit?"
+            },
+            "erklaerungsvorlauf_monate": {
+              "de": "Wurde meine Überwachungswerterklärung spätestens einen Monat vor Jahresbeginn abgegeben?",
+              "en": "Was my monitoring-limit declaration filed at least one month before the period?"
+            },
+            "ueberwachungswert_oder_schaetzung_vorhanden": {
+              "de": "Liegen verbindliche Erklärungswerte zur Vermeidung der Höchstwertfestsetzung vor?",
+              "en": "Are binding declared values provided to avoid peak-measurement imposition?"
+            }
+          }
+        },
+        {
+          "party_id": "behoerde_sonstige_faelle",
+          "role_de": "Zuständige Wasserbehörde",
+          "role_en": "Competent Water Authority",
+          "questions": {
+            "bescheid_festlegungen_fehlen_erforderlich": {
+              "de": "Liegt ein vollständiger § 4 Abs. 1-Bescheid vor oder greift § 6?",
+              "en": "Is a complete § 4(1) permit in place or does § 6 govern?"
+            },
+            "erklaerungsvorlauf_monate": {
+              "de": "Unterblieb eine fristgerechte Erklärung mindestens einen Monat vor Beginn?",
+              "en": "Did the discharger fail to file at least one month before the period?"
+            },
+            "ueberwachungswert_oder_schaetzung_vorhanden": {
+              "de": "Sind mangels Erklärung Höchstmeßergebnis oder Schätzwert zugrunde zu legen?",
+              "en": "Must peak official readings or estimates apply absent a timely declaration?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s8",
+      "enbez": "§ 8",
+      "unit_slug": "s8_pauschalierung_kleineinleitungen",
+      "citation": "AbwAG § 8 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 14346,
+      "byte_end": 15128,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Zahl der Schadeinheiten der Kleineinleitung bemisst sich pauschal nach der Hälfte der nicht an die Kanalisation angeschlossenen Einwohner (sofern keine Abgabenfreiheit nach Abs. 2 eingreift).",
+        "consequence_en": "Damage units for small discharges equal half the number of inhabitants not connected to the sewer system (absent exemption under § 8(2))."
+      },
+      "elements": [
+        {
+          "id": "kleineinleitung_koerperschaft_pflichtig",
+          "kind": "BOOL",
+          "label_de": "Kleineinleitung von Haushaltsschmutzwasser durch Körperschaft des öffentlichen Rechts nach § 9 Abs. 2 S. 2 (§ 8 Abs. 1)",
+          "label_en": "Small household wastewater discharge subject to public-body liability under § 9(2) s. 2 (§ 8(1))",
+          "xml_anchor": "für das eine Körperschaft des öffentlichen Rechts nach § 9 Abs. 2 Satz 2 abgabepflichtig ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nicht_angeschlossene_einwohner_count",
+          "kind": "COUNT",
+          "label_de": "Zahl der nicht an die Kanalisation angeschlossenen Einwohner (ggf. geschätzt bei unverhältnismäßigem Aufwand, § 8 Abs. 1)",
+          "label_en": "Number of inhabitants not connected to the sewer system (estimated if disproportionate effort, § 8(1))",
+          "xml_anchor": "Hälfte der Zahl der nicht an die Kanalisation angeschlossenen Einwohner",
+          "min": 0,
+          "max": 10000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unverhaeltnismaessiger_ermittlungsaufwand",
+          "kind": "BOOL",
+          "label_de": "Einwohnerzahl nur mit unverhältnismäßigem Aufwand zu ermitteln, sodass Schätzung erfolgt (§ 8 Abs. 1 S. 2)",
+          "label_en": "Population only ascertainable with disproportionate effort, triggering estimation (§ 8(1) s. 2)",
+          "xml_anchor": "mit unverhältnismäßigem Aufwand zu ermitteln",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "regeln_technik_und_ordnungsgemaesse_schlammbeseitigung",
+          "kind": "BOOL",
+          "label_de": "Anlage entspricht allgemein anerkannten Regeln der Technik und ordnungsgemäße Schlammbeseitigung ist gesichert (Abgabenfreiheit, § 8 Abs. 2 S. 2)",
+          "label_en": "Treatment plant meets recognized engineering rules and proper sludge disposal is ensured (exempt, § 8(2) s. 2)",
+          "xml_anchor": "ordnungsgemäße Schlammbeseitigung sichergestellt ist",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "kleineinleitung_koerperschaft_pflichtig"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "kleineinleitung_koerperschaft_pflichtig"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "unverhaeltnismaessiger_ermittlungsaufwand"
+                    }
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "nicht_angeschlossene_einwohner_count"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "unverhaeltnismaessiger_ermittlungsaufwand"
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "nicht_angeschlossene_einwohner_count"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "regeln_technik_und_ordnungsgemaesse_schlammbeseitigung"
+            }
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "pauschale_schadeinheiten_count",
+          "kind": "COUNT",
+          "label_de": "Pauschalierte Zahl der Schadeinheiten (Hälfte der nicht angeschlossenen Einwohner, § 8 Abs. 1 S. 1)",
+          "label_en": "Lump-sum damage units (half the number of unconnected inhabitants, § 8(1) s. 1)",
+          "xml_anchor": "beträgt die Hälfte der Zahl der nicht an die Kanalisation angeschlossenen Einwohner",
+          "when_holds": {
+            "div_floor": [
+              {
+                "var": "nicht_angeschlossene_einwohner_count"
+              },
+              {
+                "int": 2
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "abwag",
+          "target_norm_id": "s9",
+          "relation": "requires",
+          "xml_anchor": "nach § 9 Abs. 2 Satz 2 abgabepflichtig"
+        }
+      ],
+      "defeater_note": "Computes lump-sum damage units as half the unconnected inhabitants (div_floor by 2) when neither engineering-standard exemption nor proper sludge disposal under § 8(2) applies.",
+      "seats": [
+        {
+          "party_id": "abgabepflichtige_koerperschaft",
+          "role_de": "Abgabepflichtige Körperschaft / Gemeinde",
+          "role_en": "Liable Public Body / Municipality",
+          "questions": {
+            "kleineinleitung_koerperschaft_pflichtig": {
+              "de": "Besteht eine gemeindliche Abgabepflicht für Kleineinleitungen?",
+              "en": "Does municipal liability apply for small discharges?"
+            },
+            "nicht_angeschlossene_einwohner_count": {
+              "de": "Wie viele Einwohner sind nicht an das Kanalnetz angeschlossen?",
+              "en": "How many inhabitants are not connected to the sewer network?"
+            },
+            "unverhaeltnismaessiger_ermittlungsaufwand": {
+              "de": "Erfordert die genaue Erfassung unverhältnismäßigen Verwaltungsaufwand?",
+              "en": "Would exact counting require disproportionate administrative effort?"
+            },
+            "regeln_technik_und_ordnungsgemaesse_schlammbeseitigung": {
+              "de": "Entsprechen Kleinkläranlagen den Technikregeln samt ordnungsgemäßer Schlammbeseitigung?",
+              "en": "Do small treatment plants meet engineering standards with proper sludge disposal?"
+            }
+          }
+        },
+        {
+          "party_id": "landes_abgabenbehoerde",
+          "role_de": "Festsetzende Landesbehörde",
+          "role_en": "Levying State Authority",
+          "questions": {
+            "kleineinleitung_koerperschaft_pflichtig": {
+              "de": "Unterfällt die Gemeinde der Einstandspflicht nach § 9 Abs. 2 S. 2?",
+              "en": "Is the municipality liable in place of small dischargers under § 9(2) s. 2?"
+            },
+            "nicht_angeschlossene_einwohner_count": {
+              "de": "Ergibt die Hälfte der nicht angeschlossenen Einwohner mindestens eine Schadeinheit?",
+              "en": "Does half the unconnected inhabitants yield at least one damage unit?"
+            },
+            "unverhaeltnismaessiger_ermittlungsaufwand": {
+              "de": "Sind die Voraussetzungen für eine Einwohnerschätzung erfüllt?",
+              "en": "Are prerequisites for estimating inhabitant count met?"
+            },
+            "regeln_technik_und_ordnungsgemaesse_schlammbeseitigung": {
+              "de": "Fehlt es am Stand der Technik oder gesicherter Schlammabfuhr, sodass Abgabepflicht besteht?",
+              "en": "Are engineering compliance or sludge disposal lacking, preserving levy liability?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s9",
+      "enbez": "§ 9",
+      "unit_slug": "s9_abgabepflicht_und_abgabesatz",
+      "citation": "AbwAG § 9 Abs. 1–6",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 15775,
+      "byte_end": 19833,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Es besteht Abgabepflicht zum gesetzlichen Abgabesatz von 35,79 Euro (3579 Cent) je Schadeinheit und Jahr (ggf. ermäßigt um die Hälfte nach Abs. 5).",
+        "consequence_en": "Wastewater levy liability applies at the statutory rate of EUR 35.79 (3,579 cents) per damage unit per year (halved where § 9(5) applies)."
+      },
+      "elements": [
+        {
+          "id": "einleiter_abgabepflichtig",
+          "kind": "BOOL",
+          "label_de": "Einleiter, bestimmte Körperschaft (< 8 m3/Tag) oder Flusskläranlagenbetreiber ist abgabepflichtig (§ 9 Abs. 1–3)",
+          "label_en": "Discharger, designated public body (< 8 m3/day), or river-plant operator is liable (§ 9(1)–(3))",
+          "xml_anchor": "Abgabepflichtig ist, wer Abwasser einleitet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "veranlagungsstichtag",
+          "kind": "ISO_DATE",
+          "label_de": "Maßgebliches Veranlagungsdatum (35,79 Euro-Satz ab 1. Januar 2002 = 20020101, § 9 Abs. 4)",
+          "label_en": "Relevant assessment date (EUR 35.79 rate effective 1 January 2002 = 20020101, § 9(4))",
+          "xml_anchor": "ab 1. Januar 2002 35,79 Euro im Jahr",
+          "min": 19800101,
+          "max": 20301231,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schadeinheiten_anzahl",
+          "kind": "COUNT",
+          "label_de": "Festgestellte Zahl der Schadeinheiten (§ 9 Abs. 4–5)",
+          "label_en": "Determined number of damage units (§ 9(4)–(5))",
+          "xml_anchor": "beträgt für jede Schadeinheit",
+          "min": 0,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schmutzwasser_m3_je_tag",
+          "kind": "COUNT",
+          "label_de": "Eingeleitete Schmutzwassermenge aus Haushaltungen je Tag in m3 (< 8 m3/Tag trifft Körperschaft, § 9 Abs. 2 S. 2)",
+          "label_en": "Daily household wastewater discharge in m3 (< 8 m3/day triggers public-body liability, § 9(2) s. 2)",
+          "xml_anchor": "weniger als acht Kubikmeter je Tag Schmutzwasser",
+          "min": 0,
+          "max": 100,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ermaessigungs_divisor",
+          "kind": "COUNT",
+          "label_de": "Ermäßigungsteiler nach § 9 Abs. 5 (2 = Halbierung bei Einhaltung der WHG-Anforderungen, 1 = voller Satz)",
+          "label_en": "Reduction divisor under § 9(5) (2 = 50% reduction when WHG requirements met, 1 = full rate)",
+          "xml_anchor": "vom Veranlagungsjahr 1999 an um die Hälfte",
+          "min": 1,
+          "max": 2,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "whg_anforderungen_erfuellt",
+          "kind": "BOOL",
+          "label_de": "Anforderungen nach § 23 Abs. 1 Nr. 3 i.V.m. § 57 Abs. 2 WHG im Veranlagungszeitraum eingehalten (§ 9 Abs. 5)",
+          "label_en": "Requirements under § 23(1) nr. 3 in conjunction with § 57(2) WHG met throughout assessment period (§ 9(5))",
+          "xml_anchor": "§ 57 Absatz 2 des Wasserhaushaltsgesetzes festgelegten Anforderungen entspricht",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "einleiter_abgabepflichtig"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "einleiter_abgabepflichtig"
+          },
+          {
+            "ge": [
+              {
+                "var": "veranlagungsstichtag"
+              },
+              {
+                "int": 20020101
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "schadeinheiten_anzahl"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "schmutzwasser_m3_je_tag"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "whg_anforderungen_erfuellt"
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "ermaessigungs_divisor"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "whg_anforderungen_erfuellt"
+                    }
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "ermaessigungs_divisor"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "abgabe_gesamtbetrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Jahresabgabebetrag in Cent (3579 Cent je Schadeinheit geteilt durch Ermäßigungsdivisor, § 9 Abs. 4–5)",
+          "label_en": "Annual levy amount in euro cents (3,579 cents per damage unit divided by reduction divisor, § 9(4)–(5))",
+          "xml_anchor": "35,79 Euro im Jahr",
+          "when_holds": {
+            "div_floor": [
+              {
+                "mul": [
+                  {
+                    "var": "schadeinheiten_anzahl"
+                  },
+                  {
+                    "int": 3579
+                  }
+                ]
+              },
+              {
+                "var": "ermaessigungs_divisor"
+              }
+            ]
+          }
+        },
+        {
+          "id": "kleineinleitung_schwelle_m3_tag",
+          "kind": "COUNT",
+          "label_de": "Tagesmengenschwelle für gemeindliche Ersatzabgabepflicht in m3/Tag (§ 9 Abs. 2 S. 2)",
+          "label_en": "Daily flow threshold for municipal substitute liability in m3/day (§ 9(2) s. 2)",
+          "xml_anchor": "weniger als acht Kubikmeter je Tag",
+          "when_holds": {
+            "int": 8
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "abwag",
+          "target_norm_id": "s4",
+          "relation": "requires",
+          "xml_anchor": "Inhalt des Bescheides nach § 4 Absatz 1"
+        },
+        {
+          "target_law_slug": "abwag",
+          "target_norm_id": "s6",
+          "relation": "requires",
+          "xml_anchor": "Erklärung nach § 6 Absatz 1 Satz 1"
+        },
+        {
+          "target_law_slug": "abwag",
+          "target_norm_id": "s7",
+          "relation": "excludes",
+          "xml_anchor": "außer bei Niederschlagswasser (§ 7)"
+        },
+        {
+          "target_law_slug": "abwag",
+          "target_norm_id": "s8",
+          "relation": "excludes",
+          "xml_anchor": "bei Kleineinleitungen (§ 8)"
+        },
+        {
+          "target_law_slug": "whg_2009",
+          "target_norm_id": "s23",
+          "relation": "requires",
+          "xml_anchor": "§ 23 Absatz 1 Nummer 3 in Verbindung mit § 57 Absatz 2 des Wasserhaushaltsgesetzes"
+        },
+        {
+          "target_law_slug": "whg_2009",
+          "target_norm_id": "s57",
+          "relation": "requires",
+          "xml_anchor": "§ 57 Absatz 2 des Wasserhaushaltsgesetzes"
+        }
+      ],
+      "defeater_note": "Encodes the EUR 35.79/unit statutory rate from 2002-01-01 (§ 9(4)), the 8 m3/day public-body threshold (§ 9(2) s. 2), and the 50% WHG-compliance reduction (§ 9(5)) via integer divisor.",
+      "seats": [
+        {
+          "party_id": "abgabeschuldner",
+          "role_de": "Abgabepflichtiger Einleiter / Körperschaft",
+          "role_en": "Liable Discharger / Public Body",
+          "questions": {
+            "einleiter_abgabepflichtig": {
+              "de": "Trifft die Abgabepflicht mich als Einleiter, Körperschaft oder Anlagenbetreiber?",
+              "en": "Does levy liability rest on me as discharger, public body, or operator?"
+            },
+            "veranlagungsstichtag": {
+              "de": "Liegt der Veranlagungszeitraum ab dem 1. Januar 2002?",
+              "en": "Does the assessment period fall on or after 1 January 2002?"
+            },
+            "schadeinheiten_anzahl": {
+              "de": "Wie viele Schadeinheiten wurden für das Jahr festgesetzt?",
+              "en": "How many damage units were assessed for the year?"
+            },
+            "schmutzwasser_m3_je_tag": {
+              "de": "Unterschreitet meine tägliche Haushaltseinleitung acht Kubikmeter?",
+              "en": "Does my daily household discharge stay below eight cubic meters?"
+            },
+            "ermaessigungs_divisor": {
+              "de": "Welcher Divisor (2 bei Ermäßigung, 1 bei Vollsatz) wurde angewandt?",
+              "en": "Which divisor (2 for reduced rate, 1 for full rate) was applied?"
+            },
+            "whg_anforderungen_erfuellt": {
+              "de": "Habe ich die Anforderungen des § 57 Abs. 2 WHG im Veranlagungszeitraum eingehalten?",
+              "en": "Did I meet § 57(2) WHG requirements during the assessment period?"
+            }
+          }
+        },
+        {
+          "party_id": "wasserabgabenbehoerde",
+          "role_de": "Abgabenfestsetzungsbehörde",
+          "role_en": "Levy Assessment Authority",
+          "questions": {
+            "einleiter_abgabepflichtig": {
+              "de": "Ist der Adressat gesetzlich abgabepflichtig nach § 9 Abs. 1 bis 3?",
+              "en": "Is the addressee statutorily liable under § 9(1)–(3)?"
+            },
+            "veranlagungsstichtag": {
+              "de": "Gilt der aktuelle Euro-Abgabesatz von 35,79 Euro je Schadeinheit?",
+              "en": "Does the current EUR 35.79 per unit levy rate apply?"
+            },
+            "schadeinheiten_anzahl": {
+              "de": "Sind mindestens eine Schadeinheit für die Berechnung vorhanden?",
+              "en": "Is at least one damage unit present for levy computation?"
+            },
+            "schmutzwasser_m3_je_tag": {
+              "de": "Überschreitet die Einleitung acht Kubikmeter je Tag oder greift Körperschaftshaftung?",
+              "en": "Does daily discharge exceed 8 m3/day or does public-body liability apply?"
+            },
+            "ermaessigungs_divisor": {
+              "de": "Entspricht der angesetzte Ermäßigungsdivisor dem Vorliegen der WHG-Voraussetzungen?",
+              "en": "Does the applied divisor match whether WHG standards were met?"
+            },
+            "whg_anforderungen_erfuellt": {
+              "de": "Wurden die WHG-Mindestanforderungen im gesamten Veranlagungszeitraum eingehalten?",
+              "en": "Were WHG minimum standards met throughout the entire period?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s10",
+      "enbez": "§ 10",
+      "unit_slug": "s10_ausnahmen_abgabepflicht_verrechnung",
+      "citation": "AbwAG § 10 Abs. 1–5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 20094,
+      "byte_end": 23332,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Einleitung ist abgabenfrei oder die Errichtungs-/Erweiterungsaufwendungen der Abwasserbehandlungsanlage sind mit den Abwasserabgaben der letzten drei Jahre verrechenbar.",
+        "consequence_en": "The discharge is exempt from the levy or treatment-plant construction/expansion expenditures may be offset against levies from the prior three years."
+      },
+      "elements": [
+        {
+          "id": "ausnahme_nr1_bis_4_oder_untergrund",
+          "kind": "BOOL",
+          "label_de": "Direkte gesetzliche Abgabenfreiheit nach § 10 Abs. 1 Nr. 1–4 oder ungeeignetes Grundwasser nach Abs. 2",
+          "label_en": "Direct statutory exemption under § 10(1) nr. 1–4 or unsuitable groundwater under § 10(2)",
+          "xml_anchor": "für eine Trinkwassergewinnung mit den herkömmlichen Aufbereitungsverfahren nicht geeignet ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "behandlungsanlage_errichtet_erweitert",
+          "kind": "BOOL",
+          "label_de": "Errichtung oder Erweiterung einer Abwasserbehandlungsanlage bzw. Zuführungsanlage nach § 60 Abs. 1 WHG (§ 10 Abs. 3–4)",
+          "label_en": "Construction or expansion of wastewater treatment plant or § 60(1) WHG feeder system (§ 10(3)–(4))",
+          "xml_anchor": "Werden Abwasserbehandlungsanlagen errichtet oder erweitert",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "frachtminderung_prozent_punkte",
+          "kind": "COUNT",
+          "label_de": "Erwartete und erreichte Schadstofffrachtminderung im Abwasserstrom in Prozentpunkten (mind. 20 v. H., § 10 Abs. 3)",
+          "label_en": "Expected and achieved pollutant load reduction in percentage points (min 20 percent, § 10(3))",
+          "xml_anchor": "Minderung der Fracht einer der bewerteten Schadstoffe und Schadstoffgruppen in einem zu behandelnden Abwasserstrom um mindestens 20 vom Hundert",
+          "min": 0,
+          "max": 100,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verrechnungszeitraum_vor_inbetriebnahme_jahre",
+          "kind": "YEARS",
+          "label_de": "Rückblickzeitraum der geschuldeten Abgaben vor vorgesehener Inbetriebnahme in Jahren (max. 3 Jahre, § 10 Abs. 3 S. 1)",
+          "label_en": "Lookback period for levies owed before scheduled commissioning in years (max 3 years, § 10(3) s. 1)",
+          "xml_anchor": "in den drei Jahren vor der vorgesehenen Inbetriebnahme der Anlage",
+          "min": 0,
+          "max": 5,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erhoehungsteil_s4_abs4_ausgenommen",
+          "kind": "BOOL",
+          "label_de": "Verrechnung bezieht sich ausschließlich auf Normalabgabe außerhalb des Erhöhungsteils nach § 4 Abs. 4 (§ 10 Abs. 3 S. 2)",
+          "label_en": "Offset excludes the exceedance surcharge portion under § 4(4) (§ 10(3) s. 2)",
+          "xml_anchor": "Dies gilt nicht für den nach § 4 Abs. 4 erhöhten Teil der Abgabe",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "ausnahme_nr1_bis_4_oder_untergrund"
+          },
+          {
+            "var": "behandlungsanlage_errichtet_erweitert"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "var": "ausnahme_nr1_bis_4_oder_untergrund"
+          },
+          {
+            "all": [
+              {
+                "var": "behandlungsanlage_errichtet_erweitert"
+              },
+              {
+                "ge": [
+                  {
+                    "var": "frachtminderung_prozent_punkte"
+                  },
+                  {
+                    "int": 20
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "verrechnungszeitraum_vor_inbetriebnahme_jahre"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "var": "erhoehungsteil_s4_abs4_ausgenommen"
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "mindestfrachtminderung_prozent",
+          "kind": "COUNT",
+          "label_de": "Erforderliche Mindestfrachtminderung für die Aufwendungsverrechnung (20 v. H., § 10 Abs. 3 S. 1)",
+          "label_en": "Minimum load reduction percentage for investment offset (20 percent, § 10(3) s. 1)",
+          "xml_anchor": "um mindestens 20 vom Hundert",
+          "when_holds": {
+            "int": 20
+          }
+        },
+        {
+          "id": "verrechnungszeitraum_jahre",
+          "kind": "YEARS",
+          "label_de": "Verrechnungsfähiger Vorlaufzeitraum vor Inbetriebnahme (§ 10 Abs. 3 S. 1)",
+          "label_en": "Eligible offset lookback period prior to commissioning (§ 10(3) s. 1)",
+          "xml_anchor": "in den drei Jahren vor der vorgesehenen Inbetriebnahme",
+          "when_holds": {
+            "int": 3
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "abwag",
+          "target_norm_id": "s4",
+          "relation": "excludes",
+          "xml_anchor": "nach § 4 Abs. 4 erhöhten Teil der Abgabe"
+        },
+        {
+          "target_law_slug": "whg_2009",
+          "target_norm_id": "s60",
+          "relation": "requires",
+          "xml_anchor": "Anforderungen des § 60 Absatz 1 des Wasserhaushaltsgesetzes"
+        },
+        {
+          "target_law_slug": "ao_1977",
+          "target_norm_id": "s238",
+          "relation": "requires",
+          "xml_anchor": "entsprechend § 238 der Abgabenordnung"
+        }
+      ],
+      "defeater_note": "Separates direct § 10(1)–(2) levy exemptions from investment-cost offsets requiring >=20% pollutant load reduction, 3-year lookback window, and exclusion of § 4(4) exceedance surcharges.",
+      "seats": [
+        {
+          "party_id": "einleiter_verrechnung",
+          "role_de": "Investierender / Befreiter Einleiter",
+          "role_en": "Investing / Exempt Discharger",
+          "questions": {
+            "ausnahme_nr1_bis_4_oder_untergrund": {
+              "de": "Greift eine unmittelbare Befreiung nach Abs. 1 Nr. 1–4 oder Abs. 2 ein?",
+              "en": "Does a direct exemption under § 10(1) nr. 1–4 or (2) apply?"
+            },
+            "behandlungsanlage_errichtet_erweitert": {
+              "de": "Wird eine Abwasserbehandlungs- oder Zuführungsanlage errichtet oder erweitert?",
+              "en": "Is a wastewater treatment plant or feeder system being built or expanded?"
+            },
+            "frachtminderung_prozent_punkte": {
+              "de": "Wird die Fracht eines bewerteten Schadstoffs um mindestens 20 Prozent gemindert?",
+              "en": "Is the load of a rated pollutant reduced by at least 20 percent?"
+            },
+            "verrechnungszeitraum_vor_inbetriebnahme_jahre": {
+              "de": "Fallen die zu verrechnenden Abgaben in die drei Jahre vor Inbetriebnahme?",
+              "en": "Do the offset levies fall within three years prior to commissioning?"
+            },
+            "erhoehungsteil_s4_abs4_ausgenommen": {
+              "de": "Bezieht sich der Verrechnungsantrag nur auf nicht erhöhte Abgaben?",
+              "en": "Does the offset claim exclude § 4(4) exceedance surcharges?"
+            }
+          }
+        },
+        {
+          "party_id": "behoerde_verrechnung",
+          "role_de": "Zuständige Wasserbehörde",
+          "role_en": "Competent Water Authority",
+          "questions": {
+            "ausnahme_nr1_bis_4_oder_untergrund": {
+              "de": "Entstehen bei der Nutzung zusätzliche Schädlichkeiten oder fehlt die Landesregelung?",
+              "en": "Was extra harm added or is a state § 10(2) exemption lacking?"
+            },
+            "behandlungsanlage_errichtet_erweitert": {
+              "de": "Liegt tatsächlich eine begünstigte Behandlungs- bzw. Anschlußmaßnahme vor?",
+              "en": "Does the project qualify as an eligible treatment or feeder installation?"
+            },
+            "frachtminderung_prozent_punkte": {
+              "de": "Wurde die 20-Prozent-Minderung erreicht (sonst Nacherhebung + Zinsen nach § 238 AO)?",
+              "en": "Was 20% reduction achieved (else clawback + § 238 AO interest)?"
+            },
+            "verrechnungszeitraum_vor_inbetriebnahme_jahre": {
+              "de": "Liegt der Abgabenzeitraum außerhalb des Dreijahresfensters?",
+              "en": "Does the levy period fall outside the three-year lookback window?"
+            },
+            "erhoehungsteil_s4_abs4_ausgenommen": {
+              "de": "Soll unzulässig auch der Erhöhungsteil nach § 4 Abs. 4 verrechnet werden?",
+              "en": "Does the claim improperly seek to offset § 4(4) surcharges?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "anl",
+      "enbez": "Anlage",
+      "unit_slug": "anl_schwellenwerte_schadeinheiten",
+      "citation": "AbwAG Anlage (zu § 3) Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 31119,
+      "byte_end": 36513,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Schwellenwerte der Anlage zu § 3 sind überschritten, sodass die Schadstofffracht nach Anlage-1-Verfahren der Abwasserverordnung in volle Schadeinheiten umzurechnen ist.",
+        "consequence_en": "The Annex thresholds to § 3 are exceeded, requiring conversion of pollutant loads into damage units under Annex 1 methods of AbwV."
+      },
+      "elements": [
+        {
+          "id": "messwert_abwv_verfuegbar",
+          "kind": "BOOL",
+          "label_de": "Messung nach den in Anlage 1 der Abwasserverordnung angegebenen Analyse- und Messverfahren liegt vor (Anl. Abs. 1)",
+          "label_en": "Measurement carried out under analytical methods specified in Annex 1 of AbwV (Annex para. 1)",
+          "xml_anchor": "die in Anlage 1 der Abwasserverordnung angegeben sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "csb_jahresmenge_kg",
+          "kind": "COUNT",
+          "label_de": "Jahresmenge oxidierbarer Stoffe (CSB) in Kilogramm (Schwellenwert 250 kg, 1 SE = 50 kg, Anl. Nr. 1)",
+          "label_en": "Annual quantity of oxidizable substances (COD) in kilograms (threshold 250 kg, 1 unit = 50 kg, Annex nr. 1)",
+          "xml_anchor": "50 Kilogramm Sauerstoff 20 Milligramm je Liter und 250 Kilogramm Jahresmenge",
+          "min": 0,
+          "max": 5000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "csb_konzentration_mg_l",
+          "kind": "COUNT",
+          "label_de": "CSB-Konzentration in Milligramm je Liter (Schwellenwert 20 mg/l, Anl. Nr. 1)",
+          "label_en": "COD concentration in mg/liter (threshold 20 mg/l, Annex nr. 1)",
+          "xml_anchor": "20 Milligramm je Liter und 250 Kilogramm Jahresmenge",
+          "min": 0,
+          "max": 500,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "reine_meeressalz_fischgiftigkeit_kueste",
+          "kind": "BOOL",
+          "label_de": "Einleitung in Küstengewässer/Mündungsstrecke mit reiner meeressalzgleicher Fischgiftigkeit (Anl. Abs. 2)",
+          "label_en": "Coastal/estuarine discharge whose fish-egg toxicity rests solely on sea-like salts (Annex para. 2)",
+          "xml_anchor": "Wird Abwasser in Küstengewässer eingeleitet, bleibt die Giftigkeit gegenüber Fischeiern",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "messwert_abwv_verfuegbar"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "messwert_abwv_verfuegbar"
+          },
+          {
+            "not": {
+              "var": "reine_meeressalz_fischgiftigkeit_kueste"
+            }
+          },
+          {
+            "any": [
+              {
+                "gt": [
+                  {
+                    "var": "csb_jahresmenge_kg"
+                  },
+                  {
+                    "int": 250
+                  }
+                ]
+              },
+              {
+                "gt": [
+                  {
+                    "var": "csb_konzentration_mg_l"
+                  },
+                  {
+                    "int": 20
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "csb_schadeinheiten_count",
+          "kind": "COUNT",
+          "label_de": "Volle Schadeinheiten für oxidierbare Stoffe CSB (50 kg Sauerstoff je Schadeinheit, Anl. Nr. 1)",
+          "label_en": "Full damage units for COD oxidizable substances (50 kg oxygen per unit, Annex nr. 1)",
+          "xml_anchor": "50 Kilogramm Sauerstoff",
+          "when_holds": {
+            "div_floor": [
+              {
+                "var": "csb_jahresmenge_kg"
+              },
+              {
+                "int": 50
+              }
+            ]
+          }
+        },
+        {
+          "id": "phosphor_messeinheit_kg",
+          "kind": "COUNT",
+          "label_de": "Messeinheit für eine Schadeinheit Phosphor in Kilogramm (Anl. Nr. 2)",
+          "label_en": "Unit mass per damage unit of phosphorus in kilograms (Annex nr. 2)",
+          "xml_anchor": "3 Kilogramm 0,1 Milligramm je Liter und 15 Kilogramm Jahresmenge",
+          "when_holds": {
+            "int": 3
+          }
+        },
+        {
+          "id": "stickstoff_messeinheit_kg",
+          "kind": "COUNT",
+          "label_de": "Messeinheit für eine Schadeinheit Stickstoff in Kilogramm (Anl. Nr. 3)",
+          "label_en": "Unit mass per damage unit of nitrogen in kilograms (Annex nr. 3)",
+          "xml_anchor": "25 Kilogramm 5 Milligramm je Liter",
+          "when_holds": {
+            "int": 25
+          }
+        },
+        {
+          "id": "aox_messeinheit_kg",
+          "kind": "COUNT",
+          "label_de": "Messeinheit für eine Schadeinheit AOX-Halogenverbindungen in Kilogramm (Anl. Nr. 4)",
+          "label_en": "Unit mass per damage unit of AOX halogen compounds in kilograms (Annex nr. 4)",
+          "xml_anchor": "2 Kilogramm Halogen",
+          "when_holds": {
+            "int": 2
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "abwv",
+          "target_norm_id": "anl1",
+          "relation": "requires",
+          "xml_anchor": "Anlage 1 der Abwasserverordnung"
+        }
+      ],
+      "defeater_note": "Encodes Annex conversion units (CSB 50 kg, P 3 kg, N 25 kg, AOX 2 kg), concentration/annual mass thresholds, AbwV Annex 1 analytical standard, and coastal sea-salt exemption (para. 2).",
+      "seats": [
+        {
+          "party_id": "gewaesserlabor_behoerde",
+          "role_de": "Messstelle / Wasserbehörde",
+          "role_en": "Testing Lab / Water Authority",
+          "questions": {
+            "messwert_abwv_verfuegbar": {
+              "de": "Wurden die Parameter nach Anlage 1 AbwV analysiert?",
+              "en": "Were parameters analyzed according to Annex 1 AbwV?"
+            },
+            "csb_jahresmenge_kg": {
+              "de": "Übersteigt die CSB-Jahresmenge den Schwellenwert von 250 Kilogramm?",
+              "en": "Does annual COD load exceed the 250 kg threshold?"
+            },
+            "csb_konzentration_mg_l": {
+              "de": "Übersteigt die CSB-Konzentration 20 Milligramm je Liter?",
+              "en": "Does COD concentration exceed 20 mg/liter?"
+            },
+            "reine_meeressalz_fischgiftigkeit_kueste": {
+              "de": "Handelt es sich bei Fischeitoxizität im Küstenbereich nicht bloß um Salze?",
+              "en": "Is coastal fish-egg toxicity driven by pollutants beyond natural sea salts?"
+            }
+          }
+        },
+        {
+          "party_id": "einleiter_analytik",
+          "role_de": "Einleitendes Unternehmen",
+          "role_en": "Discharging Operator",
+          "questions": {
+            "messwert_abwv_verfuegbar": {
+              "de": "Fehlt es an einer ordnungsgemäßen Analyse nach Anlage 1 AbwV?",
+              "en": "Is a compliant Annex 1 AbwV analytical measurement missing?"
+            },
+            "csb_jahresmenge_kg": {
+              "de": "Bleibt die jährliche CSB-Fracht bei höchstens 250 Kilogramm?",
+              "en": "Does annual COD load stay at or below 250 kg?"
+            },
+            "csb_konzentration_mg_l": {
+              "de": "Bleibt die CSB-Konzentration bei höchstens 20 mg/l?",
+              "en": "Does COD concentration stay at or below 20 mg/l?"
+            },
+            "reine_meeressalz_fischgiftigkeit_kueste": {
+              "de": "Beruht eine Küsteneinleitungstoxizität ausschließlich auf meeressalzgleichen Salzen?",
+              "en": "Does coastal discharge toxicity stem solely from natural sea-salt equivalents?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
