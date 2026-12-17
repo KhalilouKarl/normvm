@@ -1,0 +1,777 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "lwerzgschulproteilnv",
+  "jurabk": "LwErzgSchulproTeilnV",
+  "batch_id": "lwerzgschulproteilnv_w1",
+  "wave": 1,
+  "domain_id": "admin_data_env",
+  "xml_sha256": "977fefbe34f3f3646500ba2b3ee5811e65fb00349ebb63992bc1cfc8c6724344",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [],
+  "norms": [
+    {
+      "norm_id": "s1",
+      "enbez": "§ 1",
+      "unit_slug": "s1_anzeige_ubermittlungsfristen",
+      "citation": "LwErzgSchulproTeilnV § 1",
+      "byte_start": 1687,
+      "byte_end": 2995,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Anzeige oder Mitteilung eines Landes fristgerecht",
+        "consequence_en": "State notice or report submitted on time"
+      },
+      "elements": [
+        {
+          "id": "case",
+          "kind": "BOOL",
+          "label_de": "Anzeige oder Mitteilung eines Landes fristgerecht",
+          "label_en": "State notice or report submitted on time",
+          "xml_anchor": "Länder",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "year",
+          "kind": "COUNT",
+          "label_de": "Beginnjahr des jeweils maßgebenden Schuljahrs",
+          "label_en": "Year",
+          "xml_anchor": "Schuljahr",
+          "epistemic": "tier1_fact",
+          "min": 1901,
+          "max": 2099
+        },
+        {
+          "id": "date",
+          "kind": "ISO_DATE",
+          "label_de": "Datum der Anzeige oder Übermittlung",
+          "label_en": "Date",
+          "xml_anchor": "Kalenderjahres",
+          "epistemic": "tier1_fact",
+          "min": 19000101,
+          "max": 21001231
+        },
+        {
+          "id": "item",
+          "kind": "ENUM",
+          "label_de": "1 Teilnahme, 2 Erststrategie, 3 Änderung, 4 Laufendes Jahr, 5 Kommendes Jahr",
+          "label_en": "Item",
+          "xml_anchor": "Länder",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 5
+        },
+        {
+          "id": "sent",
+          "kind": "BOOL",
+          "label_de": "Land übermittelt an BMEL",
+          "label_en": "Sent",
+          "xml_anchor": "Bundesministerium",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "participation",
+          "kind": "BOOL",
+          "label_de": "Anzeige nach § 3 Abs. 1",
+          "label_en": "Participation",
+          "xml_anchor": "Teilnahme am Schulprogramm",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "initial",
+          "kind": "BOOL",
+          "label_de": "Erststrategie nach § 3 II 1 Nr. 1 für erstes Anwendungsjahr",
+          "label_en": "Initial",
+          "xml_anchor": "regionale Strategie",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "change",
+          "kind": "BOOL",
+          "label_de": "Änderung nach § 3 II 1 Nr. 2",
+          "label_en": "Change",
+          "xml_anchor": "geänderte regionale Strategie",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "months",
+          "kind": "MONTHS",
+          "label_de": "Seit Änderung verstrichene Monate aufgerundet",
+          "label_en": "Months",
+          "xml_anchor": "eines Monats",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1800
+        },
+        {
+          "id": "current",
+          "kind": "BOOL",
+          "label_de": "Mitteilung laufendes Schuljahr",
+          "label_en": "Current",
+          "xml_anchor": "§ 3 Absatz 3 Satz 1 Nummer 1",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "upcoming",
+          "kind": "BOOL",
+          "label_de": "Mitteilung kommendes Schuljahr",
+          "label_en": "Upcoming",
+          "xml_anchor": "§ 3 Absatz 3 Satz 1 Nummer 2",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "case"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "sent"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "item"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  },
+                  {
+                    "var": "participation"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "date"
+                      },
+                      {
+                        "add": [
+                          {
+                            "mul": [
+                              {
+                                "sub": [
+                                  {
+                                    "var": "year"
+                                  },
+                                  {
+                                    "int": 1
+                                  }
+                                ]
+                              },
+                              {
+                                "int": 10000
+                              }
+                            ]
+                          },
+                          {
+                            "int": 1031
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "item"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  },
+                  {
+                    "var": "initial"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "date"
+                      },
+                      {
+                        "add": [
+                          {
+                            "mul": [
+                              {
+                                "var": "year"
+                              },
+                              {
+                                "int": 10000
+                              }
+                            ]
+                          },
+                          {
+                            "int": 331
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "item"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  },
+                  {
+                    "var": "change"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "months"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "item"
+                      },
+                      {
+                        "int": 4
+                      }
+                    ]
+                  },
+                  {
+                    "var": "current"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "date"
+                      },
+                      {
+                        "add": [
+                          {
+                            "mul": [
+                              {
+                                "var": "year"
+                              },
+                              {
+                                "int": 10000
+                              }
+                            ]
+                          },
+                          {
+                            "int": 1231
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "item"
+                      },
+                      {
+                        "int": 5
+                      }
+                    ]
+                  },
+                  {
+                    "var": "upcoming"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "date"
+                      },
+                      {
+                        "add": [
+                          {
+                            "mul": [
+                              {
+                                "sub": [
+                                  {
+                                    "var": "year"
+                                  },
+                                  {
+                                    "int": 1
+                                  }
+                                ]
+                              },
+                              {
+                                "int": 10000
+                              }
+                            ]
+                          },
+                          {
+                            "int": 1231
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "betroffene",
+          "role_de": "Betroffene Person",
+          "role_en": "Affected party",
+          "questions": {
+            "case": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Anzeige oder Mitteilung eines Landes fristgerecht)?",
+              "en": "What evidence supports your account of this point (State notice or report submitted on time)?"
+            },
+            "year": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Beginnjahr des jeweils maßgebenden Schuljahrs)?",
+              "en": "What evidence supports your account of this point (Year)?"
+            },
+            "date": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Datum der Anzeige oder Übermittlung)?",
+              "en": "What evidence supports your account of this point (Date)?"
+            },
+            "item": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (1 Teilnahme, 2 Erststrategie, 3 Änderung, 4 Laufendes Jahr, 5 Kommendes Jahr)?",
+              "en": "What evidence supports your account of this point (Item)?"
+            },
+            "sent": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Land übermittelt an BMEL)?",
+              "en": "What evidence supports your account of this point (Sent)?"
+            },
+            "participation": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Anzeige nach § 3 Abs. 1)?",
+              "en": "What evidence supports your account of this point (Participation)?"
+            },
+            "initial": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Erststrategie nach § 3 II 1 Nr. 1 für erstes Anwendungsjahr)?",
+              "en": "What evidence supports your account of this point (Initial)?"
+            },
+            "change": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Änderung nach § 3 II 1 Nr. 2)?",
+              "en": "What evidence supports your account of this point (Change)?"
+            },
+            "months": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Seit Änderung verstrichene Monate aufgerundet)?",
+              "en": "What evidence supports your account of this point (Months)?"
+            },
+            "current": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Mitteilung laufendes Schuljahr)?",
+              "en": "What evidence supports your account of this point (Current)?"
+            },
+            "upcoming": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Mitteilung kommendes Schuljahr)?",
+              "en": "What evidence supports your account of this point (Upcoming)?"
+            }
+          }
+        },
+        {
+          "party_id": "pruefer",
+          "role_de": "Prüfstelle",
+          "role_en": "Reviewing authority",
+          "questions": {
+            "case": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Anzeige oder Mitteilung eines Landes fristgerecht)?",
+              "en": "What contrary findings do the official records contain about this point (State notice or report submitted on time)?"
+            },
+            "year": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Beginnjahr des jeweils maßgebenden Schuljahrs)?",
+              "en": "What contrary findings do the official records contain about this point (Year)?"
+            },
+            "date": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Datum der Anzeige oder Übermittlung)?",
+              "en": "What contrary findings do the official records contain about this point (Date)?"
+            },
+            "item": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (1 Teilnahme, 2 Erststrategie, 3 Änderung, 4 Laufendes Jahr, 5 Kommendes Jahr)?",
+              "en": "What contrary findings do the official records contain about this point (Item)?"
+            },
+            "sent": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Land übermittelt an BMEL)?",
+              "en": "What contrary findings do the official records contain about this point (Sent)?"
+            },
+            "participation": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Anzeige nach § 3 Abs. 1)?",
+              "en": "What contrary findings do the official records contain about this point (Participation)?"
+            },
+            "initial": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Erststrategie nach § 3 II 1 Nr. 1 für erstes Anwendungsjahr)?",
+              "en": "What contrary findings do the official records contain about this point (Initial)?"
+            },
+            "change": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Änderung nach § 3 II 1 Nr. 2)?",
+              "en": "What contrary findings do the official records contain about this point (Change)?"
+            },
+            "months": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Seit Änderung verstrichene Monate aufgerundet)?",
+              "en": "What contrary findings do the official records contain about this point (Months)?"
+            },
+            "current": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Mitteilung laufendes Schuljahr)?",
+              "en": "What contrary findings do the official records contain about this point (Current)?"
+            },
+            "upcoming": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Mitteilung kommendes Schuljahr)?",
+              "en": "What contrary findings do the official records contain about this point (Upcoming)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s2",
+      "enbez": "§ 2",
+      "unit_slug": "s2_vorlaeufige_endgueltige_mittelzuweisung",
+      "citation": "LwErzgSchulproTeilnV § 2",
+      "byte_start": 3282,
+      "byte_end": 4163,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Mitteilung der vorläufigen, endgültigen oder geänderten Zuweisung fristgerecht",
+        "consequence_en": "Provisional, final or amended allocation communicated on time"
+      },
+      "elements": [
+        {
+          "id": "case",
+          "kind": "BOOL",
+          "label_de": "Mitteilung der vorläufigen, endgültigen oder geänderten Zuweisung fristgerecht",
+          "label_en": "Provisional, final or amended allocation communicated on time",
+          "xml_anchor": "Mittelzuweisung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sent",
+          "kind": "BOOL",
+          "label_de": "Bundesministerium gibt den Ländern die jeweilige Höhe bekannt",
+          "label_en": "Sent",
+          "xml_anchor": "Bundesministerium",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "item",
+          "kind": "ENUM",
+          "label_de": "1 Vorläufig, 2 Endgültig, 3 Änderung",
+          "label_en": "Item",
+          "xml_anchor": "Mittelzuweisung",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 3
+        },
+        {
+          "id": "year",
+          "kind": "COUNT",
+          "label_de": "Beginnjahr der geplanten Teilnahme",
+          "label_en": "Year",
+          "xml_anchor": "Schuljahr",
+          "epistemic": "tier1_fact",
+          "min": 1901,
+          "max": 2099
+        },
+        {
+          "id": "date",
+          "kind": "ISO_DATE",
+          "label_de": "Mitteilungsdatum",
+          "label_en": "Date",
+          "xml_anchor": "15. November",
+          "epistemic": "tier1_fact",
+          "min": 19000101,
+          "max": 21001231
+        },
+        {
+          "id": "provisional",
+          "kind": "BOOL",
+          "label_de": "Voraussichtliche Landeszuweisung nach § 4 II",
+          "label_en": "Provisional",
+          "xml_anchor": "voraussichtliche Höhe",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "final",
+          "kind": "BOOL",
+          "label_de": "Endgültige Landeszuweisung nach § 4 III",
+          "label_en": "Final",
+          "xml_anchor": "endgültige Höhe",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "change",
+          "kind": "BOOL",
+          "label_de": "Änderung nach § 4 IV",
+          "label_en": "Change",
+          "xml_anchor": "Änderungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "published",
+          "kind": "BOOL",
+          "label_de": "Einschlägiger Durchführungsrechtsakt der Kommission zum EU-Schulprogramm veröffentlicht",
+          "label_en": "Published",
+          "xml_anchor": "Veröffentlichung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "days",
+          "kind": "DAYS",
+          "label_de": "Tage nach Veröffentlichung",
+          "label_en": "Days",
+          "xml_anchor": "zwei Wochen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 60000
+        }
+      ],
+      "trigger": {
+        "var": "case"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "sent"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "item"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  },
+                  {
+                    "var": "provisional"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "date"
+                      },
+                      {
+                        "add": [
+                          {
+                            "mul": [
+                              {
+                                "sub": [
+                                  {
+                                    "var": "year"
+                                  },
+                                  {
+                                    "int": 1
+                                  }
+                                ]
+                              },
+                              {
+                                "int": 10000
+                              }
+                            ]
+                          },
+                          {
+                            "int": 1115
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "eq": [
+                              {
+                                "var": "item"
+                              },
+                              {
+                                "int": 2
+                              }
+                            ]
+                          },
+                          {
+                            "var": "final"
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "eq": [
+                              {
+                                "var": "item"
+                              },
+                              {
+                                "int": 3
+                              }
+                            ]
+                          },
+                          {
+                            "var": "change"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "var": "published"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "days"
+                      },
+                      {
+                        "int": 14
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "betroffene",
+          "role_de": "Betroffene Person",
+          "role_en": "Affected party",
+          "questions": {
+            "case": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Mitteilung der vorläufigen, endgültigen oder geänderten Zuweisung fristgerecht)?",
+              "en": "What evidence supports your account of this point (Provisional, final or amended allocation communicated on time)?"
+            },
+            "sent": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Bundesministerium gibt den Ländern die jeweilige Höhe bekannt)?",
+              "en": "What evidence supports your account of this point (Sent)?"
+            },
+            "item": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (1 Vorläufig, 2 Endgültig, 3 Änderung)?",
+              "en": "What evidence supports your account of this point (Item)?"
+            },
+            "year": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Beginnjahr der geplanten Teilnahme)?",
+              "en": "What evidence supports your account of this point (Year)?"
+            },
+            "date": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Mitteilungsdatum)?",
+              "en": "What evidence supports your account of this point (Date)?"
+            },
+            "provisional": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Voraussichtliche Landeszuweisung nach § 4 II)?",
+              "en": "What evidence supports your account of this point (Provisional)?"
+            },
+            "final": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Endgültige Landeszuweisung nach § 4 III)?",
+              "en": "What evidence supports your account of this point (Final)?"
+            },
+            "change": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Änderung nach § 4 IV)?",
+              "en": "What evidence supports your account of this point (Change)?"
+            },
+            "published": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Einschlägiger Durchführungsrechtsakt der Kommission zum EU-Schulprogramm veröffentlicht)?",
+              "en": "What evidence supports your account of this point (Published)?"
+            },
+            "days": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Tage nach Veröffentlichung)?",
+              "en": "What evidence supports your account of this point (Days)?"
+            }
+          }
+        },
+        {
+          "party_id": "pruefer",
+          "role_de": "Prüfstelle",
+          "role_en": "Reviewing authority",
+          "questions": {
+            "case": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Mitteilung der vorläufigen, endgültigen oder geänderten Zuweisung fristgerecht)?",
+              "en": "What contrary findings do the official records contain about this point (Provisional, final or amended allocation communicated on time)?"
+            },
+            "sent": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Bundesministerium gibt den Ländern die jeweilige Höhe bekannt)?",
+              "en": "What contrary findings do the official records contain about this point (Sent)?"
+            },
+            "item": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (1 Vorläufig, 2 Endgültig, 3 Änderung)?",
+              "en": "What contrary findings do the official records contain about this point (Item)?"
+            },
+            "year": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Beginnjahr der geplanten Teilnahme)?",
+              "en": "What contrary findings do the official records contain about this point (Year)?"
+            },
+            "date": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Mitteilungsdatum)?",
+              "en": "What contrary findings do the official records contain about this point (Date)?"
+            },
+            "provisional": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Voraussichtliche Landeszuweisung nach § 4 II)?",
+              "en": "What contrary findings do the official records contain about this point (Provisional)?"
+            },
+            "final": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Endgültige Landeszuweisung nach § 4 III)?",
+              "en": "What contrary findings do the official records contain about this point (Final)?"
+            },
+            "change": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Änderung nach § 4 IV)?",
+              "en": "What contrary findings do the official records contain about this point (Change)?"
+            },
+            "published": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Einschlägiger Durchführungsrechtsakt der Kommission zum EU-Schulprogramm veröffentlicht)?",
+              "en": "What contrary findings do the official records contain about this point (Published)?"
+            },
+            "days": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Tage nach Veröffentlichung)?",
+              "en": "What contrary findings do the official records contain about this point (Days)?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
