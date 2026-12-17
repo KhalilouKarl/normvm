@@ -1,0 +1,3430 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "bgb",
+  "jurabk": "BGB",
+  "batch_id": "bgb_w2_p10",
+  "wave": 2,
+  "domain_id": "civil_commercial",
+  "xml_sha256": "a23b44376676f54567a3e219d5c188b3fdcb7b5acc1408a43cdfcff4a7fe503c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@antigravity-flash",
+  "agent_badge": "Antigravity Law-to-Lean Conversion Worker v2 (gemini-flash)",
+  "norms": [
+    {
+      "norm_id": "s392",
+      "enbez": "§ 392",
+      "unit_slug": "s392_aufrechnung_gegen_beschlagnahmte_forderung",
+      "citation": "BGB § 392",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 523648,
+      "byte_end": 524002,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die Aufrechnung gegen die beschlagnahmte Forderung ist infolge verspäteten Erwerbs oder verspäteter Fälligkeit der Gegenforderung ausgeschlossen.",
+        "consequence_en": "Set-off against the attached claim is excluded due to post-attachment acquisition or delayed maturity of the counterclaim."
+      },
+      "elements": [
+        {
+          "id": "forderung_beschlagnahmt",
+          "kind": "BOOL",
+          "label_de": "Die Hauptforderung des Gläubigers wurde gepfändet oder beschlagnahmt (§ 392)",
+          "label_en": "The creditor's principal claim was attached or seized (§ 392)",
+          "xml_anchor": "Beschlagnahme einer Forderung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beschlagnahme_datum",
+          "kind": "ISO_DATE",
+          "label_de": "Datum des Wirksamwerdens der Beschlagnahme/Pfändung (§ 392)",
+          "label_en": "Effective date of attachment/seizure (§ 392)",
+          "xml_anchor": "nach der Beschlagnahme",
+          "epistemic": "tier1_fact",
+          "min": 19000101,
+          "max": 21001231
+        },
+        {
+          "id": "gegenforderung_erwerb_datum",
+          "kind": "ISO_DATE",
+          "label_de": "Datum des Erwerbs der Gegenforderung durch den Schuldner (§ 392)",
+          "label_en": "Date debtor acquired the counterclaim (§ 392)",
+          "xml_anchor": "Forderung nach der Beschlagnahme erworben hat",
+          "epistemic": "tier1_fact",
+          "min": 19000101,
+          "max": 21001231
+        },
+        {
+          "id": "gegenforderung_faellig_datum",
+          "kind": "ISO_DATE",
+          "label_de": "Fälligkeitsdatum der Gegenforderung (§ 392)",
+          "label_en": "Maturity date of the counterclaim (§ 392)",
+          "xml_anchor": "erst nach der Beschlagnahme und später als",
+          "epistemic": "tier1_fact",
+          "min": 19000101,
+          "max": 21001231
+        },
+        {
+          "id": "hauptforderung_faellig_datum",
+          "kind": "ISO_DATE",
+          "label_de": "Fälligkeitsdatum der beschlagnahmten Hauptforderung (§ 392)",
+          "label_en": "Maturity date of the attached principal claim (§ 392)",
+          "xml_anchor": "als die in Beschlag genommene Forderung fällig geworden ist",
+          "epistemic": "tier1_fact",
+          "min": 19000101,
+          "max": 21001231
+        }
+      ],
+      "trigger": {
+        "var": "forderung_beschlagnahmt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "forderung_beschlagnahmt"
+          },
+          {
+            "any": [
+              {
+                "gt": [
+                  {
+                    "var": "gegenforderung_erwerb_datum"
+                  },
+                  {
+                    "var": "beschlagnahme_datum"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "gt": [
+                      {
+                        "var": "gegenforderung_faellig_datum"
+                      },
+                      {
+                        "var": "beschlagnahme_datum"
+                      }
+                    ]
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "gegenforderung_faellig_datum"
+                      },
+                      {
+                        "var": "hauptforderung_faellig_datum"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "pfaendungsglaeubiger_392",
+          "role_de": "Pfändungsgläubiger",
+          "role_en": "Attaching creditor",
+          "questions": {
+            "forderung_beschlagnahmt": {
+              "de": "Wurde die Hauptforderung wirksam gepfändet oder beschlagnahmt?",
+              "en": "Was the principal claim validly attached or seized?"
+            },
+            "beschlagnahme_datum": {
+              "de": "An welchem Datum wurde der Pfändungs- und Überweisungsbeschluss wirksam?",
+              "en": "On what date did attachment take effect?"
+            },
+            "gegenforderung_erwerb_datum": {
+              "de": "Wann hat der Drittschuldner seine Gegenforderung erworben?",
+              "en": "When did the third-party debtor acquire their counterclaim?"
+            },
+            "gegenforderung_faellig_datum": {
+              "de": "Wann wurde die Gegenforderung des Drittschuldners fällig?",
+              "en": "When did the counterclaim fall due?"
+            },
+            "hauptforderung_faellig_datum": {
+              "de": "Wann wurde die gepfändete Hauptforderung fällig?",
+              "en": "When did the attached principal claim fall due?"
+            }
+          }
+        },
+        {
+          "party_id": "schuldner_392",
+          "role_de": "Drittschuldner",
+          "role_en": "Third-party debtor",
+          "questions": {
+            "forderung_beschlagnahmt": {
+              "de": "Liegt überhaupt eine wirksame Beschlagnahme vor?",
+              "en": "Is there a valid attachment?"
+            },
+            "beschlagnahme_datum": {
+              "de": "Welcher Zustelltag begründete die Beschlagnahme?",
+              "en": "Which service date established attachment?"
+            },
+            "gegenforderung_erwerb_datum": {
+              "de": "Bestand Ihre Gegenforderung nicht schon vor der Beschlagnahme?",
+              "en": "Did your counterclaim not already exist prior to attachment?"
+            },
+            "gegenforderung_faellig_datum": {
+              "de": "Traten Fälligkeit von Gegenforderung und Hauptforderung vor oder zeitgleich ein?",
+              "en": "Did counterclaim maturity precede or coincide with principal maturity?"
+            },
+            "hauptforderung_faellig_datum": {
+              "de": "Welcher Fälligkeitstag galt für die Hauptforderung?",
+              "en": "Which maturity date applied to the principal claim?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Models § 392 attachment set-off bar via exact calendar comparisons on acquisition and relative maturity dates."
+    },
+    {
+      "norm_id": "s394",
+      "enbez": "§ 394",
+      "unit_slug": "s394_keine_aufrechnung_unpfaendbare_forderung",
+      "citation": "BGB § 394",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 524725,
+      "byte_end": 525050,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Gegen eine der Pfändung nicht unterworfene Forderung findet die Aufrechnung nicht statt und ist ausgeschlossen.",
+        "consequence_en": "Against a claim not subject to attachment, set-off does not take place and is excluded."
+      },
+      "elements": [
+        {
+          "id": "hauptforderung_unpfaendbar",
+          "kind": "BOOL",
+          "label_de": "Die Hauptforderung unterliegt nach §§ 850 ff. ZPO nicht der Pfändung (§ 394 S. 1)",
+          "label_en": "The principal claim is exempt from attachment under §§ 850 et seq. ZPO (§ 394 sent. 1)",
+          "xml_anchor": "der Pfändung nicht unterworfen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufrechnung_gegen_forderung",
+          "kind": "BOOL",
+          "label_de": "Der Schuldner erklärt die Aufrechnung gegen den unpfändbaren Teil der Forderung (§ 394 S. 1)",
+          "label_en": "Debtor declares set-off against the unattachable portion of the claim (§ 394 sent. 1)",
+          "xml_anchor": "Aufrechnung gegen die Forderung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kassen_beitragsaufrechnung_satz2",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um geschuldete Beiträge gegen Hebungen aus Kranken-, Hilfs-, Sterbe- oder Knappschaftskassen (§ 394 S. 2)",
+          "label_en": "Set-off concerns owed contributions against benefits from sickness/aid/burial or miners' funds (§ 394 sent. 2)",
+          "xml_anchor": "aus Kranken-, Hilfs- oder Sterbekassen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "hauptforderung_unpfaendbar"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "hauptforderung_unpfaendbar"
+          },
+          {
+            "var": "aufrechnung_gegen_forderung"
+          },
+          {
+            "not": {
+              "var": "kassen_beitragsaufrechnung_satz2"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "glaeubiger_394",
+          "role_de": "Forderungsgläubiger (z. B. Arbeitnehmer)",
+          "role_en": "Claimant (e.g. employee)",
+          "questions": {
+            "hauptforderung_unpfaendbar": {
+              "de": "Fällt Ihre Forderung (z. B. Lohn innerhalb der Pfändungsfreigrenze) unter Pfändungsschutz?",
+              "en": "Is your claim (e.g. wages within garnishment exemption) exempt from attachment?"
+            },
+            "aufrechnung_gegen_forderung": {
+              "de": "Rechnet der Schuldner gegen diesen unpfändbaren Betrag auf?",
+              "en": "Is the debtor setting off against that unattachable amount?"
+            },
+            "kassen_beitragsaufrechnung_satz2": {
+              "de": "Handelt es sich nicht um Kassenbeiträge nach Satz 2?",
+              "en": "Does this not concern fund contributions under sentence 2?"
+            }
+          }
+        },
+        {
+          "party_id": "schuldner_394",
+          "role_de": "Aufrechnender Schuldner (z. B. Arbeitgeber)",
+          "role_en": "Debtor declaring set-off",
+          "questions": {
+            "hauptforderung_unpfaendbar": {
+              "de": "Übersteigt die Forderung den unpfändbaren Teil nach §§ 850 ff. ZPO?",
+              "en": "Does the claim exceed the unattachable threshold under §§ 850 et seq. ZPO?"
+            },
+            "aufrechnung_gegen_forderung": {
+              "de": "Erfolgt die Verrechnung bloß im Rahmen zulässiger Vorschussverrechnung statt Aufrechnung?",
+              "en": "Does accounting occur without true set-off against exempt wages?"
+            },
+            "kassen_beitragsaufrechnung_satz2": {
+              "de": "Werden geschuldete Kassenbeiträge gegen Kassenhebungen nach Satz 2 aufgerechnet?",
+              "en": "Are owed fund contributions offset against fund benefits under sentence 2?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s400",
+          "relation": "analogous",
+          "xml_anchor": "der Pfändung nicht unterworfen ist",
+          "note": "Paralleles Abtretungsverbot für unpfändbare Forderungen in § 400 BGB."
+        }
+      ],
+      "defeater_note": "Models § 394 prohibition of set-off against unattachable claims and sentence-2 benefit-fund exception."
+    },
+    {
+      "norm_id": "s395",
+      "enbez": "§ 395",
+      "unit_slug": "s395_aufrechnung_oeffentliche_koerperschaften",
+      "citation": "BGB § 395",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 525369,
+      "byte_end": 525651,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Gegen eine Forderung von Bund, Land, Gemeinde oder Kommunalverband ist die Aufrechnung mangels Kassenidentität unzulässig und ausgeschlossen.",
+        "consequence_en": "Against a claim of the Federation, a Land, municipality, or municipal association, set-off is inadmissible and barred absent treasury-office identity."
+      },
+      "elements": [
+        {
+          "id": "forderung_oeffentliche_koerperschaft",
+          "kind": "BOOL",
+          "label_de": "Hauptforderung steht Bund, Land, Gemeinde oder anderem Kommunalverband zu (§ 395)",
+          "label_en": "Principal claim belongs to Federation, Land, municipality, or municipal association (§ 395)",
+          "xml_anchor": "Forderung des Bundes oder eines Landes sowie gegen eine Forderung einer Gemeinde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufrechnung_erklaert_395",
+          "kind": "BOOL",
+          "label_de": "Ein Schuldner erklärt die Aufrechnung mit einer Gegenforderung gegen diese Körperschaft (§ 395)",
+          "label_en": "Debtor declares set-off with a counterclaim against that public body (§ 395)",
+          "xml_anchor": "ist die Aufrechnung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kassenidentitaet_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Leistung der Hauptforderung und Berichtigung der Gegenforderung erfolgen über dieselbe Kasse (§ 395)",
+          "label_en": "Payment of principal claim and settlement of counterclaim go through the exact same treasury office (§ 395)",
+          "xml_anchor": "an dieselbe Kasse zu erfolgen hat, aus der die Forderung des Aufrechnenden zu berichtigen ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "forderung_oeffentliche_koerperschaft"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "forderung_oeffentliche_koerperschaft"
+          },
+          {
+            "var": "aufrechnung_erklaert_395"
+          },
+          {
+            "not": {
+              "var": "kassenidentitaet_vorhanden"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "koerperschaft_395",
+          "role_de": "Öffentliche Körperschaft",
+          "role_en": "Public body",
+          "questions": {
+            "forderung_oeffentliche_koerperschaft": {
+              "de": "Steht die Hauptforderung Bund, Land oder einer Kommune zu?",
+              "en": "Does the main claim belong to the Federation, a Land, or a municipality?"
+            },
+            "aufrechnung_erklaert_395": {
+              "de": "Rechnet der Bürger oder Unternehmer gegen diese Forderung auf?",
+              "en": "Is the debtor setting off against that public claim?"
+            },
+            "kassenidentitaet_vorhanden": {
+              "de": "Sind Einziehungs- und Auszahlungskasse organisatorisch verschieden?",
+              "en": "Are the receiving and disbursing treasury offices distinct?"
+            }
+          }
+        },
+        {
+          "party_id": "aufrechnender_395",
+          "role_de": "Aufrechnender Schuldner",
+          "role_en": "Set-off debtor",
+          "questions": {
+            "forderung_oeffentliche_koerperschaft": {
+              "de": "Handelt es sich nicht um eine bloße privatrechtliche Tochtergesellschaft?",
+              "en": "Is it not merely a private-law subsidiary?"
+            },
+            "aufrechnung_erklaert_395": {
+              "de": "Wurde eine Aufrechnungserklärung abgegeben?",
+              "en": "Was a set-off declaration issued?"
+            },
+            "kassenidentitaet_vorhanden": {
+              "de": "Sind Empfangs- und Auszahlungskasse derselben Gebietskörperschaft identisch?",
+              "en": "Are the receiving and paying treasury offices of that body identical?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Models § 395 public-treasury identity constraint restricting set-off against federal/state/municipal claims."
+    },
+    {
+      "norm_id": "s397",
+      "enbez": "§ 397",
+      "unit_slug": "s397_erlassvertrag_negatives_schuldanerkenntnis",
+      "citation": "BGB § 397 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 527130,
+      "byte_end": 527374,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Durch Erlassvertrag oder negatives Schuldanerkenntnis erlischt das Schuldverhältnis; weitere Forderungen sind ausgeschlossen.",
+        "consequence_en": "Through a release agreement or negative acknowledgment of debt, the obligation is extinguished and further demands are excluded."
+      },
+      "elements": [
+        {
+          "id": "schuldverhaeltnis_bestehend_397",
+          "kind": "BOOL",
+          "label_de": "Zwischen Gläubiger und Schuldner bestand ein Schuldverhältnis (§ 397 Abs. 1–2)",
+          "label_en": "An obligation existed between creditor and debtor (§ 397(1)–(2))",
+          "xml_anchor": "Das Schuldverhältnis",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erlassvertrag_geschlossen",
+          "kind": "BOOL",
+          "label_de": "Gläubiger erlässt dem Schuldner durch Vertrag die Schuld (§ 397 Abs. 1)",
+          "label_en": "Creditor releases the debt by contract with debtor (§ 397(1))",
+          "xml_anchor": "durch Vertrag die Schuld erlässt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "negatives_schuldanerkenntnis_vertrag",
+          "kind": "BOOL",
+          "label_de": "Gläubiger erkennt durch Vertrag mit Schuldner an, dass das Schuldverhältnis nicht bestehe (§ 397 Abs. 2)",
+          "label_en": "Creditor acknowledges by contract with debtor that the obligation does not exist (§ 397(2))",
+          "xml_anchor": "dass das Schuldverhältnis nicht bestehe",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anfechtung_oder_unwirksamkeit_397",
+          "kind": "BOOL",
+          "label_de": "Der Vertrag ist nichtig oder wirksam angefochten worden (§ 397)",
+          "label_en": "The contract is void or has been validly avoided (§ 397)",
+          "xml_anchor": "durch Vertrag",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "schuldverhaeltnis_bestehend_397"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "schuldverhaeltnis_bestehend_397"
+          },
+          {
+            "any": [
+              {
+                "var": "erlassvertrag_geschlossen"
+              },
+              {
+                "var": "negatives_schuldanerkenntnis_vertrag"
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "anfechtung_oder_unwirksamkeit_397"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "schuldner_397",
+          "role_de": "Begünstigter Schuldner",
+          "role_en": "Released debtor",
+          "questions": {
+            "schuldverhaeltnis_bestehend_397": {
+              "de": "Bestand vormals eine Forderung des Gläubigers gegen Sie?",
+              "en": "Did a creditor claim previously exist against you?"
+            },
+            "erlassvertrag_geschlossen": {
+              "de": "Haben Gläubiger und Sie vertraglich den Erlass der Schuld vereinbart?",
+              "en": "Did creditor and you contractually agree to forgive the debt?"
+            },
+            "negatives_schuldanerkenntnis_vertrag": {
+              "de": "Hat der Gläubiger vertraglich anerkannt, dass keine Schuld besteht?",
+              "en": "Did the creditor contractually acknowledge no debt exists?"
+            },
+            "anfechtung_oder_unwirksamkeit_397": {
+              "de": "Blieb der Erlassvertrag frei von Nichtigkeit oder Anfechtung?",
+              "en": "Did the release contract remain free from nullity or avoidance?"
+            }
+          }
+        },
+        {
+          "party_id": "glaeubiger_397",
+          "role_de": "Gläubiger",
+          "role_en": "Creditor",
+          "questions": {
+            "schuldverhaeltnis_bestehend_397": {
+              "de": "Lag überhaupt ein Schuldverhältnis vor?",
+              "en": "Did an obligation exist?"
+            },
+            "erlassvertrag_geschlossen": {
+              "de": "Fehlte es an einem Annahmewillen für einen vertraglichen Verzicht?",
+              "en": "Was contractual agreement for release lacking (mere unilateral waiver)?"
+            },
+            "negatives_schuldanerkenntnis_vertrag": {
+              "de": "War die Erklärung nur eine unverbindliche Wissenserklärung statt eines Vertrags nach Abs. 2?",
+              "en": "Was the statement merely non-binding knowledge rather than a para. 2 contract?"
+            },
+            "anfechtung_oder_unwirksamkeit_397": {
+              "de": "Wurde der Erlass wegen Irrtums oder Täuschung angefochten?",
+              "en": "Was the release avoided for mistake or fraud?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s423",
+          "relation": "modifies",
+          "xml_anchor": "die Schuld erlässt",
+          "note": "Wirkung des Erlasses bei Gesamtschuldnern in § 423 BGB."
+        }
+      ],
+      "defeater_note": "Models § 397(1)-(2) bilateral release contract and negative debt acknowledgment."
+    },
+    {
+      "norm_id": "s399",
+      "enbez": "§ 399",
+      "unit_slug": "s399_ausschluss_abtretung_inhalt_vereinbarung",
+      "citation": "BGB § 399",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 528568,
+      "byte_end": 528822,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Eine Abtretung der Forderung ist wegen Inhaltsänderung oder vereinbarten Abtretungsverbots ausgeschlossen und unwirksam.",
+        "consequence_en": "Assignment of the claim is excluded and ineffective due to alteration of content or a contractual non-assignment clause."
+      },
+      "elements": [
+        {
+          "id": "abtretung_vorgenommen_399",
+          "kind": "BOOL",
+          "label_de": "Der Gläubiger hat eine Forderung abgetreten (§ 399)",
+          "label_en": "Creditor executed an assignment of a claim (§ 399)",
+          "xml_anchor": "Eine Forderung kann nicht abgetreten werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "inhaltsaenderung_bei_glaeubigerwechsel",
+          "kind": "BOOL",
+          "label_de": "Leistung an einen anderen als den ursprünglichen Gläubiger kann nicht ohne Veränderung ihres Inhalts erfolgen (§ 399 Alt. 1)",
+          "label_en": "Performance to another than the original creditor cannot occur without changing its content (§ 399 alt. 1)",
+          "xml_anchor": "nicht ohne Veränderung ihres Inhalts erfolgen kann",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abtretungsverbot_vereinbart",
+          "kind": "BOOL",
+          "label_de": "Die Abtretung ist durch Vereinbarung mit dem Schuldner ausgeschlossen (§ 399 Alt. 2)",
+          "label_en": "Assignment is excluded by agreement with the debtor (§ 399 alt. 2)",
+          "xml_anchor": "durch Vereinbarung mit dem Schuldner ausgeschlossen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausnahme_354a_hgb_oder_405",
+          "kind": "BOOL",
+          "label_de": "Ausnahme greift ein (z. B. beiderseitiges Handelsgeschäft § 354a HGB oder Urkundenschutz § 405 BGB) (§ 399 i.V.m. § 405)",
+          "label_en": "Statutory exception applies (e.g., commercial § 354a HGB or deed reliance § 405 BGB) (§ 399 / § 405)",
+          "xml_anchor": "kann nicht abgetreten werden",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "abtretung_vorgenommen_399"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "abtretung_vorgenommen_399"
+          },
+          {
+            "any": [
+              {
+                "var": "inhaltsaenderung_bei_glaeubigerwechsel"
+              },
+              {
+                "var": "abtretungsverbot_vereinbart"
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "ausnahme_354a_hgb_oder_405"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "schuldner_399",
+          "role_de": "Schuldner",
+          "role_en": "Debtor",
+          "questions": {
+            "abtretung_vorgenommen_399": {
+              "de": "Hat der Gläubiger die gegen Sie gerichtete Forderung abgetreten?",
+              "en": "Did the creditor assign the claim against you?"
+            },
+            "inhaltsaenderung_bei_glaeubigerwechsel": {
+              "de": "Veränderte ein Gläubigerwechsel (z. B. höchstpersönlicher Dienst/Befreiungsanspruch) den Leistungsinhalt?",
+              "en": "Would changing creditor alter performance content (e.g. personal service)?"
+            },
+            "abtretungsverbot_vereinbart": {
+              "de": "Wurde mit dem Altgläubiger ein vertragliches Abtretungsverbot vereinbart?",
+              "en": "Was a contractual non-assignment clause agreed with the original creditor?"
+            },
+            "ausnahme_354a_hgb_oder_405": {
+              "de": "Greift weder § 354a HGB noch ein Urkundenvorlage-Vertrauensschutz (§ 405 BGB)?",
+              "en": "Does neither § 354a HGB nor § 405 BGB deed protection override the bar?"
+            }
+          }
+        },
+        {
+          "party_id": "zessionar_399",
+          "role_de": "Zessionar / Neuer Gläubiger",
+          "role_en": "Assignee / New creditor",
+          "questions": {
+            "abtretung_vorgenommen_399": {
+              "de": "Bestand eine wirksame Abtretungseinigung?",
+              "en": "Did a valid assignment agreement exist?"
+            },
+            "inhaltsaenderung_bei_glaeubigerwechsel": {
+              "de": "Handelt es sich bloß um eine austauschbare Geld- oder Sachleistung ohne Inhaltsänderung?",
+              "en": "Is it merely an interchangeable monetary/goods performance without content shift?"
+            },
+            "abtretungsverbot_vereinbart": {
+              "de": "Fehlt es an einer wirksamen Abtretungsverbots-Klausel?",
+              "en": "Is a valid non-assignment clause absent?"
+            },
+            "ausnahme_354a_hgb_oder_405": {
+              "de": "Ist die Abtretung wegen beiderseitigen Handelsgeschäfts (§ 354a HGB) oder § 405 BGB dennoch wirksam?",
+              "en": "Is assignment nonetheless valid under § 354a HGB or § 405 BGB?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s405",
+          "relation": "modifies",
+          "xml_anchor": "durch Vereinbarung mit dem Schuldner ausgeschlossen",
+          "note": "Durchbrechung des Abtretungsverbots bei Urkundenvorlage nach § 405 BGB."
+        }
+      ],
+      "defeater_note": "Models § 399 non-assignability by content alteration or pactum de non cedendo with § 354a HGB / § 405 carve-out."
+    },
+    {
+      "norm_id": "s400",
+      "enbez": "§ 400",
+      "unit_slug": "s400_ausschluss_unpfaendbare_forderungen",
+      "citation": "BGB § 400",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 529112,
+      "byte_end": 529211,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Soweit eine Forderung nicht pfändbar ist, ist ihre Abtretung ausgeschlossen und unwirksam.",
+        "consequence_en": "Insofar as a claim is not subject to attachment, its assignment is excluded and void."
+      },
+      "elements": [
+        {
+          "id": "abtretung_erklaert_400",
+          "kind": "BOOL",
+          "label_de": "Der Gläubiger tritt eine ihm zustehende Forderung ab (§ 400)",
+          "label_en": "Creditor assigns a claim held by them (§ 400)",
+          "xml_anchor": "kann nicht abgetreten werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "forderung_pfaendbar_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Pfändbarer Teilbetrag der Forderung nach ZPO-Pfändungsschutz in Cent (§ 400)",
+          "label_en": "Attachable portion of claim under ZPO exemption rules in cents (§ 400)",
+          "xml_anchor": "der Pfändung nicht unterworfen ist",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "abgetretener_betrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Tatsächlich abgetretener Forderungsbetrag in Cent (§ 400)",
+          "label_en": "Actually assigned claim amount in cents (§ 400)",
+          "xml_anchor": "kann nicht abgetreten werden",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        }
+      ],
+      "trigger": {
+        "var": "abtretung_erklaert_400"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "abtretung_erklaert_400"
+          },
+          {
+            "gt": [
+              {
+                "var": "abgetretener_betrag_cents"
+              },
+              {
+                "var": "forderung_pfaendbar_cents"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "zedent_400",
+          "role_de": "Zedent / Schuldner",
+          "role_en": "Assignor / Debtor",
+          "questions": {
+            "abtretung_erklaert_400": {
+              "de": "Wurde die Forderung ganz oder teilweise abgetreten?",
+              "en": "Was the claim assigned in whole or part?"
+            },
+            "forderung_pfaendbar_cents": {
+              "de": "Welcher pfändbare Teilbetrag in Cent unterliegt der Zwangsvollstreckung?",
+              "en": "What attachable portion in cents is subject to attachment?"
+            },
+            "abgetretener_betrag_cents": {
+              "de": "Welcher Betrag in Cent wurde insgesamt abgetreten?",
+              "en": "What total amount in cents was assigned?"
+            }
+          }
+        },
+        {
+          "party_id": "zessionar_400",
+          "role_de": "Zessionar",
+          "role_en": "Assignee",
+          "questions": {
+            "abtretung_erklaert_400": {
+              "de": "Fehlt es überhaupt an einer Abtretung?",
+              "en": "Is assignment absent?"
+            },
+            "forderung_pfaendbar_cents": {
+              "de": "Liegt der abgetretene Teil vollständig im pfändbaren Bereich?",
+              "en": "Does the assigned amount fall entirely within the attachable portion?"
+            },
+            "abgetretener_betrag_cents": {
+              "de": "Welcher geringere Betrag wurde wirksam übertragen?",
+              "en": "What lower amount was validly transferred?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "unwirksam_abgetretener_unpfaendbarer_teil_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Mangels Pfändbarkeit unwirksam abgetretener Überhangbetrag in Cent (§ 400)",
+          "label_en": "Ineffectively assigned unattachable excess in cents (§ 400)",
+          "xml_anchor": "soweit sie der Pfändung nicht unterworfen ist",
+          "when_holds": {
+            "sub": [
+              {
+                "var": "abgetretener_betrag_cents"
+              },
+              {
+                "var": "forderung_pfaendbar_cents"
+              }
+            ]
+          },
+          "when_negated": {
+            "int": 0
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s394",
+          "relation": "analogous",
+          "xml_anchor": "der Pfändung nicht unterworfen ist",
+          "note": "Entsprechendes Aufrechnungsverbot für unpfändbare Forderungen (§ 394 BGB)."
+        }
+      ],
+      "defeater_note": "Models § 400 partial-excess invalidity of assignments exceeding the attachable portion."
+    },
+    {
+      "norm_id": "s402",
+      "enbez": "§ 402",
+      "unit_slug": "s402_auskunftspflicht_urkundenauslieferung",
+      "citation": "BGB § 402",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 530171,
+      "byte_end": 530421,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der bisherige Gläubiger ist dem neuen Gläubiger zur nötigen Auskunft und zur Auslieferung in seinem Besitz befindlicher Beweisurkunden verpflichtet.",
+        "consequence_en": "The assignor is obligated to furnish the assignee with necessary information for enforcement and deliver evidentiary deeds in their possession."
+      },
+      "elements": [
+        {
+          "id": "wirksame_abtretung_402",
+          "kind": "BOOL",
+          "label_de": "Eine Forderung wurde wirksam (rechtsgeschäftlich oder gesetzlich) auf den neuen Gläubiger übertragen (§ 402)",
+          "label_en": "A claim was validly transferred (by assignment or statute) to the new creditor (§ 402)",
+          "xml_anchor": "dem neuen Gläubiger",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "auskunft_fuer_geltendmachung_noetig",
+          "kind": "BOOL",
+          "label_de": "Auskunft über Bestand, Einreden und Beweismittel ist zur Geltendmachung der Forderung nötig (§ 402)",
+          "label_en": "Information on claim existence, defenses, and evidence is necessary to enforce the claim (§ 402)",
+          "xml_anchor": "zur Geltendmachung der Forderung nötige Auskunft",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "beweisurkunden_im_besitz_altglaeubiger",
+          "kind": "BOOL",
+          "label_de": "Zum Beweis der Forderung dienende Urkunden befinden sich im Besitz des bisherigen Gläubigers (§ 402)",
+          "label_en": "Documents serving as evidence of the claim are in the assignor's possession (§ 402)",
+          "xml_anchor": "zum Beweis der Forderung dienenden Urkunden, soweit sie sich in seinem Besitz befinden",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "wirksame_abtretung_402"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "wirksame_abtretung_402"
+          },
+          {
+            "any": [
+              {
+                "var": "auskunft_fuer_geltendmachung_noetig"
+              },
+              {
+                "var": "beweisurkunden_im_besitz_altglaeubiger"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "zessionar_402",
+          "role_de": "Neuer Gläubiger",
+          "role_en": "New creditor (assignee)",
+          "questions": {
+            "wirksame_abtretung_402": {
+              "de": "Wurde die Forderung wirksam an Sie abgetreten oder kraft Gesetzes übertragen?",
+              "en": "Was the claim validly assigned or transferred by statute to you?"
+            },
+            "auskunft_fuer_geltendmachung_noetig": {
+              "de": "Benötigen Sie die verlangten Auskünfte zur Durchsetzung gegenüber dem Schuldner?",
+              "en": "Do you need the requested details to enforce the claim against the debtor?"
+            },
+            "beweisurkunden_im_besitz_altglaeubiger": {
+              "de": "Besitzt der Altgläubiger Schuldscheine, Verträge oder Lieferscheine zu der Forderung?",
+              "en": "Does the assignor possess loan deeds, contracts, or delivery notes evidencing the claim?"
+            }
+          }
+        },
+        {
+          "party_id": "zedent_402",
+          "role_de": "Bisheriger Gläubiger",
+          "role_en": "Assignor",
+          "questions": {
+            "wirksame_abtretung_402": {
+              "de": "Ist der Forderungsübergang überhaupt wirksam zustande gekommen?",
+              "en": "Did the claim transfer validly take effect?"
+            },
+            "auskunft_fuer_geltendmachung_noetig": {
+              "de": "Geht das Auskunftsbegehren über das zur Rechtsverfolgung Nötige hinaus?",
+              "en": "Does the information request exceed what is necessary for enforcement?"
+            },
+            "beweisurkunden_im_besitz_altglaeubiger": {
+              "de": "Befinden sich die verlangten Urkunden gar nicht in unserem Besitz?",
+              "en": "Are the requested evidentiary documents not in our possession?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Models § 402 assignor duties to provide enforcement information and surrender possessed evidentiary deeds."
+    },
+    {
+      "norm_id": "s405",
+      "enbez": "§ 405",
+      "unit_slug": "s405_abtretung_unter_urkundenvorlegung",
+      "citation": "BGB § 405",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 531630,
+      "byte_end": 532113,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Bei Abtretung unter Vorlegung einer vom Schuldner ausgestellten Schuldurkunde ist dem Schuldner die Berufung auf Scheingeschäft oder Abtretungsverbot ausgeschlossen.",
+        "consequence_en": "Upon assignment under presentation of a debt deed issued by the debtor, the debtor is barred from invoking sham transaction or non-assignment clause."
+      },
+      "elements": [
+        {
+          "id": "schuldurkunde_vom_schuldner_ausgestellt",
+          "kind": "BOOL",
+          "label_de": "Der Schuldner hat eine schriftliche Urkunde über die Schuld ausgestellt (§ 405)",
+          "label_en": "Debtor issued a written instrument recording the debt (§ 405)",
+          "xml_anchor": "eine Urkunde über die Schuld ausgestellt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abtretung_unter_vorlegung_urkunde",
+          "kind": "BOOL",
+          "label_de": "Die Forderung wird unter Vorlegung dieser Schuldurkunde an den neuen Gläubiger abgetreten (§ 405)",
+          "label_en": "The claim is assigned to the new creditor upon presentation of that debt deed (§ 405)",
+          "xml_anchor": "unter Vorlegung der Urkunde abgetreten wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "scheingeschaeft_oder_abtretungsverbot",
+          "kind": "BOOL",
+          "label_de": "Schuldner beruft sich auf Scheingeschäft (§ 117) oder vereinbartes Abtretungsverbot (§ 399 Alt. 2) (§ 405)",
+          "label_en": "Debtor invokes sham transaction (§ 117) or agreed non-assignment clause (§ 399 alt. 2) (§ 405)",
+          "xml_anchor": "zum Schein erfolgt oder dass die Abtretung durch Vereinbarung mit dem ursprünglichen Gläubiger ausgeschlossen sei",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zessionar_boesglaeubig_405",
+          "kind": "BOOL",
+          "label_de": "Der neue Gläubiger kannte den Sachverhalt bei der Abtretung oder musste ihn kennen (§ 405)",
+          "label_en": "New creditor knew or ought to have known the true facts at assignment (§ 405)",
+          "xml_anchor": "den Sachverhalt kannte oder kennen musste",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "schuldurkunde_vom_schuldner_ausgestellt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "schuldurkunde_vom_schuldner_ausgestellt"
+          },
+          {
+            "var": "abtretung_unter_vorlegung_urkunde"
+          },
+          {
+            "var": "scheingeschaeft_oder_abtretungsverbot"
+          },
+          {
+            "not": {
+              "var": "zessionar_boesglaeubig_405"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "zessionar_405",
+          "role_de": "Neuer Gläubiger",
+          "role_en": "New creditor",
+          "questions": {
+            "schuldurkunde_vom_schuldner_ausgestellt": {
+              "de": "Hat der Schuldner eine schriftliche Schuldurkunde unterzeichnet und begeben?",
+              "en": "Did the debtor sign and issue a written debt instrument?"
+            },
+            "abtretung_unter_vorlegung_urkunde": {
+              "de": "Wurde diese Urkunde bei der Abtretung vorgelegt?",
+              "en": "Was that instrument presented upon assignment?"
+            },
+            "scheingeschaeft_oder_abtretungsverbot": {
+              "de": "Macht der Schuldner nachträglich ein Scheingeschäft oder Abtretungsverbot geltend?",
+              "en": "Does the debtor subsequently assert a sham deal or non-assignment clause?"
+            },
+            "zessionar_boesglaeubig_405": {
+              "de": "Waren Sie beim Erwerb gutgläubig ohne Kenntnis/Kennenmüssen des Mangels?",
+              "en": "Were you in good faith at acquisition without actual or constructive knowledge?"
+            }
+          }
+        },
+        {
+          "party_id": "schuldner_405",
+          "role_de": "Schuldner",
+          "role_en": "Debtor",
+          "questions": {
+            "schuldurkunde_vom_schuldner_ausgestellt": {
+              "de": "Wurde überhaupt keine vom Schuldner ausgestellte Urkunde vorgelegt?",
+              "en": "Was no instrument issued by the debtor presented?"
+            },
+            "abtretung_unter_vorlegung_urkunde": {
+              "de": "Erfolgte die Abtretung ohne Vorlage der Originalurkunde?",
+              "en": "Did assignment occur without presenting the original instrument?"
+            },
+            "scheingeschaeft_oder_abtretungsverbot": {
+              "de": "Besteht tatsächlich kein Schein- oder Abtretungsausschluss-Einwand?",
+              "en": "Is no sham or non-assignment objection at issue?"
+            },
+            "zessionar_boesglaeubig_405": {
+              "de": "Kannte der Zessionar das Scheingeschäft bzw. Abtretungsverbot oder musste er es kennen?",
+              "en": "Did the assignee know or ought to have known of the sham or non-assignment?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s399",
+          "relation": "modifies",
+          "xml_anchor": "durch Vereinbarung mit dem ursprünglichen Gläubiger ausgeschlossen",
+          "note": "Überwindet das vertragliche Abtretungsverbot aus § 399 Alt. 2 BGB bei gutgläubigem Urkundenerwerb."
+        }
+      ],
+      "defeater_note": "Models § 405 good-faith reliance bar against sham/non-assignment defenses upon debt-deed presentation."
+    },
+    {
+      "norm_id": "s406",
+      "enbez": "§ 406",
+      "unit_slug": "s406_aufrechnung_gegenueber_neuem_glaeubiger",
+      "citation": "BGB § 406",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 532406,
+      "byte_end": 532750,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Schuldner bleibt berechtigt, seine gegen den bisherigen Gläubiger gerichtete Forderung auch gegenüber dem neuen Gläubiger aufzurechnen.",
+        "consequence_en": "The debtor remains entitled to set off a claim held against the prior creditor also against the new creditor."
+      },
+      "elements": [
+        {
+          "id": "gegenforderung_gegen_altglaeubiger",
+          "kind": "BOOL",
+          "label_de": "Dem Schuldner steht eine aufrechenbare Gegenforderung gegen den bisherigen Gläubiger zu (§ 406)",
+          "label_en": "Debtor holds an eligible counterclaim against the prior creditor (§ 406)",
+          "xml_anchor": "ihm gegen den bisherigen Gläubiger zustehende Forderung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kenntnis_abtretung_datum",
+          "kind": "ISO_DATE",
+          "label_de": "Datum, an dem der Schuldner Kenntnis von der Abtretung erlangte (§ 406)",
+          "label_en": "Date debtor obtained knowledge of the assignment (§ 406)",
+          "xml_anchor": "von der Abtretung Kenntnis hatte",
+          "epistemic": "tier1_fact",
+          "min": 19000101,
+          "max": 21001231
+        },
+        {
+          "id": "erwerbsdatum_gegenforderung_406",
+          "kind": "ISO_DATE",
+          "label_de": "Datum des Erwerbs der Gegenforderung durch den Schuldner (§ 406)",
+          "label_en": "Date debtor acquired the counterclaim (§ 406)",
+          "xml_anchor": "bei dem Erwerb der Forderung",
+          "epistemic": "tier1_fact",
+          "min": 19000101,
+          "max": 21001231
+        },
+        {
+          "id": "faelligkeit_gegenforderung_406",
+          "kind": "ISO_DATE",
+          "label_de": "Fälligkeitsdatum der Gegenforderung (§ 406)",
+          "label_en": "Maturity date of the counterclaim (§ 406)",
+          "xml_anchor": "erst nach der Erlangung der Kenntnis",
+          "epistemic": "tier1_fact",
+          "min": 19000101,
+          "max": 21001231
+        },
+        {
+          "id": "faelligkeit_abgetretene_406",
+          "kind": "ISO_DATE",
+          "label_de": "Fälligkeitsdatum der abgetretenen Hauptforderung (§ 406)",
+          "label_en": "Maturity date of the assigned principal claim (§ 406)",
+          "xml_anchor": "später als die abgetretene Forderung fällig geworden ist",
+          "epistemic": "tier1_fact",
+          "min": 19000101,
+          "max": 21001231
+        }
+      ],
+      "trigger": {
+        "var": "gegenforderung_gegen_altglaeubiger"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "gegenforderung_gegen_altglaeubiger"
+          },
+          {
+            "le": [
+              {
+                "var": "erwerbsdatum_gegenforderung_406"
+              },
+              {
+                "var": "kenntnis_abtretung_datum"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "le": [
+                  {
+                    "var": "faelligkeit_gegenforderung_406"
+                  },
+                  {
+                    "var": "kenntnis_abtretung_datum"
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "faelligkeit_gegenforderung_406"
+                  },
+                  {
+                    "var": "faelligkeit_abgetretene_406"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "schuldner_406",
+          "role_de": "Schuldner",
+          "role_en": "Debtor",
+          "questions": {
+            "gegenforderung_gegen_altglaeubiger": {
+              "de": "Steht Ihnen eine fällige und gleichartige Forderung gegen den Zedenten zu?",
+              "en": "Do you hold a due and equivalent claim against the assignor?"
+            },
+            "kenntnis_abtretung_datum": {
+              "de": "An welchem Datum erfuhren Sie von der Abtretung?",
+              "en": "On what date did you learn of the assignment?"
+            },
+            "erwerbsdatum_gegenforderung_406": {
+              "de": "An welchem Datum haben Sie die Gegenforderung erworben?",
+              "en": "On what date did you acquire the counterclaim?"
+            },
+            "faelligkeit_gegenforderung_406": {
+              "de": "Wann wurde Ihre Gegenforderung fällig?",
+              "en": "When did your counterclaim mature?"
+            },
+            "faelligkeit_abgetretene_406": {
+              "de": "Wann wurde die abgetretene Hauptforderung fällig?",
+              "en": "When did the assigned principal claim mature?"
+            }
+          }
+        },
+        {
+          "party_id": "zessionar_406",
+          "role_de": "Neuer Gläubiger",
+          "role_en": "Assignee",
+          "questions": {
+            "gegenforderung_gegen_altglaeubiger": {
+              "de": "Fehlt es bereits an einer wirksamen Gegenforderung gegen den Zedenten?",
+              "en": "Is a valid counterclaim against the assignor absent?"
+            },
+            "kenntnis_abtretung_datum": {
+              "de": "Wann ging dem Schuldner die Abtretungsanzeige zu?",
+              "en": "When did assignment notice reach the debtor?"
+            },
+            "erwerbsdatum_gegenforderung_406": {
+              "de": "Erwarb der Schuldner die Gegenforderung erst nach Abtretungskenntnis?",
+              "en": "Did the debtor acquire the counterclaim only after learning of assignment?"
+            },
+            "faelligkeit_gegenforderung_406": {
+              "de": "Trat Fälligkeit der Gegenforderung erst nach Kenntnis und nach Hauptforderungsfälligkeit ein?",
+              "en": "Did counterclaim maturity occur only after knowledge and after principal maturity?"
+            },
+            "faelligkeit_abgetretene_406": {
+              "de": "War die abgetretene Forderung bereits früher fällig?",
+              "en": "Had the assigned claim matured earlier?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s404",
+          "relation": "analogous",
+          "xml_anchor": "gegenüber aufrechnen",
+          "note": "Ergänzt den allgemeinen Einwendungserhalt des § 404 BGB um Aufrechnungslagen."
+        }
+      ],
+      "defeater_note": "Models § 406 post-assignment set-off preservation via exact calendar comparisons on knowledge, acquisition, and relative maturity."
+    },
+    {
+      "norm_id": "s407",
+      "enbez": "§ 407",
+      "unit_slug": "s407_rechtshandlungen_bisheriger_glaeubiger",
+      "citation": "BGB § 407 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 533053,
+      "byte_end": 533812,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der neue Gläubiger muss gutgläubige Leistungen an den bisherigen Gläubiger sowie nach Abtretung vorgenommene Rechtsgeschäfte oder rechtskräftige Urteile gegen sich gelten lassen.",
+        "consequence_en": "The new creditor must accept against themselves good-faith performance to the prior creditor as well as post-assignment transactions or final judgments."
+      },
+      "elements": [
+        {
+          "id": "forderung_abgetreten_407",
+          "kind": "BOOL",
+          "label_de": "Die Forderung wurde bereits wirksam abgetreten (§ 407 Abs. 1–2)",
+          "label_en": "The claim was already validly assigned (§ 407(1)–(2))",
+          "xml_anchor": "nach der Abtretung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "leistung_an_altglaeubiger",
+          "kind": "BOOL",
+          "label_de": "Schuldner bewirkt nach Abtretung eine Leistung an den bisherigen Gläubiger (§ 407 Abs. 1)",
+          "label_en": "Debtor renders performance to prior creditor post-assignment (§ 407(1))",
+          "xml_anchor": "an den bisherigen Gläubiger bewirkt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtsgeschaeft_mit_altglaeubiger",
+          "kind": "BOOL",
+          "label_de": "Nach Abtretung wird zwischen Schuldner und bisherigem Gläubiger ein Rechtsgeschäft über die Forderung vorgenommen (§ 407 Abs. 1)",
+          "label_en": "Post-assignment transaction concerning the claim is concluded with prior creditor (§ 407(1))",
+          "xml_anchor": "jedes Rechtsgeschäft, das nach der Abtretung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtskraeftiges_urteil_rechtshaengig",
+          "kind": "BOOL",
+          "label_de": "In einem nach Abtretung anhängig gewordenen Rechtsstreit zwischen Schuldner und Altgläubiger ergeht rechtskräftiges Urteil (§ 407 Abs. 2)",
+          "label_en": "Final judgment issues in a post-assignment lawsuit between debtor and prior creditor (§ 407(2))",
+          "xml_anchor": "rechtskräftiges Urteil über die Forderung ergangen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schuldner_kennt_abtretung_zeitpunkt",
+          "kind": "BOOL",
+          "label_de": "Der Schuldner kennt die Abtretung bei Leistung/Rechtsgeschäft (Abs. 1) bzw. bei Eintritt der Rechtshängigkeit (Abs. 2) (§ 407 Abs. 1–2)",
+          "label_en": "Debtor knows of the assignment at performance/transaction (para. 1) or at lis pendens (para. 2) (§ 407(1)–(2))",
+          "xml_anchor": "Abtretung bei dem Eintritt der Rechtshängigkeit gekannt hat",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "forderung_abgetreten_407"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "forderung_abgetreten_407"
+          },
+          {
+            "any": [
+              {
+                "var": "leistung_an_altglaeubiger"
+              },
+              {
+                "var": "rechtsgeschaeft_mit_altglaeubiger"
+              },
+              {
+                "var": "rechtskraeftiges_urteil_rechtshaengig"
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "schuldner_kennt_abtretung_zeitpunkt"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "schuldner_407",
+          "role_de": "Gutgläubiger Schuldner",
+          "role_en": "Good-faith debtor",
+          "questions": {
+            "forderung_abgetreten_407": {
+              "de": "Wurde die Forderung vor Ihrer Handlung bzw. Klageerhebung abgetreten?",
+              "en": "Was the claim assigned prior to your act or lawsuit?"
+            },
+            "leistung_an_altglaeubiger": {
+              "de": "Haben Sie nach Abtretung an den bisherigen Gläubiger gezahlt?",
+              "en": "Did you pay the prior creditor post-assignment?"
+            },
+            "rechtsgeschaeft_mit_altglaeubiger": {
+              "de": "Haben Sie mit dem bisherigen Gläubiger einen Erlass, Vergleich oder Stundung vereinbart?",
+              "en": "Did you agree release, settlement, or deferral with the prior creditor?"
+            },
+            "rechtskraeftiges_urteil_rechtshaengig": {
+              "de": "Ergibt sich die Bindung aus einem rechtskräftigen Urteil gegen den Altgläubiger?",
+              "en": "Does binding effect arise from a final judgment involving the prior creditor?"
+            },
+            "schuldner_kennt_abtretung_zeitpunkt": {
+              "de": "War Ihnen die Abtretung zu diesem Zeitpunkt noch unbekannt?",
+              "en": "Were you still unaware of the assignment at that time?"
+            }
+          }
+        },
+        {
+          "party_id": "zessionar_407",
+          "role_de": "Neuer Gläubiger",
+          "role_en": "New creditor",
+          "questions": {
+            "forderung_abgetreten_407": {
+              "de": "Bestand noch gar keine wirksame Abtretung?",
+              "en": "Did no valid assignment yet exist?"
+            },
+            "leistung_an_altglaeubiger": {
+              "de": "Hat der Schuldner gar nicht an den Zedenten gezahlt?",
+              "en": "Did the debtor not pay the assignor?"
+            },
+            "rechtsgeschaeft_mit_altglaeubiger": {
+              "de": "Fehlte es an einem wirksamen Rechtsgeschäft mit dem Zedenten?",
+              "en": "Was a valid legal act with the assignor absent?"
+            },
+            "rechtskraeftiges_urteil_rechtshaengig": {
+              "de": "Wurde der Rechtsstreit schon vor Abtretung anhängig oder liegt kein rechtskräftiges Urteil vor?",
+              "en": "Was the suit pending pre-assignment or is there no final judgment?"
+            },
+            "schuldner_kennt_abtretung_zeitpunkt": {
+              "de": "Hatte der Schuldner bei Leistung/Rechtshängigkeit bereits positive Kenntnis von der Abtretung?",
+              "en": "Did the debtor already have positive knowledge of assignment at performance/lis pendens?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s408",
+          "relation": "modifies",
+          "xml_anchor": "gegen sich gelten lassen",
+          "note": "Erstreckung auf Mehrfachabtretung und Überweisungsbeschluss nach § 408 BGB."
+        }
+      ],
+      "defeater_note": "Models § 407(1)-(2) debtor protection for good-faith post-assignment payments, deals, and judgments."
+    },
+    {
+      "norm_id": "s408",
+      "enbez": "§ 408",
+      "unit_slug": "s408_mehrfache_abtretung",
+      "citation": "BGB § 408 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 534082,
+      "byte_end": 534760,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei mehrfacher Abtretung, gerichtlicher Überweisung oder Anerkenntnis eines gesetzlichen Übergangs greift zugunsten des gutgläubigen Schuldners § 407 BGB gegenüber dem Ersterwerber.",
+        "consequence_en": "Upon multiple assignments, court garnishment transfer, or acknowledgment of statutory subrogation, § 407 BGB protects the good-faith debtor against the first assignee."
+      },
+      "elements": [
+        {
+          "id": "mehrfachabtretung_oder_ueberweisung",
+          "kind": "BOOL",
+          "label_de": "Bereits abgetretene Forderung wird vom Altgläubiger erneut an Dritten abgetreten (Abs. 1), gerichtlich überwiesen oder gesetzl. Übergang anerkannt (Abs. 2) (§ 408 Abs. 1–2)",
+          "label_en": "Already assigned claim is re-assigned to a third party (para. 1), judicially garnished, or statutory transfer acknowledged (para. 2) (§ 408(1)–(2))",
+          "xml_anchor": "von dem bisherigen Gläubiger nochmals an einen Dritten abgetreten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schuldner_akt_gegenueber_drittem",
+          "kind": "BOOL",
+          "label_de": "Schuldner leistet an den Dritten, schließt Rechtsgeschäft mit ihm oder Rechtsstreit wird anhängig (§ 408 Abs. 1–2)",
+          "label_en": "Debtor pays the third party, concludes legal act with them, or lawsuit becomes pending (§ 408(1)–(2))",
+          "xml_anchor": "wenn der Schuldner an den Dritten leistet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schuldner_unbekannt_erstabtretung",
+          "kind": "BOOL",
+          "label_de": "Der Schuldner kennt die frühere Erst-Abtretung im maßgeblichen Zeitpunkt nicht (§ 408 i.V.m. § 407)",
+          "label_en": "Debtor does not know of the earlier first assignment at the decisive time (§ 408 / § 407)",
+          "xml_anchor": "Vorschrift des § 407 dem früheren Erwerber gegenüber",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "mehrfachabtretung_oder_ueberweisung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "mehrfachabtretung_oder_ueberweisung"
+          },
+          {
+            "var": "schuldner_akt_gegenueber_drittem"
+          },
+          {
+            "var": "schuldner_unbekannt_erstabtretung"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "schuldner_408",
+          "role_de": "Schuldner",
+          "role_en": "Debtor",
+          "questions": {
+            "mehrfachabtretung_oder_ueberweisung": {
+              "de": "Wurde dieselbe Forderung mehrfach abgetreten oder gerichtlich an einen Dritten überwiesen?",
+              "en": "Was the same claim assigned multiple times or garnished to a third party?"
+            },
+            "schuldner_akt_gegenueber_drittem": {
+              "de": "Haben Sie an den Zweitzessionar/Überweisungsgläubiger geleistet oder mit ihm abgeschlossen?",
+              "en": "Did you pay or settle with the second assignee or garnishing creditor?"
+            },
+            "schuldner_unbekannt_erstabtretung": {
+              "de": "Blieb Ihnen die frühere erste Abtretung im Zeitpunkt Ihrer Leistung unbekannt?",
+              "en": "Was the earlier first assignment unknown to you when performing?"
+            }
+          }
+        },
+        {
+          "party_id": "ersterwerber_408",
+          "role_de": "Erster Zessionar",
+          "role_en": "First assignee",
+          "questions": {
+            "mehrfachabtretung_oder_ueberweisung": {
+              "de": "Fehlte es an einer formell vorliegenden Zweitabtretung oder Überweisung?",
+              "en": "Was a subsequent assignment or garnishment order absent?"
+            },
+            "schuldner_akt_gegenueber_drittem": {
+              "de": "Hat der Schuldner gar nicht an den Dritten geleistet?",
+              "en": "Did the debtor not pay the third party?"
+            },
+            "schuldner_unbekannt_erstabtretung": {
+              "de": "Kannte der Schuldner unsere frühere Erstabtretung bereits bei der Zahlung an den Dritten?",
+              "en": "Did the debtor already know of our prior first assignment upon paying?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s407",
+          "relation": "requires",
+          "xml_anchor": "Vorschrift des § 407",
+          "note": "Übernimmt die Schuldnerschutzregel des § 407 BGB im Verhältnis zum Ersterwerber."
+        }
+      ],
+      "defeater_note": "Models § 408(1)-(2) extension of § 407 protection to subsequent assignments, garnishments, and acknowledged statutory transfers."
+    },
+    {
+      "norm_id": "s409",
+      "enbez": "§ 409",
+      "unit_slug": "s409_abtretungsanzeige",
+      "citation": "BGB § 409 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 535027,
+      "byte_end": 535575,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Gläubiger muss die dem Schuldner angezeigte oder durch vorgelegte Abtretungsurkunde belegte Abtretung auch bei Unwirksamkeit gegen sich gelten lassen.",
+        "consequence_en": "The creditor must allow an assignment notified to the debtor or evidenced by a presented assignment deed to bind them even if unmade or invalid."
+      },
+      "elements": [
+        {
+          "id": "abtretungsanzeige_an_schuldner",
+          "kind": "BOOL",
+          "label_de": "Der Gläubiger hat dem Schuldner angezeigt, dass er die Forderung abgetreten habe (§ 409 Abs. 1 S. 1)",
+          "label_en": "Creditor notified debtor that the claim has been assigned (§ 409(1) sent. 1)",
+          "xml_anchor": "dass er die Forderung abgetreten habe",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abtretungsurkunde_vom_zessionar_vorgelegt",
+          "kind": "BOOL",
+          "label_de": "Gläubiger hat Abtretungsurkunde dem bezeichneten neuen Gläubiger ausgestellt und dieser legt sie dem Schuldner vor (§ 409 Abs. 1 S. 2)",
+          "label_en": "Creditor issued assignment deed to named assignee who presents it to debtor (§ 409(1) sent. 2)",
+          "xml_anchor": "Urkunde über die Abtretung dem in der Urkunde bezeichneten neuen Gläubiger ausgestellt hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ruecknahme_mit_zustimmung_zessionar",
+          "kind": "BOOL",
+          "label_de": "Die Anzeige wurde wirksam mit Zustimmung des als neuer Gläubiger Bezeichneten zurückgenommen (§ 409 Abs. 2)",
+          "label_en": "Notification was validly withdrawn with consent of the designated assignee (§ 409(2))",
+          "xml_anchor": "mit Zustimmung desjenigen zurückgenommen werden, welcher als der neue Gläubiger bezeichnet worden ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "abtretungsanzeige_an_schuldner"
+          },
+          {
+            "var": "abtretungsurkunde_vom_zessionar_vorgelegt"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "var": "abtretungsanzeige_an_schuldner"
+              },
+              {
+                "var": "abtretungsurkunde_vom_zessionar_vorgelegt"
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "ruecknahme_mit_zustimmung_zessionar"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "schuldner_409",
+          "role_de": "Schuldner",
+          "role_en": "Debtor",
+          "questions": {
+            "abtretungsanzeige_an_schuldner": {
+              "de": "Hat der bisherige Gläubiger Ihnen die Abtretung unmittelbar mitgeteilt?",
+              "en": "Did the prior creditor directly notify you of the assignment?"
+            },
+            "abtretungsurkunde_vom_zessionar_vorgelegt": {
+              "de": "Hat der angebliche Neugläubiger Ihnen eine vom Altgläubiger ausgestellte Abtretungsurkunde vorgelegt?",
+              "en": "Did the named assignee present an assignment deed issued by the prior creditor?"
+            },
+            "ruecknahme_mit_zustimmung_zessionar": {
+              "de": "Wurde die Anzeige nicht mit Zustimmung des benannten Zessionars zurückgenommen?",
+              "en": "Was notice not withdrawn with consent of the designated assignee?"
+            }
+          }
+        },
+        {
+          "party_id": "altglaeubiger_409",
+          "role_de": "Bisheriger Gläubiger",
+          "role_en": "Prior creditor",
+          "questions": {
+            "abtretungsanzeige_an_schuldner": {
+              "de": "Fehlte eine von Ihnen veranlasste Abtretungsanzeige?",
+              "en": "Was an assignment notice attributable to you absent?"
+            },
+            "abtretungsurkunde_vom_zessionar_vorgelegt": {
+              "de": "Wurde keine wirksame Abtretungsurkunde vorgelegt?",
+              "en": "Was no valid assignment deed presented?"
+            },
+            "ruecknahme_mit_zustimmung_zessionar": {
+              "de": "Hat der benannte neue Gläubiger der Rücknahme Ihrer Anzeige zugestimmt?",
+              "en": "Did the named assignee consent to withdrawal of your notice?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Models § 409(1)-(2) binding apparent authority of assignment notices and deeds absent consented withdrawal."
+    },
+    {
+      "norm_id": "s410",
+      "enbez": "§ 410",
+      "unit_slug": "s410_aushaendigung_abtretungsurkunde",
+      "citation": "BGB § 410 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 535861,
+      "byte_end": 536381,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Der Schuldner braucht nicht ohne Urkundenaushändigung zu leisten; eine ohne Urkundenvorlage erfolgte Mahnung/Kündigung des Zessionars ist bei unverzüglicher Zurückweisung unwirksam.",
+        "consequence_en": "The debtor need not perform without delivery of an assignment deed; a reminder or termination notice by the assignee without deed presentation is void upon prompt rejection."
+      },
+      "elements": [
+        {
+          "id": "keine_schriftliche_abtretungsanzeige",
+          "kind": "BOOL",
+          "label_de": "Der bisherige Gläubiger hat dem Schuldner die Abtretung nicht schriftlich angezeigt (§ 410 Abs. 2)",
+          "label_en": "Prior creditor has not notified debtor of assignment in writing (§ 410(2))",
+          "xml_anchor": "Abtretung schriftlich angezeigt hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "urkunde_vorgelegt_oder_ausgehaendigt",
+          "kind": "BOOL",
+          "label_de": "Eine vom bisherigen Gläubiger ausgestellte Abtretungsurkunde wurde vorgelegt/ausgehändigt (§ 410 Abs. 1)",
+          "label_en": "An assignment deed issued by the prior creditor was presented/handed over (§ 410(1))",
+          "xml_anchor": "Aushändigung einer von dem bisherigen Gläubiger über die Abtretung ausgestellten Urkunde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kuendigung_mahnung_unverzueglich_zurueckgewiesen",
+          "kind": "BOOL",
+          "label_de": "Bei Kündigung oder Mahnung weist der Schuldner diese mangels Urkundenvorlage unverzüglich zurück (§ 410 Abs. 1 S. 2)",
+          "label_en": "Upon termination or default notice, debtor rejects it without undue delay for lack of deed (§ 410(1) sent. 2)",
+          "xml_anchor": "aus diesem Grunde unverzüglich zurückweist",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "keine_schriftliche_abtretungsanzeige"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "keine_schriftliche_abtretungsanzeige"
+          },
+          {
+            "not": {
+              "var": "urkunde_vorgelegt_oder_ausgehaendigt"
+            }
+          },
+          {
+            "var": "kuendigung_mahnung_unverzueglich_zurueckgewiesen"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "schuldner_410",
+          "role_de": "Schuldner",
+          "role_en": "Debtor",
+          "questions": {
+            "keine_schriftliche_abtretungsanzeige": {
+              "de": "Fehlte Ihnen eine schriftliche Abtretungsanzeige des bisherigen Gläubigers (§ 410 Abs. 2)?",
+              "en": "Did you lack a written assignment notice from the prior creditor (§ 410(2))?"
+            },
+            "urkunde_vorgelegt_oder_ausgehaendigt": {
+              "de": "Blieb auch die Vorlage einer vom Altgläubiger ausgestellten Abtretungsurkunde aus?",
+              "en": "Was presentation of a deed issued by the prior creditor also omitted?"
+            },
+            "kuendigung_mahnung_unverzueglich_zurueckgewiesen": {
+              "de": "Haben Sie Mahnung oder Kündigung des neuen Gläubigers deswegen unverzüglich zurückgewiesen?",
+              "en": "Did you reject the assignee's notice or reminder without undue delay for that reason?"
+            }
+          }
+        },
+        {
+          "party_id": "zessionar_410",
+          "role_de": "Neuer Gläubiger",
+          "role_en": "New creditor",
+          "questions": {
+            "keine_schriftliche_abtretungsanzeige": {
+              "de": "Hatte der Altgläubiger die Abtretung bereits schriftlich angezeigt (Abs. 2)?",
+              "en": "Had the prior creditor already notified the assignment in writing (para. 2)?"
+            },
+            "urkunde_vorgelegt_oder_ausgehaendigt": {
+              "de": "Wurde eine gültige Abtretungsurkunde beigefügt bzw. ausgehändigt?",
+              "en": "Was a valid assignment deed enclosed or handed over?"
+            },
+            "kuendigung_mahnung_unverzueglich_zurueckgewiesen": {
+              "de": "Unterblieb eine unverzügliche Zurückweisung unter Hinweis auf die fehlende Urkunde?",
+              "en": "Was prompt rejection citing the missing deed omitted?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s174",
+          "relation": "analogous",
+          "xml_anchor": "unverzüglich zurückweist",
+          "note": "Entsprechendes Zurückweisungsrecht wie bei vollmachtloser einseitiger Erklärung (§ 174 BGB)."
+        }
+      ],
+      "defeater_note": "Models § 410(1)-(2) invalidation of assignee termination/default notices lacking deed presentation absent written creditor notice."
+    },
+    {
+      "norm_id": "s413",
+      "enbez": "§ 413",
+      "unit_slug": "s413_uebertragung_anderer_rechte",
+      "citation": "BGB § 413",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 537810,
+      "byte_end": 537989,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Auf die Übertragung anderer übertragbarer Rechte als Forderungen finden die Abtretungsvorschriften (§§ 398 ff. BGB) entsprechende Anwendung.",
+        "consequence_en": "Assignment provisions (§§ 398 et seq. BGB) apply analogously to the transfer of transferable rights other than claims absent special statute."
+      },
+      "elements": [
+        {
+          "id": "anderes_uebertragbares_recht",
+          "kind": "BOOL",
+          "label_de": "Gegenstand ist ein anderes Recht als eine Forderung (z. B. Gestaltungs-, Patent-, Gesellschafts- oder Immaterialgüterrecht) (§ 413)",
+          "label_en": "Subject is a right other than a claim (e.g. IP, share, or option right) (§ 413)",
+          "xml_anchor": "Übertragung anderer Rechte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gesetz_schreibt_nicht_anderes_vor",
+          "kind": "BOOL",
+          "label_de": "Kein Spezialgesetz schreibt eine abweichende Übertragungsform vor (z. B. § 15 GmbHG oder §§ 873/925 BGB) (§ 413)",
+          "label_en": "No special statute prescribes another transfer mode (e.g., § 15 GmbHG or land registration) (§ 413)",
+          "xml_anchor": "soweit nicht das Gesetz ein anderes vorschreibt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abtretungsvoraussetzungen_398_ff_erfuellt",
+          "kind": "BOOL",
+          "label_de": "Voraussetzungen einer Einigung nach §§ 398, 399 ff. BGB liegen vor (§ 413)",
+          "label_en": "Requirements of a transfer agreement under §§ 398, 399 et seq. BGB are met (§ 413)",
+          "xml_anchor": "Vorschriften über die Übertragung von Forderungen finden auf die Übertragung anderer Rechte entsprechende Anwendung",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "anderes_uebertragbares_recht"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "anderes_uebertragbares_recht"
+          },
+          {
+            "var": "gesetz_schreibt_nicht_anderes_vor"
+          },
+          {
+            "var": "abtretungsvoraussetzungen_398_ff_erfuellt"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "erwerber_413",
+          "role_de": "Rechtserwerber",
+          "role_en": "Transferee",
+          "questions": {
+            "anderes_uebertragbares_recht": {
+              "de": "Soll ein sonstiges Vermögens- oder Schutzrecht außerhalb bloßer Geldforderungen übertragen werden?",
+              "en": "Is a non-claim property or IP right being transferred?"
+            },
+            "gesetz_schreibt_nicht_anderes_vor": {
+              "de": "Fehlen sondergesetzliche Form- oder Registervorschriften (wie etwa notarielle Beurkundung)?",
+              "en": "Are special statutory form or registry rules absent?"
+            },
+            "abtretungsvoraussetzungen_398_ff_erfuellt": {
+              "de": "Liegt ein formloser Übertragungsvertrag nach den Grundsätzen der §§ 398 ff. vor?",
+              "en": "Does a transfer agreement under §§ 398 et seq. exist?"
+            }
+          }
+        },
+        {
+          "party_id": "uebertragender_413",
+          "role_de": "Rechtsinhaber / Dritter",
+          "role_en": "Transferor / Third party",
+          "questions": {
+            "anderes_uebertragbares_recht": {
+              "de": "Ist das fragliche Recht überhaupt verkehrsfähig und übertragbar?",
+              "en": "Is the right at issue transferable at all?"
+            },
+            "gesetz_schreibt_nicht_anderes_vor": {
+              "de": "Verlangt das Gesetz für dieses Recht z. B. Beurkundung (§ 15 GmbHG) oder Übergabe/Grundbuch?",
+              "en": "Does statute mandate e.g. notarization or registry entry for this right?"
+            },
+            "abtretungsvoraussetzungen_398_ff_erfuellt": {
+              "de": "Fehlt eine wirksame Einigung oder greift ein Ausschluss nach §§ 399, 400?",
+              "en": "Is valid agreement lacking or barred by §§ 399, 400?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s399",
+          "relation": "modifies",
+          "xml_anchor": "Übertragung von Forderungen",
+          "note": "Entsprechende Anwendung des Abtretungsverbots nach § 399 BGB."
+        }
+      ],
+      "defeater_note": "Models § 413 analogous application of §§ 398 ff. assignment rules to non-claim rights absent lex specialis."
+    },
+    {
+      "norm_id": "s418",
+      "enbez": "§ 418",
+      "unit_slug": "s418_erloeschen_sicherungs_und_vorzugsrechte",
+      "citation": "BGB § 418 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 542464,
+      "byte_end": 543109,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Infolge der Schuldübernahme erlöschen Bürgschaften, Pfandrechte, Hypotheken sowie Vorzugsrechte; ihre Fortgeltung ohne Einwilligung ist ausgeschlossen.",
+        "consequence_en": "Upon debt assumption, suretyships, pledges, mortgages, and priority rights expire; their survival without consent is excluded."
+      },
+      "elements": [
+        {
+          "id": "befreiende_schulduebernahme_418",
+          "kind": "BOOL",
+          "label_de": "Wirksame befreiende Schuldübernahme (§§ 414, 415 BGB) ist eingetreten (§ 418 Abs. 1)",
+          "label_en": "Valid debt assumption (§§ 414, 415 BGB) has occurred (§ 418(1))",
+          "xml_anchor": "Infolge der Schuldübernahme",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "buergschaft_oder_pfandrecht",
+          "kind": "BOOL",
+          "label_de": "Für die Forderung bestehen eine Bürgschaft oder ein Pfandrecht (§ 418 Abs. 1 S. 1)",
+          "label_en": "A suretyship or pledge secures the claim (§ 418(1) sent. 1)",
+          "xml_anchor": "bestellten Bürgschaften und Pfandrechte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hypothek_oder_schiffshypothek",
+          "kind": "BOOL",
+          "label_de": "Für die Forderung besteht eine Hypothek oder Schiffshypothek (§ 418 Abs. 1 S. 2)",
+          "label_en": "A mortgage or ship mortgage secures the claim (§ 418(1) sent. 2)",
+          "xml_anchor": "Hypothek oder eine Schiffshypothek",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "insolvenzvorzug_418_2",
+          "kind": "BOOL",
+          "label_de": "Für den Fall des Insolvenzverfahrens besteht ein gesetzliches Vorzugsrecht (§ 418 Abs. 2)",
+          "label_en": "An insolvency priority right is attached to the claim (§ 418(2))",
+          "xml_anchor": "für den Fall des Insolvenzverfahrens verbundenes Vorzugsrecht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einwilligung_buerge_oder_eigentuemer",
+          "kind": "BOOL",
+          "label_de": "Der Bürge oder der Eigentümer des verhafteten Gegenstands hat in die Schuldübernahme eingewilligt (§ 418 Abs. 1 S. 3)",
+          "label_en": "Surety or owner of encumbered asset consented to the debt assumption (§ 418(1) sent. 3)",
+          "xml_anchor": "in diese einwilligt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "befreiende_schulduebernahme_418"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "befreiende_schulduebernahme_418"
+          },
+          {
+            "any": [
+              {
+                "var": "buergschaft_oder_pfandrecht"
+              },
+              {
+                "var": "hypothek_oder_schiffshypothek"
+              },
+              {
+                "var": "insolvenzvorzug_418_2"
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "einwilligung_buerge_oder_eigentuemer"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "sicherungsgeber_418",
+          "role_de": "Bürge / Verpfänder / Eigentümer",
+          "role_en": "Surety / Pledgor / Owner",
+          "questions": {
+            "befreiende_schulduebernahme_418": {
+              "de": "Wurde die Hauptschuld befreiend auf einen neuen Schuldner übertragen?",
+              "en": "Was the principal debt assumed with release of the original debtor?"
+            },
+            "buergschaft_oder_pfandrecht": {
+              "de": "War Ihre Bürgschaft oder Ihr Pfandrecht für diese Forderung bestellt?",
+              "en": "Was your suretyship or pledge granted for this claim?"
+            },
+            "hypothek_oder_schiffshypothek": {
+              "de": "Lastet auf Ihrem Grundstück oder Schiff eine Hypothek für die Schuld?",
+              "en": "Did a mortgage or ship mortgage encumber your asset?"
+            },
+            "insolvenzvorzug_418_2": {
+              "de": "Bestand ein mit der Forderung verbundenes Vorzugsrecht im Insolvenzverfahren?",
+              "en": "Did an insolvency priority right attach to the claim?"
+            },
+            "einwilligung_buerge_oder_eigentuemer": {
+              "de": "Haben Sie in die Übernahme der Schuld durch den Dritten nicht eingewilligt?",
+              "en": "Did you not consent to assumption of the debt by the third party?"
+            }
+          }
+        },
+        {
+          "party_id": "glaeubiger_418",
+          "role_de": "Gläubiger",
+          "role_en": "Creditor",
+          "questions": {
+            "befreiende_schulduebernahme_418": {
+              "de": "Lag statt befreiender Schuldübernahme nur ein bloßer Schuldbeitritt vor?",
+              "en": "Was it merely a cumulative debt joinder rather than releasing assumption?"
+            },
+            "buergschaft_oder_pfandrecht": {
+              "de": "Fehlt es an einer akzessorischen Bürgschaft oder Verpfändung?",
+              "en": "Is an accessory suretyship or pledge absent?"
+            },
+            "hypothek_oder_schiffshypothek": {
+              "de": "Handelt es sich um eine selbstständige Grundschuld statt akzessorischer Hypothek?",
+              "en": "Is it an abstract land charge rather than an accessory mortgage?"
+            },
+            "insolvenzvorzug_418_2": {
+              "de": "Bestand kein gesetzliches Insolvenzvorzugsrecht nach Abs. 2?",
+              "en": "Did no statutory insolvency priority under para. 2 exist?"
+            },
+            "einwilligung_buerge_oder_eigentuemer": {
+              "de": "Erteilte der Bürge bzw. Eigentümer bei Schuldübernahme seine Einwilligung?",
+              "en": "Did the surety or owner consent to the debt assumption?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Models § 418(1)-(2) extinction of accessory sureties, pledges, mortgages, and insolvency priorities absent surety/owner consent."
+    },
+    {
+      "norm_id": "s423",
+      "enbez": "§ 423",
+      "unit_slug": "s423_wirkung_erlass_gesamtschuld",
+      "citation": "BGB § 423",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 545771,
+      "byte_end": 545967,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Ein mit einem Gesamtschuldner vereinbarter Erlass lässt das ganze Schuldverhältnis erlöschen; die Inanspruchnahme der übrigen Gesamtschuldner ist ausgeschlossen.",
+        "consequence_en": "A release agreed with one joint debtor extinguishes the entire obligation; claims against co-debtors are excluded."
+      },
+      "elements": [
+        {
+          "id": "gesamtschuldverhaeltnis_423",
+          "kind": "BOOL",
+          "label_de": "Mehrere Schuldner haften dem Gläubiger als Gesamtschuldner (§§ 421 ff. BGB) (§ 423)",
+          "label_en": "Multiple debtors are jointly and severally liable (§§ 421 et seq. BGB) (§ 423)",
+          "xml_anchor": "einem Gesamtschuldner",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erlassvertrag_mit_einem_423",
+          "kind": "BOOL",
+          "label_de": "Zwischen dem Gläubiger und einem Gesamtschuldner wurde ein Erlassvertrag (§ 397 BGB) geschlossen (§ 423)",
+          "label_en": "A release contract (§ 397 BGB) was concluded between creditor and one joint debtor (§ 423)",
+          "xml_anchor": "vereinbarter Erlass",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wille_aufhebung_ganzes_schuldverhaeltnis",
+          "kind": "BOOL",
+          "label_de": "Die Vertragschließenden wollten mit dem Erlass das ganze Schuldverhältnis (Gesamtwirkung) aufheben (§ 423)",
+          "label_en": "Contracting parties intended to extinguish the entire obligation (collective effect) (§ 423)",
+          "xml_anchor": "das ganze Schuldverhältnis aufheben wollten",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "gesamtschuldverhaeltnis_423"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "gesamtschuldverhaeltnis_423"
+          },
+          {
+            "var": "erlassvertrag_mit_einem_423"
+          },
+          {
+            "var": "wille_aufhebung_ganzes_schuldverhaeltnis"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "uebriger_gesamtschuldner_423",
+          "role_de": "Übriger Gesamtschuldner",
+          "role_en": "Remaining joint debtor",
+          "questions": {
+            "gesamtschuldverhaeltnis_423": {
+              "de": "Besteht zwischen Ihnen und dem entlassenen Schuldner eine Gesamtschuld?",
+              "en": "Does joint-and-several liability exist between you and the released debtor?"
+            },
+            "erlassvertrag_mit_einem_423": {
+              "de": "Hat der Gläubiger mit dem Mitschuldner einen Erlass vereinbart?",
+              "en": "Did the creditor agree to a release with the co-debtor?"
+            },
+            "wille_aufhebung_ganzes_schuldverhaeltnis": {
+              "de": "Sollte nach den Umständen die gesamte Schuld auch für alle Mitschuldner erlöschen?",
+              "en": "Did the parties intend the entire obligation to end for all co-debtors?"
+            }
+          }
+        },
+        {
+          "party_id": "glaeubiger_423",
+          "role_de": "Gläubiger",
+          "role_en": "Creditor",
+          "questions": {
+            "gesamtschuldverhaeltnis_423": {
+              "de": "Handelt es sich überhaupt um echte Gesamtschuldner?",
+              "en": "Are they genuinely joint-and-several debtors?"
+            },
+            "erlassvertrag_mit_einem_423": {
+              "de": "Wurde lediglich ein bloßes Nichtangriffsversprechen statt Erlass vereinbart?",
+              "en": "Was merely a covenant not to sue rather than a release agreed?"
+            },
+            "wille_aufhebung_ganzes_schuldverhaeltnis": {
+              "de": "Wirkte der Erlass erkennbar nur subjektiv zugunsten dieses einen Schuldners (Einzelwirkung)?",
+              "en": "Was the release visibly limited subjectively to that single debtor?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s397",
+          "relation": "requires",
+          "xml_anchor": "Erlass",
+          "note": "Grundtatbestand des Erlassvertrags in § 397 BGB."
+        }
+      ],
+      "defeater_note": "Models § 423 total-release extension to co-debtors dependent on collective-termination intent."
+    },
+    {
+      "norm_id": "s425",
+      "enbez": "§ 425",
+      "unit_slug": "s425_wirkung_anderer_tatsachen_gesamtschuld",
+      "citation": "BGB § 425 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 546627,
+      "byte_end": 547150,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Andere als in §§ 422–424 geregelte Tatsachen (z. B. Kündigung, Verzug, Verschulden, Verjährung, rechtskräftiges Urteil) wirken grundsätzlich nur für und gegen den jeweiligen Gesamtschuldner.",
+        "consequence_en": "Facts other than those in §§ 422–424 (e.g., notice, default, fault, limitation, final judgment) generally operate only for and against the particular joint debtor."
+      },
+      "elements": [
+        {
+          "id": "gesamtschuld_425",
+          "kind": "BOOL",
+          "label_de": "Es besteht eine Gesamtschuld mehrerer Schuldner (§ 425 Abs. 1)",
+          "label_en": "Joint-and-several liability of multiple debtors exists (§ 425(1))",
+          "xml_anchor": "gegen den Gesamtschuldner",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verschulden_einzelner_425",
+          "kind": "BOOL",
+          "label_de": "Verschulden (Vorsatz oder Fahrlässigkeit) tritt in Person eines Gesamtschuldners ein (§ 425 Abs. 2)",
+          "label_en": "Fault (intent or negligence) occurs in one joint debtor's person (§ 425(2))",
+          "xml_anchor": "dem Verschulden",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "kuendigung_oder_verzug_425",
+          "kind": "BOOL",
+          "label_de": "Kündigung oder Verzug tritt in der Person eines Gesamtschuldners ein (§ 425 Abs. 2)",
+          "label_en": "Notice or default occurs in one joint debtor's person (§ 425(2))",
+          "xml_anchor": "Kündigung, dem Verzug",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verjaehrung_oder_unmoeglichkeit_425",
+          "kind": "BOOL",
+          "label_de": "Verjährung (bzw. Hemmung/Neubeginn) oder Unmöglichkeit tritt in Person eines Gesamtschuldners ein (§ 425 Abs. 2)",
+          "label_en": "Limitation/suspension or impossibility occurs in one joint debtor's person (§ 425(2))",
+          "xml_anchor": "von der Verjährung, deren Neubeginn",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "konfusion_oder_urteil_425",
+          "kind": "BOOL",
+          "label_de": "Vereinigung von Forderung und Schuld oder rechtskräftiges Urteil tritt in Person eines Gesamtschuldners ein (§ 425 Abs. 2)",
+          "label_en": "Merger or final judgment occurs in one joint debtor's person (§ 425(2))",
+          "xml_anchor": "von der Vereinigung der Forderung mit der Schuld",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abweichung_aus_schuldverhaeltnis_425",
+          "kind": "BOOL",
+          "label_de": "Aus dem konkreten Schuldverhältnis (z. B. Gesamtwirkungsklausel) ergibt sich eine Erstreckung auf die übrigen (§ 425 Abs. 1)",
+          "label_en": "Collective effect across co-debtors follows from the specific obligation (§ 425(1))",
+          "xml_anchor": "soweit sich nicht aus dem Schuldverhältnis ein anderes ergibt",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "gesamtschuld_425"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "gesamtschuld_425"
+          },
+          {
+            "any": [
+              {
+                "var": "verschulden_einzelner_425"
+              },
+              {
+                "var": "kuendigung_oder_verzug_425"
+              },
+              {
+                "var": "verjaehrung_oder_unmoeglichkeit_425"
+              },
+              {
+                "var": "konfusion_oder_urteil_425"
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "abweichung_aus_schuldverhaeltnis_425"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "unbeteiligter_mitschuldner_425",
+          "role_de": "Anderer Gesamtschuldner",
+          "role_en": "Other joint debtor",
+          "questions": {
+            "gesamtschuld_425": {
+              "de": "Liegt eine Gesamtschuld zwischen mehreren Verpflichteten vor?",
+              "en": "Does joint-and-several liability exist among multiple obligors?"
+            },
+            "verschulden_einzelner_425": {
+              "de": "Fällt ein Verschulden nur einem anderen Mitschuldner zur Last?",
+              "en": "Does fault lie solely with another co-debtor?"
+            },
+            "kuendigung_oder_verzug_425": {
+              "de": "Betreffen Kündigung oder Verzug lediglich einen anderen Mitschuldner?",
+              "en": "Do notice or default affect only another co-debtor?"
+            },
+            "verjaehrung_oder_unmoeglichkeit_425": {
+              "de": "Betreffen Verjährung oder Unmöglichkeit nur einen anderen Mitschuldner?",
+              "en": "Do limitation or impossibility affect only another co-debtor?"
+            },
+            "konfusion_oder_urteil_425": {
+              "de": "Betreffen Konfusion oder rechtskräftiges Urteil nur einen anderen Mitschuldner?",
+              "en": "Do merger or final judgment affect only another co-debtor?"
+            },
+            "abweichung_aus_schuldverhaeltnis_425": {
+              "de": "Fehlt eine vertragliche Vereinbarung über Gesamtwirkung zulasten aller?",
+              "en": "Is a contractual clause extending effects to all debtors absent?"
+            }
+          }
+        },
+        {
+          "party_id": "glaeubiger_425",
+          "role_de": "Gläubiger",
+          "role_en": "Creditor",
+          "questions": {
+            "gesamtschuld_425": {
+              "de": "Handelt es sich um echte Gesamtschuldner?",
+              "en": "Are they genuine joint-and-several debtors?"
+            },
+            "verschulden_einzelner_425": {
+              "de": "Liegt nicht auch eigenes Verschulden dieses Gesamtschuldners vor?",
+              "en": "Is own fault of this joint debtor absent?"
+            },
+            "kuendigung_oder_verzug_425": {
+              "de": "Gingen Kündigung oder Mahnung nicht auch gegen diesen Schuldner?",
+              "en": "Did notice or default reminder not also address this debtor?"
+            },
+            "verjaehrung_oder_unmoeglichkeit_425": {
+              "de": "Wirkte die Verjährungshemmung nicht auch gegenüber diesem Schuldner?",
+              "en": "Did limitation suspension not also cover this debtor?"
+            },
+            "konfusion_oder_urteil_425": {
+              "de": "Wirkt der Vorgang stattdessen nach §§ 422–424 für alle (z. B. Erfüllung)?",
+              "en": "Does the event instead have collective effect under §§ 422–424?"
+            },
+            "abweichung_aus_schuldverhaeltnis_425": {
+              "de": "Ergibt der Vertrag eine wechselseitige Zurechnung von Verzug oder Kündigung?",
+              "en": "Does the contract establish mutual attribution of default or notice?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s423",
+          "relation": "analogous",
+          "xml_anchor": "in den §§ 422 bis 424",
+          "note": "Abgrenzung zur möglichen Gesamtwirkung eines Erlasses nach § 423 BGB."
+        }
+      ],
+      "defeater_note": "Models § 425(1)-(2) strict individual-effect baseline for notice, default, fault, limitation, and judgment."
+    },
+    {
+      "norm_id": "s426",
+      "enbez": "§ 426",
+      "unit_slug": "s426_ausgleichungspflicht_forderungsuebergang",
+      "citation": "BGB § 426 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 547441,
+      "byte_end": 548032,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Gesamtschuldner haften im Innenverhältnis zu gleichen Anteilen; soweit ein Gesamtschuldner über seinen Anteil hinaus befriedigt, steht ihm Ausgleich nebst Legalzession zu.",
+        "consequence_en": "Joint debtors are internally liable in equal shares; insofar as one pays beyond their share, they hold a contribution claim and statutory subrogation."
+      },
+      "elements": [
+        {
+          "id": "gesamtschuldner_anzahl",
+          "kind": "COUNT",
+          "label_de": "Anzahl der zur Ausgleichung verpflichteten (leistungsfähigen) Gesamtschuldner (§ 426 Abs. 1)",
+          "label_en": "Number of solvent joint debtors obligated to contribute (§ 426(1))",
+          "xml_anchor": "zu gleichen Anteilen verpflichtet",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100
+        },
+        {
+          "id": "gesamtschuldner_befriedigt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Vom ausgleichsberechtigten Gesamtschuldner an den Gläubiger gezahlter Betrag in Cent (§ 426 Abs. 1–2)",
+          "label_en": "Amount paid to creditor by contributing joint debtor in cents (§ 426(1)–(2))",
+          "xml_anchor": "Soweit ein Gesamtschuldner den Gläubiger befriedigt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "anderes_innenverhaeltnis_bestimmt",
+          "kind": "BOOL",
+          "label_de": "Im Innenverhältnis ist durch Gesetz oder Vereinbarung eine abweichende Quote bestimmt (§ 426 Abs. 1 S. 1)",
+          "label_en": "Deviating internal allocation share is fixed by statute or agreement (§ 426(1) sent. 1)",
+          "xml_anchor": "soweit nicht ein anderes bestimmt ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "ge": [
+          {
+            "var": "gesamtschuldner_anzahl"
+          },
+          {
+            "int": 2
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "ge": [
+              {
+                "var": "gesamtschuldner_anzahl"
+              },
+              {
+                "int": 2
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "gesamtschuldner_befriedigt_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "anderes_innenverhaeltnis_bestimmt"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "zahlender_schuldner_426",
+          "role_de": "Zahlender Gesamtschuldner",
+          "role_en": "Paying joint debtor",
+          "questions": {
+            "gesamtschuldner_anzahl": {
+              "de": "Wie viele leistungsfähige Gesamtschuldner teilen die Schuld im Innenverhältnis?",
+              "en": "How many solvent joint debtors share the obligation internally?"
+            },
+            "gesamtschuldner_befriedigt_cents": {
+              "de": "Welchen Betrag in Cent haben Sie zur Befriedigung des Gläubigers geleistet?",
+              "en": "What sum in cents did you pay to satisfy the creditor?"
+            },
+            "anderes_innenverhaeltnis_bestimmt": {
+              "de": "Gelten mangels Sonderabrede gesetzliche Kopfteile (§ 426 Abs. 1 S. 1)?",
+              "en": "Do default equal per-capita shares apply absent special agreement (§ 426(1) sent. 1)?"
+            }
+          }
+        },
+        {
+          "party_id": "mitschuldner_426",
+          "role_de": "Mitschuldner",
+          "role_en": "Co-debtor",
+          "questions": {
+            "gesamtschuldner_anzahl": {
+              "de": "Teilt sich die Schuld auf mehr oder weniger Köpfe auf (mindestens 2)?",
+              "en": "Is the debt split among a different number of co-debtors (at least 2)?"
+            },
+            "gesamtschuldner_befriedigt_cents": {
+              "de": "Blieb die Zahlung unterhalb des eigenen Anteils bzw. bei 0 Cent?",
+              "en": "Did payment remain below own share or 0 cents?"
+            },
+            "anderes_innenverhaeltnis_bestimmt": {
+              "de": "Trägt ein Gesamtschuldner intern kraft Gesetzes (z. B. § 840 Abs. 2) oder Vertrags die Schuld allein?",
+              "en": "Does one debtor internally bear sole liability by statute or contract?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "kopfteil_je_schuldner_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Auf jeden Gesamtschuldner entfallender gleicher Kopfteil in Cent (§ 426 Abs. 1)",
+          "label_en": "Equal per-capita share per joint debtor in cents (§ 426(1))",
+          "xml_anchor": "zu gleichen Anteilen verpflichtet",
+          "when_holds": {
+            "div_floor": [
+              {
+                "var": "gesamtschuldner_befriedigt_cents"
+              },
+              {
+                "max": [
+                  {
+                    "var": "gesamtschuldner_anzahl"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              }
+            ]
+          },
+          "when_negated": {
+            "int": 0
+          }
+        },
+        {
+          "id": "gesamtausgleich_gegen_uebrige_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gesamter Rückgriffsbetrag gegen übrige Gesamtschuldner in Cent (§ 426 Abs. 1–2)",
+          "label_en": "Total recourse claim against remaining joint debtors in cents (§ 426(1)–(2))",
+          "xml_anchor": "Ausgleichung verlangen kann",
+          "when_holds": {
+            "sub": [
+              {
+                "var": "gesamtschuldner_befriedigt_cents"
+              },
+              {
+                "div_floor": [
+                  {
+                    "var": "gesamtschuldner_befriedigt_cents"
+                  },
+                  {
+                    "max": [
+                      {
+                        "var": "gesamtschuldner_anzahl"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "when_negated": {
+            "int": 0
+          }
+        }
+      ],
+      "defeater_note": "Models § 426(1)-(2) equal-share internal contribution, exact per-capita calculation, and total co-debtor recourse with safe >= 2 denominator."
+    },
+    {
+      "norm_id": "s428",
+      "enbez": "§ 428",
+      "unit_slug": "s428_gesamtglaeubiger",
+      "citation": "BGB § 428",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 548731,
+      "byte_end": 549103,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei Gesamtgläubigerschaft kann jeder Gläubiger die ganze Leistung fordern und der Schuldner nach seinem Belieben an jeden Gläubiger befreiend leisten (auch trotz Klage).",
+        "consequence_en": "Under joint-and-several creditorship, each creditor may demand full performance and the debtor may discharge by paying any creditor at discretion even after suit."
+      },
+      "elements": [
+        {
+          "id": "gesamtglaeubigerschaft_bestehend",
+          "kind": "BOOL",
+          "label_de": "Mehrere sind berechtigt, dieselbe Leistung so zu fordern, dass jeder die ganze Leistung fordern kann (§ 428 S. 1)",
+          "label_en": "Multiple creditors are each entitled to demand the entire single performance (§ 428 sent. 1)",
+          "xml_anchor": "dass jeder die ganze Leistung fordern kann",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nur_einmalige_leistungspflicht",
+          "kind": "BOOL",
+          "label_de": "Der Schuldner ist die Leistung insgesamt nur einmal zu bewirken verpflichtet (§ 428 S. 1)",
+          "label_en": "Debtor is obligated to render the performance only once overall (§ 428 sent. 1)",
+          "xml_anchor": "die Leistung nur einmal zu bewirken verpflichtet ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "leistung_an_ausgewaehlten_glaeubiger",
+          "kind": "BOOL",
+          "label_de": "Der Schuldner bewirkt die ganze Leistung an einen von ihm gewählten Gesamtgläubiger (auch nach Klageerhebung durch anderen) (§ 428 S. 1–2)",
+          "label_en": "Debtor renders performance to a chosen joint creditor (even if another filed suit) (§ 428 sent. 1–2)",
+          "xml_anchor": "nach seinem Belieben an jeden der Gläubiger leisten",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "gesamtglaeubigerschaft_bestehend"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "gesamtglaeubigerschaft_bestehend"
+          },
+          {
+            "var": "nur_einmalige_leistungspflicht"
+          },
+          {
+            "var": "leistung_an_ausgewaehlten_glaeubiger"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "schuldner_428",
+          "role_de": "Schuldner",
+          "role_en": "Debtor",
+          "questions": {
+            "gesamtglaeubigerschaft_bestehend": {
+              "de": "Darf jeder der beteiligten Gläubiger die gesamte Leistung selbstständig einfordern?",
+              "en": "May each creditor independently demand the full performance?"
+            },
+            "nur_einmalige_leistungspflicht": {
+              "de": "Schulden Sie die Leistung insgesamt nur ein einziges Mal?",
+              "en": "Do you owe the performance only once overall?"
+            },
+            "leistung_an_ausgewaehlten_glaeubiger": {
+              "de": "Haben Sie an einen der Gesamtgläubiger befreiend geleistet?",
+              "en": "Did you render performance to one of the joint creditors?"
+            }
+          }
+        },
+        {
+          "party_id": "klagender_glaeubiger_428",
+          "role_de": "Nicht bedienter Gesamtgläubiger",
+          "role_en": "Other joint creditor",
+          "questions": {
+            "gesamtglaeubigerschaft_bestehend": {
+              "de": "Handelt es sich nicht vielmehr um eine gemeinschaftliche Forderung (§ 432 BGB) statt Gesamtgläubigerschaft?",
+              "en": "Is this actually a joint-only claim (§ 432 BGB) rather than § 428?"
+            },
+            "nur_einmalige_leistungspflicht": {
+              "de": "Steht jedem Gläubiger ein eigener selbstständiger Leistungsanspruch zu?",
+              "en": "Does each creditor hold a separate independent performance claim?"
+            },
+            "leistung_an_ausgewaehlten_glaeubiger": {
+              "de": "Unterblieb eine vollständige Befriedigung eines anderen Gesamtgläubigers?",
+              "en": "Was full payment to another joint creditor omitted?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s429",
+          "relation": "modifies",
+          "xml_anchor": "Gesamtgläubiger",
+          "note": "Wirkung von Verzug, Konfusion und Abtretung bei Gesamtgläubigern (§ 429 BGB)."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s430",
+          "relation": "modifies",
+          "xml_anchor": "jeden der Gläubiger",
+          "note": "Innenausgleich zwischen den Gesamtgläubigern nach § 430 BGB."
+        }
+      ],
+      "defeater_note": "Models § 428 joint-and-several creditorship and debtor discretion to discharge to any creditor even post-suit."
+    },
+    {
+      "norm_id": "s429",
+      "enbez": "§ 429",
+      "unit_slug": "s429_wirkung_veraenderungen_gesamtglaeubiger",
+      "citation": "BGB § 429 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 549379,
+      "byte_end": 549858,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Annahmeverzug eines Gesamtgläubigers wirkt gegen alle; Konfusion lässt alle Gläubigerrechte erlöschen; Abtretung lässt Rechte der übrigen unberührt.",
+        "consequence_en": "Default of one joint creditor operates against all; merger extinguishes all creditors' rights; assignment leaves co-creditors' rights unaffected."
+      },
+      "elements": [
+        {
+          "id": "gesamtglaeubiger_429",
+          "kind": "BOOL",
+          "label_de": "Es besteht eine Gesamtgläubigerschaft nach § 428 BGB (§ 429)",
+          "label_en": "Joint-and-several creditorship under § 428 BGB exists (§ 429)",
+          "xml_anchor": "eines Gesamtgläubigers",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verzug_eines_gesamtglaeubigers",
+          "kind": "BOOL",
+          "label_de": "Einer der Gesamtgläubiger befindet sich im Annahmeverzug (Gesamtwirkung nach Abs. 1) (§ 429 Abs. 1)",
+          "label_en": "One joint creditor enters acceptance default (collective effect under para. 1) (§ 429(1))",
+          "xml_anchor": "Der Verzug eines Gesamtgläubigers wirkt auch gegen die übrigen Gläubiger",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "konfusion_bei_einem_glaeubiger",
+          "kind": "BOOL",
+          "label_de": "Forderung und Schuld vereinigen sich in Person eines Gesamtgläubigers (Erlöschen nach Abs. 2) (§ 429 Abs. 2)",
+          "label_en": "Claim and debt merge in one joint creditor (extinction under para. 2) (§ 429(2))",
+          "xml_anchor": "Vereinigen sich Forderung und Schuld in der Person eines Gesamtgläubigers",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "gesamtglaeubiger_429"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "gesamtglaeubiger_429"
+          },
+          {
+            "any": [
+              {
+                "var": "verzug_eines_gesamtglaeubigers"
+              },
+              {
+                "var": "konfusion_bei_einem_glaeubiger"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "schuldner_429",
+          "role_de": "Schuldner",
+          "role_en": "Debtor",
+          "questions": {
+            "gesamtglaeubiger_429": {
+              "de": "Steht Ihnen eine Gesamtgläubigermehrheit gegenüber?",
+              "en": "Do you face multiple joint-and-several creditors?"
+            },
+            "verzug_eines_gesamtglaeubigers": {
+              "de": "Kam einer der Gesamtgläubiger in Annahmeverzug (mit Wirkung gegen alle)?",
+              "en": "Did one joint creditor enter acceptance default (binding all)?"
+            },
+            "konfusion_bei_einem_glaeubiger": {
+              "de": "Vereinigten sich Forderung und Schuld in einem Gesamtgläubiger?",
+              "en": "Did claim and debt merge in one joint creditor?"
+            }
+          }
+        },
+        {
+          "party_id": "uebrige_glaeubiger_429",
+          "role_de": "Übrige Gesamtgläubiger",
+          "role_en": "Other joint creditors",
+          "questions": {
+            "gesamtglaeubiger_429": {
+              "de": "Sind Sie tatsächlich Gesamtgläubiger nach § 428 BGB?",
+              "en": "Are you actually joint creditors under § 428 BGB?"
+            },
+            "verzug_eines_gesamtglaeubigers": {
+              "de": "Blieb ein wirksamer Annahmeverzug des anderen Gläubigers aus?",
+              "en": "Did effective acceptance default of the co-creditor fail to occur?"
+            },
+            "konfusion_bei_einem_glaeubiger": {
+              "de": "Trat keine Vereinigung von Forderung und Schuld (sondern bloß Abtretung nach Abs. 3) ein?",
+              "en": "Did no merger occur (only assignment preserving co-creditor rights under para. 3)?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s423",
+          "relation": "requires",
+          "xml_anchor": "§§ 422, 423, 425",
+          "note": "Entsprechende Anwendung des Erlasses nach § 423 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s425",
+          "relation": "requires",
+          "xml_anchor": "§§ 422, 423, 425",
+          "note": "Einzelwirkung sonstiger Tatsachen entsprechend § 425 BGB."
+        }
+      ],
+      "defeater_note": "Models § 429(1)-(3) collective default/merger effects on joint creditors vs assignment preservation."
+    },
+    {
+      "norm_id": "s430",
+      "enbez": "§ 430",
+      "unit_slug": "s430_ausgleichungspflicht_gesamtglaeubiger",
+      "citation": "BGB § 430",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 550151,
+      "byte_end": 550281,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Gesamtgläubiger sind im Verhältnis zueinander zu gleichen Anteilen berechtigt, sodass der Empfänger den übrigen ihren Anteil auszukehren hat.",
+        "consequence_en": "Joint creditors are internally entitled in equal shares, obligating the collecting creditor to remit co-creditors' shares."
+      },
+      "elements": [
+        {
+          "id": "gesamtglaeubiger_anzahl",
+          "kind": "COUNT",
+          "label_de": "Anzahl der im Innenverhältnis berechtigten Gesamtgläubiger (§ 430)",
+          "label_en": "Number of joint creditors entitled internally (§ 430)",
+          "xml_anchor": "Die Gesamtgläubiger",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100
+        },
+        {
+          "id": "eingezogene_leistung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Von einem Gesamtgläubiger eingezogener Gesamtwert in Cent (§ 430)",
+          "label_en": "Total performance value collected by one joint creditor in cents (§ 430)",
+          "xml_anchor": "zu gleichen Anteilen berechtigt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "andere_quote_vereinbart_430",
+          "kind": "BOOL",
+          "label_de": "Im Innenverhältnis der Gesamtgläubiger wurde eine ungleiche Quote bestimmt (§ 430)",
+          "label_en": "An unequal internal allocation share was agreed among joint creditors (§ 430)",
+          "xml_anchor": "soweit nicht ein anderes bestimmt ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "ge": [
+          {
+            "var": "gesamtglaeubiger_anzahl"
+          },
+          {
+            "int": 2
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "ge": [
+              {
+                "var": "gesamtglaeubiger_anzahl"
+              },
+              {
+                "int": 2
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "eingezogene_leistung_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "andere_quote_vereinbart_430"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "uebriger_glaeubiger_430",
+          "role_de": "Ausgleichsberechtigter Mit-Gläubiger",
+          "role_en": "Co-creditor seeking share",
+          "questions": {
+            "gesamtglaeubiger_anzahl": {
+              "de": "Wie viele Gesamtgläubiger sind im Innenverhältnis beteiligt?",
+              "en": "How many joint creditors participate internally?"
+            },
+            "eingezogene_leistung_cents": {
+              "de": "Welchen Gesamtbetrag in Cent hat der andere Gläubiger eingezogen?",
+              "en": "What total sum in cents did the collecting creditor receive?"
+            },
+            "andere_quote_vereinbart_430": {
+              "de": "Fehlt eine abweichende Vereinbarung über die Binnenverteilung?",
+              "en": "Is a deviating internal allocation agreement absent?"
+            }
+          }
+        },
+        {
+          "party_id": "einziehender_glaeubiger_430",
+          "role_de": "Einziehender Gesamtgläubiger",
+          "role_en": "Collecting joint creditor",
+          "questions": {
+            "gesamtglaeubiger_anzahl": {
+              "de": "Bestehen weniger oder gar keine weiteren Mitberechtigten?",
+              "en": "Are there fewer or no other co-creditors?"
+            },
+            "eingezogene_leistung_cents": {
+              "de": "Wurde vom Schuldner noch nichts (0 Cent) geleistet?",
+              "en": "Was 0 cents received from the debtor so far?"
+            },
+            "andere_quote_vereinbart_430": {
+              "de": "Steht mir im Innenverhältnis kraft Sonderabrede oder Gesetzes die volle Summe allein zu?",
+              "en": "Am I entitled to the full sum internally under a special agreement?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "kopfteil_je_gesamtglaeubiger_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gleicher Ausgleichsanteil je Gesamtgläubiger in Cent (§ 430)",
+          "label_en": "Equal share per joint creditor in cents (§ 430)",
+          "xml_anchor": "zu gleichen Anteilen berechtigt",
+          "when_holds": {
+            "div_floor": [
+              {
+                "var": "eingezogene_leistung_cents"
+              },
+              {
+                "max": [
+                  {
+                    "var": "gesamtglaeubiger_anzahl"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              }
+            ]
+          },
+          "when_negated": {
+            "int": 0
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s428",
+          "relation": "requires",
+          "xml_anchor": "Die Gesamtgläubiger",
+          "note": "Begriff der Gesamtgläubigerschaft in § 428 BGB."
+        }
+      ],
+      "defeater_note": "Models § 430 equal internal entitlement among joint creditors with safe >= 2 denominator."
+    },
+    {
+      "norm_id": "s432",
+      "enbez": "§ 432",
+      "unit_slug": "s432_mehrere_glaeubiger_unteilbare_leistung",
+      "citation": "BGB § 432 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 550954,
+      "byte_end": 551527,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei unteilbarer Leistung mehrerer (Nicht-Gesamt-)Gläubiger darf der Schuldner nur an alle gemeinschaftlich leisten; jeder Gläubiger kann Leistung an alle oder Hinterlegung/Verwahrung verlangen.",
+        "consequence_en": "For an indivisible performance owed to multiple non-joint creditors, the debtor may perform only to all jointly, and each creditor may demand performance to all or deposit/custody."
+      },
+      "elements": [
+        {
+          "id": "unteilbare_leistung_mehrere",
+          "kind": "BOOL",
+          "label_de": "Mehrere Gläubiger haben eine unteilbare Leistung zu fordern und sind nicht Gesamtgläubiger (§ 432 Abs. 1)",
+          "label_en": "Multiple non-joint creditors have a claim to an indivisible performance (§ 432(1))",
+          "xml_anchor": "eine unteilbare Leistung zu fordern",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "leistung_an_alle_gemeinschaftlich",
+          "kind": "BOOL",
+          "label_de": "Ein Gläubiger fordert Leistung an alle gemeinschaftlich oder Schuldner leistet an alle gemeinsam (§ 432 Abs. 1 S. 1)",
+          "label_en": "One creditor demands performance to all jointly or debtor performs to all jointly (§ 432(1) sent. 1)",
+          "xml_anchor": "nur an alle gemeinschaftlich leisten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hinterlegung_fuer_alle_verlangt",
+          "kind": "BOOL",
+          "label_de": "Ein Gläubiger verlangt Hinterlegung der geschuldeten Sache für alle Gläubiger (§ 432 Abs. 1 S. 2 Alt. 1)",
+          "label_en": "A creditor demands deposit of the owed asset for all creditors (§ 432(1) sent. 2 alt. 1)",
+          "xml_anchor": "geschuldete Sache für alle Gläubiger hinterlegt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gerichtlicher_verwahrer_verlangt",
+          "kind": "BOOL",
+          "label_de": "Bei Hinterlegungsunfähigkeit wird Ablieferung an einen gerichtlich zu bestellenden Verwahrer verlangt (§ 432 Abs. 1 S. 2 Alt. 2)",
+          "label_en": "If unsuitable for deposit, delivery to a court-appointed custodian is demanded (§ 432(1) sent. 2 alt. 2)",
+          "xml_anchor": "an einen gerichtlich zu bestellenden Verwahrer abliefert",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "unteilbare_leistung_mehrere"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "unteilbare_leistung_mehrere"
+          },
+          {
+            "any": [
+              {
+                "var": "leistung_an_alle_gemeinschaftlich"
+              },
+              {
+                "var": "hinterlegung_fuer_alle_verlangt"
+              },
+              {
+                "var": "gerichtlicher_verwahrer_verlangt"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "einzelglaeubiger_432",
+          "role_de": "Fordernder Mitgläubiger",
+          "role_en": "Demanding co-creditor",
+          "questions": {
+            "unteilbare_leistung_mehrere": {
+              "de": "Steht mehreren Gläubigern eine unteilbare Leistung (ohne Gesamtgläubigerschaft) zu?",
+              "en": "Are multiple non-joint creditors owed an indivisible performance?"
+            },
+            "leistung_an_alle_gemeinschaftlich": {
+              "de": "Wird die Leistung ausdrücklich an alle Mitgläubiger gemeinschaftlich verlangt?",
+              "en": "Is performance demanded specifically to all co-creditors jointly?"
+            },
+            "hinterlegung_fuer_alle_verlangt": {
+              "de": "Wird Hinterlegung der geschuldeten Sache für alle Gläubiger verlangt?",
+              "en": "Is deposit of the owed item for all creditors demanded?"
+            },
+            "gerichtlicher_verwahrer_verlangt": {
+              "de": "Wird bei fehlender Hinterlegungsfähigkeit Herausgabe an einen gerichtlichen Verwahrer begehrt?",
+              "en": "Is delivery to a court custodian demanded where non-depositable?"
+            }
+          }
+        },
+        {
+          "party_id": "schuldner_432",
+          "role_de": "Schuldner",
+          "role_en": "Debtor",
+          "questions": {
+            "unteilbare_leistung_mehrere": {
+              "de": "Ist die Leistung in Wahrheit teilbar (§ 420) oder liegt Gesamtgläubigerschaft (§ 428) vor?",
+              "en": "Is performance divisible (§ 420) or joint creditorship (§ 428)?"
+            },
+            "leistung_an_alle_gemeinschaftlich": {
+              "de": "Verlangt der einzelne Gläubiger unzulässig Leistung an sich allein?",
+              "en": "Is the single creditor improperly demanding performance to themselves alone?"
+            },
+            "hinterlegung_fuer_alle_verlangt": {
+              "de": "Unterblieb auch ein Verlangen auf Hinterlegung für alle?",
+              "en": "Was a demand for deposit for all also omitted?"
+            },
+            "gerichtlicher_verwahrer_verlangt": {
+              "de": "Unterblieb ein Verlangen auf Ablieferung an einen gerichtlichen Verwahrer?",
+              "en": "Was a demand for delivery to a court custodian omitted?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s428",
+          "relation": "excludes",
+          "xml_anchor": "sofern sie nicht Gesamtgläubiger sind",
+          "note": "Abgrenzung zur Gesamtgläubigerschaft in § 428 BGB."
+        }
+      ],
+      "defeater_note": "Models § 432(1)-(2) joint-collection rule for indivisible obligations (performance to all, deposit, or judicial custodian)."
+    },
+    {
+      "norm_id": "s433",
+      "enbez": "§ 433",
+      "unit_slug": "s433_vertragstypische_pflichten_kaufvertrag",
+      "citation": "BGB § 433 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 553438,
+      "byte_end": 553816,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Durch den Kaufvertrag werden Verkäufer zur mangelfreien Übergabe und Eigentumsverschaffung und Käufer zur Kaufpreiszahlung und Abnahme verpflichtet.",
+        "consequence_en": "By the contract of sale, the seller is obligated to deliver and transfer title free of defects, and the buyer to pay the agreed purchase price and take delivery."
+      },
+      "elements": [
+        {
+          "id": "wirksamer_kaufvertrag_geschlossen",
+          "kind": "BOOL",
+          "label_de": "Wirksamer schuldrechtlicher Kaufvertrag über eine Sache (oder Recht über § 453) wurde geschlossen (§ 433 Abs. 1–2)",
+          "label_en": "Valid contract of sale for a chattel/realty was concluded (§ 433(1)–(2))",
+          "xml_anchor": "Durch den Kaufvertrag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "uebergabe_und_eigentumsverschaffung_moeglich",
+          "kind": "BOOL",
+          "label_de": "Verkäuferpflichten (Übergabe und Eigentumsverschaffung frei von Sach- und Rechtsmängeln) bestehen (§ 433 Abs. 1)",
+          "label_en": "Seller duties (delivery and title transfer free of material/legal defects) apply (§ 433(1))",
+          "xml_anchor": "frei von Sach- und Rechtsmängeln zu verschaffen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abnahme_und_preiszahlung_pflicht",
+          "kind": "BOOL",
+          "label_de": "Käuferpflichten (Kaufpreiszahlung und Abnahme der gekauften Sache) bestehen (§ 433 Abs. 2)",
+          "label_en": "Buyer duties (price payment and acceptance of purchased item) apply (§ 433(2))",
+          "xml_anchor": "vereinbarten Kaufpreis zu zahlen und die gekaufte Sache abzunehmen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vereinbarter_kaufpreis_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Vereinbarter Kaufpreis in Cent (§ 433 Abs. 2)",
+          "label_en": "Agreed purchase price in cents (§ 433(2))",
+          "xml_anchor": "vereinbarten Kaufpreis",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        }
+      ],
+      "trigger": {
+        "var": "wirksamer_kaufvertrag_geschlossen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "wirksamer_kaufvertrag_geschlossen"
+          },
+          {
+            "var": "uebergabe_und_eigentumsverschaffung_moeglich"
+          },
+          {
+            "var": "abnahme_und_preiszahlung_pflicht"
+          },
+          {
+            "gt": [
+              {
+                "var": "vereinbarter_kaufpreis_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "verkaeufer_433",
+          "role_de": "Verkäufer",
+          "role_en": "Seller",
+          "questions": {
+            "wirksamer_kaufvertrag_geschlossen": {
+              "de": "Wurde ein wirksamer Kaufvertrag über den Kaufgegenstand geschlossen?",
+              "en": "Was a valid sales contract concluded for the item?"
+            },
+            "uebergabe_und_eigentumsverschaffung_moeglich": {
+              "de": "Stehen Sie zur mangelfreien Übergabe und Eigentumsübertragung bereit?",
+              "en": "Are you ready to deliver and transfer title free of defects?"
+            },
+            "abnahme_und_preiszahlung_pflicht": {
+              "de": "Bestehen die Gegenpflichten des Käufers auf Zahlung und Abnahme?",
+              "en": "Do the buyer's counter-duties of payment and taking delivery apply?"
+            },
+            "vereinbarter_kaufpreis_cents": {
+              "de": "Welcher Kaufpreis in Cent wurde vereinbart?",
+              "en": "What purchase price in cents was agreed?"
+            }
+          }
+        },
+        {
+          "party_id": "kaeufer_433",
+          "role_de": "Käufer",
+          "role_en": "Buyer",
+          "questions": {
+            "wirksamer_kaufvertrag_geschlossen": {
+              "de": "Scheiterte der Vertragsschluss an Dissens, Anfechtung oder Formmangel?",
+              "en": "Did contract formation fail for dissent, avoidance, or form defect?"
+            },
+            "uebergabe_und_eigentumsverschaffung_moeglich": {
+              "de": "Ist der Verkäufer zur mangelfreien Übereignung nicht imstande?",
+              "en": "Is the seller unable to transfer title free of defects?"
+            },
+            "abnahme_und_preiszahlung_pflicht": {
+              "de": "Entfällt die Zahlungs-/Abnahmepflicht wegen Rücktritts oder Unmöglichkeit?",
+              "en": "Did payment/acceptance duty lapse via rescission or impossibility?"
+            },
+            "vereinbarter_kaufpreis_cents": {
+              "de": "Beträgt der geschuldete Kaufpreis 0 Cent (Schenkung)?",
+              "en": "Is the agreed purchase price 0 cents (gift)?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "kaufpreisanspruch_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Vereinbarter Kaufpreisanspruch des Verkäufers in Cent (§ 433 Abs. 2)",
+          "label_en": "Agreed purchase price claim of seller in cents (§ 433(2))",
+          "xml_anchor": "den vereinbarten Kaufpreis zu zahlen",
+          "when_holds": {
+            "var": "vereinbarter_kaufpreis_cents"
+          },
+          "when_negated": {
+            "int": 0
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s434",
+          "relation": "requires",
+          "xml_anchor": "Sach- und Rechtsmängeln",
+          "note": "Sachmangelbegriff für die Verkäuferpflicht in § 434 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s435",
+          "relation": "requires",
+          "xml_anchor": "Sach- und Rechtsmängeln",
+          "note": "Rechtsmangelbegriff für die Verkäuferpflicht in § 435 BGB."
+        }
+      ],
+      "defeater_note": "Models § 433(1)-(2) reciprocal primary obligations of sale and purchase-price remedy."
+    },
+    {
+      "norm_id": "s434",
+      "enbez": "§ 434",
+      "unit_slug": "s434_sachmangel_kauf",
+      "citation": "BGB § 434 Abs. 1–5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 554075,
+      "byte_end": 557734,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Kaufsache ist bei Gefahrübergang mit einem Sachmangel behaftet, wenn sie subjektiven, objektiven oder Montageanforderungen nicht genügt oder ein aliud geliefert wird.",
+        "consequence_en": "The purchased goods suffer from a material defect at risk transfer if they fail subjective, objective, or assembly requirements or constitute wrong-goods delivery."
+      },
+      "elements": [
+        {
+          "id": "gefahruebergang_eingetreten_434",
+          "kind": "BOOL",
+          "label_de": "Maßgeblicher Zeitpunkt des Gefahrübergangs beim Kaufvertrag ist eingetreten (§ 434 Abs. 1)",
+          "label_en": "Decisive time of passing of risk under sales contract has occurred (§ 434(1))",
+          "xml_anchor": "bei Gefahrübergang",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abweichung_subjektive_anforderungen",
+          "kind": "BOOL",
+          "label_de": "Abweichung von subjektiven Anforderungen (vereinbarte Beschaffenheit, vertragl. Verwendung, Zubehör/Anleitungen, § 434 Abs. 2) (§ 434 Abs. 2)",
+          "label_en": "Deviation from subjective requirements (agreed quality, contractual use, accessories/guides) (§ 434(2))",
+          "xml_anchor": "den subjektiven Anforderungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abweichung_objektive_anforderungen",
+          "kind": "BOOL",
+          "label_de": "Abweichung von objektiven Anforderungen (gewöhnliche Verwendung, übliche Beschaffenheit/Werbeangaben, Probe/Muster ohne Gegenabrede, § 434 Abs. 3) (§ 434 Abs. 3)",
+          "label_en": "Deviation from objective requirements (ordinary use, customary quality/advertising, sample absent derogation) (§ 434(3))",
+          "xml_anchor": "den objektiven Anforderungen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "montagefehler_oder_aliud",
+          "kind": "BOOL",
+          "label_de": "Unsachgemäße Montage durch Verkäufer/mangelhafte Anleitung (Abs. 4) oder Lieferung einer anderen Sache (Abs. 5) (§ 434 Abs. 4–5)",
+          "label_en": "Improper seller assembly/faulty guide (para. 4) or delivery of different goods (para. 5) (§ 434(4)–(5))",
+          "xml_anchor": "eine andere Sache als die vertraglich geschuldete Sache liefert",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "gefahruebergang_eingetreten_434"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "gefahruebergang_eingetreten_434"
+          },
+          {
+            "any": [
+              {
+                "var": "abweichung_subjektive_anforderungen"
+              },
+              {
+                "var": "abweichung_objektive_anforderungen"
+              },
+              {
+                "var": "montagefehler_oder_aliud"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "kaeufer_434",
+          "role_de": "Käufer",
+          "role_en": "Buyer",
+          "questions": {
+            "gefahruebergang_eingetreten_434": {
+              "de": "Lag die Abweichung bereits im Zeitpunkt des Gefahrübergangs vor?",
+              "en": "Was the deviation already present at passing of risk?"
+            },
+            "abweichung_subjektive_anforderungen": {
+              "de": "Weicht die Sache von vereinbarter Beschaffenheit, Verwendungszweck oder Zubehör ab?",
+              "en": "Do goods deviate from agreed quality, purpose, or accessories?"
+            },
+            "abweichung_objektive_anforderungen": {
+              "de": "Eignet sich die Sache nicht zur gewöhnlichen Verwendung oder widerspricht Muster/Werbung?",
+              "en": "Are goods unsuited for ordinary use or inconsistent with sample/advertising?"
+            },
+            "montagefehler_oder_aliud": {
+              "de": "Wurde fehlerhaft durch den Verkäufer/Anleitung montiert oder ein aliud geliefert?",
+              "en": "Was assembly by seller/guide faulty or was an aliud delivered?"
+            }
+          }
+        },
+        {
+          "party_id": "verkaeufer_434",
+          "role_de": "Verkäufer",
+          "role_en": "Seller",
+          "questions": {
+            "gefahruebergang_eingetreten_434": {
+              "de": "Entstand die Beeinträchtigung erst nach Gefahrübergang durch unsachgemäße Behandlung?",
+              "en": "Did the impairment arise only after risk passing?"
+            },
+            "abweichung_subjektive_anforderungen": {
+              "de": "Entspricht die Sache exakt den vertraglich vereinbarten Merkmalen?",
+              "en": "Do the goods match all contractually agreed specifications?"
+            },
+            "abweichung_objektive_anforderungen": {
+              "de": "Wurde eine Abweichung wirksam vereinbart oder war eine Werbeaussage berichtigt?",
+              "en": "Was deviation validly agreed or an ad corrected beforehand?"
+            },
+            "montagefehler_oder_aliud": {
+              "de": "Wurde die vertragliche Sache ohne Verkäufer-Montagefehler geliefert?",
+              "en": "Was the contracted item delivered without seller assembly defect?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s433",
+          "relation": "modifies",
+          "xml_anchor": "frei von Sachmängeln",
+          "note": "Konkretisiert die mangelfreie Verschaffungspflicht aus § 433 Abs. 1 S. 2 BGB."
+        }
+      ],
+      "defeater_note": "Models § 434(1)-(5) 2022 statutory material-defect test: subjective, objective, assembly, and aliud."
+    },
+    {
+      "norm_id": "s435",
+      "enbez": "§ 435",
+      "unit_slug": "s435_rechtsmangel_kauf",
+      "citation": "BGB § 435",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 557996,
+      "byte_end": 558273,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die mangelfreie Eigentumsverschaffung ist ausgeschlossen; es liegt ein Rechtsmangel wegen nicht übernommener Drittrechte oder eines nicht bestehenden Grundbuchrechts vor.",
+        "consequence_en": "Defect-free title transfer is barred; a defect of title exists due to unassumed third-party rights or a non-existent land-register encumbrance."
+      },
+      "elements": [
+        {
+          "id": "kaufgegenstand_uebertragen_435",
+          "kind": "BOOL",
+          "label_de": "Verkäufer ist nach Kaufvertrag zur rechtsmangelfreien Verschaffung der Sache verpflichtet (§ 435)",
+          "label_en": "Seller is obligated under sales contract to convey the asset free of title defects (§ 435)",
+          "xml_anchor": "Die Sache ist frei von Rechtsmängeln",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "dritte_machen_rechte_geltend",
+          "kind": "BOOL",
+          "label_de": "Dritte können in Bezug auf die Sache Rechte (z. B. Eigentum, Pfandrecht, Miete, Patent) gegen den Käufer geltend machen (§ 435 S. 1)",
+          "label_en": "Third parties can assert rights (e.g. title, lien, lease, IP) against the buyer (§ 435 sent. 1)",
+          "xml_anchor": "Rechte gegen den Käufer geltend machen können",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "im_kaufvertrag_uebernommen",
+          "kind": "BOOL",
+          "label_de": "Der Käufer hat genau diese Drittrechte vertraglich im Kaufvertrag übernommen (§ 435 S. 1)",
+          "label_en": "The buyer contractually assumed those specific third-party rights in the sales contract (§ 435 sent. 1)",
+          "xml_anchor": "nur die im Kaufvertrag übernommenen Rechte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nichtbestehendes_recht_im_grundbuch",
+          "kind": "BOOL",
+          "label_de": "Im Grundbuch ist ein tatsächlich nicht bestehendes Recht belastend eingetragen (§ 435 S. 2)",
+          "label_en": "A non-existent encumbrance is registered in the land register (§ 435 sent. 2)",
+          "xml_anchor": "im Grundbuch ein Recht eingetragen ist, das nicht besteht",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "kaufgegenstand_uebertragen_435"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "kaufgegenstand_uebertragen_435"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "dritte_machen_rechte_geltend"
+                  },
+                  {
+                    "not": {
+                      "var": "im_kaufvertrag_uebernommen"
+                    }
+                  }
+                ]
+              },
+              {
+                "var": "nichtbestehendes_recht_im_grundbuch"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "kaeufer_435",
+          "role_de": "Käufer",
+          "role_en": "Buyer",
+          "questions": {
+            "kaufgegenstand_uebertragen_435": {
+              "de": "Besteht ein Kaufvertrag über die Sache?",
+              "en": "Does a sales contract for the item exist?"
+            },
+            "dritte_machen_rechte_geltend": {
+              "de": "Bestehen Drittrechte (z. B. Sicherungseigentum, Pfandrecht, Lizenzanspruch) an der Kaufsache?",
+              "en": "Do third-party rights (e.g. security title, lien, IP claim) encumber the item?"
+            },
+            "im_kaufvertrag_uebernommen": {
+              "de": "Haben Sie diese Belastung nicht ausdrücklich im Kaufvertrag mit übernommen?",
+              "en": "Did you not expressly assume that encumbrance in the sales contract?"
+            },
+            "nichtbestehendes_recht_im_grundbuch": {
+              "de": "Ist im Grundbuch eine (z. B. bereits erloschene) Scheinbelastung eingetragen?",
+              "en": "Is a non-existent encumbrance registered in the land register?"
+            }
+          }
+        },
+        {
+          "party_id": "verkaeufer_435",
+          "role_de": "Verkäufer",
+          "role_en": "Seller",
+          "questions": {
+            "kaufgegenstand_uebertragen_435": {
+              "de": "Fehlt es an einer kaufvertraglichen Rechtsverschaffungspflicht?",
+              "en": "Is a sales obligation to convey title absent?"
+            },
+            "dritte_machen_rechte_geltend": {
+              "de": "Stehen dem Dritten in Wahrheit überhaupt keine Rechte gegen den Käufer zu?",
+              "en": "Does the third party actually hold no enforceable rights against the buyer?"
+            },
+            "im_kaufvertrag_uebernommen": {
+              "de": "Wurden die Dienstbarkeit oder Grundschuld im Kaufvertrag ausdrücklich vom Käufer übernommen?",
+              "en": "Was the easement or land charge expressly assumed by the buyer?"
+            },
+            "nichtbestehendes_recht_im_grundbuch": {
+              "de": "Ist das Grundbuch frei von unrichtigen oder gegenstandslosen Eintragungen?",
+              "en": "Is the land register free of non-existent entries?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s433",
+          "relation": "modifies",
+          "xml_anchor": "frei von Rechtsmängeln",
+          "note": "Konkretisiert die Rechtsmängelfreiheit nach § 433 Abs. 1 S. 2 BGB."
+        }
+      ],
+      "defeater_note": "Models § 435 defect of title from unassumed third-party rights or non-existent land-register entries."
+    }
+  ]
+}
