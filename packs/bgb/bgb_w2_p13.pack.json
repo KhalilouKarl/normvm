@@ -1,0 +1,4372 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "bgb",
+  "jurabk": "BGB",
+  "batch_id": "bgb_w2_p13",
+  "domain_id": "civil_commercial",
+  "wave": 2,
+  "xml_sha256": "a23b44376676f54567a3e219d5c188b3fdcb7b5acc1408a43cdfcff4a7fe503c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Batch Agent",
+  "norms": [
+    {
+      "norm_id": "s528",
+      "enbez": "§ 528",
+      "unit_slug": "s528_rueckforderung_wegen_verarmung",
+      "citation": "BGB § 528 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 728157,
+      "byte_end": 729398,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der verarmte Schenker kann vom Beschenkten die Herausgabe des Geschenks nach Bereicherungsrecht fordern, sofern der Beschenkte nicht durch Unterhaltszahlung abwendet.",
+        "consequence_en": "The impoverished donor may claim restitution of the gift under unjust enrichment rules unless the donee averts it by maintenance payments."
+      },
+      "elements": [
+        {
+          "id": "schenkung_vollzogen",
+          "kind": "BOOL",
+          "label_de": "Schenkung ist bereits vollzogen worden",
+          "label_en": "Gift has already been executed",
+          "xml_anchor": "nach der Vollziehung der Schenkung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vermoegen_und_einkommen_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Verfügbare eigene Mittel des Schenkers (Cent)",
+          "label_en": "Donor's available own means (cents)",
+          "xml_anchor": "außerstande ist",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unterhaltsbedarf_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Bedarf für angemessenen Eigenunterhalt und gesetzliche Unterhaltspflichten (Cent)",
+          "label_en": "Required reasonable own and statutory maintenance (cents)",
+          "xml_anchor": "seinen angemessenen Unterhalt zu bestreiten",
+          "min": 1,
+          "max": 50000000,
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "ausserstande_unterhalt_zu_bestreiten",
+          "kind": "BOOL",
+          "label_de": "Schenker ist außerstande, angemessenen Unterhalt und Unterhaltspflichten zu erfüllen",
+          "label_en": "Donor is unable to meet reasonable own and statutory maintenance",
+          "xml_anchor": "gesetzlich obliegende Unterhaltspflicht zu erfüllen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "abwendungszahlung_geleistet",
+          "kind": "BOOL",
+          "label_de": "Beschenkter wendet Herausgabe durch Zahlung des erforderlichen Unterhaltsbetrags ab",
+          "label_en": "Donee averts restitution by paying the required maintenance amount",
+          "xml_anchor": "durch Zahlung des für den Unterhalt erforderlichen Betrags abwenden",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "spaeter_beschenkter_verpflichtet",
+          "kind": "BOOL",
+          "label_de": "Bei mehreren Beschenkten haftet ein vorrangiger später Beschenkter (Abs. 2)",
+          "label_en": "Among multiple donees, a later donee is primarily liable (Abs. 2)",
+          "xml_anchor": "als der später Beschenkte nicht verpflichtet ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "schenkung_vollzogen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "schenkung_vollzogen"
+          },
+          {
+            "lt": [
+              {
+                "var": "vermoegen_und_einkommen_cents"
+              },
+              {
+                "var": "unterhaltsbedarf_cents"
+              }
+            ]
+          },
+          {
+            "var": "ausserstande_unterhalt_zu_bestreiten"
+          },
+          {
+            "not": {
+              "var": "abwendungszahlung_geleistet"
+            }
+          },
+          {
+            "not": {
+              "var": "spaeter_beschenkter_verpflichtet"
+            }
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "unterhalts_abwendungsbetrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Für den Unterhalt erforderlicher Fehl- bzw. Abwendungsbetrag (§ 528 Abs. 1 S. 2 BGB)",
+          "label_en": "Maintenance shortfall or aversion payment amount (§ 528(1) s. 2 BGB)",
+          "xml_anchor": "des für den Unterhalt erforderlichen Betrags",
+          "when_holds": {
+            "sub": [
+              {
+                "var": "unterhaltsbedarf_cents"
+              },
+              {
+                "var": "vermoegen_und_einkommen_cents"
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s760",
+          "relation": "analogous",
+          "xml_anchor": "Vorschrift des § 760",
+          "note": "Unterhaltsrente ist nach § 760 vorauszuzahlen."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1613",
+          "relation": "analogous",
+          "xml_anchor": "Vorschrift des § 1613",
+          "note": "Rückwirkende Geltendmachung richtet sich nach § 1613."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1615",
+          "relation": "analogous",
+          "xml_anchor": "Vorschrift des § 1615",
+          "note": "Erlöschen bei Tod des Schenkers richtet sich nach § 1615."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "schenker",
+          "role_de": "Schenker / Sozialhilfeträger",
+          "role_en": "Donor / Social authority",
+          "questions": {
+            "schenkung_vollzogen": {
+              "de": "Wurde die Schenkung bereits dinglich vollzogen?",
+              "en": "Was the gift already executed?"
+            },
+            "vermoegen_und_einkommen_cents": {
+              "de": "Wie hoch sind meine noch vorhandenen Einkünfte und Vermögensmittel (Cent)?",
+              "en": "What are my remaining income and assets (cents)?"
+            },
+            "unterhaltsbedarf_cents": {
+              "de": "Welcher Betrag wird für angemessenen Unterhalt und Unterhaltspflichten benötigt (Cent)?",
+              "en": "What amount is needed for maintenance (cents)?"
+            },
+            "ausserstande_unterhalt_zu_bestreiten": {
+              "de": "Bin ich außerstande, angemessenen Eigenunterhalt und Familienunterhalt zu decken?",
+              "en": "Am I unable to cover reasonable own and family maintenance?"
+            },
+            "abwendungszahlung_geleistet": {
+              "de": "Zahlt der Beschenkte den laufend fehlenden Unterhaltsbetrag?",
+              "en": "Is the donee paying the ongoing maintenance shortfall?"
+            },
+            "spaeter_beschenkter_verpflichtet": {
+              "de": "Haftet ein nach mir/davor noch leistungsfähiger später Beschenkter vorrangig?",
+              "en": "Is a later donee primarily liable before me?"
+            }
+          }
+        },
+        {
+          "party_id": "beschenkter",
+          "role_de": "Beschenkter",
+          "role_en": "Donee",
+          "questions": {
+            "schenkung_vollzogen": {
+              "de": "Ist die Schenkung vollständig vollzogen worden?",
+              "en": "Was the gift fully executed?"
+            },
+            "vermoegen_und_einkommen_cents": {
+              "de": "Über welche eigenen Mittel verfügt der Schenker (Cent)?",
+              "en": "What own means does the donor have (cents)?"
+            },
+            "unterhaltsbedarf_cents": {
+              "de": "Wie hoch ist der anzuerkennende Unterhaltsbedarf (Cent)?",
+              "en": "What is the recognized maintenance need (cents)?"
+            },
+            "ausserstande_unterhalt_zu_bestreiten": {
+              "de": "Fehlt es dem Schenker tatsächlich an der Leistungsfähigkeit?",
+              "en": "Does the donor actually lack financial capacity?"
+            },
+            "abwendungszahlung_geleistet": {
+              "de": "Habe ich die Herausgabe durch Zahlung des Unterhaltsbetrags abgewendet?",
+              "en": "Did I avert restitution by paying the maintenance amount?"
+            },
+            "spaeter_beschenkter_verpflichtet": {
+              "de": "Geht die Haftung eines später Beschenkten meiner Inanspruchnahme vor?",
+              "en": "Does a later donee's liability precede mine?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s530",
+      "enbez": "§ 530",
+      "unit_slug": "s530_widerruf_der_schenkung",
+      "citation": "BGB § 530 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 730282,
+      "byte_end": 730929,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Schenkung kann vom Schenker (oder im Fall des Abs. 2 von dessen Erben) wegen groben Undanks widerrufen werden.",
+        "consequence_en": "The gift may be revoked by the donor (or in cases of Abs. 2 by his heir) for gross ingratitude."
+      },
+      "elements": [
+        {
+          "id": "schenkung_erfolgt",
+          "kind": "BOOL",
+          "label_de": "Es liegt eine Schenkung vor",
+          "label_en": "A gift has occurred",
+          "xml_anchor": "Eine Schenkung kann widerrufen werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schwere_verfehlung_begangen",
+          "kind": "BOOL",
+          "label_de": "Beschenkter hat eine objektiv schwere Verfehlung begangen",
+          "label_en": "Donee committed an objectively grave offense",
+          "xml_anchor": "durch eine schwere Verfehlung",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "gegen_schenker_oder_nahen_angehoerigen",
+          "kind": "BOOL",
+          "label_de": "Verfehlung richtete sich gegen den Schenker oder einen nahen Angehörigen",
+          "label_en": "Offense was directed against donor or a close relative",
+          "xml_anchor": "gegen den Schenker oder einen nahen Angehörigen des Schenkers",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "grober_undank_subjektiv",
+          "kind": "BOOL",
+          "label_de": "Verfehlung offenbart subjektiv eine tadelnswerte Gesinnung groben Undanks",
+          "label_en": "Offense subjectively reveals a blameworthy attitude of gross ingratitude",
+          "xml_anchor": "groben Undanks schuldig macht",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "widerruf_durch_erben",
+          "kind": "BOOL",
+          "label_de": "Widerruf wird vom Erben des Schenkers erklärt (Abs. 2)",
+          "label_en": "Revocation is declared by the donor's heir (Abs. 2)",
+          "xml_anchor": "Dem Erben des Schenkers steht das Recht des Widerrufs",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "toetung_oder_widerrufshinderung",
+          "kind": "BOOL",
+          "label_de": "Beschenkter hat den Schenker vorsätzlich widerrechtlich getötet oder am Widerruf gehindert",
+          "label_en": "Donee intentionally and unlawfully killed donor or prevented revocation",
+          "xml_anchor": "vorsätzlich und widerrechtlich den Schenker getötet oder am Widerruf gehindert hat",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "schenkung_erfolgt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "schenkung_erfolgt"
+          },
+          {
+            "var": "schwere_verfehlung_begangen"
+          },
+          {
+            "var": "gegen_schenker_oder_nahen_angehoerigen"
+          },
+          {
+            "var": "grober_undank_subjektiv"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "widerruf_durch_erben"
+                }
+              },
+              {
+                "var": "toetung_oder_widerrufshinderung"
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s531",
+          "relation": "modifies",
+          "xml_anchor": "widerrufen werden",
+          "note": "Vollzug und Herausgabefolgen des Widerrufs regelt § 531 BGB."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "schenker_oder_erbe",
+          "role_de": "Schenker / Erbe des Schenkers",
+          "role_en": "Donor / Donor's heir",
+          "questions": {
+            "schenkung_erfolgt": {
+              "de": "Liegt eine wirksame Schenkung vor?",
+              "en": "Did a valid gift take place?"
+            },
+            "schwere_verfehlung_begangen": {
+              "de": "Hat der Beschenkte eine objektiv schwere Verfehlung begangen?",
+              "en": "Did the donee commit a grave offense?"
+            },
+            "gegen_schenker_oder_nahen_angehoerigen": {
+              "de": "Richtete sich die Tat gegen den Schenker oder einen nahen Angehörigen?",
+              "en": "Was the act directed against donor or a close relative?"
+            },
+            "grober_undank_subjektiv": {
+              "de": "Zeigt die Verfehlung subjektiv groben Undank gegenüber dem Schenker?",
+              "en": "Does the offense subjectively show gross ingratitude?"
+            },
+            "widerruf_durch_erben": {
+              "de": "Erklärt ein Erbe nach dem Tod des Schenkers den Widerruf?",
+              "en": "Is an heir declaring revocation after donor's death?"
+            },
+            "toetung_oder_widerrufshinderung": {
+              "de": "Hat der Beschenkte den Schenker vorsätzlich getötet oder am Widerruf gehindert?",
+              "en": "Did the donee intentionally kill the donor or block revocation?"
+            }
+          }
+        },
+        {
+          "party_id": "beschenkter",
+          "role_de": "Beschenkter",
+          "role_en": "Donee",
+          "questions": {
+            "schenkung_erfolgt": {
+              "de": "Beruht der Erwerb auf einer Schenkung?",
+              "en": "Is the acquisition based on a gift?"
+            },
+            "schwere_verfehlung_begangen": {
+              "de": "Stellt das beanstandete Verhalten eine objektiv schwere Verfehlung dar?",
+              "en": "Does the conduct constitute an objectively grave offense?"
+            },
+            "gegen_schenker_oder_nahen_angehoerigen": {
+              "de": "Betraf der Vorwurf den Schenker oder einen nahen Angehörigen?",
+              "en": "Did the allegation concern the donor or a close relative?"
+            },
+            "grober_undank_subjektiv": {
+              "de": "Lag meinem Verhalten eine Gesinnung groben Undanks zugrunde?",
+              "en": "Did my conduct stem from an attitude of gross ingratitude?"
+            },
+            "widerruf_durch_erben": {
+              "de": "Macht nach dem Tod ein Erbe das Widerrufsrecht geltend?",
+              "en": "Is an heir asserting revocation after death?"
+            },
+            "toetung_oder_widerrufshinderung": {
+              "de": "Wurde dem Erblasser vorsätzlich das Leben genommen oder ein Widerruf vereitelt?",
+              "en": "Was the decedent intentionally killed or prevented from revoking?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s532",
+      "enbez": "§ 532",
+      "unit_slug": "s532_ausschluss_des_widerrufs",
+      "citation": "BGB § 532",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 731451,
+      "byte_end": 732045,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Der Widerruf der Schenkung wegen groben Undanks ist wegen Verzeihung, Jahresfristablaufs oder Todes des Beschenkten ausgeschlossen.",
+        "consequence_en": "Revocation of the gift for gross ingratitude is barred due to forgiveness, expiration of the one-year period, or donee's death."
+      },
+      "elements": [
+        {
+          "id": "widerrufsgrund_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Ein Widerrufsgrund wegen groben Undanks liegt vor",
+          "label_en": "A ground for revocation for gross ingratitude exists",
+          "xml_anchor": "Der Widerruf ist ausgeschlossen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schenker_verziehen",
+          "kind": "BOOL",
+          "label_de": "Schenker hat dem Beschenkten die Verfehlung verziehen",
+          "label_en": "Donor forgave the donee for the offense",
+          "xml_anchor": "dem Beschenkten verziehen hat",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "monate_seit_kenntnis",
+          "kind": "MONTHS",
+          "label_de": "Verstrichene Monate seit Kenntnis des Widerrufsberechtigten vom Rechtseintritt",
+          "label_en": "Months elapsed since entitled person learned of conditions",
+          "xml_anchor": "ein Jahr verstrichen ist",
+          "min": 0,
+          "max": 120,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beschenkter_verstorben",
+          "kind": "BOOL",
+          "label_de": "Der Beschenkte ist bereits verstorben",
+          "label_en": "The donee has already died",
+          "xml_anchor": "Nach dem Tode des Beschenkten",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "widerrufsgrund_vorhanden"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "widerrufsgrund_vorhanden"
+          },
+          {
+            "any": [
+              {
+                "var": "schenker_verziehen"
+              },
+              {
+                "gt": [
+                  {
+                    "var": "monate_seit_kenntnis"
+                  },
+                  {
+                    "int": 12
+                  }
+                ]
+              },
+              {
+                "var": "beschenkter_verstorben"
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s530",
+          "relation": "excludes",
+          "xml_anchor": "Der Widerruf ist ausgeschlossen",
+          "note": "Schließt das Widerrufsrecht aus § 530 BGB dauerhaft aus."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "beschenkter_oder_erbe",
+          "role_de": "Beschenkter / Erbe",
+          "role_en": "Donee / Heir",
+          "questions": {
+            "widerrufsgrund_vorhanden": {
+              "de": "Stand dem Schenker grundsätzlich ein Widerrufsrecht zu?",
+              "en": "Did a ground for revocation basically exist?"
+            },
+            "schenker_verziehen": {
+              "de": "Hat mir der Schenker die Verfehlung verziehen?",
+              "en": "Did the donor forgive me for the offense?"
+            },
+            "monate_seit_kenntnis": {
+              "de": "Wie viele Monate sind seit positiver Kenntnis vom Widerrufsgrund vergangen?",
+              "en": "How many months elapsed since learning of the ground?"
+            },
+            "beschenkter_verstorben": {
+              "de": "Ist der Beschenkte vor Erklärung des Widerrufs verstorben?",
+              "en": "Did the donee die before revocation was declared?"
+            }
+          }
+        },
+        {
+          "party_id": "schenker",
+          "role_de": "Schenker / Widerrufsberechtigter",
+          "role_en": "Donor / Revoking party",
+          "questions": {
+            "widerrufsgrund_vorhanden": {
+              "de": "Lag an sich ein Widerrufsgrund wegen groben Undanks vor?",
+              "en": "Did a ground for revocation basically exist?"
+            },
+            "schenker_verziehen": {
+              "de": "Habe ich dem Beschenkten die Verfehlung erkennbar verziehen?",
+              "en": "Did I noticeably forgive the donee?"
+            },
+            "monate_seit_kenntnis": {
+              "de": "Wie viele Monate lagen zwischen Kenntniserlangung und Widerrufserklärung?",
+              "en": "How many months passed between knowledge and revocation notice?"
+            },
+            "beschenkter_verstorben": {
+              "de": "War der Beschenkte zum Widerrufszeitpunkt bereits verstorben?",
+              "en": "Had the donee already died when revocation was declared?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s533",
+      "enbez": "§ 533",
+      "unit_slug": "s533_verzicht_auf_widerrufsrecht",
+      "citation": "BGB § 533",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 732046,
+      "byte_end": 732444,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Ein vor Bekanntwerden des Undanks erklärter Verzicht auf das Widerrufsrecht ist unwirksam und ausgeschlossen.",
+        "consequence_en": "A waiver of the right of revocation declared before ingratitude becomes known is ineffective and barred."
+      },
+      "elements": [
+        {
+          "id": "verzicht_erklaert",
+          "kind": "BOOL",
+          "label_de": "Verzicht auf das Widerrufsrecht wurde erklärt",
+          "label_en": "Waiver of the right of revocation was declared",
+          "xml_anchor": "Auf das Widerrufsrecht kann erst verzichtet werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "undank_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Ein Tatbestand groben Undanks liegt vor",
+          "label_en": "An instance of gross ingratitude exists",
+          "xml_anchor": "der Undank",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "undank_bekannt_geworden",
+          "kind": "BOOL",
+          "label_de": "Der Undank war dem Widerrufsberechtigten bei Verzicht bereits bekannt geworden",
+          "label_en": "The ingratitude had already become known to the entitled party upon waiver",
+          "xml_anchor": "dem Widerrufsberechtigten bekannt geworden ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "verzicht_erklaert"
+          },
+          {
+            "var": "undank_vorhanden"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "verzicht_erklaert"
+          },
+          {
+            "var": "undank_vorhanden"
+          },
+          {
+            "not": {
+              "var": "undank_bekannt_geworden"
+            }
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s530",
+          "relation": "modifies",
+          "xml_anchor": "das Widerrufsrecht",
+          "note": "Schützt das Widerrufsrecht wegen groben Undanks nach § 530 gegen Vorausverzicht."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "schenker_oder_erbe",
+          "role_de": "Schenker / Widerrufsberechtigter",
+          "role_en": "Donor / Entitled party",
+          "questions": {
+            "verzicht_erklaert": {
+              "de": "Enthält der Vertrag oder eine Erklärung einen Verzicht auf den Schenkungswiderruf?",
+              "en": "Does the contract or declaration contain a revocation waiver?"
+            },
+            "undank_vorhanden": {
+              "de": "Steht ein konkreter Vorfall groben Undanks in Rede?",
+              "en": "Is a specific incident of gross ingratitude at issue?"
+            },
+            "undank_bekannt_geworden": {
+              "de": "War mir der Undank zum Zeitpunkt der Verzichtserklärung bereits bekannt?",
+              "en": "Was the ingratitude already known to me at the time of waiver?"
+            }
+          }
+        },
+        {
+          "party_id": "beschenkter",
+          "role_de": "Beschenkter",
+          "role_en": "Donee",
+          "questions": {
+            "verzicht_erklaert": {
+              "de": "Berufe ich mich auf einen erklärten Verzicht auf das Widerrufsrecht?",
+              "en": "Am I relying on a declared waiver of revocation?"
+            },
+            "undank_vorhanden": {
+              "de": "Geht es um einen konkreten Undanksvorwurf?",
+              "en": "Is a specific allegation of ingratitude involved?"
+            },
+            "undank_bekannt_geworden": {
+              "de": "Kannte der Berechtigte den Undank bereits, als er verzichtete?",
+              "en": "Did the entitled party already know of the ingratitude when waiving?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s535",
+      "enbez": "§ 535",
+      "unit_slug": "s535_inhalt_hauptpflichten_mietvertrag",
+      "citation": "BGB § 535 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 733730,
+      "byte_end": 734485,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Vermieter schuldet Gebrauchsüberlassung, Erhaltung in geeignetem Zustand und Lastentragung; Mieter schuldet Entrichtung der vereinbarten Miete.",
+        "consequence_en": "Landlord owes provision and maintenance in fit condition and property charges; tenant owes payment of the agreed rent."
+      },
+      "elements": [
+        {
+          "id": "mietvertrag_wirksam",
+          "kind": "BOOL",
+          "label_de": "Zwischen Vermieter und Mieter besteht ein wirksamer Mietvertrag",
+          "label_en": "A valid lease contract exists between landlord and tenant",
+          "xml_anchor": "Durch den Mietvertrag wird der Vermieter verpflichtet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ueberlassung_geeigneter_zustand",
+          "kind": "BOOL",
+          "label_de": "Mietsache wird in einem zum vertragsgemäßen Gebrauch geeigneten Zustand überlassen",
+          "label_en": "Leased property is delivered in a condition fit for contractual use",
+          "xml_anchor": "in einem zum vertragsgemäßen Gebrauch geeigneten Zustand zu überlassen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "erhaltung_waehrend_mietzeit",
+          "kind": "BOOL",
+          "label_de": "Mietsache wird während der Mietzeit in vertragsgemäßem Zustand erhalten",
+          "label_en": "Leased property is maintained in contractual condition during lease term",
+          "xml_anchor": "während der Mietzeit in diesem Zustand zu erhalten",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "lasten_getragen",
+          "kind": "BOOL",
+          "label_de": "Vermieter trägt die auf der Mietsache ruhenden Lasten",
+          "label_en": "Landlord bears the charges resting on the leased property",
+          "xml_anchor": "die auf der Mietsache ruhenden Lasten zu tragen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vereinbarte_miete_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Vom Mieter vereinbarungsgemäß zu entrichtende Miete (Cent)",
+          "label_en": "Agreed rent payable by the tenant (cents)",
+          "xml_anchor": "die vereinbarte Miete zu entrichten",
+          "min": 0,
+          "max": 5000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "mietvertrag_wirksam"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "mietvertrag_wirksam"
+          },
+          {
+            "var": "ueberlassung_geeigneter_zustand"
+          },
+          {
+            "var": "erhaltung_waehrend_mietzeit"
+          },
+          {
+            "var": "lasten_getragen"
+          },
+          {
+            "gt": [
+              {
+                "var": "vereinbarte_miete_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "vereinbarte_miete_zahlungsanspruch_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Anspruch auf Entrichtung der vereinbarten Miete (§ 535 Abs. 2 BGB)",
+          "label_en": "Claim for payment of agreed rent (§ 535(2) BGB)",
+          "xml_anchor": "die vereinbarte Miete zu entrichten",
+          "when_holds": {
+            "var": "vereinbarte_miete_cents"
+          }
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "mietvertrag_wirksam": {
+              "de": "Besteht ein wirksamer Mietvertrag über die Sache?",
+              "en": "Is there a valid lease agreement?"
+            },
+            "ueberlassung_geeigneter_zustand": {
+              "de": "Wurde die Mietsache in zum vertragsgemäßen Gebrauch geeignetem Zustand überlassen?",
+              "en": "Was the property delivered fit for contractual use?"
+            },
+            "erhaltung_waehrend_mietzeit": {
+              "de": "Wird die Mietsache fortlaufend im vertragsgemäßen Zustand erhalten?",
+              "en": "Is the property maintained in fit condition throughout the lease?"
+            },
+            "lasten_getragen": {
+              "de": "Trägt der Vermieter die auf der Sache ruhenden Lasten?",
+              "en": "Does the landlord bear charges on the property?"
+            },
+            "vereinbarte_miete_cents": {
+              "de": "Wie hoch ist die vereinbarte laufende Miete (Cent)?",
+              "en": "What is the agreed periodic rent in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "mietvertrag_wirksam": {
+              "de": "Wurde ein wirksamer Mietvertrag abgeschlossen?",
+              "en": "Was a valid lease agreement concluded?"
+            },
+            "ueberlassung_geeigneter_zustand": {
+              "de": "Entsprach der Zustand bei Übergabe dem vertragsgemäßen Gebrauch?",
+              "en": "Was the condition at handover fit for agreed use?"
+            },
+            "erhaltung_waehrend_mietzeit": {
+              "de": "Hält der Vermieter die Mietsache mangelfrei instand?",
+              "en": "Does the landlord maintain the property free of defects?"
+            },
+            "lasten_getragen": {
+              "de": "Übernimmt der Vermieter die öffentlichen und privaten Grundstückslasten?",
+              "en": "Does the landlord bear charges resting on the property?"
+            },
+            "vereinbarte_miete_cents": {
+              "de": "Welchen Mietbetrag (Cent) schulde ich vertraglich?",
+              "en": "What rent amount (cents) do I contractually owe?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s536a",
+      "enbez": "§ 536a",
+      "unit_slug": "s536a_schadens_und_aufwendungsersatz_mieter",
+      "citation": "BGB § 536a Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 735898,
+      "byte_end": 736991,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Mieter kann wegen eines Mangels Schadensersatz verlangen oder den Mangel selbst beseitigen und Ersatz der erforderlichen Aufwendungen fordern.",
+        "consequence_en": "The tenant may claim damages for a defect or remedy the defect himself and claim reimbursement of necessary expenses."
+      },
+      "elements": [
+        {
+          "id": "mangel_im_sinne_536",
+          "kind": "BOOL",
+          "label_de": "Es liegt ein Mangel der Mietsache im Sinne des § 536 vor",
+          "label_en": "A defect within the meaning of § 536 exists",
+          "xml_anchor": "Mangel im Sinne des § 536",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mangel_bei_vertragsschluss",
+          "kind": "BOOL",
+          "label_de": "Mangel war bereits bei Vertragsschluss vorhanden",
+          "label_en": "Defect existed at contract conclusion",
+          "xml_anchor": "bei Vertragsschluss vorhanden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vermieter_zu_vertreten",
+          "kind": "BOOL",
+          "label_de": "Mangel entstand später wegen eines vom Vermieter zu vertretenden Umstands",
+          "label_en": "Defect arose later due to a circumstance attributable to landlord",
+          "xml_anchor": "den der Vermieter zu vertreten hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vermieter_in_beseitigungsverzug",
+          "kind": "BOOL",
+          "label_de": "Vermieter befindet sich mit der Beseitigung des Mangels in Verzug",
+          "label_en": "Landlord is in default in remedying the defect",
+          "xml_anchor": "mit der Beseitigung eines Mangels in Verzug",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "umgehende_beseitigung_notwendig",
+          "kind": "BOOL",
+          "label_de": "Umgehende Beseitigung zur Erhaltung/Wiederherstellung des Bestands der Mietsache notwendig (Abs. 2 Nr. 2)",
+          "label_en": "Immediate remedy is necessary to preserve/restore property substance (Abs. 2 no. 2)",
+          "xml_anchor": "zur Erhaltung oder Wiederherstellung des Bestands der Mietsache notwendig ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "schaden_oder_aufwendungen_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Entstandener Schaden bzw. erforderliche Selbstbeseitigungsaufwendungen (Cent)",
+          "label_en": "Incurred damage or necessary self-remedy expenses (cents)",
+          "xml_anchor": "Ersatz der erforderlichen Aufwendungen",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "mangel_im_sinne_536"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "mangel_im_sinne_536"
+          },
+          {
+            "any": [
+              {
+                "var": "mangel_bei_vertragsschluss"
+              },
+              {
+                "var": "vermieter_zu_vertreten"
+              },
+              {
+                "var": "vermieter_in_beseitigungsverzug"
+              },
+              {
+                "var": "umgehende_beseitigung_notwendig"
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "schaden_oder_aufwendungen_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "mieter_schadens_aufwendungsersatz_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Schadens- oder Aufwendungsersatzanspruch des Mieters (§ 536a BGB)",
+          "label_en": "Tenant's damages or expense-reimbursement claim (§ 536a BGB)",
+          "xml_anchor": "Schadensersatz verlangen",
+          "when_holds": {
+            "var": "schaden_oder_aufwendungen_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s536",
+          "relation": "requires",
+          "xml_anchor": "Mangel im Sinne des § 536",
+          "note": "Setzt einen Mangel im Sinne des § 536 BGB voraus."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "mangel_im_sinne_536": {
+              "de": "Weist die Mietsache einen Mangel nach § 536 BGB auf?",
+              "en": "Does the property have a § 536 BGB defect?"
+            },
+            "mangel_bei_vertragsschluss": {
+              "de": "Bestand der Mangel bereits bei Abschluss des Mietvertrags?",
+              "en": "Did the defect already exist at contract conclusion?"
+            },
+            "vermieter_zu_vertreten": {
+              "de": "Hat der Vermieter das spätere Entstehen des Mangels zu vertreten?",
+              "en": "Is the landlord responsible for the later defect?"
+            },
+            "vermieter_in_beseitigungsverzug": {
+              "de": "Befand sich der Vermieter mit der Mangelbeseitigung in Verzug?",
+              "en": "Was the landlord in default with defect removal?"
+            },
+            "umgehende_beseitigung_notwendig": {
+              "de": "War die sofortige Selbstbeseitigung zur Bestandserhaltung zwingend nötig?",
+              "en": "Was immediate self-remedy necessary to preserve substance?"
+            },
+            "schaden_oder_aufwendungen_cents": {
+              "de": "Wie hoch ist der Schaden bzw. der erforderliche Beseitigungsaufwand (Cent)?",
+              "en": "What is the damage or necessary repair expense (cents)?"
+            }
+          }
+        },
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "mangel_im_sinne_536": {
+              "de": "Liegt tatsächlich ein erheblicher Mangel im Sinne des § 536 vor?",
+              "en": "Is there actually a material defect under § 536?"
+            },
+            "mangel_bei_vertragsschluss": {
+              "de": "Lag der Mangel schon bei Vertragsschluss vor?",
+              "en": "Was the defect present at contract conclusion?"
+            },
+            "vermieter_zu_vertreten": {
+              "de": "Beruht der nachträgliche Mangel auf unserem Verschulden?",
+              "en": "Was the subsequent defect caused by our fault?"
+            },
+            "vermieter_in_beseitigungsverzug": {
+              "de": "Lagen Verzug und fällige Beseitigungspflicht vor?",
+              "en": "Were default and a due repair duty established?"
+            },
+            "umgehende_beseitigung_notwendig": {
+              "de": "Bestand akute Notwendigkeit zur Bestandssicherung?",
+              "en": "Was urgent action necessary to preserve substance?"
+            },
+            "schaden_oder_aufwendungen_cents": {
+              "de": "Welcher Betrag (Cent) wird als Schaden oder Aufwand geltend gemacht?",
+              "en": "What amount (cents) is claimed as damage or expense?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s536b",
+      "enbez": "§ 536b",
+      "unit_slug": "s536b_kenntnis_des_mieters_vom_mangel",
+      "citation": "BGB § 536b",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 736992,
+      "byte_end": 737794,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Dem Mieter stehen die Mängelrechte aus den §§ 536 und 536a wegen Mangelkenntnis, grober Fahrlässigkeit oder vorbehaltloser Annahme nicht zu (ausgeschlossen).",
+        "consequence_en": "The tenant's defect rights under §§ 536 and 536a are excluded due to knowledge, gross negligence, or unreserved acceptance."
+      },
+      "elements": [
+        {
+          "id": "mangel_der_mietsache",
+          "kind": "BOOL",
+          "label_de": "Ein Mangel der Mietsache liegt vor",
+          "label_en": "A defect in the leased property exists",
+          "xml_anchor": "den Mangel der Mietsache",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kenntnis_bei_vertragsschluss",
+          "kind": "BOOL",
+          "label_de": "Mieter kennt den Mangel bereits bei Vertragsschluss",
+          "label_en": "Tenant already knows the defect at contract conclusion",
+          "xml_anchor": "Kennt der Mieter bei Vertragsschluss den Mangel",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "grobe_fahrlaessigkeit_unbekannt",
+          "kind": "BOOL",
+          "label_de": "Mangel blieb dem Mieter bei Vertragsschluss infolge grober Fahrlässigkeit unbekannt",
+          "label_en": "Defect remained unknown at conclusion due to gross negligence",
+          "xml_anchor": "infolge grober Fahrlässigkeit unbekannt geblieben",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "vermieter_arglistig_verschwiegen",
+          "kind": "BOOL",
+          "label_de": "Vermieter hat den Mangel arglistig verschwiegen",
+          "label_en": "Landlord fraudulently concealed the defect",
+          "xml_anchor": "der Vermieter den Mangel arglistig verschwiegen hat",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "annahme_in_kenntnis",
+          "kind": "BOOL",
+          "label_de": "Mieter nimmt mangelhafte Sache trotz Kenntnis des Mangels an",
+          "label_en": "Tenant accepts defective property despite knowing of the defect",
+          "xml_anchor": "obwohl er den Mangel kennt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechte_bei_annahme_vorbehalten",
+          "kind": "BOOL",
+          "label_de": "Mieter behält sich seine Mängelrechte bei Annahme ausdrücklich vor",
+          "label_en": "Tenant expressly reserves his defect rights upon acceptance",
+          "xml_anchor": "seine Rechte bei der Annahme vorbehält",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "mangel_der_mietsache"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "mangel_der_mietsache"
+          },
+          {
+            "any": [
+              {
+                "var": "kenntnis_bei_vertragsschluss"
+              },
+              {
+                "all": [
+                  {
+                    "var": "grobe_fahrlaessigkeit_unbekannt"
+                  },
+                  {
+                    "not": {
+                      "var": "vermieter_arglistig_verschwiegen"
+                    }
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "annahme_in_kenntnis"
+                  },
+                  {
+                    "not": {
+                      "var": "rechte_bei_annahme_vorbehalten"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s536",
+          "relation": "excludes",
+          "xml_anchor": "die Rechte aus den §§ 536 und 536a",
+          "note": "Schließt Mietminderungs- und Beseitigungsrechte nach § 536 aus."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s536a",
+          "relation": "excludes",
+          "xml_anchor": "die Rechte aus den §§ 536 und 536a",
+          "note": "Schließt Schadens- und Aufwendungsersatzansprüche nach § 536a aus."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "mangel_der_mietsache": {
+              "de": "Steht ein Mangel der Mietsache in Rede?",
+              "en": "Is a defect of the leased property at issue?"
+            },
+            "kenntnis_bei_vertragsschluss": {
+              "de": "Kannte der Mieter den Mangel bereits beim Vertragsschluss?",
+              "en": "Did the tenant already know of the defect at conclusion?"
+            },
+            "grobe_fahrlaessigkeit_unbekannt": {
+              "de": "Blieb der Mangel dem Mieter infolge grober Fahrlässigkeit unbekannt?",
+              "en": "Did the defect remain unknown due to gross negligence?"
+            },
+            "vermieter_arglistig_verschwiegen": {
+              "de": "Wurde der Mangel vom Vermieter arglistig verschwiegen?",
+              "en": "Was the defect fraudulently concealed by the landlord?"
+            },
+            "annahme_in_kenntnis": {
+              "de": "Nahm der Mieter die Mietsache bei Übergabe trotz Mangelkenntnis an?",
+              "en": "Did the tenant accept handover despite knowing of the defect?"
+            },
+            "rechte_bei_annahme_vorbehalten": {
+              "de": "Erklärte der Mieter bei Annahme einen konkreten Rechtevorbehalt?",
+              "en": "Did the tenant declare a reservation of rights upon acceptance?"
+            }
+          }
+        },
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "mangel_der_mietsache": {
+              "de": "Mache ich Rechte wegen eines Mangels der Mietsache geltend?",
+              "en": "Am I asserting rights for a property defect?"
+            },
+            "kenntnis_bei_vertragsschluss": {
+              "de": "War mir der Mangel schon bei Vertragsschluss positiv bekannt?",
+              "en": "Was I positively aware of the defect at contract conclusion?"
+            },
+            "grobe_fahrlaessigkeit_unbekannt": {
+              "de": "Habe ich den offensichtlichen Mangel grob fahrlässig übersehen?",
+              "en": "Did I overlook the defect through gross negligence?"
+            },
+            "vermieter_arglistig_verschwiegen": {
+              "de": "Hat der Vermieter mir den Mangel arglistig verschwiegen?",
+              "en": "Did the landlord fraudulently conceal the defect from me?"
+            },
+            "annahme_in_kenntnis": {
+              "de": "Habe ich die Sache bei Übergabe trotz Kenntnis angenommen?",
+              "en": "Did I accept the property at handover despite knowing?"
+            },
+            "rechte_bei_annahme_vorbehalten": {
+              "de": "Habe ich mir meine Mängelrechte bei Annahme vorbehalten?",
+              "en": "Did I reserve my defect rights upon acceptance?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s536c",
+      "enbez": "§ 536c",
+      "unit_slug": "s536c_maengelanzeige_durch_mieter",
+      "citation": "BGB § 536c Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 737795,
+      "byte_end": 739082,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Bei unterlassener Mängelanzeige ist der Mieter zu Schadensersatz verpflichtet und von Mängel-, Schadensersatz- sowie fristlosen Kündigungsrechten ausgeschlossen.",
+        "consequence_en": "Upon omitting defect notice, the tenant owes damages and is barred from rent reduction, damages, and termination without grace period."
+      },
+      "elements": [
+        {
+          "id": "mangel_gefahr_oder_rechtsanmassung",
+          "kind": "BOOL",
+          "label_de": "Im Laufe der Mietzeit zeigt sich Mangel, Gefahr oder Rechtsanmaßung eines Dritten",
+          "label_en": "During lease term a defect, danger, or third-party claim of right appears",
+          "xml_anchor": "Zeigt sich im Laufe der Mietzeit ein Mangel der Mietsache",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unverzugliche_anzeige_unterblieben",
+          "kind": "BOOL",
+          "label_de": "Mieter unterlässt die unverzügliche Anzeige gegenüber dem Vermieter",
+          "label_en": "Tenant fails to notify the landlord without undue delay",
+          "xml_anchor": "dem Vermieter unverzüglich anzuzeigen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "vermieter_konnte_nicht_abhilfe_schaffen",
+          "kind": "BOOL",
+          "label_de": "Vermieter konnte infolge unterlassener Anzeige keine Abhilfe schaffen",
+          "label_en": "Landlord could not remedy the defect due to omitted notice",
+          "xml_anchor": "infolge der Unterlassung der Anzeige nicht Abhilfe schaffen konnte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anzeigeschaden_entstanden",
+          "kind": "BOOL",
+          "label_de": "Durch das Unterlassen der Anzeige ist dem Vermieter ein Schaden entstanden",
+          "label_en": "Damage arose to the landlord from the omission of notice",
+          "xml_anchor": "Ersatz des daraus entstehenden Schadens",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anzeigeschaden_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Höhe des durch unterlassene Anzeige entstandenen Schadens (Cent)",
+          "label_en": "Amount of damage caused by omitted notice (cents)",
+          "xml_anchor": "dem Vermieter zum Ersatz des daraus entstehenden Schadens verpflichtet",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "mangel_gefahr_oder_rechtsanmassung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "mangel_gefahr_oder_rechtsanmassung"
+          },
+          {
+            "var": "unverzugliche_anzeige_unterblieben"
+          },
+          {
+            "var": "vermieter_konnte_nicht_abhilfe_schaffen"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "anzeigeschaden_entstanden"
+                    }
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "anzeigeschaden_cents"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "anzeigeschaden_entstanden"
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "anzeigeschaden_cents"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "vermieter_anzeigepflicht_schadensersatz_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Schadensersatzanspruch des Vermieters wegen unterlassener Mängelanzeige (§ 536c Abs. 2 S. 1)",
+          "label_en": "Landlord's damages claim for failure to notify defect (§ 536c(2) s. 1)",
+          "xml_anchor": "Ersatz des daraus entstehenden Schadens",
+          "when_holds": {
+            "var": "anzeigeschaden_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s536",
+          "relation": "excludes",
+          "xml_anchor": "die in § 536 bestimmten Rechte",
+          "note": "Schließt Mietminderungsrecht wegen fehlender Mängelanzeige aus."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s536a",
+          "relation": "excludes",
+          "xml_anchor": "nach § 536a Abs. 1 Schadensersatz",
+          "note": "Schließt Mieter-Schadensersatz nach § 536a Abs. 1 aus."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s543",
+          "relation": "excludes",
+          "xml_anchor": "nach § 543 Abs. 3 Satz 1 zu kündigen",
+          "note": "Schließt fristlose Kündigung ohne Abhilfefrist nach § 543 Abs. 3 S. 1 aus."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "mangel_gefahr_oder_rechtsanmassung": {
+              "de": "Trat während der Mietzeit ein Mangel, eine akute Gefahr oder eine Rechtsanmaßung auf?",
+              "en": "Did a defect, danger, or third-party right claim arise during lease?"
+            },
+            "unverzugliche_anzeige_unterblieben": {
+              "de": "Hat der Mieter die unverzügliche Mängelanzeige unterlassen?",
+              "en": "Did the tenant omit prompt notice?"
+            },
+            "vermieter_konnte_nicht_abhilfe_schaffen": {
+              "de": "Blieb dem Vermieter mangels Anzeige die Möglichkeit rechtzeitiger Abhilfe versperrt?",
+              "en": "Was the landlord prevented from timely remedy due to omitted notice?"
+            },
+            "anzeigeschaden_entstanden": {
+              "de": "Entstand dem Vermieter durch die Verzögerung ein Folgeschaden?",
+              "en": "Did consequential damage arise to the landlord from the delay?"
+            },
+            "anzeigeschaden_cents": {
+              "de": "Wie hoch ist der bezifferte Anzeigeverzögerungsschaden (Cent)?",
+              "en": "What is the quantified notice-delay damage (cents)?"
+            }
+          }
+        },
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "mangel_gefahr_oder_rechtsanmassung": {
+              "de": "Ist im laufenden Mietverhältnis ein Mangel oder eine Gefahr aufgetreten?",
+              "en": "Did a defect or danger appear during the lease term?"
+            },
+            "unverzugliche_anzeige_unterblieben": {
+              "de": "Habe ich den Mangel dem Vermieter nicht unverzüglich gemeldet?",
+              "en": "Did I fail to report the defect without undue delay?"
+            },
+            "vermieter_konnte_nicht_abhilfe_schaffen": {
+              "de": "Hätte der Vermieter bei Anzeige rechtzeitig Abhilfe schaffen können?",
+              "en": "Could the landlord have remedied in time if notified?"
+            },
+            "anzeigeschaden_entstanden": {
+              "de": "Hat sich der Schaden durch meine unterbliebene Anzeige vergrößert?",
+              "en": "Did damage worsen due to my omitted notice?"
+            },
+            "anzeigeschaden_cents": {
+              "de": "Welcher Schadensbetrag (Cent) wird mir angelastet?",
+              "en": "What damage amount (cents) is attributed to me?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s536d",
+      "enbez": "§ 536d",
+      "unit_slug": "s536d_vertraglicher_ausschluss_maengelrechte",
+      "citation": "BGB § 536d",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 739083,
+      "byte_end": 739623,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die Berufung des Vermieters auf einen vertraglichen Ausschluss oder eine Beschränkung von Mängelrechten ist bei Arglist ausgeschlossen.",
+        "consequence_en": "The landlord's reliance on a contractual exclusion or limitation of defect rights is barred in cases of fraudulent concealment."
+      },
+      "elements": [
+        {
+          "id": "vertraglicher_ausschluss_maengelrechte",
+          "kind": "BOOL",
+          "label_de": "Vereinbarung schließt Mängelrechte des Mieters aus oder beschränkt sie",
+          "label_en": "Agreement excludes or limits the tenant's defect rights",
+          "xml_anchor": "ausgeschlossen oder beschränkt werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mangel_der_mietsache",
+          "kind": "BOOL",
+          "label_de": "Es liegt ein Mangel der Mietsache vor",
+          "label_en": "A defect of the leased property exists",
+          "xml_anchor": "wegen eines Mangels der Mietsache",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vermieter_beruft_sich_darauf",
+          "kind": "BOOL",
+          "label_de": "Vermieter beruft sich auf den vertraglichen Ausschluss",
+          "label_en": "Landlord invokes the contractual exclusion",
+          "xml_anchor": "kann sich der Vermieter nicht berufen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mangel_arglistig_verschwiegen",
+          "kind": "BOOL",
+          "label_de": "Vermieter hat den Mangel arglistig verschwiegen",
+          "label_en": "Landlord fraudulently concealed the defect",
+          "xml_anchor": "wenn er den Mangel arglistig verschwiegen hat",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "vertraglicher_ausschluss_maengelrechte"
+          },
+          {
+            "var": "mangel_der_mietsache"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vertraglicher_ausschluss_maengelrechte"
+          },
+          {
+            "var": "mangel_der_mietsache"
+          },
+          {
+            "var": "vermieter_beruft_sich_darauf"
+          },
+          {
+            "var": "mangel_arglistig_verschwiegen"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "vertraglicher_ausschluss_maengelrechte": {
+              "de": "Enthält der Mietvertrag eine Beschränkung oder einen Ausschluss von Mängelrechten?",
+              "en": "Does the lease restrict or exclude defect rights?"
+            },
+            "mangel_der_mietsache": {
+              "de": "Weist die Mietsache einen konkreten Mangel auf?",
+              "en": "Does the leased property have a specific defect?"
+            },
+            "vermieter_beruft_sich_darauf": {
+              "de": "Beruft sich der Vermieter gegen die Mängelrechte auf diese Klausel?",
+              "en": "Is the landlord relying on that clause against defect rights?"
+            },
+            "mangel_arglistig_verschwiegen": {
+              "de": "Hat der Vermieter mir den Mangel arglistig verschwiegen?",
+              "en": "Did the landlord fraudulently conceal the defect from me?"
+            }
+          }
+        },
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "vertraglicher_ausschluss_maengelrechte": {
+              "de": "Sieht die Klausel einen Haftungs- oder Mängelrechtsausschluss vor?",
+              "en": "Does the clause exclude or limit defect rights?"
+            },
+            "mangel_der_mietsache": {
+              "de": "Liegt ein Mangel der Mietsache vor?",
+              "en": "Does a defect of the leased property exist?"
+            },
+            "vermieter_beruft_sich_darauf": {
+              "de": "Wenden wir den vereinbarten Gewährleistungsausschluss ein?",
+              "en": "Are we raising the agreed warranty exclusion as a defense?"
+            },
+            "mangel_arglistig_verschwiegen": {
+              "de": "Wurde der Mangel von uns arglistig verschwiegen?",
+              "en": "Was the defect fraudulently concealed by us?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s540",
+      "enbez": "§ 540",
+      "unit_slug": "s540_gebrauchsueberlassung_an_dritte",
+      "citation": "BGB § 540 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 741609,
+      "byte_end": 742482,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Verweigert der Vermieter die Erlaubnis zur Gebrauchsüberlassung an einen Dritten, kann der Mieter außerordentlich mit gesetzlicher Frist kündigen, sofern kein wichtiger Grund vorliegt.",
+        "consequence_en": "If the landlord refuses permission for third-party transfer of use, the tenant may give extraordinary notice with statutory period unless an important ground exists."
+      },
+      "elements": [
+        {
+          "id": "mietverhaeltnis_bestehend",
+          "kind": "BOOL",
+          "label_de": "Es besteht ein Mietverhältnis",
+          "label_en": "A lease relationship exists",
+          "xml_anchor": "kann der Mieter das Mietverhältnis",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gebrauchsueberlassung_begehrt",
+          "kind": "BOOL",
+          "label_de": "Mieter begehrt Erlaubnis zur Gebrauchsüberlassung (z. B. Untervermietung) an einen Dritten",
+          "label_en": "Tenant requests permission to transfer use (e.g. sublet) to a third party",
+          "xml_anchor": "den Gebrauch der Mietsache einem Dritten zu überlassen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vermieter_verweigert_erlaubnis",
+          "kind": "BOOL",
+          "label_de": "Vermieter verweigert die Erlaubnis zur Überlassung",
+          "label_en": "Landlord refuses permission for transfer",
+          "xml_anchor": "Verweigert der Vermieter die Erlaubnis",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wichtiger_grund_in_drittperson",
+          "kind": "BOOL",
+          "label_de": "In der Person des Dritten liegt ein wichtiger Grund gegen die Überlassung vor",
+          "label_en": "An important ground against transfer exists in the third party's person",
+          "xml_anchor": "in der Person des Dritten ein wichtiger Grund vorliegt",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "mietverhaeltnis_bestehend"
+          },
+          {
+            "var": "gebrauchsueberlassung_begehrt"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "mietverhaeltnis_bestehend"
+          },
+          {
+            "var": "gebrauchsueberlassung_begehrt"
+          },
+          {
+            "var": "vermieter_verweigert_erlaubnis"
+          },
+          {
+            "not": {
+              "var": "wichtiger_grund_in_drittperson"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "mietverhaeltnis_bestehend": {
+              "de": "Besteht das Mietverhältnis noch ungekündigt?",
+              "en": "Does the lease still subsist?"
+            },
+            "gebrauchsueberlassung_begehrt": {
+              "de": "Habe ich um Erlaubnis zur Gebrauchsüberlassung bzw. Untervermietung gebeten?",
+              "en": "Did I request permission to sublet or transfer use?"
+            },
+            "vermieter_verweigert_erlaubnis": {
+              "de": "Hat der Vermieter die beantragte Erlaubnis verweigert?",
+              "en": "Did the landlord refuse the requested permission?"
+            },
+            "wichtiger_grund_in_drittperson": {
+              "de": "Liegt in der Person des benannten Dritten ein wichtiger Ablehnungsgrund?",
+              "en": "Is there an important ground for refusal in the third party's person?"
+            }
+          }
+        },
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "mietverhaeltnis_bestehend": {
+              "de": "Besteht derzeit ein aktives Mietverhältnis?",
+              "en": "Is there an active lease?"
+            },
+            "gebrauchsueberlassung_begehrt": {
+              "de": "Hat der Mieter die Erlaubnis zur Drittüberlassung beantragt?",
+              "en": "Did the tenant request permission for third-party transfer?"
+            },
+            "vermieter_verweigert_erlaubnis": {
+              "de": "Haben wir die Erlaubnis zur Drittüberlassung abgelehnt?",
+              "en": "Did we refuse permission for third-party transfer?"
+            },
+            "wichtiger_grund_in_drittperson": {
+              "de": "Spricht ein wichtiger Grund in der Person des Dritten gegen die Überlassung?",
+              "en": "Does an important reason in the third party's person oppose transfer?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s542",
+      "enbez": "§ 542",
+      "unit_slug": "s542_ende_des_mietverhaeltnisses",
+      "citation": "BGB § 542 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 742933,
+      "byte_end": 743710,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Mietverhältnis endet bei unbestimmter Dauer durch gesetzliche Kündigung und bei bestimmter Dauer mit Zeitablauf bzw. außerordentlicher Kündigung.",
+        "consequence_en": "An indefinite lease ends by statutory notice and a fixed-term lease ends upon term expiry or extraordinary termination."
+      },
+      "elements": [
+        {
+          "id": "mietzeit_bestimmt",
+          "kind": "BOOL",
+          "label_de": "Das Mietverhältnis wurde auf eine bestimmte Zeit eingegangen (Abs. 2)",
+          "label_en": "The lease was entered into for a fixed period (Abs. 2)",
+          "xml_anchor": "auf bestimmte Zeit eingegangen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gesetzliche_kuendigung_wirksam",
+          "kind": "BOOL",
+          "label_de": "Eine Vertragspartei hat nach den gesetzlichen Vorschriften gekündigt (Abs. 1)",
+          "label_en": "A contracting party gave notice under statutory provisions (Abs. 1)",
+          "xml_anchor": "nach den gesetzlichen Vorschriften kündigen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mietzeit_abgelaufen",
+          "kind": "BOOL",
+          "label_de": "Die vereinbarte bestimmte Mietzeit ist abgelaufen",
+          "label_en": "The agreed fixed lease period has expired",
+          "xml_anchor": "mit dem Ablauf dieser Zeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausserordentliche_kuendigung_zulassig",
+          "kind": "BOOL",
+          "label_de": "Das befristete Mietverhältnis wird in gesetzlich zugelassenem Fall außerordentlich gekündigt",
+          "label_en": "The fixed-term lease is terminated extraordinarily in a statutorily permitted case",
+          "xml_anchor": "in den gesetzlich zugelassenen Fällen außerordentlich gekündigt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verlaengerung_eingetreten",
+          "kind": "BOOL",
+          "label_de": "Das befristete Mietverhältnis wurde verlängert",
+          "label_en": "The fixed-term lease was extended",
+          "xml_anchor": "verlängert wird",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "gesetzliche_kuendigung_wirksam"
+          },
+          {
+            "var": "mietzeit_abgelaufen"
+          },
+          {
+            "var": "ausserordentliche_kuendigung_zulassig"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "mietzeit_bestimmt"
+                }
+              },
+              {
+                "var": "gesetzliche_kuendigung_wirksam"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "mietzeit_bestimmt"
+              },
+              {
+                "var": "mietzeit_abgelaufen"
+              },
+              {
+                "not": {
+                  "var": "verlaengerung_eingetreten"
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "mietzeit_bestimmt"
+              },
+              {
+                "var": "ausserordentliche_kuendigung_zulassig"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "kuendigende_partei",
+          "role_de": "Kündigende / Herausgabeberechtigte Partei",
+          "role_en": "Terminating / Claiming party",
+          "questions": {
+            "mietzeit_bestimmt": {
+              "de": "Wurde im Mietvertrag eine feste Befristung vereinbart?",
+              "en": "Was a fixed lease term agreed?"
+            },
+            "gesetzliche_kuendigung_wirksam": {
+              "de": "Wurde das unbefristete Mietverhältnis form- und fristgerecht gekündigt?",
+              "en": "Was the indefinite lease validly terminated under statute?"
+            },
+            "mietzeit_abgelaufen": {
+              "de": "Ist die vereinbarte Befristung inzwischen abgelaufen?",
+              "en": "Has the agreed fixed term now expired?"
+            },
+            "ausserordentliche_kuendigung_zulassig": {
+              "de": "Liegt beim Zeitmietvertrag ein gesetzlich zugelassener außerordentlicher Kündigungsgrund vor?",
+              "en": "Is there a statutorily permitted extraordinary termination of the fixed lease?"
+            },
+            "verlaengerung_eingetreten": {
+              "de": "Hat sich das befristete Mietverhältnis verlängert?",
+              "en": "Has the fixed-term lease been extended?"
+            }
+          }
+        },
+        {
+          "party_id": "vertragsgegner",
+          "role_de": "Andere Mietpartei",
+          "role_en": "Counterparty",
+          "questions": {
+            "mietzeit_bestimmt": {
+              "de": "Ist das Mietverhältnis befristet abgeschlossen?",
+              "en": "Was the lease concluded for a fixed term?"
+            },
+            "gesetzliche_kuendigung_wirksam": {
+              "de": "Liegt eine wirksame ordentliche oder außerordentliche Kündigung vor?",
+              "en": "Is there a valid statutory termination notice?"
+            },
+            "mietzeit_abgelaufen": {
+              "de": "Hat die vertragliche Mietdauer geendet?",
+              "en": "Has the contractual lease duration ended?"
+            },
+            "ausserordentliche_kuendigung_zulassig": {
+              "de": "Wurde das befristete Verhältnis wirksam außerordentlich gekündigt?",
+              "en": "Was the fixed-term lease validly extraordinarily terminated?"
+            },
+            "verlaengerung_eingetreten": {
+              "de": "Kam es vertraglich oder gesetzlich zu einer Verlängerung?",
+              "en": "Did a contractual or statutory extension occur?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s546",
+      "enbez": "§ 546",
+      "unit_slug": "s546_rueckgabepflicht_des_mieters",
+      "citation": "BGB § 546 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 748419,
+      "byte_end": 748992,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Vermieter kann nach Beendigung des Mietverhältnisses die Rückgabe der Mietsache vom Mieter sowie von einem besitzenden Dritten verlangen.",
+        "consequence_en": "Upon termination of the lease, the landlord may demand return of the leased property from the tenant as well as from a third party in possession."
+      },
+      "elements": [
+        {
+          "id": "mietverhaeltnis_beendet",
+          "kind": "BOOL",
+          "label_de": "Das Mietverhältnis ist beendet",
+          "label_en": "The lease relationship has ended",
+          "xml_anchor": "nach Beendigung des Mietverhältnisses",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sache_noch_nicht_zurueckgegeben",
+          "kind": "BOOL",
+          "label_de": "Die Mietsache wurde noch nicht geräumt bzw. zurückgegeben",
+          "label_en": "The leased property has not yet been vacated or returned",
+          "xml_anchor": "die Mietsache nach Beendigung des Mietverhältnisses zurückzugeben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gebrauch_drittem_ueberlassen",
+          "kind": "BOOL",
+          "label_de": "Mieter hat den Gebrauch der Mietsache einem Dritten überlassen (Abs. 2)",
+          "label_en": "Tenant transferred use of the property to a third party (Abs. 2)",
+          "xml_anchor": "den Gebrauch der Mietsache einem Dritten überlassen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anspruch_gegen_dritten_gerichtet",
+          "kind": "BOOL",
+          "label_de": "Rückforderungsverlangen richtet sich unmittelbar gegen den Dritten",
+          "label_en": "Return demand is directed directly against the third party",
+          "xml_anchor": "auch von dem Dritten zurückfordern",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "mietverhaeltnis_beendet"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "mietverhaeltnis_beendet"
+          },
+          {
+            "var": "sache_noch_nicht_zurueckgegeben"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "anspruch_gegen_dritten_gerichtet"
+                }
+              },
+              {
+                "var": "gebrauch_drittem_ueberlassen"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "mietverhaeltnis_beendet": {
+              "de": "Ist das Mietverhältnis wirksam beendet worden?",
+              "en": "Has the lease relationship validly ended?"
+            },
+            "sache_noch_nicht_zurueckgegeben": {
+              "de": "Befindet sich die Mietsache noch im Besitz der Gegenseite?",
+              "en": "Is the property still in the counterparty's possession?"
+            },
+            "gebrauch_drittem_ueberlassen": {
+              "de": "Hat der Mieter den Gebrauch einem Dritten wie einem Untermieter überlassen?",
+              "en": "Did the tenant transfer use to a third party like a subtenant?"
+            },
+            "anspruch_gegen_dritten_gerichtet": {
+              "de": "Wird die Rückgabe unmittelbar vom Dritten verlangt?",
+              "en": "Is return demanded directly from the third party?"
+            }
+          }
+        },
+        {
+          "party_id": "mieter_oder_dritter",
+          "role_de": "Mieter / Drittbesitzer",
+          "role_en": "Tenant / Third-party possessor",
+          "questions": {
+            "mietverhaeltnis_beendet": {
+              "de": "Liegt eine wirksame Beendigung des Mietvertrags vor?",
+              "en": "Has the lease validly terminated?"
+            },
+            "sache_noch_nicht_zurueckgegeben": {
+              "de": "Habe ich die Mietsache noch nicht vollständig zurückgegeben?",
+              "en": "Have I not yet completely returned the property?"
+            },
+            "gebrauch_drittem_ueberlassen": {
+              "de": "Habe ich die Mietsache einem Dritten zum Gebrauch überlassen?",
+              "en": "Did I transfer use of the property to a third party?"
+            },
+            "anspruch_gegen_dritten_gerichtet": {
+              "de": "Richtet sich die Rückforderung direkt gegen den Dritten?",
+              "en": "Is the restitution demand directed at the third party?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s549",
+      "enbez": "§ 549",
+      "unit_slug": "s549_wohnraummietverhaeltnis_anwendungsbereich",
+      "citation": "BGB § 549 Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 752488,
+      "byte_end": 754477,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Für das Wohnraummietverhältnis gelten die allgemeinen Mietvorschriften sowie uneingeschränkt der soziale Mieterschutz, die Mietpreisbremse und Mieterhöhungsregeln.",
+        "consequence_en": "General lease rules as well as full social tenant protection, rent-cap, and rent-increase rules apply to the residential lease."
+      },
+      "elements": [
+        {
+          "id": "wohnraummietverhaeltnis",
+          "kind": "BOOL",
+          "label_de": "Es liegt ein Mietverhältnis über Wohnraum vor (Abs. 1)",
+          "label_en": "A lease relationship concerning residential space exists (Abs. 1)",
+          "xml_anchor": "Mietverhältnisse über Wohnraum",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nur_voruebergehender_gebrauch",
+          "kind": "BOOL",
+          "label_de": "Wohnraum ist nur zum vorübergehenden Gebrauch vermietet (Abs. 2 Nr. 1)",
+          "label_en": "Residential space is let only for temporary use (Abs. 2 no. 1)",
+          "xml_anchor": "nur zum vorübergehenden Gebrauch vermietet",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "moebliert_selbstbewohnte_wohnung",
+          "kind": "BOOL",
+          "label_de": "Möblierter Teil der selbstbewohnten Vermieterwohnung ohne Familien-/Haushaltsüberlassung (Abs. 2 Nr. 2)",
+          "label_en": "Furnished part of landlord's own residence without family/permanent household (Abs. 2 no. 2)",
+          "xml_anchor": "überwiegend mit Einrichtungsgegenständen auszustatten hat",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "oeffentliche_wohlfahrt_mit_hinweis",
+          "kind": "BOOL",
+          "label_de": "Anmietung durch jur. Person öffentl. Rechts / Wohlfahrtspflege für dringenden Bedarf mit Hinweis (Abs. 2 Nr. 3)",
+          "label_en": "Lease by public body / welfare charity for urgent housing need with notice (Abs. 2 no. 3)",
+          "xml_anchor": "Personen mit dringendem Wohnungsbedarf zu überlassen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "studenten_oder_jugendwohnheim",
+          "kind": "BOOL",
+          "label_de": "Wohnraum liegt in einem Studenten- oder Jugendwohnheim (Abs. 3)",
+          "label_en": "Residential space is in a student or youth residence hall (Abs. 3)",
+          "xml_anchor": "in einem Studenten- oder Jugendwohnheim",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "wohnraummietverhaeltnis"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "wohnraummietverhaeltnis"
+          },
+          {
+            "not": {
+              "var": "nur_voruebergehender_gebrauch"
+            }
+          },
+          {
+            "not": {
+              "var": "moebliert_selbstbewohnte_wohnung"
+            }
+          },
+          {
+            "not": {
+              "var": "oeffentliche_wohlfahrt_mit_hinweis"
+            }
+          },
+          {
+            "not": {
+              "var": "studenten_oder_jugendwohnheim"
+            }
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s535",
+          "relation": "modifies",
+          "xml_anchor": "gelten die §§ 535 bis 548",
+          "note": "Erklärt die allgemeinen Mietvorschriften der §§ 535–548 für anwendbar."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s556d",
+          "relation": "modifies",
+          "xml_anchor": "§§ 556d bis 556g",
+          "note": "Mietpreisbegrenzungsregeln greifen nur bei Fehlen der Ausnahmen nach Abs. 2/3."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s557",
+          "relation": "modifies",
+          "xml_anchor": "§§ 557 bis 561",
+          "note": "Mieterhöhungsregeln greifen nur bei Fehlen der Ausnahmen nach Abs. 2/3."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s573",
+          "relation": "modifies",
+          "xml_anchor": "§§ 573, 573a",
+          "note": "Kündigungsschutz nach §§ 573 ff. entfällt bei den Ausnahmen des Abs. 2/3."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "mieter",
+          "role_de": "Wohnraummieter",
+          "role_en": "Residential tenant",
+          "questions": {
+            "wohnraummietverhaeltnis": {
+              "de": "Wurden die Räume vertragsgemäß zu Wohnzwecken vermietet?",
+              "en": "Were the premises leased for residential purposes?"
+            },
+            "nur_voruebergehender_gebrauch": {
+              "de": "Erfolgte die Vermietung lediglich zu vorübergehendem Gebrauch (z. B. Ferien/Messe)?",
+              "en": "Was letting solely for temporary use?"
+            },
+            "moebliert_selbstbewohnte_wohnung": {
+              "de": "Liegt der überwiegend möblierte Raum in der vom Vermieter selbst bewohnten Wohnung?",
+              "en": "Is the mostly furnished room inside the landlord's own residence?"
+            },
+            "oeffentliche_wohlfahrt_mit_hinweis": {
+              "de": "Vermietet ein öffentlicher/Wohlfahrtsträger zur Weitervermietung bei dringendem Bedarf mit Hinweis?",
+              "en": "Does a public/welfare body sublet for urgent need with notice?"
+            },
+            "studenten_oder_jugendwohnheim": {
+              "de": "Befindet sich das Zimmer in einem anerkannten Studenten- oder Jugendwohnheim?",
+              "en": "Is the room inside a student or youth dormitory?"
+            }
+          }
+        },
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "wohnraummietverhaeltnis": {
+              "de": "Handelt es sich um ein Mietverhältnis über Wohnraum?",
+              "en": "Is this a lease over residential space?"
+            },
+            "nur_voruebergehender_gebrauch": {
+              "de": "Begründet der Vertragszweck nur vorübergehenden Gebrauch?",
+              "en": "Does the contract purpose only establish temporary use?"
+            },
+            "moebliert_selbstbewohnte_wohnung": {
+              "de": "Trifft die Ausnahmeregelung des § 549 Abs. 2 Nr. 2 zu?",
+              "en": "Does the § 549(2) no. 2 furnished-room exception apply?"
+            },
+            "oeffentliche_wohlfahrt_mit_hinweis": {
+              "de": "Greift der Sondertatbestand des § 549 Abs. 2 Nr. 3 mit Hinweis?",
+              "en": "Does the § 549(2) no. 3 welfare exception with notice apply?"
+            },
+            "studenten_oder_jugendwohnheim": {
+              "de": "Handelt es sich um ein Studenten- oder Jugendwohnheim nach Abs. 3?",
+              "en": "Is it a student or youth residence hall under Abs. 3?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s552",
+      "enbez": "§ 552",
+      "unit_slug": "s552_abwendung_wegnahmerecht_mieter",
+      "citation": "BGB § 552 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 756491,
+      "byte_end": 757130,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Vermieter kann die Ausübung des Wegnahmerechts durch Zahlung einer angemessenen Entschädigung abwenden, und ein Ausschluss ist nur gegen angemessenen Ausgleich wirksam.",
+        "consequence_en": "The landlord may avert exercise of the removal right by paying reasonable compensation, and exclusion is valid only with adequate compensation."
+      },
+      "elements": [
+        {
+          "id": "wegnahmerecht_539_abs2_besteht",
+          "kind": "BOOL",
+          "label_de": "Dem Mieter steht ein Wegnahmerecht für eine Einrichtung nach § 539 Abs. 2 zu",
+          "label_en": "Tenant holds a removal right for a fixture under § 539(2)",
+          "xml_anchor": "Ausübung des Wegnahmerechts (§ 539 Abs. 2)",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "berechtigtes_interesse_an_wegnahme",
+          "kind": "BOOL",
+          "label_de": "Mieter hat ein überwiegendes berechtigtes Interesse gerade an der Wegnahme",
+          "label_en": "Tenant has a legitimate interest specifically in removal",
+          "xml_anchor": "ein berechtigtes Interesse an der Wegnahme hat",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "angemessene_entschaedigung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Vom Vermieter angebotene bzw. gezahlte angemessene Entschädigung (Cent)",
+          "label_en": "Reasonable compensation offered or paid by landlord (cents)",
+          "xml_anchor": "Zahlung einer angemessenen Entschädigung",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "entschaedigung_angeboten_oder_ausgleich_vereinbart",
+          "kind": "BOOL",
+          "label_de": "Vermieter leistet Zahlung oder Vereinbarung sieht angemessenen Ausgleich vor",
+          "label_en": "Landlord pays compensation or agreement provides adequate balance",
+          "xml_anchor": "wenn ein angemessener Ausgleich vorgesehen ist",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "wegnahmerecht_539_abs2_besteht"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "wegnahmerecht_539_abs2_besteht"
+          },
+          {
+            "not": {
+              "var": "berechtigtes_interesse_an_wegnahme"
+            }
+          },
+          {
+            "gt": [
+              {
+                "var": "angemessene_entschaedigung_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "var": "entschaedigung_angeboten_oder_ausgleich_vereinbart"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "wegnahme_abwendungsentschaedigung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Angemessene Abwendungsentschädigung für verbleibende Mietereinrichtung (§ 552 Abs. 1)",
+          "label_en": "Reasonable compensation averting removal of tenant fixture (§ 552(1))",
+          "xml_anchor": "angemessenen Entschädigung abwenden",
+          "when_holds": {
+            "var": "angemessene_entschaedigung_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s539",
+          "relation": "modifies",
+          "xml_anchor": "Wegnahmerechts (§ 539 Abs. 2)",
+          "note": "Betrifft das Wegnahmerecht des Mieters aus § 539 Abs. 2 BGB."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "wegnahmerecht_539_abs2_besteht": {
+              "de": "Steht dem Mieter für die eingebrachte Einrichtung das Wegnahmerecht nach § 539 Abs. 2 zu?",
+              "en": "Does the tenant hold a § 539(2) removal right for the fixture?"
+            },
+            "berechtigtes_interesse_an_wegnahme": {
+              "de": "Besteht ein besonderes berechtigtes Interesse des Mieters gerade an der Mitnahme?",
+              "en": "Does the tenant have a legitimate interest specifically in taking it?"
+            },
+            "angemessene_entschaedigung_cents": {
+              "de": "Wie hoch ist die gebotene angemessene Entschädigung (Cent)?",
+              "en": "What is the offered reasonable compensation (cents)?"
+            },
+            "entschaedigung_angeboten_oder_ausgleich_vereinbart": {
+              "de": "Wurde diese Entschädigung verbindlich angeboten bzw. ein angemessener Ausgleich vereinbart?",
+              "en": "Was this compensation offered or an adequate balance agreed?"
+            }
+          }
+        },
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "wegnahmerecht_539_abs2_besteht": {
+              "de": "Habe ich die Sache mit einer Einrichtung versehen, die ich wegnehmen dürfte?",
+              "en": "Did I install a fixture subject to my removal right?"
+            },
+            "berechtigtes_interesse_an_wegnahme": {
+              "de": "Habe ich ein eigenes berechtigtes Interesse an der Wegnahme statt Geld?",
+              "en": "Do I have a legitimate interest in removing rather than payment?"
+            },
+            "angemessene_entschaedigung_cents": {
+              "de": "Welcher Betrag (Cent) bildet einen angemessenen Gegenwert?",
+              "en": "What amount (cents) represents reasonable compensation?"
+            },
+            "entschaedigung_angeboten_oder_ausgleich_vereinbart": {
+              "de": "Ist ein verbindliches Ausgleichs- oder Zahlungsangebot erfolgt?",
+              "en": "Has a binding payment or compensation offer been made?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s553",
+      "enbez": "§ 553",
+      "unit_slug": "s553_gestattung_gebrauchsueberlassung_dritte",
+      "citation": "BGB § 553 Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 757131,
+      "byte_end": 758163,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Mieter kann vom Vermieter die Erlaubnis zur teilweisen Überlassung des Wohnraums an einen Dritten verlangen (Abs. 1–3).",
+        "consequence_en": "The tenant may demand the landlord's permission to transfer part of the residential space to a third party (Abs. 1–3)."
+      },
+      "elements": [
+        {
+          "id": "wohnraummietvertrag",
+          "kind": "BOOL",
+          "label_de": "Es liegt ein Wohnraummietverhältnis vor",
+          "label_en": "A residential lease exists",
+          "xml_anchor": "einen Teil des Wohnraums",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "berechtigtes_interesse_nach_abschluss",
+          "kind": "BOOL",
+          "label_de": "Nach Vertragsabschluss ist für den Mieter ein berechtigtes Interesse an Teilüberlassung entstanden",
+          "label_en": "After contract conclusion, tenant developed a legitimate interest in partial transfer",
+          "xml_anchor": "nach Abschluss des Mietvertrags ein berechtigtes Interesse",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "wichtiger_grund_in_drittperson",
+          "kind": "BOOL",
+          "label_de": "In der Person des Dritten liegt ein wichtiger Grund gegen die Überlassung vor",
+          "label_en": "An important ground against transfer exists in the third party's person",
+          "xml_anchor": "in der Person des Dritten ein wichtiger Grund vorliegt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "uebermaessige_belegung",
+          "kind": "BOOL",
+          "label_de": "Der Wohnraum würde durch die Überlassung übermäßig belegt",
+          "label_en": "The residential space would become overcrowded",
+          "xml_anchor": "der Wohnraum übermäßig belegt würde",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "sonstige_unzumutbarkeit",
+          "kind": "BOOL",
+          "label_de": "Überlassung ist dem Vermieter aus sonstigen Gründen nicht zuzumuten",
+          "label_en": "Transfer cannot reasonably be expected of landlord for other reasons",
+          "xml_anchor": "aus sonstigen Gründen nicht zugemutet werden kann",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "nur_mit_mieterhoehung_zumutbar",
+          "kind": "BOOL",
+          "label_de": "Überlassung ist dem Vermieter nur bei angemessener Mieterhöhung zuzumuten (Abs. 2)",
+          "label_en": "Transfer is reasonable only upon an appropriate rent increase (Abs. 2)",
+          "xml_anchor": "nur bei einer angemessenen Erhöhung der Miete zuzumuten",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "mieter_mit_erhoehung_einverstanden",
+          "kind": "BOOL",
+          "label_de": "Mieter erklärt sich mit der verlangten Mieterhöhung einverstanden",
+          "label_en": "Tenant agrees to the requested rent increase",
+          "xml_anchor": "mit einer solchen Erhöhung einverstanden erklärt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "wohnraummietvertrag"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "wohnraummietvertrag"
+          },
+          {
+            "var": "berechtigtes_interesse_nach_abschluss"
+          },
+          {
+            "not": {
+              "var": "wichtiger_grund_in_drittperson"
+            }
+          },
+          {
+            "not": {
+              "var": "uebermaessige_belegung"
+            }
+          },
+          {
+            "not": {
+              "var": "sonstige_unzumutbarkeit"
+            }
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "nur_mit_mieterhoehung_zumutbar"
+                }
+              },
+              {
+                "var": "mieter_mit_erhoehung_einverstanden"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "mieter",
+          "role_de": "Wohnraummieter",
+          "role_en": "Residential tenant",
+          "questions": {
+            "wohnraummietvertrag": {
+              "de": "Geht es um die Teilüberlassung von gemietetem Wohnraum?",
+              "en": "Does this concern partial subletting of residential space?"
+            },
+            "berechtigtes_interesse_nach_abschluss": {
+              "de": "Ist nach Vertragsabschluss ein berechtigtes persönliches oder wirtschaftliches Interesse entstanden?",
+              "en": "Did a legitimate personal or economic interest arise after signing?"
+            },
+            "wichtiger_grund_in_drittperson": {
+              "de": "Spricht ein wichtiger Grund in der Person des Untermieters gegen diesen?",
+              "en": "Does an important reason in the subtenant's person oppose permission?"
+            },
+            "uebermaessige_belegung": {
+              "de": "Führt die Aufnahme des Dritten zu einer Überbelegung der Wohnung?",
+              "en": "Would taking in the third party overcrowd the apartment?"
+            },
+            "sonstige_unzumutbarkeit": {
+              "de": "Machen sonstige gewichtige Gründe die Gestattung unzumutbar?",
+              "en": "Do other weighty reasons make permission unreasonable?"
+            },
+            "nur_mit_mieterhoehung_zumutbar": {
+              "de": "Wäre die Überlassung nur gegen eine angemessene Untermietzulage zumutbar?",
+              "en": "Would transfer only be reasonable with an appropriate rent increase?"
+            },
+            "mieter_mit_erhoehung_einverstanden": {
+              "de": "Habe ich mich mit einer angemessenen Mieterhöhung einverstanden erklärt?",
+              "en": "Did I agree to an appropriate rent increase?"
+            }
+          }
+        },
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "wohnraummietvertrag": {
+              "de": "Betrifft das Begehren einen Wohnraummietvertrag?",
+              "en": "Does the request concern a residential lease?"
+            },
+            "berechtigtes_interesse_nach_abschluss": {
+              "de": "Liegt ein erst nachträglich entstandenes berechtigtes Interesse vor?",
+              "en": "Does a post-signing legitimate interest exist?"
+            },
+            "wichtiger_grund_in_drittperson": {
+              "de": "Liegen konkrete Störungsgründe in der Person des Dritten vor?",
+              "en": "Are there concrete grounds of disruption in the third party?"
+            },
+            "uebermaessige_belegung": {
+              "de": "Wird der Wohnraum durch die geplante Belegung übermäßig beansprucht?",
+              "en": "Would the planned occupancy overcrowd the living space?"
+            },
+            "sonstige_unzumutbarkeit": {
+              "de": "Ist die Überlassung aus sonstigen objektiven Gründen unzumutbar?",
+              "en": "Is transfer unreasonable for other objective reasons?"
+            },
+            "nur_mit_mieterhoehung_zumutbar": {
+              "de": "Macht stärkere Abnutzung oder Betriebskostenlast eine Mieterhöhung nötig?",
+              "en": "Does increased wear or load require an appropriate rent increase?"
+            },
+            "mieter_mit_erhoehung_einverstanden": {
+              "de": "Hat der Mieter der vorgeschlagenen Mieterhöhung zugestimmt?",
+              "en": "Did the tenant agree to the proposed rent increase?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s554",
+      "enbez": "§ 554",
+      "unit_slug": "s554_barrierereduzierung_emobilitaet_solar",
+      "citation": "BGB § 554 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 758164,
+      "byte_end": 759154,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Mieter kann die Erlaubnis des Vermieters zu baulichen Veränderungen für Barrierefreiheit, E-Mobilität, Einbruchsschutz oder Steckersolargeräte verlangen.",
+        "consequence_en": "The tenant may demand the landlord's permission for structural alterations serving accessibility, e-mobility, burglary protection, or plug-in solar devices."
+      },
+      "elements": [
+        {
+          "id": "mietverhaeltnis_besteht",
+          "kind": "BOOL",
+          "label_de": "Es besteht ein Mietverhältnis",
+          "label_en": "A lease relationship exists",
+          "xml_anchor": "kann verlangen, dass ihm der Vermieter bauliche Veränderungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "privilegierter_umbauzweck",
+          "kind": "BOOL",
+          "label_de": "Bauliche Veränderung dient Barrierereduzierung, E-Mobilität, Einbruchsschutz oder Steckersolargerät",
+          "label_en": "Structural change serves accessibility, e-mobility, burglary protection, or plug-in solar",
+          "xml_anchor": "dem Gebrauch durch Menschen mit Behinderungen, dem Laden elektrisch betriebener Fahrzeuge, dem Einbruchsschutz oder der Stromerzeugung durch Steckersolargeräte dienen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vermieter_zumutbar_interessenabwaegung",
+          "kind": "BOOL",
+          "label_de": "Veränderung ist dem Vermieter unter Würdigung der Mieterinteressen zumutbar",
+          "label_en": "Alteration is reasonable for landlord weighing tenant's interests",
+          "xml_anchor": "unter Würdigung der Interessen des Mieters nicht zugemutet werden kann",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "besondere_sicherheit_vereinbart",
+          "kind": "BOOL",
+          "label_de": "Besondere Sicherheit für Rückbau nach § 551 Abs. 3 wird im Zusammenhang vereinbart",
+          "label_en": "Special security for restoration under § 551(3) is agreed",
+          "xml_anchor": "zur Leistung einer besonderen Sicherheit verpflichten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besondere_sicherheit_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Höhe der vereinbarten besonderen Rückbausicherheit (Cent)",
+          "label_en": "Amount of agreed special restoration security (cents)",
+          "xml_anchor": "Leistung einer besonderen Sicherheit",
+          "min": 0,
+          "max": 5000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "mietverhaeltnis_besteht"
+          },
+          {
+            "var": "privilegierter_umbauzweck"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "mietverhaeltnis_besteht"
+          },
+          {
+            "var": "privilegierter_umbauzweck"
+          },
+          {
+            "var": "vermieter_zumutbar_interessenabwaegung"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "besondere_sicherheit_vereinbart"
+                    }
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "besondere_sicherheit_cents"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "besondere_sicherheit_vereinbart"
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "besondere_sicherheit_cents"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "besondere_rueckbausicherheit_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Vereinbarte besondere Rückbausicherheit entsprechend § 551 Abs. 3 (§ 554 Abs. 1 S. 3)",
+          "label_en": "Agreed special restoration security under § 551(3) (§ 554(1) s. 3)",
+          "xml_anchor": "Leistung einer besonderen Sicherheit",
+          "when_holds": {
+            "var": "besondere_sicherheit_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s551",
+          "relation": "analogous",
+          "xml_anchor": "§ 551 Absatz 3 gilt entsprechend",
+          "note": "Verweist für eine zusätzliche Rückbausicherheit entsprechend auf § 551 Abs. 3."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "mietverhaeltnis_besteht": {
+              "de": "Besteht ein Mietverhältnis an der Mietsache?",
+              "en": "Is there a lease over the property?"
+            },
+            "privilegierter_umbauzweck": {
+              "de": "Dient der Umbau der Barrierefreiheit, E-Mobilität, dem Einbruchsschutz oder einem Balkonkraftwerk?",
+              "en": "Does it serve accessibility, e-mobility, burglary protection, or plug-in solar?"
+            },
+            "vermieter_zumutbar_interessenabwaegung": {
+              "de": "Überwiegen die Interessen an der Maßnahme bzw. ist sie dem Vermieter zumutbar?",
+              "en": "Is the alteration reasonable for the landlord weighing interests?"
+            },
+            "besondere_sicherheit_vereinbart": {
+              "de": "Leistet der Mieter eine besondere Rückbausicherheit entsprechend § 551 Abs. 3?",
+              "en": "Is the tenant providing special restoration security under § 551(3)?"
+            },
+            "besondere_sicherheit_cents": {
+              "de": "Wie hoch ist die vereinbarte besondere Rückbausicherheit (Cent)?",
+              "en": "What is the agreed special restoration security (cents)?"
+            }
+          }
+        },
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "mietverhaeltnis_besteht": {
+              "de": "Steht der Antragsteller im Mietverhältnis mit uns?",
+              "en": "Is the applicant our tenant?"
+            },
+            "privilegierter_umbauzweck": {
+              "de": "Fällt die Maßnahme unter die vier Katalogzwecke des § 554 Abs. 1?",
+              "en": "Does the measure fall under the four § 554(1) purposes?"
+            },
+            "vermieter_zumutbar_interessenabwaegung": {
+              "de": "Überwiegen berechtigte Vermieterinteressen die Maßnahme nicht?",
+              "en": "Do landlord interests not render the alteration unreasonable?"
+            },
+            "besondere_sicherheit_vereinbart": {
+              "de": "Wird zur Absicherung des Rückbaus eine besondere Sicherheit vereinbart?",
+              "en": "Is a special security deposit agreed for restoration?"
+            },
+            "besondere_sicherheit_cents": {
+              "de": "Welcher Sicherheitsbetrag (Cent) wird nach § 551 Abs. 3 hinterlegt?",
+              "en": "What security amount (cents) is deposited under § 551(3)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s555a",
+      "enbez": "§ 555a",
+      "unit_slug": "s555a_erhaltungsmassnahmen",
+      "citation": "BGB § 555a Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 759982,
+      "byte_end": 760903,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Mieter hat Erhaltungsmaßnahmen bei rechtzeitiger Ankündigung zu dulden und kann Ersatz angemessener Aufwendungen verlangen.",
+        "consequence_en": "The tenant must tolerate maintenance/repair measures upon timely notice and may claim reimbursement of reasonable expenses."
+      },
+      "elements": [
+        {
+          "id": "instandhaltung_oder_instandsetzung_erforderlich",
+          "kind": "BOOL",
+          "label_de": "Maßnahme ist zur Instandhaltung oder Instandsetzung der Mietsache erforderlich",
+          "label_en": "Measure is necessary for maintenance or repair of leased property",
+          "xml_anchor": "zur Instandhaltung oder Instandsetzung der Mietsache erforderlich",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "rechtzeitig_angekuendigt",
+          "kind": "BOOL",
+          "label_de": "Erhaltungsmaßnahme wurde dem Mieter rechtzeitig angekündigt",
+          "label_en": "Maintenance measure was announced to tenant in good time",
+          "xml_anchor": "dem Mieter rechtzeitig anzukündigen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "unerhebliche_einwirkung",
+          "kind": "BOOL",
+          "label_de": "Maßnahme ist nur mit einer unerheblichen Einwirkung verbunden",
+          "label_en": "Measure involves only insignificant impact",
+          "xml_anchor": "mit einer unerheblichen Einwirkung auf die Mietsache verbunden",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "sofortige_durchfuehrung_zwingend",
+          "kind": "BOOL",
+          "label_de": "Sofortige Durchführung zur Schadensabwehr ist zwingend erforderlich",
+          "label_en": "Immediate execution is urgently necessary",
+          "xml_anchor": "sofortige Durchführung ist zwingend erforderlich",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "mieter_aufwendungen_entstanden",
+          "kind": "BOOL",
+          "label_de": "Mieter hat infolge der Erhaltungsmaßnahme Aufwendungen zu tragen",
+          "label_en": "Tenant must incur expenses due to the maintenance measure",
+          "xml_anchor": "Aufwendungen, die der Mieter infolge einer Erhaltungsmaßnahme machen muss",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ersatzfaehige_aufwendungen_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Angemessener Umfang der zu ersetzenden Mieteraufwendungen (Cent)",
+          "label_en": "Reasonable extent of reimbursable tenant expenses (cents)",
+          "xml_anchor": "in angemessenem Umfang zu ersetzen",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "instandhaltung_oder_instandsetzung_erforderlich"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "instandhaltung_oder_instandsetzung_erforderlich"
+          },
+          {
+            "any": [
+              {
+                "var": "rechtzeitig_angekuendigt"
+              },
+              {
+                "var": "unerhebliche_einwirkung"
+              },
+              {
+                "var": "sofortige_durchfuehrung_zwingend"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "mieter_aufwendungen_entstanden"
+                    }
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "ersatzfaehige_aufwendungen_cents"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "mieter_aufwendungen_entstanden"
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "ersatzfaehige_aufwendungen_cents"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "mieter_erhaltungsaufwand_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Aufwendungsersatz- / Vorschussanspruch des Mieters bei Erhaltungsmaßnahmen (§ 555a Abs. 3)",
+          "label_en": "Tenant's expense reimbursement/advance claim for maintenance (§ 555a(3))",
+          "xml_anchor": "in angemessenem Umfang zu ersetzen",
+          "when_holds": {
+            "var": "ersatzfaehige_aufwendungen_cents"
+          }
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "instandhaltung_oder_instandsetzung_erforderlich": {
+              "de": "Dient die Maßnahme der erforderlichen Instandhaltung oder Instandsetzung?",
+              "en": "Does the measure serve necessary maintenance or repair?"
+            },
+            "rechtzeitig_angekuendigt": {
+              "de": "Wurde dem Mieter die Erhaltungsmaßnahme rechtzeitig angekündigt?",
+              "en": "Was the maintenance measure announced in good time?"
+            },
+            "unerhebliche_einwirkung": {
+              "de": "Ist die Maßnahme nur mit einer unerheblichen Einwirkung verbunden?",
+              "en": "Does the measure involve only minor impact?"
+            },
+            "sofortige_durchfuehrung_zwingend": {
+              "de": "Ist wegen akuter Gefahr eine sofortige Durchführung zwingend erforderlich?",
+              "en": "Is immediate execution urgently required?"
+            },
+            "mieter_aufwendungen_entstanden": {
+              "de": "Entstehen dem Mieter durch die Maßnahme eigene Aufwendungen?",
+              "en": "Does the tenant incur own expenses from the measure?"
+            },
+            "ersatzfaehige_aufwendungen_cents": {
+              "de": "Wie hoch sind die angemessenen zu ersetzenden Aufwendungen (Cent)?",
+              "en": "What are the reasonable reimbursable expenses (cents)?"
+            }
+          }
+        },
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "instandhaltung_oder_instandsetzung_erforderlich": {
+              "de": "Handelt es sich um eine zur Instandhaltung erforderliche Maßnahme?",
+              "en": "Is the measure required for maintenance or repair?"
+            },
+            "rechtzeitig_angekuendigt": {
+              "de": "Habe ich eine rechtzeitige Ankündigung erhalten?",
+              "en": "Did I receive timely advance notice?"
+            },
+            "unerhebliche_einwirkung": {
+              "de": "Bleibt die Beeinträchtigung in der Wohnung völlig unerheblich?",
+              "en": "Is the impact on the apartment completely minor?"
+            },
+            "sofortige_durchfuehrung_zwingend": {
+              "de": "Erfordert die Lage ein sofortiges Eingreifen ohne Vorankündigung?",
+              "en": "Does the situation require immediate action without prior notice?"
+            },
+            "mieter_aufwendungen_entstanden": {
+              "de": "Muss ich wegen der Arbeiten eigene Kosten oder Aufwendungen tragen?",
+              "en": "Must I bear own costs due to the works?"
+            },
+            "ersatzfaehige_aufwendungen_cents": {
+              "de": "Welchen Aufwendungsersatz bzw. Vorschuss (Cent) verlange ich?",
+              "en": "What expense reimbursement or advance (cents) am I claiming?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s555b",
+      "enbez": "§ 555b",
+      "unit_slug": "s555b_modernisierungsmassnahmen",
+      "citation": "BGB § 555b Nr. 1–7",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 760904,
+      "byte_end": 762943,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die bauliche Veränderung erfüllt einen der gesetzlichen Tatbestände einer Modernisierungsmaßnahme nach § 555b BGB.",
+        "consequence_en": "The structural alteration meets one of the statutory categories of a modernization measure under § 555b BGB."
+      },
+      "elements": [
+        {
+          "id": "bauliche_veraenderung",
+          "kind": "BOOL",
+          "label_de": "Es wird eine bauliche Veränderung an der Mietsache vorgenommen",
+          "label_en": "A structural alteration to the leased property is carried out",
+          "xml_anchor": "Modernisierungsmaßnahmen sind bauliche Veränderungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "endenergie_oder_klima_nr1_2",
+          "kind": "BOOL",
+          "label_de": "Nachhaltige Einsparung von Endenergie oder nicht erneuerbarer Primärenergie / Klimaschutz (Nr. 1, 2)",
+          "label_en": "Sustainable saving of final or non-renewable primary energy / climate protection (nos. 1, 2)",
+          "xml_anchor": "Endenergie nachhaltig eingespart wird",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "heizungsanlage_gmg_nr1a",
+          "kind": "BOOL",
+          "label_de": "Einbau oder Aufstellung einer Heizungsanlage i.S.d. § 42 GMG (Nr. 1a)",
+          "label_en": "Installation of a heating system under § 42 GMG (no. 1a)",
+          "xml_anchor": "Heizungsanlage im Sinne des § 42",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wasser_gebrauchswert_wohnverhaeltnisse_nr3_4_5",
+          "kind": "BOOL",
+          "label_de": "Nachhaltige Wasserreduktion, Gebrauchswerterhöhung oder dauerhafte Verbesserung (Nr. 3–5)",
+          "label_en": "Sustainable water reduction, utility increase, or lasting improvement (nos. 3–5)",
+          "xml_anchor": "Gebrauchswert der Mietsache nachhaltig erhöht wird",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "glasfaser_oder_neuer_wohnraum_nr4a_7",
+          "kind": "BOOL",
+          "label_de": "Erstmaliger Glasfaseranschluss (Nr. 4a) oder Schaffung neuen Wohnraums (Nr. 7)",
+          "label_en": "Initial fiber-optic connection (no. 4a) or creation of new living space (no. 7)",
+          "xml_anchor": "mittels Glasfaser an ein öffentliches Netz",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nicht_zu_vertreten_keine_555a_nr6",
+          "kind": "BOOL",
+          "label_de": "Bauliche Veränderung aus nicht zu vertretenden Umständen außerhalb von § 555a (Nr. 6)",
+          "label_en": "Alteration due to circumstances beyond landlord's control outside § 555a (no. 6)",
+          "xml_anchor": "die der Vermieter nicht zu vertreten hat, und die keine Erhaltungsmaßnahmen nach § 555a sind",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "bauliche_veraenderung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "bauliche_veraenderung"
+          },
+          {
+            "any": [
+              {
+                "var": "endenergie_oder_klima_nr1_2"
+              },
+              {
+                "var": "heizungsanlage_gmg_nr1a"
+              },
+              {
+                "var": "wasser_gebrauchswert_wohnverhaeltnisse_nr3_4_5"
+              },
+              {
+                "var": "glasfaser_oder_neuer_wohnraum_nr4a_7"
+              },
+              {
+                "var": "nicht_zu_vertreten_keine_555a_nr6"
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s555a",
+          "relation": "excludes",
+          "xml_anchor": "keine Erhaltungsmaßnahmen nach § 555a",
+          "note": "Grenzt Nr. 6 von Erhaltungsmaßnahmen nach § 555a ab."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "bauliche_veraenderung": {
+              "de": "Handelt es sich um eine bauliche Veränderung am Gebäude oder der Wohnung?",
+              "en": "Is it a structural alteration to the building or apartment?"
+            },
+            "endenergie_oder_klima_nr1_2": {
+              "de": "Spart die Maßnahme nachhaltig Endenergie oder Primärenergie/Klima ein?",
+              "en": "Does it sustainably save final energy or protect climate?"
+            },
+            "heizungsanlage_gmg_nr1a": {
+              "de": "Wird eine Heizungsanlage im Sinne des § 42 Gebäudemodernisierungsgesetz eingebaut?",
+              "en": "Is a § 42 GMG heating system being installed?"
+            },
+            "wasser_gebrauchswert_wohnverhaeltnisse_nr3_4_5": {
+              "de": "Reduziert die Maßnahme Wasserverbrauch oder erhöht dauerhaft Wohnwert/Gebrauchswert?",
+              "en": "Does it reduce water use or lastingly improve housing/utility value?"
+            },
+            "glasfaser_oder_neuer_wohnraum_nr4a_7": {
+              "de": "Erfolgt ein erstmaliger Glasfaseranschluss oder die Schaffung neuen Wohnraums?",
+              "en": "Is an initial fiber connection or new living space created?"
+            },
+            "nicht_zu_vertreten_keine_555a_nr6": {
+              "de": "Beruht der Umbau auf externer Pflicht ohne Erhaltungscharakter nach § 555a?",
+              "en": "Is it mandated externally outside § 555a maintenance?"
+            }
+          }
+        },
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "bauliche_veraenderung": {
+              "de": "Geht die Maßnahme als bauliche Veränderung über bloße Wartung hinaus?",
+              "en": "Does the measure constitute a structural alteration beyond maintenance?"
+            },
+            "endenergie_oder_klima_nr1_2": {
+              "de": "Führt der Umbau nachweislich zu nachhaltiger Energieeinsparung?",
+              "en": "Does the renovation demonstrably achieve sustainable energy savings?"
+            },
+            "heizungsanlage_gmg_nr1a": {
+              "de": "Betrifft der Umbau eine gesetzlich privilegierte Heizungsanlage nach Nr. 1a?",
+              "en": "Does it concern a heating system under no. 1a?"
+            },
+            "wasser_gebrauchswert_wohnverhaeltnisse_nr3_4_5": {
+              "de": "Bewirkt der Umbau eine nachhaltige Verbesserung der Wohnverhältnisse?",
+              "en": "Does the change lastingly improve living conditions?"
+            },
+            "glasfaser_oder_neuer_wohnraum_nr4a_7": {
+              "de": "Dient das Vorhaben dem Glasfaserausbau oder neuer Wohnraumschaffung?",
+              "en": "Does the project install fiber-optics or create new housing?"
+            },
+            "nicht_zu_vertreten_keine_555a_nr6": {
+              "de": "Wird die Änderung ohne Vertretenmüssen außerhalb von § 555a durchgeführt?",
+              "en": "Is it carried out without fault outside § 555a maintenance?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s556",
+      "enbez": "§ 556",
+      "unit_slug": "s556_vereinbarungen_ueber_betriebskosten",
+      "citation": "BGB § 556 Abs. 1–5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 769368,
+      "byte_end": 772191,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Betriebskostenumlage ist wirksam vereinbart und die Nachforderung aus der jährlichen Abrechnung ist fristgerecht und durchsetzbar.",
+        "consequence_en": "The operating-cost allocation is validly agreed and the annual statement balance claim is timely and enforceable."
+      },
+      "elements": [
+        {
+          "id": "betriebskosten_vereinbart",
+          "kind": "BOOL",
+          "label_de": "Umlage der Betriebskosten nach BetrKV wurde wirksam vereinbart (Abs. 1)",
+          "label_en": "Allocation of operating costs under BetrKV was validly agreed (Abs. 1)",
+          "xml_anchor": "vereinbaren, dass der Mieter Betriebskosten trägt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abrechnungsmonate_nach_ende",
+          "kind": "MONTHS",
+          "label_de": "Monate ab Ende des Abrechnungszeitraums bis zur Mitteilung der Abrechnung (Abs. 3 S. 2)",
+          "label_en": "Months from end of accounting period to statement notice (Abs. 3 s. 2)",
+          "xml_anchor": "Ablauf des zwölften Monats nach Ende des Abrechnungszeitraums",
+          "min": 0,
+          "max": 36,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vermieter_verspaetung_nicht_zu_vertreten",
+          "kind": "BOOL",
+          "label_de": "Vermieter hat die verspätete Mitteilung der Abrechnung nicht zu vertreten (Abs. 3 S. 3)",
+          "label_en": "Landlord is not responsible for delayed notice (Abs. 3 s. 3)",
+          "xml_anchor": "der Vermieter hat die verspätete Geltendmachung nicht zu vertreten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wirtschaftlichkeitsgebot_beachtet",
+          "kind": "BOOL",
+          "label_de": "Grundsatz der Wirtschaftlichkeit wurde bei der Abrechnung beachtet (Abs. 3 S. 1)",
+          "label_en": "Principle of economic efficiency was observed (Abs. 3 s. 1)",
+          "xml_anchor": "der Grundsatz der Wirtschaftlichkeit zu beachten",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "aufwaendige_glasfasermassnahme",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um ein aufwändiges Glasfaserbereitstellungsentgelt nach § 72 Abs. 2 TKG (Abs. 3a)",
+          "label_en": "It is a costly fiber-provision charge under § 72(2) TKG (Abs. 3a)",
+          "xml_anchor": "aufwändige Maßnahme im Sinne von § 72 Absatz 2",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "glasfaser_drei_angebote_eingeholt",
+          "kind": "BOOL",
+          "label_de": "Vermieter hat soweit möglich drei Angebote eingeholt und das wirtschaftlichste gewählt",
+          "label_en": "Landlord obtained three offers as far as possible and chose most economical",
+          "xml_anchor": "drei Angebote eingeholt und das wirtschaftlichste ausgewählt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nachforderung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Abgerechnete Betriebskosten-Nachforderung nach Belegeinsichtsrecht (Cent)",
+          "label_en": "Billed operating-cost balance claim subject to receipt inspection (cents)",
+          "xml_anchor": "Geltendmachung einer Nachforderung",
+          "min": 0,
+          "max": 10000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "betriebskosten_vereinbart"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "betriebskosten_vereinbart"
+          },
+          {
+            "any": [
+              {
+                "le": [
+                  {
+                    "var": "abrechnungsmonate_nach_ende"
+                  },
+                  {
+                    "int": 12
+                  }
+                ]
+              },
+              {
+                "var": "vermieter_verspaetung_nicht_zu_vertreten"
+              }
+            ]
+          },
+          {
+            "var": "wirtschaftlichkeitsgebot_beachtet"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "aufwaendige_glasfasermassnahme"
+                }
+              },
+              {
+                "var": "glasfaser_drei_angebote_eingeholt"
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "nachforderung_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "betriebskosten_nachforderung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Durchsetzbare Betriebskosten-Nachforderung (§ 556 Abs. 3 BGB)",
+          "label_en": "Enforceable operating-cost balance claim (§ 556(3) BGB)",
+          "xml_anchor": "Geltendmachung einer Nachforderung",
+          "when_holds": {
+            "var": "nachforderung_cents"
+          }
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "betriebskosten_vereinbart": {
+              "de": "Wurde die Umlage von Betriebskosten nach der BetrKV vertraglich vereinbart?",
+              "en": "Was allocation of BetrKV operating costs contractually agreed?"
+            },
+            "abrechnungsmonate_nach_ende": {
+              "de": "Wie viele Monate nach Ende des Abrechnungszeitraums ging die Abrechnung beim Mieter ein?",
+              "en": "How many months after period end was the statement delivered?"
+            },
+            "vermieter_verspaetung_nicht_zu_vertreten": {
+              "de": "Beruhte eine eventuelle Verspätung nach dem 12. Monat auf unverschuldeten Gründen?",
+              "en": "Was any delay past month 12 outside landlord's responsibility?"
+            },
+            "wirtschaftlichkeitsgebot_beachtet": {
+              "de": "Entsprechen die abgerechneten Kosten dem Grundsatz der Wirtschaftlichkeit?",
+              "en": "Do the billed costs comply with economic efficiency?"
+            },
+            "aufwaendige_glasfasermassnahme": {
+              "de": "Enthält die Abrechnung ein aufwändiges Glasfaserbereitstellungsentgelt?",
+              "en": "Does the bill include a costly fiber-provision fee?"
+            },
+            "glasfaser_drei_angebote_eingeholt": {
+              "de": "Wurden zuvor nachweislich drei Angebote eingeholt und das wirtschaftlichste gewählt?",
+              "en": "Were three offers obtained and the most economical chosen?"
+            },
+            "nachforderung_cents": {
+              "de": "Wie hoch ist der berechtigte Nachzahlungsbetrag aus der Abrechnung (Cent)?",
+              "en": "What is the justified balance claim from the statement (cents)?"
+            }
+          }
+        },
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "betriebskosten_vereinbart": {
+              "de": "Steht eine wirksame Betriebskostenvereinbarung im Mietvertrag?",
+              "en": "Does the lease contain a valid operating-cost clause?"
+            },
+            "abrechnungsmonate_nach_ende": {
+              "de": "Nach wie vielen Monaten ging mir die Betriebskostenabrechnung zu?",
+              "en": "After how many months did I receive the operating-cost statement?"
+            },
+            "vermieter_verspaetung_nicht_zu_vertreten": {
+              "de": "Hatte der Vermieter die verspätete Abrechnung nicht zu vertreten?",
+              "en": "Was the landlord not responsible for the late statement?"
+            },
+            "wirtschaftlichkeitsgebot_beachtet": {
+              "de": "Wurden überhöhte Kosten unter Verletzung des Wirtschaftlichkeitsgebots angesetzt?",
+              "en": "Were excessive costs billed in breach of economic efficiency?"
+            },
+            "aufwaendige_glasfasermassnahme": {
+              "de": "Wird ein aufwändiges Glasfaserbereitstellungsentgelt umgelegt?",
+              "en": "Is a costly fiber-provision charge being passed on?"
+            },
+            "glasfaser_drei_angebote_eingeholt": {
+              "de": "Hat der Vermieter vorab drei Angebote eingeholt und wirtschaftlich gewählt?",
+              "en": "Did the landlord obtain three bids and pick the cheapest?"
+            },
+            "nachforderung_cents": {
+              "de": "Welcher Nachforderungsbetrag (Cent) steht im Streit?",
+              "en": "What balance claim amount (cents) is in dispute?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s557",
+      "enbez": "§ 557",
+      "unit_slug": "s557_mieterhoehungen_vereinbarung_gesetz",
+      "citation": "BGB § 557 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 785628,
+      "byte_end": 786576,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Mieterhöhung ist aufgrund Individualvereinbarung, wirksamer Staffel-/Indexmiete oder nach §§ 558 bis 560 zulässig.",
+        "consequence_en": "The rent increase is permissible based on agreement, valid stepped/indexed rent, or under §§ 558 to 560."
+      },
+      "elements": [
+        {
+          "id": "wohnraummietvertrag",
+          "kind": "BOOL",
+          "label_de": "Es besteht ein Wohnraummietverhältnis",
+          "label_en": "A residential lease exists",
+          "xml_anchor": "Während des Mietverhältnisses",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erhoehung_vereinbart_oder_staffel_index",
+          "kind": "BOOL",
+          "label_de": "Mieterhöhung wurde während des Mietverhältnisses vereinbart oder als Staffel-/Indexmiete geregelt",
+          "label_en": "Rent increase was agreed during lease or as stepped/indexed rent",
+          "xml_anchor": "als Staffelmiete nach § 557a oder als Indexmiete nach § 557b vereinbaren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gesetzliche_erhoehung_558_bis_560",
+          "kind": "BOOL",
+          "label_de": "Vermieter stützt die Mieterhöhung auf die §§ 558 bis 560",
+          "label_en": "Landlord bases rent increase on §§ 558 to 560",
+          "xml_anchor": "nach Maßgabe der §§ 558 bis 560 verlangen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erhoehung_ausgeschlossen",
+          "kind": "BOOL",
+          "label_de": "Mieterhöhung ist durch Vereinbarung ausgeschlossen oder Ausschluss ergibt sich aus Umständen",
+          "label_en": "Rent increase is excluded by agreement or circumstances",
+          "xml_anchor": "oder sich der Ausschluss aus den Umständen ergibt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "abweichung_zum_nachteil_mieters",
+          "kind": "BOOL",
+          "label_de": "Vereinbarung weicht zuungunsten des Mieters von Abs. 1–3 ab (Abs. 4)",
+          "label_en": "Agreement deviates to tenant's detriment from Abs. 1–3 (Abs. 4)",
+          "xml_anchor": "Eine zum Nachteil des Mieters abweichende Vereinbarung",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "wohnraummietvertrag"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "wohnraummietvertrag"
+          },
+          {
+            "any": [
+              {
+                "var": "erhoehung_vereinbart_oder_staffel_index"
+              },
+              {
+                "all": [
+                  {
+                    "var": "gesetzliche_erhoehung_558_bis_560"
+                  },
+                  {
+                    "not": {
+                      "var": "erhoehung_ausgeschlossen"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "abweichung_zum_nachteil_mieters"
+            }
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s557a",
+          "relation": "modifies",
+          "xml_anchor": "Staffelmiete nach § 557a",
+          "note": "Staffelmiete richtet sich im Einzelnen nach § 557a BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s557b",
+          "relation": "modifies",
+          "xml_anchor": "Indexmiete nach § 557b",
+          "note": "Indexmiete richtet sich im Einzelnen nach § 557b BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s558",
+          "relation": "modifies",
+          "xml_anchor": "nach Maßgabe der §§ 558 bis 560",
+          "note": "Gesetzliche Erhöhung bis zur ortsüblichen Vergleichsmiete nach § 558 BGB."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "wohnraummietvertrag": {
+              "de": "Betrifft die Erhöhung ein laufendes Wohnraummietverhältnis?",
+              "en": "Does the increase concern an ongoing residential lease?"
+            },
+            "erhoehung_vereinbart_oder_staffel_index": {
+              "de": "Beruht die Erhöhung auf einvernehmlicher Vereinbarung, Staffelmiete oder Indexmiete?",
+              "en": "Is it based on agreement, stepped rent, or indexed rent?"
+            },
+            "gesetzliche_erhoehung_558_bis_560": {
+              "de": "Stützt sich die Forderung auf §§ 558 bis 560 BGB (Vergleichsmiete/Modernisierung/Betriebskosten)?",
+              "en": "Does the claim rely on §§ 558–560 BGB?"
+            },
+            "erhoehung_ausgeschlossen": {
+              "de": "Schließen Vereinbarung oder besondere Umstände eine gesetzliche Erhöhung aus?",
+              "en": "Do an agreement or circumstances exclude a statutory increase?"
+            },
+            "abweichung_zum_nachteil_mieters": {
+              "de": "Weicht eine Regelung zum Nachteil des Mieters von den gesetzlichen Vorgaben ab?",
+              "en": "Does a clause deviate to the tenant's detriment?"
+            }
+          }
+        },
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "wohnraummietvertrag": {
+              "de": "Geht es um meine laufende Wohnraummiete?",
+              "en": "Does this concern my ongoing residential rent?"
+            },
+            "erhoehung_vereinbart_oder_staffel_index": {
+              "de": "Habe ich einer Erhöhung zugestimmt oder gilt eine Staffel-/Indexmiete?",
+              "en": "Did I agree to an increase or does stepped/indexed rent apply?"
+            },
+            "gesetzliche_erhoehung_558_bis_560": {
+              "de": "Wird eine gesetzliche Mieterhöhung nach §§ 558–560 verlangt?",
+              "en": "Is a statutory rent increase under §§ 558–560 demanded?"
+            },
+            "erhoehung_ausgeschlossen": {
+              "de": "Ist im Mietvertrag oder konkludent ein Erhöhungsausschluss begründet?",
+              "en": "Is a rent-increase exclusion established by contract or context?"
+            },
+            "abweichung_zum_nachteil_mieters": {
+              "de": "Benachteiligt die Vereinbarung mich abweichend von § 557 Abs. 1–3?",
+              "en": "Does the clause disadvantage me contrary to § 557(1)–(3)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s558b",
+      "enbez": "§ 558b",
+      "unit_slug": "s558b_zustimmung_zur_mieterhoehung",
+      "citation": "BGB § 558b Abs. 1–4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 794897,
+      "byte_end": 795984,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Mieter schuldet ab dem dritten Kalendermonat nach Zugang die erhöhte Miete bzw. der Vermieter kann nach Ablauf der Überlegungsfrist binnen drei Monaten auf Zustimmung klagen.",
+        "consequence_en": "From the third calendar month after receipt, the tenant owes the increased rent or the landlord may sue for consent within three further months."
+      },
+      "elements": [
+        {
+          "id": "erhoehungsverlangen_558a_wirksam",
+          "kind": "BOOL",
+          "label_de": "Form- und begründungsfähiges Erhöhungsverlangen nach § 558a liegt vor (ggf. im Prozess nachgeholt)",
+          "label_en": "Effective § 558a rent-increase demand exists (or cured in litigation)",
+          "xml_anchor": "Anforderungen des § 558a",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monate_seit_zugang_verlangen",
+          "kind": "MONTHS",
+          "label_de": "Verstrichene Kalendermonate seit Zugang des wirksamen Erhöhungsverlangens",
+          "label_en": "Calendar months elapsed since receipt of effective demand",
+          "xml_anchor": "Ablauf des zweiten Kalendermonats nach dem Zugang",
+          "min": 0,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mieter_zugestimmt",
+          "kind": "BOOL",
+          "label_de": "Mieter hat der Mieterhöhung (ganz oder teilweise) zugestimmt",
+          "label_en": "Tenant consented to the rent increase (wholly or partly)",
+          "xml_anchor": "der Mieter der Mieterhöhung zustimmt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "klage_binnen_drei_weiterer_monate",
+          "kind": "BOOL",
+          "label_de": "Zustimmungsklage wird innerhalb von drei weiteren Monaten nach Fristablauf erhoben (Abs. 2 S. 2)",
+          "label_en": "Action for consent is filed within three further months after deadline (Abs. 2 s. 2)",
+          "xml_anchor": "innerhalb von drei weiteren Monaten erhoben werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erhoehungsmiete_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Berechtigte erhöhte Monatsmiete (Cent)",
+          "label_en": "Justified increased monthly rent (cents)",
+          "xml_anchor": "schuldet er die erhöhte Miete",
+          "min": 0,
+          "max": 5000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "erhoehungsverlangen_558a_wirksam"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "erhoehungsverlangen_558a_wirksam"
+          },
+          {
+            "ge": [
+              {
+                "var": "monate_seit_zugang_verlangen"
+              },
+              {
+                "int": 2
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "mieter_zugestimmt"
+              },
+              {
+                "all": [
+                  {
+                    "le": [
+                      {
+                        "var": "monate_seit_zugang_verlangen"
+                      },
+                      {
+                        "int": 5
+                      }
+                    ]
+                  },
+                  {
+                    "var": "klage_binnen_drei_weiterer_monate"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "erhoehungsmiete_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "erhoehungs_monatsmiete_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Ab dem dritten Kalendermonat geschuldete erhöhte Monatsmiete (§ 558b Abs. 1)",
+          "label_en": "Increased monthly rent owed from third calendar month (§ 558b(1))",
+          "xml_anchor": "schuldet er die erhöhte Miete",
+          "when_holds": {
+            "var": "erhoehungsmiete_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s558a",
+          "relation": "requires",
+          "xml_anchor": "Anforderungen des § 558a",
+          "note": "Setzt form- und begründungsgemäßes Erhöhungsverlangen nach § 558a (ggf. im Prozess nachgeholt) voraus."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "erhoehungsverlangen_558a_wirksam": {
+              "de": "Liegt ein formell ordnungsgemäßes (ggf. nachgeholtes) Verlangen nach § 558a vor?",
+              "en": "Is there a compliant (or cured) § 558a rent-increase demand?"
+            },
+            "monate_seit_zugang_verlangen": {
+              "de": "Wie viele Monate sind seit dem Zugang des Verlangens verstrichen?",
+              "en": "How many months elapsed since receipt of demand?"
+            },
+            "mieter_zugestimmt": {
+              "de": "Hat der Mieter der Mieterhöhung zugestimmt?",
+              "en": "Did the tenant consent to the rent increase?"
+            },
+            "klage_binnen_drei_weiterer_monate": {
+              "de": "Wurde bei Nichtzustimmung binnen drei Monaten nach Ablauf des zweiten Monats geklagt?",
+              "en": "Was suit filed within 3 months after the 2-month deliberation period?"
+            },
+            "erhoehungsmiete_cents": {
+              "de": "Wie hoch ist die ab dem dritten Kalendermonat geschuldete Miete (Cent)?",
+              "en": "What is the increased monthly rent owed from month 3 (cents)?"
+            }
+          }
+        },
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "erhoehungsverlangen_558a_wirksam": {
+              "de": "Genügt das Mieterhöhungsverlangen (ggf. nach Nachbesserung) § 558a?",
+              "en": "Does the demand comply with § 558a (including after cure)?"
+            },
+            "monate_seit_zugang_verlangen": {
+              "de": "Wie lange liegt der Zugang des wirksamen Erhöhungsverlangens zurück?",
+              "en": "How long ago did the effective demand arrive?"
+            },
+            "mieter_zugestimmt": {
+              "de": "Habe ich der verlangten Mieterhöhung zugestimmt?",
+              "en": "Did I consent to the requested rent increase?"
+            },
+            "klage_binnen_drei_weiterer_monate": {
+              "de": "Hat der Vermieter die 3-monatige Klagefrist nach Abs. 2 S. 2 gewahrt?",
+              "en": "Did the landlord meet the 3-month filing deadline under Abs. 2 s. 2?"
+            },
+            "erhoehungsmiete_cents": {
+              "de": "Welcher erhöhte Mietbetrag (Cent) steht in Rede?",
+              "en": "What increased rent amount (cents) is at issue?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s562a",
+      "enbez": "§ 562a",
+      "unit_slug": "s562a_erloeschen_vermieterpfandrecht",
+      "citation": "BGB § 562a",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 819336,
+      "byte_end": 819982,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Das Vermieterpfandrecht erlischt mit der Entfernung der Sachen von dem Grundstück.",
+        "consequence_en": "The landlord's statutory lien expires upon removal of the items from the premises."
+      },
+      "elements": [
+        {
+          "id": "vermieterpfandrecht_bestanden",
+          "kind": "BOOL",
+          "label_de": "An den eingebrachten Sachen bestand ein Vermieterpfandrecht",
+          "label_en": "A landlord's lien existed on the brought-in chattels",
+          "xml_anchor": "Das Pfandrecht des Vermieters erlischt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sachen_vom_grundstueck_entfernt",
+          "kind": "BOOL",
+          "label_de": "Die Sachen wurden von dem Grundstück entfernt",
+          "label_en": "The chattels were removed from the premises",
+          "xml_anchor": "mit der Entfernung der Sachen von dem Grundstück",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ohne_wissen_oder_unter_widerspruch",
+          "kind": "BOOL",
+          "label_de": "Entfernung erfolgte ohne Wissen oder unter Widerspruch des Vermieters",
+          "label_en": "Removal occurred without knowledge or despite objection of landlord",
+          "xml_anchor": "ohne Wissen oder unter Widerspruch des Vermieters",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gewoehnliche_lebensverhaeltnisse",
+          "kind": "BOOL",
+          "label_de": "Entfernung entspricht den gewöhnlichen Lebensverhältnissen",
+          "label_en": "Removal corresponds to ordinary circumstances of life",
+          "xml_anchor": "den gewöhnlichen Lebensverhältnissen entspricht",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "zurueckbleibende_offenbar_ausreichend",
+          "kind": "BOOL",
+          "label_de": "Zurückbleibende Sachen reichen zur Sicherung des Vermieters offenbar aus",
+          "label_en": "Remaining chattels are manifestly sufficient to secure landlord",
+          "xml_anchor": "zur Sicherung des Vermieters offenbar ausreichen",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "vermieterpfandrecht_bestanden"
+          },
+          {
+            "var": "sachen_vom_grundstueck_entfernt"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vermieterpfandrecht_bestanden"
+          },
+          {
+            "var": "sachen_vom_grundstueck_entfernt"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "ohne_wissen_oder_unter_widerspruch"
+                }
+              },
+              {
+                "var": "gewoehnliche_lebensverhaeltnisse"
+              },
+              {
+                "var": "zurueckbleibende_offenbar_ausreichend"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "mieter_oder_erwerber",
+          "role_de": "Mieter / Dritterwerber",
+          "role_en": "Tenant / Third-party acquirer",
+          "questions": {
+            "vermieterpfandrecht_bestanden": {
+              "de": "Unterlagen die Sachen ursprünglich dem Vermieterpfandrecht?",
+              "en": "Were the items originally subject to the landlord's lien?"
+            },
+            "sachen_vom_grundstueck_entfernt": {
+              "de": "Wurden die Sachen räumlich vom Mietgrundstück entfernt?",
+              "en": "Were the items physically removed from the leased premises?"
+            },
+            "ohne_wissen_oder_unter_widerspruch": {
+              "de": "Geschah das Fortschaffen heimlich oder gegen unseren Widerspruch?",
+              "en": "Did removal occur without our knowledge or against objection?"
+            },
+            "gewoehnliche_lebensverhaeltnisse": {
+              "de": "Entsprach das Wegschaffen gewöhnlichen Lebensverhältnissen oder Geschäftsbetrieb?",
+              "en": "Did removal accord with ordinary life or business?"
+            },
+            "zurueckbleibende_offenbar_ausreichend": {
+              "de": "Deckt das auf dem Grundstück verbleibende Inventar die Forderungen offensichtlich ab?",
+              "en": "Do remaining items manifestly suffice to secure claims?"
+            }
+          }
+        },
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "vermieterpfandrecht_bestanden": {
+              "de": "Bestand an den entfernten Gegenständen ein Vermieterpfandrecht?",
+              "en": "Did a landlord's lien attach to the removed items?"
+            },
+            "sachen_vom_grundstueck_entfernt": {
+              "de": "Befinden sich die Sachen nicht mehr auf dem Grundstück?",
+              "en": "Are the items no longer on the premises?"
+            },
+            "ohne_wissen_oder_unter_widerspruch": {
+              "de": "Fand die Entfernung ohne Vermieterwissen oder trotz Widerspruch statt?",
+              "en": "Did removal occur without landlord knowledge or over objection?"
+            },
+            "gewoehnliche_lebensverhaeltnisse": {
+              "de": "Gehörte die Entfernung zu gewöhnlichen Lebensverhältnissen?",
+              "en": "Did removal accord with ordinary circumstances of life?"
+            },
+            "zurueckbleibende_offenbar_ausreichend": {
+              "de": "Reichen die verbliebenen Sachen offenbar zur Sicherung aus?",
+              "en": "Are the remaining chattels manifestly sufficient security?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s562b",
+      "enbez": "§ 562b",
+      "unit_slug": "s562b_selbsthilferecht_herausgabeanspruch",
+      "citation": "BGB § 562b Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 819983,
+      "byte_end": 820992,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Vermieter darf die Entfernung von Pfandsachen verhindern bzw. innerhalb eines Monats ab Kenntnis deren Herausgabe verlangen.",
+        "consequence_en": "The landlord may prevent removal of liened items or demand their return within one month of learning of removal."
+      },
+      "elements": [
+        {
+          "id": "sachen_unterliegen_pfandrecht",
+          "kind": "BOOL",
+          "label_de": "Sachen unterliegen dem Vermieterpfandrecht",
+          "label_en": "Items are subject to the landlord's lien",
+          "xml_anchor": "Sachen, die seinem Pfandrecht unterliegen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vermieter_widerspruchsberechtigt",
+          "kind": "BOOL",
+          "label_de": "Vermieter ist zum Widerspruch gegen die Entfernung berechtigt",
+          "label_en": "Landlord is entitled to object to removal",
+          "xml_anchor": "soweit er berechtigt ist, der Entfernung zu widersprechen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bereits_entfernt_ohne_wissen_widerspruch",
+          "kind": "BOOL",
+          "label_de": "Sachen wurden bereits ohne Wissen oder unter Widerspruch entfernt (Abs. 2)",
+          "label_en": "Items were already removed without knowledge or despite objection (Abs. 2)",
+          "xml_anchor": "ohne Wissen oder unter Widerspruch des Vermieters entfernt worden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tage_seit_kenntnis",
+          "kind": "DAYS",
+          "label_de": "Verstrichene Tage seit Kenntnis des Vermieters von der Entfernung",
+          "label_en": "Days elapsed since landlord learned of removal",
+          "xml_anchor": "mit dem Ablauf eines Monats, nachdem der Vermieter von der Entfernung der Sachen Kenntnis erlangt hat",
+          "min": 0,
+          "max": 180,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gerichtlich_geltend_gemacht",
+          "kind": "BOOL",
+          "label_de": "Herausgabeanspruch wurde rechtzeitig gerichtlich geltend gemacht",
+          "label_en": "Return claim was timely asserted in court",
+          "xml_anchor": "diesen Anspruch nicht vorher gerichtlich geltend gemacht hat",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "sachen_unterliegen_pfandrecht"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "sachen_unterliegen_pfandrecht"
+          },
+          {
+            "var": "vermieter_widerspruchsberechtigt"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "bereits_entfernt_ohne_wissen_widerspruch"
+                }
+              },
+              {
+                "le": [
+                  {
+                    "var": "tage_seit_kenntnis"
+                  },
+                  {
+                    "int": 30
+                  }
+                ]
+              },
+              {
+                "var": "gerichtlich_geltend_gemacht"
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s562a",
+          "relation": "modifies",
+          "xml_anchor": "ohne Wissen oder unter Widerspruch des Vermieters",
+          "note": "Schützt das nach § 562a fortbestehende Vermieterpfandrecht binnen der Monatsfrist."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "sachen_unterliegen_pfandrecht": {
+              "de": "Unterliegen die Gegenstände dem Vermieterpfandrecht?",
+              "en": "Are the items subject to the landlord's lien?"
+            },
+            "vermieter_widerspruchsberechtigt": {
+              "de": "Besteht ein Widerspruchsrecht, weil keine gewöhnliche Nutzung/ausreichende Restsicherung vorliegt?",
+              "en": "Is the landlord entitled to object to removal?"
+            },
+            "bereits_entfernt_ohne_wissen_widerspruch": {
+              "de": "Sind die Sachen bereits vom Grundstück weggeschafft worden?",
+              "en": "Have the items already been removed from the premises?"
+            },
+            "tage_seit_kenntnis": {
+              "de": "Wie viele Tage sind vergangen, seit der Vermieter von der Entfernung erfahren hat?",
+              "en": "How many days passed since the landlord learned of removal?"
+            },
+            "gerichtlich_geltend_gemacht": {
+              "de": "Wurde der Herausgabeanspruch bereits innerhalb des Monats gerichtlich eingeklagt?",
+              "en": "Was the return claim already filed in court within one month?"
+            }
+          }
+        },
+        {
+          "party_id": "mieter_oder_dritter",
+          "role_de": "Mieter / Besitzer",
+          "role_en": "Tenant / Possessor",
+          "questions": {
+            "sachen_unterliegen_pfandrecht": {
+              "de": "Besteht ein Vermieterpfandrecht an diesen Gegenständen?",
+              "en": "Does a landlord's lien attach to these items?"
+            },
+            "vermieter_widerspruchsberechtigt": {
+              "de": "Darf der Vermieter der Entfernung nach § 562a widersprechen?",
+              "en": "May the landlord object to removal under § 562a?"
+            },
+            "bereits_entfernt_ohne_wissen_widerspruch": {
+              "de": "Wurden die Gegenstände bereits fortgeschafft?",
+              "en": "Have the items already been removed?"
+            },
+            "tage_seit_kenntnis": {
+              "de": "Wann hat der Vermieter positiv Kenntnis erlangt (Tage)?",
+              "en": "How many days ago did the landlord learn of removal?"
+            },
+            "gerichtlich_geltend_gemacht": {
+              "de": "Ist rechtzeitig Klage oder einstweiliger Rechtsschutz erhoben worden?",
+              "en": "Was court action timely initiated?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s563b",
+      "enbez": "§ 563b",
+      "unit_slug": "s563b_haftung_bei_eintritt_oder_fortsetzung",
+      "citation": "BGB § 563b Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 825020,
+      "byte_end": 826263,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Eingetretene oder fortsetzende Personen haften als Gesamtschuldner neben dem Erben, müssen vorausentrichtete Miete auskehren und ggf. Sicherheit nach § 551 leisten.",
+        "consequence_en": "Entering or continuing persons are jointly liable alongside the heir, must account for prepaid rent, and must provide security under § 551 if none was given."
+      },
+      "elements": [
+        {
+          "id": "eintritt_oder_fortsetzung_563_563a",
+          "kind": "BOOL",
+          "label_de": "Person ist nach § 563 eingetreten oder setzt Mietverhältnis nach § 563a fort",
+          "label_en": "Person entered under § 563 or continues lease under § 563a",
+          "xml_anchor": "nach § 563 in das Mietverhältnis eingetreten sind oder mit denen es nach § 563a fortgesetzt wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verbindlichkeiten_bis_tod_offen",
+          "kind": "BOOL",
+          "label_de": "Bis zum Tod des Mieters sind noch Mietverbindlichkeiten entstanden (Abs. 1)",
+          "label_en": "Lease liabilities arose prior to tenant's death (Abs. 1)",
+          "xml_anchor": "für die bis zum Tod des Mieters entstandenen Verbindlichkeiten als Gesamtschuldner",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorausentrichtete_miete_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Mieter hatte Miete für nach dem Tod liegenden Zeitraum vorausentrichtet (Abs. 2)",
+          "label_en": "Deceased tenant prepaid rent for post-death period (Abs. 2)",
+          "xml_anchor": "für einen nach seinem Tod liegenden Zeitraum im Voraus entrichtet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verstorbener_keine_sicherheit_geleistet",
+          "kind": "BOOL",
+          "label_de": "Verstorbener Mieter hatte keine Mietsicherheit geleistet (Abs. 3)",
+          "label_en": "Deceased tenant had provided no security deposit (Abs. 3)",
+          "xml_anchor": "falls der verstorbene Mieter keine Sicherheit geleistet hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sicherheitsleistung_551_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Nach Maßgabe des § 551 zu leistende Sicherheit (Cent)",
+          "label_en": "Security deposit to be provided under § 551 (cents)",
+          "xml_anchor": "nach Maßgabe des § 551 eine Sicherheitsleistung verlangen",
+          "min": 0,
+          "max": 5000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "eintritt_oder_fortsetzung_563_563a"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "eintritt_oder_fortsetzung_563_563a"
+          },
+          {
+            "any": [
+              {
+                "var": "verbindlichkeiten_bis_tod_offen"
+              },
+              {
+                "var": "vorausentrichtete_miete_vorhanden"
+              },
+              {
+                "var": "verstorbener_keine_sicherheit_geleistet"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "verstorbener_keine_sicherheit_geleistet"
+                    }
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "sicherheitsleistung_551_cents"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "verstorbener_keine_sicherheit_geleistet"
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "sicherheitsleistung_551_cents"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "sicherheitsleistung_563b_abs3_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Verlangbare Sicherheitsleistung nach Maßgabe des § 551 (§ 563b Abs. 3 BGB)",
+          "label_en": "Demandable security deposit under § 551 (§ 563b(3) BGB)",
+          "xml_anchor": "nach Maßgabe des § 551 eine Sicherheitsleistung verlangen",
+          "when_holds": {
+            "var": "sicherheitsleistung_551_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s563",
+          "relation": "requires",
+          "xml_anchor": "nach § 563 in das Mietverhältnis eingetreten",
+          "note": "Knüpft an den Eintritt von Haushaltsangehörigen nach § 563 BGB an."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s563a",
+          "relation": "requires",
+          "xml_anchor": "nach § 563a fortgesetzt wird",
+          "note": "Knüpft an die Fortsetzung mit überlebenden Mitmietern nach § 563a BGB an."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s551",
+          "relation": "quantifies",
+          "xml_anchor": "nach Maßgabe des § 551 eine Sicherheitsleistung verlangen",
+          "note": "Begrenzt Kautionshöhe und Ratenzahlung gemäß § 551 BGB."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "vermieter_oder_erbe",
+          "role_de": "Vermieter / Erbe",
+          "role_en": "Landlord / Heir",
+          "questions": {
+            "eintritt_oder_fortsetzung_563_563a": {
+              "de": "Ist die Person nach § 563 eingetreten oder setzt das Verhältnis nach § 563a fort?",
+              "en": "Did the person enter under § 563 or continue under § 563a?"
+            },
+            "verbindlichkeiten_bis_tod_offen": {
+              "de": "Bestehen offene Altschulden aus der Zeit bis zum Tod des Mieters?",
+              "en": "Are pre-death lease liabilities still outstanding?"
+            },
+            "vorausentrichtete_miete_vorhanden": {
+              "de": "Wurde Miete für die Zeit nach dem Tod bereits vom Verstorbenen vorausgezahlt?",
+              "en": "Was rent for post-death periods already prepaid by decedent?"
+            },
+            "verstorbener_keine_sicherheit_geleistet": {
+              "de": "Fehlte beim verstorbenen Mieter bislang eine geleistete Mietsicherheit?",
+              "en": "Had the deceased tenant provided no security deposit?"
+            },
+            "sicherheitsleistung_551_cents": {
+              "de": "Wie hoch ist die im Rahmen des § 551 (max. 3 Nettokaltmieten) geforderte Kaution (Cent)?",
+              "en": "What is the security deposit requested within § 551 limits (cents)?"
+            }
+          }
+        },
+        {
+          "party_id": "eingetretener_mieter",
+          "role_de": "Eingetretene / fortsetzende Person",
+          "role_en": "Entering / continuing tenant",
+          "questions": {
+            "eintritt_oder_fortsetzung_563_563a": {
+              "de": "Bin ich nach dem Tod des Mieters nach §§ 563, 563a im Mietvertrag verblieben?",
+              "en": "Did I succeed into or continue the lease under §§ 563, 563a?"
+            },
+            "verbindlichkeiten_bis_tod_offen": {
+              "de": "Haftet die Gesamtschuld für Verbindlichkeiten vor dem Todestag?",
+              "en": "Are pre-death lease debts open?"
+            },
+            "vorausentrichtete_miete_vorhanden": {
+              "de": "Spart die Fortsetzung Mietzahlungen durch Vorauszahlung des Erblassers?",
+              "en": "Does the continuation save rent due to the decedent's prepayment?"
+            },
+            "verstorbener_keine_sicherheit_geleistet": {
+              "de": "Wurde bisher keine Mietkaution gestellt?",
+              "en": "Was no security deposit previously provided?"
+            },
+            "sicherheitsleistung_551_cents": {
+              "de": "Welcher Sicherheitsbetrag (Cent) wird nach § 551 gefordert?",
+              "en": "What security deposit amount (cents) is requested under § 551?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s566",
+      "enbez": "§ 566",
+      "unit_slug": "s566_kauf_bricht_nicht_miete",
+      "citation": "BGB § 566 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 828022,
+      "byte_end": 829014,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Erwerber tritt in die Rechte und Pflichten aus dem Mietverhältnis ein, und der Veräußerer haftet für Schäden aus Pflichtverletzungen des Erwerbers wie ein selbstschuldnerischer Bürge.",
+        "consequence_en": "The acquirer steps into the lease rights and duties, and the seller remains liable for the acquirer's breaches like a guarantor waiving prior execution."
+      },
+      "elements": [
+        {
+          "id": "wohnraum_an_mieter_ueberlassen",
+          "kind": "BOOL",
+          "label_de": "Der vermietete Wohnraum war dem Mieter bereits überlassen",
+          "label_en": "The leased residential space had already been handed over to tenant",
+          "xml_anchor": "nach der Überlassung an den Mieter",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vermieter_an_dritten_veraeussert",
+          "kind": "BOOL",
+          "label_de": "Vermieter hat den Wohnraum an einen Dritten veräußert",
+          "label_en": "Landlord alienated the residential space to a third party",
+          "xml_anchor": "von dem Vermieter an einen Dritten veräußert",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erwerber_pflichtverletzung",
+          "kind": "BOOL",
+          "label_de": "Erwerber erfüllt die Pflichten aus dem Mietverhältnis nicht und verursacht Schaden (Abs. 2)",
+          "label_en": "Acquirer breaches lease duties causing damage (Abs. 2)",
+          "xml_anchor": "Erfüllt der Erwerber die Pflichten nicht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mitteilung_eigentumsuebergang_an_mieter",
+          "kind": "BOOL",
+          "label_de": "Mieter hat vom Eigentumsübergang durch Mitteilung des Vermieters Kenntnis erlangt",
+          "label_en": "Tenant learned of ownership transfer via landlord's notice",
+          "xml_anchor": "durch Mitteilung des Vermieters Kenntnis",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mieter_kuendigung_zum_ersten_termin",
+          "kind": "BOOL",
+          "label_de": "Mieter kündigt das Mietverhältnis zum ersten zulässigen Kündigungstermin",
+          "label_en": "Tenant terminates lease at the first permissible termination date",
+          "xml_anchor": "zum ersten Termin kündigt, zu dem die Kündigung zulässig ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "wohnraum_an_mieter_ueberlassen"
+          },
+          {
+            "var": "vermieter_an_dritten_veraeussert"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "wohnraum_an_mieter_ueberlassen"
+          },
+          {
+            "var": "vermieter_an_dritten_veraeussert"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "erwerber_pflichtverletzung"
+                }
+              },
+              {
+                "not": {
+                  "var": "mitteilung_eigentumsuebergang_an_mieter"
+                }
+              },
+              {
+                "var": "mieter_kuendigung_zum_ersten_termin"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "wohnraum_an_mieter_ueberlassen": {
+              "de": "War mir der vermietete Wohnraum vor Veräußerung bereits übergeben?",
+              "en": "Was the residential space already handed over to me before sale?"
+            },
+            "vermieter_an_dritten_veraeussert": {
+              "de": "Wurde das vermietete Eigentum vom bisherigen Vermieter wirksam veräußert?",
+              "en": "Was the leased property validly sold and transferred?"
+            },
+            "erwerber_pflichtverletzung": {
+              "de": "Verletzt der neue Eigentümer mietvertragliche Pflichten unter Schadensfolge?",
+              "en": "Is the new owner breaching lease duties causing damage?"
+            },
+            "mitteilung_eigentumsuebergang_an_mieter": {
+              "de": "Hat der frühere Vermieter dem Mieter den Eigentumsübergang ausdrücklich mitgeteilt?",
+              "en": "Did the former landlord explicitly notify the tenant of transfer?"
+            },
+            "mieter_kuendigung_zum_ersten_termin": {
+              "de": "Hat der Mieter daraufhin zum nächstmöglichen gesetzlichen Termin gekündigt?",
+              "en": "Did the tenant then terminate at the first permissible date?"
+            }
+          }
+        },
+        {
+          "party_id": "veraeusserer_oder_erwerber",
+          "role_de": "Bisheriger Vermieter / Erwerber",
+          "role_en": "Former landlord / Acquirer",
+          "questions": {
+            "wohnraum_an_mieter_ueberlassen": {
+              "de": "War der Wohnraum dem Mieter vor Eigentumsumschreibung überlassen?",
+              "en": "Was possession already handed over before title transfer?"
+            },
+            "vermieter_an_dritten_veraeussert": {
+              "de": "Hat ein rechtsgeschäftlicher Eigentumsübergang stattgefunden?",
+              "en": "Did a contractual transfer of title occur?"
+            },
+            "erwerber_pflichtverletzung": {
+              "de": "Geht es um eine Schadensersatzhaftung wegen Pflichtverletzung des Erwerbers?",
+              "en": "Is damages liability for the acquirer's breach at issue?"
+            },
+            "mitteilung_eigentumsuebergang_an_mieter": {
+              "de": "Wurde der Mieter vom Veräußerer über den Eigentumswechsel informiert?",
+              "en": "Did the seller notify the tenant of the ownership transfer?"
+            },
+            "mieter_kuendigung_zum_ersten_termin": {
+              "de": "Wurde nach Mitteilung unverzüglich zum ersten Termin gekündigt?",
+              "en": "Was notice given for the earliest date after notification?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
