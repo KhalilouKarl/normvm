@@ -1,0 +1,1333 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "abgg",
+  "jurabk": "AbgG",
+  "batch_id": "abgg_w1_p02",
+  "domain_id": "constitutional_state",
+  "wave": 1,
+  "xml_sha256": "d51b0197e627c350ef3ccc66277f4dec3eab31ef2c50fa3794e48ee29bf92553",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s44e",
+      "enbez": "§ 44e",
+      "unit_slug": "s44e_ordnungsmassnahmen_sitzungsordnung",
+      "citation": "AbgG § 44e Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 90756,
+      "byte_end": 92067,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3, 4],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Festsetzung eines Ordnungsgeldes, ein Sitzungsausschluss oder eine Saalverweisung durch den Bundestagspräsidenten ist rechtmäßig; Streitigkeiten entscheidet das Bundesverfassungsgericht.",
+        "consequence_en": "An administrative fine, session exclusion, or chamber expulsion by the Bundestag President is lawful; disputes lie before the Federal Constitutional Court."
+      },
+      "elements": [
+        {
+          "id": "nicht_nur_geringfuegige_verletzung",
+          "kind": "BOOL",
+          "label_de": "Nicht nur geringfügige Verletzung der Ordnung oder Würde des Bundestages bei Sitzungen (§ 44e Abs. 1 S. 1)",
+          "label_en": "More than minor breach of order or dignity of the Bundestag during sittings (§ 44e(1) s. 1)",
+          "xml_anchor": "nicht nur geringfügigen Verletzung der Ordnung oder der Würde des Bundestages",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "wiederholungsfall_ordnungsgeld",
+          "kind": "BOOL",
+          "label_de": "Wiederholungsfall für erhöhtes Ordnungsgeld von 4.000 Euro (§ 44e Abs. 1 S. 2)",
+          "label_en": "Repeat offense triggering increased 4,000 EUR fine (§ 44e(1) s. 2)",
+          "xml_anchor": "Im Wiederholungsfall erhöht sich das Ordnungsgeld auf 4 000 Euro",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ordnungsrufe_in_drei_sitzungswochen",
+          "kind": "COUNT",
+          "label_de": "Anzahl der Ordnungsrufe innerhalb von drei Sitzungswochen (§ 44e Abs. 1 S. 3)",
+          "label_en": "Number of calls to order within three sitting weeks (§ 44e(1) s. 3)",
+          "xml_anchor": "innerhalb von drei Sitzungswochen dreimal zur Ordnung gerufen",
+          "min": 0,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "groebliche_verletzung_abs2",
+          "kind": "BOOL",
+          "label_de": "Gröbliche Verletzung der Ordnung oder Würde des Bundestages (§ 44e Abs. 2 S. 1)",
+          "label_en": "Gross breach of order or dignity of the Bundestag (§ 44e(2) s. 1)",
+          "xml_anchor": "Bei gröblicher Verletzung der Ordnung oder der Würde des Bundestages",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "ausschluss_sitzungstage",
+          "kind": "DAYS",
+          "label_de": "Dauer des Teilnahmeausschlusses in Sitzungstagen (höchstens 30 Sitzungstage, § 44e Abs. 2 S. 1)",
+          "label_en": "Duration of exclusion in sitting days (maximum 30 sitting days, § 44e(2) s. 1)",
+          "xml_anchor": "bis zu 30 Sitzungstage von der Teilnahme an Sitzungen des Bundestages",
+          "min": 0,
+          "max": 60,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "massnahme_abs2_s2_ausgesprochen",
+          "kind": "BOOL",
+          "label_de": "Bereits ausgesprochene Saalverweisung wegen dreimaligen Ordnungsrufs in derselben Sitzung (§ 44e Abs. 1 S. 4, Abs. 2 S. 2)",
+          "label_en": "Expulsion already imposed for three calls to order in the same sitting (§ 44e(1) s. 4, (2) s. 2)",
+          "xml_anchor": "bereits eine Maßnahme nach Absatz 2 Satz 2 ausgesprochen wurde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ordnungsgeld_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Festgesetztes Ordnungsgeld in Cent (200.000 Cent Erstfall / 400.000 Cent Wiederholung)",
+          "label_en": "Assessed disciplinary fine in cents (200,000 cents initial / 400,000 cents repeat)",
+          "xml_anchor": "Ordnungsgeld in Höhe von 2 000 Euro",
+          "min": 0,
+          "max": 1000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {"var": "nicht_nur_geringfuegige_verletzung"},
+          {"ge": [{"var": "ordnungsrufe_in_drei_sitzungswochen"}, {"int": 3}]},
+          {"var": "groebliche_verletzung_abs2"}
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {"any": [{"var": "nicht_nur_geringfuegige_verletzung"}, {"ge": [{"var": "ordnungsrufe_in_drei_sitzungswochen"}, {"int": 3}]}]},
+              {"not": {"var": "massnahme_abs2_s2_ausgesprochen"}},
+              {
+                "any": [
+                  {"all": [{"not": {"var": "wiederholungsfall_ordnungsgeld"}}, {"eq": [{"var": "ordnungsgeld_cents"}, {"int": 200000}]}]},
+                  {"all": [{"var": "wiederholungsfall_ordnungsgeld"}, {"eq": [{"var": "ordnungsgeld_cents"}, {"int": 400000}]}]}
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {"var": "groebliche_verletzung_abs2"},
+              {"le": [{"var": "ausschluss_sitzungstage"}, {"int": 30}]}
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "ordnungsgeld_betrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gesetzliche Höhe des Ordnungsgeldes (2.000 oder 4.000 Euro in Cent)",
+          "label_en": "Statutory disciplinary fine amount (2,000 or 4,000 EUR in cents)",
+          "xml_anchor": "Ordnungsgeld in Höhe von 2 000 Euro",
+          "when_holds": {
+            "var": "ordnungsgeld_cents"
+          }
+        }
+      ],
+      "defeater_note": "Encodes 2,000 / 4,000 EUR fixed fine amounts, 3-call rule in 3 sitting weeks, 30-day exclusion cap, and Abs. 1 s. 4 bar when Abs. 2 s. 2 expulsion was issued.",
+      "seats": [
+        {
+          "party_id": "bundestagspraesident",
+          "role_de": "Präsident des Deutschen Bundestages",
+          "role_en": "President of the Bundestag",
+          "questions": {
+            "nicht_nur_geringfuegige_verletzung": {"de": "Lag eine nicht nur geringfügige Störung der Sitzungsordnung oder Würde vor?", "en": "Did a more than minor breach of sitting order or dignity occur?"},
+            "wiederholungsfall_ordnungsgeld": {"de": "Handelt es sich um einen Wiederholungsfall für das erhöhte Ordnungsgeld?", "en": "Is this a repeat offense for the elevated fine?"},
+            "ordnungsrufe_in_drei_sitzungswochen": {"de": "Wie viele Ordnungsrufe ergingen innerhalb von drei Sitzungswochen?", "en": "How many calls to order occurred within three sitting weeks?"},
+            "groebliche_verletzung_abs2": {"de": "Erreicht der Verstoß das Gewicht einer gröblichen Ordnungsverletzung nach Absatz 2?", "en": "Does the breach reach the gravity of a gross violation under § 44e(2)?"},
+            "ausschluss_sitzungstage": {"de": "Auf wie viele Sitzungstage wurde der Teilnahmeausschluss begrenzt?", "en": "To how many sitting days was exclusion limited?"},
+            "massnahme_abs2_s2_ausgesprochen": {"de": "Wurde bereits eine Saalverweisung nach Absatz 2 Satz 2 wegen dreimaligen Ordnungsrufs verhängt?", "en": "Was an expulsion under § 44e(2) s. 2 already imposed?"},
+            "ordnungsgeld_cents": {"de": "Welcher gesetzliche Ordnungsgeldbetrag (200.000 oder 400.000 Cent) wird festgesetzt?", "en": "Which statutory fine amount (200,000 or 400,000 cents) is imposed?"}
+          }
+        },
+        {
+          "party_id": "abgeordneter",
+          "role_de": "Betroffenes Mitglied des Bundestages",
+          "role_en": "Affected Bundestag member",
+          "questions": {
+            "nicht_nur_geringfuegige_verletzung": {"de": "Hielt sich mein parlamentarisches Verhalten im Rahmen zulässiger Debattenbeiträge?", "en": "Did my parliamentary conduct remain within permissible debate?"},
+            "wiederholungsfall_ordnungsgeld": {"de": "Fehlt ein einschlägiger vorangegangener Verstoß für einen Wiederholungsfall?", "en": "Is a pertinent prior violation lacking for a repeat offense?"},
+            "ordnungsrufe_in_drei_sitzungswochen": {"de": "Blieb ich unter drei Ordnungsrufen innerhalb von drei Sitzungswochen?", "en": "Did I remain below three calls to order within three sitting weeks?"},
+            "groebliche_verletzung_abs2": {"de": "Fehlt es an einer gröblichen Verletzung, die einen Sitzungsausschluss trägt?", "en": "Is a gross breach justifying session exclusion absent?"},
+            "ausschluss_sitzungstage": {"de": "Überschreitet die Ausschlussdauer die gesetzliche Höchstgrenze von 30 Sitzungstagen?", "en": "Does the exclusion duration exceed the 30-sitting-day ceiling?"},
+            "massnahme_abs2_s2_ausgesprochen": {"de": "Schließt eine bereits ausgesprochene Saalverweisung ein zusätzliches Ordnungsgeld aus?", "en": "Does an already imposed expulsion bar an additional fine?"},
+            "ordnungsgeld_cents": {"de": "Weicht das geforderte Ordnungsgeld von den festen Beträgen des Absatzes 1 ab?", "en": "Does the demanded fine deviate from the fixed § 44e(1) amounts?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s44f",
+      "enbez": "§ 44f",
+      "unit_slug": "s44f_ordnungsmassnahmen_hausordnung",
+      "citation": "AbgG § 44f Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 92348,
+      "byte_end": 93005,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Festsetzung eines Ordnungsgeldes von 2.000 Euro bzw. 4.000 Euro wegen Verletzung der Hausordnung ist begründet.",
+        "consequence_en": "The imposition of a 2,000 EUR or 4,000 EUR fine for breaching the House Rules is justified."
+      },
+      "elements": [
+        {
+          "id": "verletzung_hausordnung_nicht_geringfuegig",
+          "kind": "BOOL",
+          "label_de": "Nicht nur geringfügige Verletzung der Hausordnung des Bundestages (§ 44f Abs. 1 S. 1)",
+          "label_en": "More than minor violation of the Bundestag House Rules (§ 44f(1) s. 1)",
+          "xml_anchor": "nicht nur geringfügigen Verletzung der Hausordnung des Bundestages",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "erneuter_anlass_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Erneuter Anlass zur Ordnungsgeldfestsetzung nach früherer Hausordnungsverletzung (§ 44f Abs. 1 S. 2)",
+          "label_en": "Renewed occasion for a fine following an earlier House Rules breach (§ 44f(1) s. 2)",
+          "xml_anchor": "erneut Anlass für die Festsetzung eines Ordnungsgeldes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abstand_monate_seit_vorfall",
+          "kind": "MONTHS",
+          "label_de": "Monate seit dem vorangegangenen Vorfall (Regelgrenze 6 Monate für Wiederholungsfall, § 44f Abs. 1 S. 2)",
+          "label_en": "Months elapsed since prior incident (6-month standard for repeat offense, § 44f(1) s. 2)",
+          "xml_anchor": "innerhalb von sechs Monaten",
+          "min": 0,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ordnungsgeld_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Festgesetztes Ordnungsgeld in Cent (200.000 Cent Erstfall / 400.000 Cent Wiederholung)",
+          "label_en": "Assessed fine in cents (200,000 cents initial / 400,000 cents repeat)",
+          "xml_anchor": "Ordnungsgeld in Höhe von 2 000 Euro",
+          "min": 0,
+          "max": 1000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "verletzung_hausordnung_nicht_geringfuegig"
+      },
+      "holds": {
+        "all": [
+          {"var": "verletzung_hausordnung_nicht_geringfuegig"},
+          {
+            "any": [
+              {
+                "all": [
+                  {"not": {"all": [{"var": "erneuter_anlass_vorhanden"}, {"le": [{"var": "abstand_monate_seit_vorfall"}, {"int": 6}]}]}},
+                  {"eq": [{"var": "ordnungsgeld_cents"}, {"int": 200000}]}
+                ]
+              },
+              {
+                "all": [
+                  {"var": "erneuter_anlass_vorhanden"},
+                  {"le": [{"var": "abstand_monate_seit_vorfall"}, {"int": 6}]},
+                  {"eq": [{"var": "ordnungsgeld_cents"}, {"int": 400000}]}
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "hausordnung_ordnungsgeld_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Ordnungsgeld nach § 44f Abs. 1 AbgG (Cent)",
+          "label_en": "House Rules fine under § 44f(1) AbgG (cents)",
+          "xml_anchor": "erhöht sich das Ordnungsgeld auf 4 000 Euro",
+          "when_holds": {
+            "var": "ordnungsgeld_cents"
+          }
+        }
+      ],
+      "defeater_note": "Encodes the 2,000 EUR / 4,000 EUR fine levels and the 6-month repeat-offense window under Abs. 1 s. 2.",
+      "seats": [
+        {
+          "party_id": "bundestagspraesident",
+          "role_de": "Präsident des Bundestages",
+          "role_en": "President of the Bundestag",
+          "questions": {
+            "verletzung_hausordnung_nicht_geringfuegig": {"de": "Verstieß das Mitglied nicht nur geringfügig gegen die Hausordnung?", "en": "Did the member commit a more than minor breach of the House Rules?"},
+            "erneuter_anlass_vorhanden": {"de": "Gab das Mitglied erneut Anlass für ein Hausordnungs-Ordnungsgeld?", "en": "Did the member give renewed occasion for a House Rules fine?"},
+            "abstand_monate_seit_vorfall": {"de": "Wie viele Monate lagen zwischen dem früheren Vorfall und dem erneuten Verstoß?", "en": "How many months elapsed between the earlier incident and the new breach?"},
+            "ordnungsgeld_cents": {"de": "Entspricht das Ordnungsgeld exakt 200.000 bzw. 400.000 Cent?", "en": "Does the fine equal exactly 200,000 or 400,000 cents?"}
+          }
+        },
+        {
+          "party_id": "mitglied",
+          "role_de": "Betroffener Abgeordneter",
+          "role_en": "Affected member",
+          "questions": {
+            "verletzung_hausordnung_nicht_geringfuegig": {"de": "War der beanstandete Vorgang allenfalls eine geringfügige Unachtsamkeit?", "en": "Was the criticized incident at most a minor oversight?"},
+            "erneuter_anlass_vorhanden": {"de": "Handelt es sich um einen erstmaligen Hausordnungsvorwurf?", "en": "Is this a first-time House Rules allegation?"},
+            "abstand_monate_seit_vorfall": {"de": "Lagen seit dem früheren Vorfall bereits mehr als sechs Monate?", "en": "Had more than six months already elapsed since the earlier incident?"},
+            "ordnungsgeld_cents": {"de": "Wurde trotz fehlenden Wiederholungsfalls ein erhöhtes Ordnungsgeld verlangt?", "en": "Was an elevated fine demanded despite no repeat offense?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s45",
+      "enbez": "§ 45",
+      "unit_slug": "s45_anzeigepflicht_taetigkeiten_beteiligungen",
+      "citation": "AbgG § 45 Abs. 1–5",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 93677,
+      "byte_end": 99312,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3, 4, 5],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Mitglied des Bundestages ist zur fristgerechten schriftlichen oder textförmlichen Anzeige der Tätigkeit, Beteiligung oder Einkünfte verpflichtet.",
+        "consequence_en": "The Bundestag member is obligated to submit timely written or text-form disclosure of the activity, shareholding, or income."
+      },
+      "elements": [
+        {
+          "id": "vormandat_oder_gremium_abs1_2",
+          "kind": "BOOL",
+          "label_de": "Anzeigepflichtige Vormandats-, Unternehmens-, Gremien-, Vereins- oder Vorteilsvereinbarung (§ 45 Abs. 1, Abs. 2 Nr. 1–5)",
+          "label_en": "Disclosable pre-mandate, corporate, board, association, or benefit agreement (§ 45(1), (2) nos. 1–5)",
+          "xml_anchor": "entgeltliche Tätigkeiten neben dem Mandat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gutachten_vortrag_publizistik_befreit",
+          "kind": "BOOL",
+          "label_de": "Gutachten-, Vortrags- oder Publizistiktätigkeit oder Regierungs-/Parlamentsamt (§ 45 Abs. 2 Nr. 1 S. 3–4)",
+          "label_en": "Expert-opinion, lecture, or journalistic activity or government/parliament office (§ 45(2) no. 1 s. 3–4)",
+          "xml_anchor": "Erstattung von Gutachten und für publizistische und Vortragstätigkeiten entfällt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monatseinkuenfte_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Vereinbarte monatliche Bruttoeinkünfte in Cent (Schwellenwert 100.000 Cent = 1.000 Euro, § 45 Abs. 2–3)",
+          "label_en": "Agreed monthly gross income in cents (threshold 100,000 cents = 1,000 EUR, § 45(2)–(3))",
+          "xml_anchor": "1 000 Euro im Monat",
+          "min": 0,
+          "max": 10000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jahreseinkuenfte_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Vereinbarte jährliche Bruttoeinkünfte in Cent (Schwellenwert 300.000 Cent = 3.000 Euro, § 45 Abs. 2–3)",
+          "label_en": "Agreed annual gross income in cents (threshold 300,000 cents = 3,000 EUR, § 45(2)–(3))",
+          "xml_anchor": "3 000 Euro im Kalenderjahr",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beteiligungsanteil_prozent",
+          "kind": "COUNT",
+          "label_de": "Gesellschaftsbeteiligung in Prozent (Schwellenwert > 5 vom Hundert, § 45 Abs. 2 Nr. 6)",
+          "label_en": "Corporate shareholding percentage (threshold > 5 percent, § 45(2) no. 6)",
+          "xml_anchor": "Anteil mehr als 5 vom Hundert beträgt",
+          "min": 0,
+          "max": 100,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zeugnisverweigerungsrecht_abs4",
+          "kind": "BOOL",
+          "label_de": "Gesetzliches Zeugnisverweigerungsrecht oder Verschwiegenheitspflicht für Auftraggeberdaten (§ 45 Abs. 4)",
+          "label_en": "Statutory right to refuse testimony or confidentiality duty for client details (§ 45(4))",
+          "xml_anchor": "gesetzliche Zeugnisverweigerungsrechte oder Verschwiegenheitspflichten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einreichung_monate",
+          "kind": "MONTHS",
+          "label_de": "Frist ab Mandatserwerb oder Änderung bis Einreichung beim Präsidenten (höchstens 3 Monate, § 45 Abs. 5)",
+          "label_en": "Months from mandate acquisition or change until filing with President (max 3 months, § 45(5))",
+          "xml_anchor": "innerhalb einer Frist von drei Monaten",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {"var": "vormandat_oder_gremium_abs1_2"},
+          {"gt": [{"var": "beteiligungsanteil_prozent"}, {"int": 5}]}
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "all": [
+                  {"var": "vormandat_oder_gremium_abs1_2"},
+                  {
+                    "any": [
+                      {"not": {"var": "gutachten_vortrag_publizistik_befreit"}},
+                      {"gt": [{"var": "monatseinkuenfte_cents"}, {"int": 100000}]},
+                      {"gt": [{"var": "jahreseinkuenfte_cents"}, {"int": 300000}]}
+                    ]
+                  }
+                ]
+              },
+              {"gt": [{"var": "beteiligungsanteil_prozent"}, {"int": 5}]}
+            ]
+          },
+          {"not": {"var": "zeugnisverweigerungsrecht_abs4"}},
+          {"le": [{"var": "einreichung_monate"}, {"int": 3}]}
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "abgg",
+          "target_norm_id": "s2",
+          "relation": "requires",
+          "xml_anchor": "Kündigungsschutzes gemäß § 2 Absatz 3",
+          "note": "Rückkehrrecht und Kündigungsschutz nach § 2 Abs. 3 AbgG."
+        }
+      ],
+      "defeater_note": "Encodes 1,000 EUR/month and 3,000 EUR/year thresholds, >5% shareholding rule, Abs. 4 privilege bar against client-name disclosure, and 3-month filing deadline.",
+      "seats": [
+        {
+          "party_id": "bundestagsverwaltung",
+          "role_de": "Bundestagspräsident / Verwaltung",
+          "role_en": "Bundestag President / Administration",
+          "questions": {
+            "vormandat_oder_gremium_abs1_2": {"de": "Übt das Mitglied eine nach Absatz 1 oder Absatz 2 Nummer 1–5 erfasste Tätigkeit aus?", "en": "Does the member perform an activity covered by § 45(1) or (2) nos. 1–5?"},
+            "gutachten_vortrag_publizistik_befreit": {"de": "Betrifft die Tätigkeit Gutachten, Vorträge, Publizistik oder ein öffentliches Amt?", "en": "Does the activity concern opinions, lectures, journalism, or public office?"},
+            "monatseinkuenfte_cents": {"de": "Übersteigen die monatlichen Bruttoeinkünfte 100.000 Cent?", "en": "Do monthly gross earnings exceed 100,000 cents?"},
+            "jahreseinkuenfte_cents": {"de": "Übersteigen die jährlichen Bruttoeinkünfte 300.000 Cent?", "en": "Do annual gross earnings exceed 300,000 cents?"},
+            "beteiligungsanteil_prozent": {"de": "Liegt die Unternehmensbeteiligung über 5 Prozent?", "en": "Does the corporate shareholding exceed 5 percent?"},
+            "zeugnisverweigerungsrecht_abs4": {"de": "Greift ein berufliches Zeugnisverweigerungsrecht gegen die Mandantennennung?", "en": "Does statutory professional privilege block client-name disclosure?"},
+            "einreichung_monate": {"de": "Wurde die Anzeige fristgerecht innerhalb von drei Monaten übermittelt?", "en": "Was the disclosure submitted within the three-month deadline?"}
+          }
+        },
+        {
+          "party_id": "abgeordneter",
+          "role_de": "Anzeigepflichtiger Abgeordneter",
+          "role_en": "Disclosing Bundestag member",
+          "questions": {
+            "vormandat_oder_gremium_abs1_2": {"de": "Unterfällt meine Beschäftigung oder Gremientätigkeit überhaupt dem Katalog des § 45?", "en": "Does my occupation or board role fall under the § 45 catalog at all?"},
+            "gutachten_vortrag_publizistik_befreit": {"de": "Handelt es sich um ein Gutachten, einen Vortrag oder eine publizistische Arbeit?", "en": "Is it an expert opinion, lecture, or journalistic work?"},
+            "monatseinkuenfte_cents": {"de": "Blieben meine Einkünfte bei höchstens 1.000 Euro im Monat?", "en": "Did my income stay at or below 1,000 EUR per month?"},
+            "jahreseinkuenfte_cents": {"de": "Blieben meine Jahreseinkünfte insgesamt bei höchstens 3.000 Euro?", "en": "Did my annual income stay at or below 3,000 EUR in total?"},
+            "beteiligungsanteil_prozent": {"de": "Hält mein Anteil höchstens 5 Prozent an der Gesellschaft?", "en": "Is my shareholding at or below 5 percent?"},
+            "zeugnisverweigerungsrecht_abs4": {"de": "Darf ich wegen anwaltlicher oder ärztlicher Schweigepflicht nur die Branche nennen?", "en": "May I disclose only the industry due to professional secrecy?"},
+            "einreichung_monate": {"de": "Wie viele Monate nach der Änderung habe ich die Anzeige abgegeben?", "en": "How many months after the change did I file the disclosure?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s46",
+      "enbez": "§ 46",
+      "unit_slug": "s46_rechtsanwaelte_anzeigepflicht",
+      "citation": "AbgG § 46 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 99555,
+      "byte_end": 100389,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Mitglied des Bundestages muss die Übernahme der Vertretung für oder gegen die Bundesrepublik Deutschland oder eine bundesunmittelbare Körperschaft dem Präsidenten anzeigen.",
+        "consequence_en": "The Bundestag member must disclose to the President the assumption of legal representation for or against the Federal Republic or a federal public body."
+      },
+      "elements": [
+        {
+          "id": "vertretung_fuer_bund_oder_koerperschaft",
+          "kind": "BOOL",
+          "label_de": "Entgeltliches gerichtliches oder außergerichtliches Auftreten für Bund oder bundesunmittelbare Körperschaft/Anstalt/Stiftung (§ 46 Abs. 1, 3)",
+          "label_en": "Paid judicial or extrajudicial appearance for the Federation or federal public body (§ 46(1), (3))",
+          "xml_anchor": "für die Bundesrepublik Deutschland auftreten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vertretung_gegen_bund_oder_koerperschaft",
+          "kind": "BOOL",
+          "label_de": "Entgeltliche Besorgung fremder Angelegenheiten gegen Bund oder bundesunmittelbare Körperschaft/Anstalt/Stiftung (§ 46 Abs. 2, 3)",
+          "label_en": "Paid representation of third-party matters against the Federation or federal public body (§ 46(2), (3))",
+          "xml_anchor": "gegen die Bundesrepublik Deutschland auftreten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "honorar_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Vereinbartes oder zu erwartendes Honorar in Cent (anzeigepflichtig ab > 100.000 Cent = 1.000 Euro)",
+          "label_en": "Agreed or expected fee in cents (disclosable above 100,000 cents = 1,000 EUR)",
+          "xml_anchor": "wenn das Honorar den Betrag von 1 000 Euro übersteigt",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {"var": "vertretung_fuer_bund_oder_koerperschaft"},
+          {"var": "vertretung_gegen_bund_oder_koerperschaft"}
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {"var": "vertretung_fuer_bund_oder_koerperschaft"},
+              {"var": "vertretung_gegen_bund_oder_koerperschaft"}
+            ]
+          },
+          {"gt": [{"var": "honorar_cents"}, {"int": 100000}]}
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "abgg",
+          "target_norm_id": "s44a",
+          "relation": "modifies",
+          "xml_anchor": "§ 44a Absatz 3 bleibt unberührt",
+          "note": "Unzulässigkeit bestimmter Interessenkollisionen nach § 44a Abs. 3 AbgG bleibt unberührt."
+        }
+      ],
+      "defeater_note": "Captures both pro-Federation (Abs. 1) and adverse-Federation (Abs. 2) representation including federal public bodies (Abs. 3) above the 1,000 EUR fee threshold.",
+      "seats": [
+        {
+          "party_id": "praesident",
+          "role_de": "Präsident des Bundestages",
+          "role_en": "President of the Bundestag",
+          "questions": {
+            "vertretung_fuer_bund_oder_koerperschaft": {"de": "Vertritt das Mitglied entgeltlich den Bund oder eine bundesunmittelbare Körperschaft?", "en": "Does the member represent the Federation or a federal public body for a fee?"},
+            "vertretung_gegen_bund_oder_koerperschaft": {"de": "Tritt das Mitglied entgeltlich gegen den Bund oder eine Bundesanstalt auf?", "en": "Does the member appear for a fee against the Federation or a federal body?"},
+            "honorar_cents": {"de": "Überschreitet das Anwaltshonorar den Schwellenwert von 100.000 Cent?", "en": "Does the legal fee exceed the 100,000-cent threshold?"}
+          }
+        },
+        {
+          "party_id": "rechtsanwalt_abgeordneter",
+          "role_de": "Rechtsanwalt und Abgeordneter",
+          "role_en": "Lawyer-MP",
+          "questions": {
+            "vertretung_fuer_bund_oder_koerperschaft": {"de": "Handle ich als Mandatsträger auf Seiten der Bundesrepublik Deutschland?", "en": "Am I acting on behalf of the Federal Republic of Germany?"},
+            "vertretung_gegen_bund_oder_koerperschaft": {"de": "Besorge ich fremde Rechtsangelegenheiten gegen den Bund oder eine Bundesstiftung?", "en": "Am I representing third parties against the Federation or a federal foundation?"},
+            "honorar_cents": {"de": "Liegt mein vereinbartes Mandatshonorar bei höchstens 1.000 Euro?", "en": "Is my agreed engagement fee at or below 1,000 EUR?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s48",
+      "enbez": "§ 48",
+      "unit_slug": "s48_geldwerte_zuwendungen_spenden",
+      "citation": "AbgG § 48 Abs. 1–8",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 101219,
+      "byte_end": 103486,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3, 4, 5, 6, 7, 8],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die geldwerte Zuwendung oder das Gastgeschenk unterliegt der Rechnungsführungs-, Anzeige-, Aushändigungs- oder Veröffentlichungspflicht.",
+        "consequence_en": "The monetary donation or guest gift is subject to separate accounting, disclosure, surrender, or publication duties."
+      },
+      "elements": [
+        {
+          "id": "spende_oder_interparlamentarisch",
+          "kind": "BOOL",
+          "label_de": "Geldwerte Zuwendung (Spende oder interparlamentarische/politische Veranstaltung) (§ 48 Abs. 1, 5)",
+          "label_en": "Monetary benefit (donation or interparliamentary/political event) (§ 48(1), (5))",
+          "xml_anchor": "geldwerte Zuwendungen aller Art (Spenden)",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "spende_wert_kalenderjahr_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Wert der Spende im Kalenderjahr in Cent (> 100.000 Cent Anzeige / > 300.000 Cent Veröffentlichung)",
+          "label_en": "Donation value in calendar year in cents (> 100,000 cents disclosure / > 300,000 cents publication)",
+          "xml_anchor": "Wert in einem Kalenderjahr 1 000 Euro übersteigt",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "veroeffentlichung_geprueft",
+          "kind": "BOOL",
+          "label_de": "Prüfung der Veröffentlichungspflicht im Internet ab > 3.000 Euro (§ 48 Abs. 3)",
+          "label_en": "Triggering online publication check above 3,000 EUR (§ 48(3))",
+          "xml_anchor": "Wert von 3 000 Euro übersteigen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ist_gastgeschenk_abs6",
+          "kind": "BOOL",
+          "label_de": "Zuwendung ist ein mandatsbezogenes Gastgeschenk (§ 48 Abs. 6)",
+          "label_en": "Benefit is a mandate-related guest gift (§ 48(6))",
+          "xml_anchor": "als Gastgeschenk in Bezug auf sein Mandat erhält",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gastgeschenk_wert_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Materieller Wert des Gastgeschenks in Cent (> 20.000 Cent = 200 Euro anzeige- und abgabepflichtig)",
+          "label_en": "Material value of guest gift in cents (> 20,000 cents = 200 EUR disclosable and surrenderable)",
+          "xml_anchor": "Wert des Gastgeschenks 200 Euro übersteigt",
+          "min": 0,
+          "max": 5000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "parteienspenden_verbot_partg",
+          "kind": "BOOL",
+          "label_de": "Annahmeverbot entsprechend § 25 Abs. 2, 4 Parteiengesetz liegt vor (§ 48 Abs. 4)",
+          "label_en": "Acceptance prohibition under § 25(2), (4) Political Parties Act applies (§ 48(4))",
+          "xml_anchor": "§ 25 Absatz 2 und 4 des Gesetzes über die politischen Parteien",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {"var": "spende_oder_interparlamentarisch"},
+          {"var": "ist_gastgeschenk_abs6"}
+        ]
+      },
+      "holds": {
+        "all": [
+          {"not": {"var": "parteienspenden_verbot_partg"}},
+          {
+            "any": [
+              {
+                "all": [
+                  {"var": "spende_oder_interparlamentarisch"},
+                  {
+                    "any": [
+                      {"all": [{"not": {"var": "veroeffentlichung_geprueft"}}, {"gt": [{"var": "spende_wert_kalenderjahr_cents"}, {"int": 100000}]}]},
+                      {"all": [{"var": "veroeffentlichung_geprueft"}, {"gt": [{"var": "spende_wert_kalenderjahr_cents"}, {"int": 300000}]}]}
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {"var": "ist_gastgeschenk_abs6"},
+                  {"gt": [{"var": "gastgeschenk_wert_cents"}, {"int": 20000}]}
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "partg",
+          "target_norm_id": "s25",
+          "relation": "excludes",
+          "xml_anchor": "§ 25 Absatz 2 und 4 des Gesetzes über die politischen Parteien",
+          "note": "Unzulässige Spenden nach § 25 Abs. 2, 4 PartG dürfen nicht angenommen werden."
+        }
+      ],
+      "defeater_note": "Encodes 1,000 EUR disclosure, 3,000 EUR publication, 200 EUR guest-gift threshold, Abs. 5 interparliamentary inclusion, and § 25 PartG acceptance bar.",
+      "seats": [
+        {
+          "party_id": "bundestagspraesident",
+          "role_de": "Bundestagspräsident",
+          "role_en": "President of the Bundestag",
+          "questions": {
+            "spende_oder_interparlamentarisch": {"de": "Liegt eine Spende oder interparlamentarische Zuwendung vor?", "en": "Is this a donation or interparliamentary benefit?"},
+            "spende_wert_kalenderjahr_cents": {"de": "Welchen Gesamtwert im Kalenderjahr erreichen die Zuwendungen desselben Spenders?", "en": "What total calendar-year value do benefits from the same donor reach?"},
+            "veroeffentlichung_geprueft": {"de": "Soll die Schwelle für die Veröffentlichung im Internet geprüft werden?", "en": "Is the online publication threshold being tested?"},
+            "ist_gastgeschenk_abs6": {"de": "Handelt es sich bei der Zuwendung um ein Gastgeschenk aus Anlass des Mandats?", "en": "Is the benefit a mandate-related guest gift?"},
+            "gastgeschenk_wert_cents": {"de": "Übersteigt der materielle Wert des Gastgeschenks 20.000 Cent?", "en": "Does the material value of the guest gift exceed 20,000 cents?"},
+            "parteienspenden_verbot_partg": {"de": "Greift ein Annahmeverbot nach § 25 Absatz 2 oder 4 PartG ein?", "en": "Does an acceptance prohibition under § 25(2) or (4) PartG apply?"}
+          }
+        },
+        {
+          "party_id": "mitglied",
+          "role_de": "Empfangendes Mitglied",
+          "role_en": "Recipient member",
+          "questions": {
+            "spende_oder_interparlamentarisch": {"de": "Erhielt ich die Zuwendung für politische Arbeit oder internationale Beziehungen?", "en": "Did I receive the benefit for political work or international relations?"},
+            "spende_wert_kalenderjahr_cents": {"de": "Blieben meine Spenden pro Spender innerhalb der Freigrenzen?", "en": "Did my donations per donor remain within the exempt thresholds?"},
+            "veroeffentlichung_geprueft": {"de": "Geht es um die Frage der namentlichen Veröffentlichung auf bundestag.de?", "en": "Is named publication on bundestag.de at issue?"},
+            "ist_gastgeschenk_abs6": {"de": "Handelt es sich um ein persönliches Präsent ohne Mandatsbezug?", "en": "Is it a personal gift without mandate connection?"},
+            "gastgeschenk_wert_cents": {"de": "Liegt der Wert des Gastgeschenks bei höchstens 200 Euro?", "en": "Is the guest gift worth at most 200 EUR?"},
+            "parteienspenden_verbot_partg": {"de": "Stammt die Spende aus einer rechtlich zulässigen Quelle nach dem PartG?", "en": "Did the donation come from a lawful source under PartG?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s51",
+      "enbez": "§ 51",
+      "unit_slug": "s51_verfahren_bei_verstoessen",
+      "citation": "AbgG § 51 Abs. 1–6",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 105258,
+      "byte_end": 109892,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3, 4, 5, 6],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Präsident und Präsidium sind befugt, den Verstoß festzustellen, als Drucksache zu veröffentlichen und ein Ordnungsgeld bis zur Hälfte der jährlichen Abgeordnetenentschädigung festzusetzen.",
+        "consequence_en": "President and Presidium may establish the breach, publish it as a parliamentary document, and impose a fine up to half of annual parliamentary remuneration."
+      },
+      "elements": [
+        {
+          "id": "anhaltspunkte_pflichtverstoss",
+          "kind": "BOOL",
+          "label_de": "Anhaltspunkte für Verstoß gegen § 44a Abs. 2–4, Verhaltensregeln oder § 12 Abs. 3a (§ 51 Abs. 1)",
+          "label_en": "Indications of breach of § 44a(2)–(4), Code of Conduct, or § 12(3a) (§ 51(1))",
+          "xml_anchor": "Verhaltensregeln dieses Abschnitts",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "minder_schwer_leichte_fahrlaessigkeit",
+          "kind": "BOOL",
+          "label_de": "Minder schwerer Fall oder leichte Fahrlässigkeit, führt nur zu Ermahnung (§ 51 Abs. 2 S. 1)",
+          "label_en": "Minor case or slight negligence, leading only to admonition (§ 51(2) s. 1)",
+          "xml_anchor": "minder schwerer Fall beziehungsweise leichte Fahrlässigkeit",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "fristueberschreitung_monate",
+          "kind": "MONTHS",
+          "label_de": "Dauer der Fristüberschreitung in Monaten (Regelfall minder schwer bis 3 Monate, § 51 Abs. 2 S. 1)",
+          "label_en": "Duration of filing delay in months (minor-case example up to 3 months, § 51(2) s. 1)",
+          "xml_anchor": "Überschreitung von Anzeigefristen um höchstens drei Monate",
+          "min": 0,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zuwendung_alter_jahre",
+          "kind": "YEARS",
+          "label_de": "Jahre seit Erhalt der Zuwendung bei Prüfung nach Abs. 5 (Ausschlussfrist > 3 Jahre, § 51 Abs. 5 S. 3)",
+          "label_en": "Years since receipt of benefit under § 51(5) review (3-year cutoff, § 51(5) s. 3)",
+          "xml_anchor": "nicht länger als drei Jahre zurückliegt",
+          "min": 0,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "leistung_offensichtlich_unangemessen",
+          "kind": "BOOL",
+          "label_de": "Fehlen einer angemessenen Gegenleistung bzw. offensichtliches Missverhältnis (§ 51 Abs. 5 S. 2)",
+          "label_en": "Absence of reasonable consideration or manifest disproportion (§ 51(5) s. 2)",
+          "xml_anchor": "offensichtlich außer Verhältnis stehen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "jaehrliche_entschaedigung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Jährliche Abgeordnetenentschädigung als Deckelungsbasis in Cent (§ 51 Abs. 4 S. 3)",
+          "label_en": "Annual parliamentary remuneration baseline for fine cap in cents (§ 51(4) s. 3)",
+          "xml_anchor": "Hälfte der jährlichen Abgeordnetenentschädigung",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ordnungsgeld_festgesetzt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Festgesetztes Ordnungsgeld nach Schwere und Verschulden in Cent (§ 51 Abs. 4)",
+          "label_en": "Assessed fine based on gravity and culpability in cents (§ 51(4))",
+          "xml_anchor": "Höhe des Ordnungsgeldes bemisst sich nach der Schwere des Einzelfalles und nach dem Grad des Verschuldens",
+          "min": 0,
+          "max": 30000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "anhaltspunkte_pflichtverstoss"
+      },
+      "holds": {
+        "all": [
+          {"var": "anhaltspunkte_pflichtverstoss"},
+          {"not": {"all": [{"var": "minder_schwer_leichte_fahrlaessigkeit"}, {"le": [{"var": "fristueberschreitung_monate"}, {"int": 3}]}]}},
+          {"le": [{"var": "zuwendung_alter_jahre"}, {"int": 3}]},
+          {"var": "leistung_offensichtlich_unangemessen"},
+          {"gt": [{"var": "ordnungsgeld_festgesetzt_cents"}, {"int": 0}]},
+          {"le": [{"var": "ordnungsgeld_festgesetzt_cents"}, {"div_floor": [{"var": "jaehrliche_entschaedigung_cents"}, {"int": 2}]}]}
+        ]
+      },
+      "remedies": [
+        {
+          "id": "hoechst_ordnungsgeld_s51_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gesetzliche Obergrenze des Ordnungsgeldes (Hälfte der jährlichen Entschädigung in Cent)",
+          "label_en": "Statutory ceiling of fine (half of annual remuneration in cents)",
+          "xml_anchor": "bis zur Höhe der Hälfte der jährlichen Abgeordnetenentschädigung",
+          "when_holds": {
+            "div_floor": [{"var": "jaehrliche_entschaedigung_cents"}, {"int": 2}]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "abgg",
+          "target_norm_id": "s44a",
+          "relation": "requires",
+          "xml_anchor": "§ 44a Absatz 2 bis 4",
+          "note": "Prüfungsmaßstab sind insbesondere die Pflichten aus § 44a Abs. 2–5 AbgG."
+        },
+        {
+          "target_law_slug": "abgg",
+          "target_norm_id": "s12",
+          "relation": "requires",
+          "xml_anchor": "§ 12 Absatz 3a",
+          "note": "Mitarbeiterbeschäftigungsregeln nach § 12 Abs. 3a AbgG."
+        }
+      ],
+      "defeater_note": "Captures admonition carve-out (minor delay <= 3 months / slight negligence), 3-year lookback bar (Abs. 5 s. 3), and exact 1/2 annual remuneration fine cap via div_floor(x, 2).",
+      "seats": [
+        {
+          "party_id": "praesidium",
+          "role_de": "Präsident / Präsidium des Bundestages",
+          "role_en": "Bundestag President / Presidium",
+          "questions": {
+            "anhaltspunkte_pflichtverstoss": {"de": "Bestehen konkrete Anhaltspunkte für eine Verletzung der Verhaltensregeln?", "en": "Are there concrete indications of a breach of the Code of Conduct?"},
+            "minder_schwer_leichte_fahrlaessigkeit": {"de": "Schließt mehr als leichte Fahrlässigkeit eine bloße Ermahnung aus?", "en": "Does more than slight negligence preclude mere admonition?"},
+            "fristueberschreitung_monate": {"de": "Um wie viele Monate wurde die gesetzliche Anzeigefrist überschritten?", "en": "By how many months was the statutory disclosure deadline exceeded?"},
+            "zuwendung_alter_jahre": {"de": "Liegt der Erhalt der Zuwendung höchstens drei Jahre zurück?", "en": "Did receipt of the benefit occur at most three years ago?"},
+            "leistung_offensichtlich_unangemessen": {"de": "Stehen Leistung und Gegenleistung verkehrsunüblich oder offensichtlich außer Verhältnis?", "en": "Are performance and consideration manifestly disproportionate?"},
+            "jaehrliche_entschaedigung_cents": {"de": "Wie hoch ist die maßgebliche jährliche Abgeordnetenentschädigung in Cent?", "en": "What is the relevant annual parliamentary remuneration in cents?"},
+            "ordnungsgeld_festgesetzt_cents": {"de": "Bleibt das nach Schwere bemessene Ordnungsgeld innerhalb der halben Jahresdiät?", "en": "Does the severity-adjusted fine stay within half annual remuneration?"}
+          }
+        },
+        {
+          "party_id": "betroffener_abgeordneter",
+          "role_de": "Betroffenes Bundestagsmitglied",
+          "role_en": "Affected Bundestag member",
+          "questions": {
+            "anhaltspunkte_pflichtverstoss": {"de": "Habe ich alle Anzeige- und Verhaltenspflichten ordnungsgemäß erfüllt?", "en": "Did I properly fulfill all disclosure and conduct obligations?"},
+            "minder_schwer_leichte_fahrlaessigkeit": {"de": "Handelte ich allenfalls leicht fahrlässig, sodass nur eine Ermahnung zulässig ist?", "en": "Did I act at most with slight negligence permitting only admonition?"},
+            "fristueberschreitung_monate": {"de": "Betrug eine verspätete Anzeige höchstens drei Monate?", "en": "Was any late disclosure delayed by at most three months?"},
+            "zuwendung_alter_jahre": {"de": "Ist seit dem Zuwendungserhalt bereits die Drei-Jahres-Frist verstrichen?", "en": "Has the three-year lookback limit already elapsed since receipt?"},
+            "leistung_offensichtlich_unangemessen": {"de": "Erhielt der Vertragspartner eine verkehrsübliche und angemessene Gegenleistung?", "en": "Did the counterparty receive customary and reasonable consideration?"},
+            "jaehrliche_entschaedigung_cents": {"de": "Welcher Brutto-Jahresbetrag begrenzt das höchstzulässige Ordnungsgeld?", "en": "Which annual gross remuneration caps the maximum fine?"},
+            "ordnungsgeld_festgesetzt_cents": {"de": "Überschreitet die Sanktion die Hälfte meiner jährlichen Entschädigung?", "en": "Does the sanction exceed half of my annual remuneration?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s52a",
+      "enbez": "§ 52a",
+      "unit_slug": "s52a_uebergangsregelung_beteiligungen",
+      "citation": "AbgG § 52a",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 110553,
+      "byte_end": 110864,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Für bei Inkrafttreten bereits gehaltene Altbeteiligungen entsteht die erweiterte Anzeigepflicht nach § 45 erst zwölf Monate nach Inkrafttreten.",
+        "consequence_en": "For shareholdings already held at entry into force, the § 45 disclosure duty arises twelve months after entry into force."
+      },
+      "elements": [
+        {
+          "id": "altbeteiligung_bei_inkrafttreten",
+          "kind": "BOOL",
+          "label_de": "Beteiligung wurde bei Inkrafttreten des Gesetzes bereits gehalten (§ 52a)",
+          "label_en": "Shareholding already held upon entry into force of the Act (§ 52a)",
+          "xml_anchor": "bei Inkrafttreten dieses Gesetzes bereits gehalten werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bisher_keine_anzeigepflicht",
+          "kind": "BOOL",
+          "label_de": "Nach bisherigem Recht bestand für diese Beteiligung keine Anzeigepflicht (§ 52a)",
+          "label_en": "No disclosure duty existed for this shareholding under prior law (§ 52a)",
+          "xml_anchor": "nach bisherigem Recht keine Anzeigepflichten bestanden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monate_seit_inkrafttreten",
+          "kind": "MONTHS",
+          "label_de": "Monate seit Inkrafttreten bis Entstehen der Anzeigepflicht (12 Monate nach § 52a)",
+          "label_en": "Months elapsed since entry into force until disclosure duty arises (12 months under § 52a)",
+          "xml_anchor": "erstmals zwölf Monate nach dem Inkrafttreten",
+          "min": 0,
+          "max": 36,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "altbeteiligung_bei_inkrafttreten"
+      },
+      "holds": {
+        "all": [
+          {"var": "altbeteiligung_bei_inkrafttreten"},
+          {"var": "bisher_keine_anzeigepflicht"},
+          {"ge": [{"var": "monate_seit_inkrafttreten"}, {"int": 12}]}
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "abgg",
+          "target_norm_id": "s45",
+          "relation": "modifies",
+          "xml_anchor": "Anzeigepflicht gemäß § 45 Absatz 2 Satz 1 Nummer 6 und Absatz 3 Satz 3",
+          "note": "Schiebt das Entstehen der Beteiligungsanzeigepflicht nach § 45 Abs. 2 Nr. 6 um 12 Monate auf."
+        }
+      ],
+      "defeater_note": "Encodes the 12-month transitional grace period for previously non-disclosable existing shareholdings.",
+      "seats": [
+        {
+          "party_id": "bundestagspraesident",
+          "role_de": "Präsident des Bundestages",
+          "role_en": "President of the Bundestag",
+          "questions": {
+            "altbeteiligung_bei_inkrafttreten": {"de": "Bestand die Beteiligung bereits im Zeitpunkt des Inkrafttretens?", "en": "Did the shareholding already exist at entry into force?"},
+            "bisher_keine_anzeigepflicht": {"de": "War die Altbeteiligung nach altem Recht anzeigefrei?", "en": "Was the legacy shareholding exempt from disclosure under prior law?"},
+            "monate_seit_inkrafttreten": {"de": "Sind seit dem Inkrafttreten mindestens zwölf Monate verstrichen?", "en": "Have at least twelve months elapsed since entry into force?"}
+          }
+        },
+        {
+          "party_id": "abgeordneter",
+          "role_de": "Beteiligungshaltender Abgeordneter",
+          "role_en": "Shareholding member",
+          "questions": {
+            "altbeteiligung_bei_inkrafttreten": {"de": "Habe ich die Anteile erst nach Inkrafttreten neu erworben?", "en": "Did I acquire the shares only after entry into force?"},
+            "bisher_keine_anzeigepflicht": {"de": "Unterlag mein Anteil bereits nach früherem Recht einer Meldepflicht?", "en": "Was my shareholding already subject to disclosure under prior law?"},
+            "monate_seit_inkrafttreten": {"de": "Läuft die zwölfmonatige Übergangsfrist noch?", "en": "Is the twelve-month transitional grace period still running?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s55",
+      "enbez": "§ 55",
+      "unit_slug": "s55_aufgaben_und_oeffentlichkeitsarbeit_fraktionen",
+      "citation": "AbgG § 55 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 112451,
+      "byte_end": 113611,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Öffentlichkeitsarbeit oder parlamentarische Zusammenarbeit der Fraktion hält sich im Rahmen der gesetzlichen Aufgaben nach § 55 AbgG.",
+        "consequence_en": "The parliamentary group's public relations or interparliamentary cooperation stays within statutory functions under § 55 AbgG."
+      },
+      "elements": [
+        {
+          "id": "parlamentarischer_bezug_abs1_3",
+          "kind": "BOOL",
+          "label_de": "Mitwirkung an Bundestagsaufgaben, interparlamentarischer Kooperation oder Öffentlichkeitsarbeit über parlamentarische Vorgänge (§ 55 Abs. 1–3)",
+          "label_en": "Contribution to Bundestag functions, interparliamentary cooperation, or PR on parliamentary matters (§ 55(1)–(3))",
+          "xml_anchor": "Unterrichtung der Öffentlichkeit über parlamentarische Vorgänge",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fraktion_als_urheber_erkennbar",
+          "kind": "BOOL",
+          "label_de": "Fraktion ist als Urheber der Öffentlichkeitsarbeit ausdrücklich erkennbar (§ 55 Abs. 3 S. 6)",
+          "label_en": "Parliamentary group is expressly identifiable as author of the PR (§ 55(3) s. 6)",
+          "xml_anchor": "als Urheber ausdrücklich erkennbar sein",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tage_vor_wahl",
+          "kind": "DAYS",
+          "label_de": "Tage vor einer Wahl zum Bundestag oder Europäischen Parlament (Sperrzone <= 42 Tage = 6 Wochen, § 55 Abs. 3 S. 7)",
+          "label_en": "Days before Bundestag or European Parliament election (restricted window <= 42 days = 6 weeks, § 55(3) s. 7)",
+          "xml_anchor": "Sechs Wochen vor Wahlen zum Deutschen Bundestag oder zum Europäischen Parlament",
+          "min": 0,
+          "max": 365,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besonderer_parlamentarischer_anlass",
+          "kind": "BOOL",
+          "label_de": "Vorliegen eines besonderen parlamentarischen Anlasses in den letzten sechs Wochen vor der Wahl (§ 55 Abs. 3 S. 7)",
+          "label_en": "Existence of a special parliamentary occasion within six weeks before election (§ 55(3) s. 7)",
+          "xml_anchor": "bedarf die Öffentlichkeitsarbeit eines besonderen parlamentarischen Anlasses",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "parlamentarischer_bezug_abs1_3"
+      },
+      "holds": {
+        "all": [
+          {"var": "parlamentarischer_bezug_abs1_3"},
+          {"var": "fraktion_als_urheber_erkennbar"},
+          {
+            "any": [
+              {"gt": [{"var": "tage_vor_wahl"}, {"int": 42}]},
+              {"var": "besonderer_parlamentarischer_anlass"}
+            ]
+          }
+        ]
+      },
+      "defeater_note": "Encodes explicit-authorship mandate (Abs. 3 s. 6) and the 6-week (42-day) pre-election restriction requiring a special parliamentary occasion (Abs. 3 s. 7).",
+      "seats": [
+        {
+          "party_id": "fraktion",
+          "role_de": "Bundestagsfraktion",
+          "role_en": "Parliamentary group",
+          "questions": {
+            "parlamentarischer_bezug_abs1_3": {"de": "Unterrichtet unsere Maßnahme über parlamentarische Vorgänge, Initiativen oder Konzepte?", "en": "Does our measure inform the public about parliamentary proceedings or initiatives?"},
+            "fraktion_als_urheber_erkennbar": {"de": "Ist unsere Fraktion als Urheberin auf der Publikation deutlich ausgewiesen?", "en": "Is our parliamentary group clearly identified as author?"},
+            "tage_vor_wahl": {"de": "Wie viele Tage vor der Bundestags- oder Europawahl erfolgte die Veröffentlichung?", "en": "How many days before the Bundestag or EP election did publication occur?"},
+            "besonderer_parlamentarischer_anlass": {"de": "Rechtfertigte eine aktuelle Parlamentsdebatte als besonderer Anlass die Information?", "en": "Did a current parliamentary debate as special occasion justify the communication?"}
+          }
+        },
+        {
+          "party_id": "rechnungshof_wettbewerber",
+          "role_de": "Bundesrechnungshof / Wettbewerber",
+          "role_en": "Court of Auditors / Competitor",
+          "questions": {
+            "parlamentarischer_bezug_abs1_3": {"de": "Handelt es sich in Wahrheit um unzulässige reine Wahlwerbung ohne Parlamentsbezug?", "en": "Is it in truth impermissible pure campaign advertising without parliamentary link?"},
+            "fraktion_als_urheber_erkennbar": {"de": "Fehlt bei der digitalen oder gedruckten Kommunikation der klare Urheberhinweis?", "en": "Does the digital or print communication lack clear author attribution?"},
+            "tage_vor_wahl": {"de": "Fiel die Aktion in die sechswöchige Vorwahl-Schutzfrist von höchstens 42 Tagen?", "en": "Did the campaign fall within the six-week (<=42 days) pre-election window?"},
+            "besonderer_parlamentarischer_anlass": {"de": "Fehlte für die Öffentlichkeitsarbeit innerhalb von sechs Wochen ein besonderer parlamentarischer Anlass?", "en": "Did the PR within six weeks lack a special parliamentary occasion?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s59",
+      "enbez": "§ 59",
+      "unit_slug": "s59_haushalts_und_wirtschaftsfuehrung",
+      "citation": "AbgG § 59 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 117472,
+      "byte_end": 118222,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3, 4],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Haushalts-, Buchführungs-, Inventarisierungs- und Aufbewahrungspflichten der Fraktion nach § 59 AbgG sind ordnungsgemäß erfüllt.",
+        "consequence_en": "The parliamentary group's budget, bookkeeping, inventory, and retention obligations under § 59 AbgG are properly fulfilled."
+      },
+      "elements": [
+        {
+          "id": "ausfuehrungsbestimmungen_buecher_gefuehrt",
+          "kind": "BOOL",
+          "label_de": "Buchführung über Einnahmen, Ausgaben und Vermögen gemäß Ausführungsbestimmungen (§ 59 Abs. 1–2)",
+          "label_en": "Bookkeeping over revenues, expenditures, and assets per implementing rules (§ 59(1)–(2))",
+          "xml_anchor": "Bücher über ihre rechnungslegungspflichtigen Einnahmen und Ausgaben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ordnungsgemaesse_buchfuehrung_gewahrt",
+          "kind": "BOOL",
+          "label_de": "Beachtung der Grundsätze ordnungsgemäßer Buchführung unter Berücksichtigung des Gesetzeszwecks (§ 59 Abs. 2 S. 2)",
+          "label_en": "Compliance with principles of proper accounting considering statutory purpose (§ 59(2) s. 2)",
+          "xml_anchor": "Grundsätzen ordnungsgemäßer Buchführung",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "dauerhafte_gegenstaende_gekennzeichnet",
+          "kind": "BOOL",
+          "label_de": "Kennzeichnung und Nachweisführung für aus § 58-Mitteln beschaffte langlebige Gegenstände (§ 59 Abs. 3)",
+          "label_en": "Labeling and inventory recording of durable items bought with § 58 funds (§ 59(3))",
+          "xml_anchor": "zu kennzeichnen und in einem Nachweis aufzuführen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufbewahrung_jahre",
+          "kind": "YEARS",
+          "label_de": "Aufbewahrungsdauer der Rechnungsunterlagen in Jahren (mindestens 5 Jahre nach § 59 Abs. 4)",
+          "label_en": "Retention period of accounting records in years (at least 5 years under § 59(4))",
+          "xml_anchor": "fünf Jahre aufzubewahren",
+          "min": 0,
+          "max": 15,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "ausfuehrungsbestimmungen_buecher_gefuehrt"
+      },
+      "holds": {
+        "all": [
+          {"var": "ausfuehrungsbestimmungen_buecher_gefuehrt"},
+          {"var": "ordnungsgemaesse_buchfuehrung_gewahrt"},
+          {"var": "dauerhafte_gegenstaende_gekennzeichnet"},
+          {"ge": [{"var": "aufbewahrung_jahre"}, {"int": 5}]}
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "abgg",
+          "target_norm_id": "s58",
+          "relation": "requires",
+          "xml_anchor": "Geldleistungen nach § 58 Absatz 1",
+          "note": "Inventarisierungspflicht knüpft an Beschaffungen aus § 58 Abs. 1 AbgG an."
+        }
+      ],
+      "defeater_note": "Models bookkeeping, proper-accounting standard (tier2_penumbra), durable-asset inventorying, and the 5-year retention requirement (Abs. 4).",
+      "seats": [
+        {
+          "party_id": "fraktionsvorstand",
+          "role_de": "Fraktionsgeschäftsführung",
+          "role_en": "Parliamentary group management",
+          "questions": {
+            "ausfuehrungsbestimmungen_buecher_gefuehrt": {"de": "Führen wir vollständige Bücher nach den Ausführungsbestimmungen des Ältestenrats?", "en": "Do we maintain complete books under Council of Elders implementing rules?"},
+            "ordnungsgemaesse_buchfuehrung_gewahrt": {"de": "Entspricht unsere Buchführung den Grundsätzen ordnungsgemäßer Buchführung?", "en": "Does our accounting comply with generally accepted bookkeeping principles?"},
+            "dauerhafte_gegenstaende_gekennzeichnet": {"de": "Sind alle nicht geringwertigen Vermögensgegenstände inventarisiert und markiert?", "en": "Are all non-minor durable assets inventoried and labeled?"},
+            "aufbewahrung_jahre": {"de": "Wie viele Jahre werden unsere Rechnungsunterlagen archiviert?", "en": "For how many years are our accounting records archived?"}
+          }
+        },
+        {
+          "party_id": "bundesrechnungshof",
+          "role_de": "Bundesrechnungshof",
+          "role_en": "Federal Court of Auditors",
+          "questions": {
+            "ausfuehrungsbestimmungen_buecher_gefuehrt": {"de": "Weisen die vorgelegten Bücher sämtliche Einnahmen, Ausgaben und Vermögen aus?", "en": "Do the submitted books reflect all revenues, expenses, and assets?"},
+            "ordnungsgemaesse_buchfuehrung_gewahrt": {"de": "Fehlen Belege oder Verstöße gegen Grundsätze ordnungsgemäßer Buchführung?", "en": "Are vouchers missing or proper accounting principles violated?"},
+            "dauerhafte_gegenstaende_gekennzeichnet": {"de": "Fehlt bei aus Fraktionsmitteln beschafftem Inventar die Kennzeichnung im Nachweis?", "en": "Does equipment bought with group funds lack inventory labeling?"},
+            "aufbewahrung_jahre": {"de": "Wurden Unterlagen vor Ablauf der fünfjährigen Aufbewahrungspflicht vernichtet?", "en": "Were records destroyed before expiry of the five-year retention duty?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s60",
+      "enbez": "§ 60",
+      "unit_slug": "s60_rechnungslegung_fraktionen",
+      "citation": "AbgG § 60 Abs. 1–5",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 118466,
+      "byte_end": 122189,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3, 4, 5],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die öffentliche Rechnungslegung der Fraktion ist ordnungsgemäß geprüft und fristgerecht vorgelegt, sodass keine Zurückbehaltung von Leistungen nach Absatz 5 erfolgt.",
+        "consequence_en": "The parliamentary group's public accounts are properly audited and timely submitted, preventing withholding of benefits under § 60(5)."
+      },
+      "elements": [
+        {
+          "id": "einnahmen_ausgaben_vermoegen_gegliedert",
+          "kind": "BOOL",
+          "label_de": "Öffentliche Rechenschaft über § 58-Mittel mit vollständiger Gliederung nach Abs. 1–3 (§ 60 Abs. 1–3)",
+          "label_en": "Public accounting for § 58 funds with complete structure under § 60(1)–(3)",
+          "xml_anchor": "Herkunft und die Verwendung der Mittel",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abschlusspruefer_vermerk_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Prüfungsvermerk eines im Benehmen mit dem Bundesrechnungshof bestellten Abschlussprüfers (§ 60 Abs. 4 S. 1)",
+          "label_en": "Audit opinion from auditor appointed in consultation with Court of Auditors (§ 60(4) s. 1)",
+          "xml_anchor": "entsprechenden Prüfungsvermerk aufweisen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fristverlaengerung_gewaehrt",
+          "kind": "BOOL",
+          "label_de": "Fristverlängerung aus besonderen Gründen durch Präsidentin/Präsident gewährt (§ 60 Abs. 4 S. 3)",
+          "label_en": "Deadline extension granted for special reasons by Bundestag President (§ 60(4) s. 3)",
+          "xml_anchor": "Frist aus besonderen Gründen bis zu drei Monaten verlängern",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorlage_monate_nach_jahresende",
+          "kind": "MONTHS",
+          "label_de": "Monate bis zur Vorlage der geprüften Rechnung (Regelfrist 6 Monate, mit Verlängerung bis 9 Monate, § 60 Abs. 4 S. 2–3)",
+          "label_en": "Months until submission of audited accounts (standard 6 months, extended up to 9 months, § 60(4) s. 2–3)",
+          "xml_anchor": "Ende des sechsten Monats nach Ablauf des Kalenderjahres",
+          "min": 0,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "einnahmen_ausgaben_vermoegen_gegliedert"
+      },
+      "holds": {
+        "all": [
+          {"var": "einnahmen_ausgaben_vermoegen_gegliedert"},
+          {"var": "abschlusspruefer_vermerk_vorhanden"},
+          {
+            "any": [
+              {"le": [{"var": "vorlage_monate_nach_jahresende"}, {"int": 6}]},
+              {"all": [{"var": "fristverlaengerung_gewaehrt"}, {"le": [{"var": "vorlage_monate_nach_jahresende"}, {"int": 9}]}]}
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "abgg",
+          "target_norm_id": "s58",
+          "relation": "requires",
+          "xml_anchor": "gemäß § 58 Absatz 1",
+          "note": "Rechnungslegung und Zurückbehaltung betreffen Leistungen nach § 58 Abs. 1 AbgG."
+        }
+      ],
+      "defeater_note": "Encodes Abs. 2–3 mandatory account structure, Abs. 4 auditor sign-off, 6-month base deadline, 3-month presidential extension (total 9 months), and Abs. 5 withholding condition.",
+      "seats": [
+        {
+          "party_id": "fraktion",
+          "role_de": "Rechnungslegende Fraktion",
+          "role_en": "Reporting parliamentary group",
+          "questions": {
+            "einnahmen_ausgaben_vermoegen_gegliedert": {"de": "Sind Einnahmen, Ausgaben und Vermögen vollständig nach Absätzen 2 und 3 gegliedert?", "en": "Are revenues, expenditures, and assets fully structured under § 60(2)–(3)?"},
+            "abschlusspruefer_vermerk_vorhanden": {"de": "Liegt der uneingeschränkte Prüfungsvermerk unseres bestellten Wirtschaftsprüfers vor?", "en": "Do we have the audit opinion from our appointed statutory auditor?"},
+            "fristverlaengerung_gewaehrt": {"de": "Hat das Präsidialamt aus besonderen Gründen eine Fristverlängerung bewilligt?", "en": "Did the President's office grant a deadline extension for special reasons?"},
+            "vorlage_monate_nach_jahresende": {"de": "In welchem Monat nach Jahresabschluss haben wir den Bericht eingereicht?", "en": "In which month after year-end did we submit the report?"}
+          }
+        },
+        {
+          "party_id": "bundestagspraesident",
+          "role_de": "Präsident des Bundestages",
+          "role_en": "President of the Bundestag",
+          "questions": {
+            "einnahmen_ausgaben_vermoegen_gegliedert": {"de": "Weist die Rechnung fehlende Positionen bei Rücklagen oder Verbindlichkeiten auf?", "en": "Does the account omit required items for reserves or liabilities?"},
+            "abschlusspruefer_vermerk_vorhanden": {"de": "Fehlt der erforderliche Prüfungsvermerk des abgestimmten Abschlussprüfers?", "en": "Is the required audit certificate from the consulted auditor missing?"},
+            "fristverlaengerung_gewaehrt": {"de": "Wurde überhaupt ein begründeter Verlängerungsantrag bis zu drei Monaten genehmigt?", "en": "Was a reasoned extension request of up to three months approved?"},
+            "vorlage_monate_nach_jahresende": {"de": "Befindet sich die Fraktion über sechs bzw. neun Monate hinaus in Verzug (Abs. 5)?", "en": "Is the group in default beyond six or nine months triggering § 60(5) withholding?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s62",
+      "enbez": "§ 62",
+      "unit_slug": "s62_beendigung_rechtsstellung_liquidation",
+      "citation": "AbgG § 62 Abs. 1–7",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 123195,
+      "byte_end": 125641,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3, 4, 5, 6, 7],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Abwicklung, Vermögensrückführung bzw. Überlassung an Anfallsberechtigte oder die Nachfolgeregelung ohne Liquidation ist nach § 62 AbgG rechtmäßig.",
+        "consequence_en": "Winding-up, asset restitution, transfer to residual beneficiaries, or non-liquidation succession under § 62 AbgG is lawful."
+      },
+      "elements": [
+        {
+          "id": "rechtsstellung_beendet_abs1",
+          "kind": "BOOL",
+          "label_de": "Wegfall der Rechtsstellung nach § 54 (Erlöschen Fraktionsstatus, Auflösung oder Wahlperiodenende, § 62 Abs. 1)",
+          "label_en": "Loss of § 54 status (loss of group status, dissolution, or end of legislative term, § 62(1))",
+          "xml_anchor": "Die Rechtsstellung nach § 54 entfällt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nachfolgefraktion_innerhalb_30_tagen",
+          "kind": "BOOL",
+          "label_de": "Konstituierung einer Nachfolgefraktion derselben Partei bei Wahlperiodenende (§ 62 Abs. 7)",
+          "label_en": "Constitution of a successor group of the same party at term end (§ 62(7))",
+          "xml_anchor": "zur Nachfolgefraktion erklärt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "konstituierung_tage",
+          "kind": "DAYS",
+          "label_de": "Tage nach Beginn der neuen Wahlperiode bis Konstituierung der Nachfolgefraktion (höchstens 30 Tage, § 62 Abs. 7)",
+          "label_en": "Days after start of new term until successor group constitutes (max 30 days, § 62(7))",
+          "xml_anchor": "innerhalb von 30 Tagen nach Beginn der neuen Wahlperiode",
+          "min": 0,
+          "max": 90,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "glaeubigersicherung_und_kein_verschulden",
+          "kind": "BOOL",
+          "label_de": "Gläubigerbefriedigung, § 52 BGB-Sicherung und schuldlos pflichtgemäße Liquidation (§ 62 Abs. 3, 6)",
+          "label_en": "Creditor satisfaction, § 52 BGB security, and faultless liquidation conduct (§ 62(3), (6))",
+          "xml_anchor": "Fällt den Liquidatoren bei der Durchführung der Liquidation ein Verschulden zur Last",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "sperrfrist_monate_abgelaufen",
+          "kind": "MONTHS",
+          "label_de": "Monate seit Verlust der Rechtsstellung vor Vermögensauskehrung (Sperrfrist >= 6 Monate, § 62 Abs. 6)",
+          "label_en": "Months elapsed since loss of status before asset distribution (6-month waiting period, § 62(6))",
+          "xml_anchor": "sechs Monate verstrichen sind",
+          "min": 0,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "rechtsstellung_beendet_abs1"
+      },
+      "holds": {
+        "all": [
+          {"var": "rechtsstellung_beendet_abs1"},
+          {
+            "any": [
+              {"all": [{"var": "nachfolgefraktion_innerhalb_30_tagen"}, {"le": [{"var": "konstituierung_tage"}, {"int": 30}]}]},
+              {
+                "all": [
+                  {"not": {"var": "nachfolgefraktion_innerhalb_30_tagen"}},
+                  {"var": "glaeubigersicherung_und_kein_verschulden"},
+                  {"ge": [{"var": "sperrfrist_monate_abgelaufen"}, {"int": 6}]}
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "abgg",
+          "target_norm_id": "s54",
+          "relation": "requires",
+          "xml_anchor": "Rechtsstellung nach § 54",
+          "note": "Anknüpfung an die Rechtsstellung der Fraktion nach § 54 AbgG."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s52",
+          "relation": "requires",
+          "xml_anchor": "nach § 52 des Bürgerlichen Gesetzbuchs",
+          "note": "Gläubigersicherung folgt § 52 BGB."
+        }
+      ],
+      "defeater_note": "Distinguishes liquidating asset return after the 6-month creditor bar (Abs. 2–6) from universal succession within 30 days of a new legislative term (Abs. 7).",
+      "seats": [
+        {
+          "party_id": "liquidator_nachfolgefraktion",
+          "role_de": "Liquidator / Nachfolgefraktion",
+          "role_en": "Liquidator / Successor group",
+          "questions": {
+            "rechtsstellung_beendet_abs1": {"de": "Ist der Fraktionsstatus erloschen, aufgelöst oder die Wahlperiode abgelaufen?", "en": "Did group status expire, dissolve, or did the legislative term end?"},
+            "nachfolgefraktion_innerhalb_30_tagen": {"de": "Haben wir uns als Nachfolgefraktion derselben Partei konstituiert?", "en": "Did we constitute as a successor group of the same party?"},
+            "konstituierung_tage": {"de": "Wie viele Tage nach Beginn der Wahlperiode erfolgte unsere Konstituierung?", "en": "How many days after the term began did our constitution occur?"},
+            "glaeubigersicherung_und_kein_verschulden": {"de": "Haben wir alle Gläubiger schuldlos befriedigt oder nach § 52 BGB gesichert?", "en": "Did we satisfy or secure all creditors under § 52 BGB without fault?"},
+            "sperrfrist_monate_abgelaufen": {"de": "Wie viele Monate sind seit Wegfall der Rechtsstellung bis zur Auskehrung vergangen?", "en": "How many months elapsed since loss of status before distribution?"}
+          }
+        },
+        {
+          "party_id": "bundeshaushalt_glaeubiger",
+          "role_de": "Bund / Gläubiger",
+          "role_en": "Federation / Creditor",
+          "questions": {
+            "rechtsstellung_beendet_abs1": {"de": "Besteht die ursprüngliche Rechtsstellung nach § 54 noch unverändert fort?", "en": "Does the original § 54 status still continue unchanged?"},
+            "nachfolgefraktion_innerhalb_30_tagen": {"de": "Fehlt es an einer Parteiidentität oder wirksamen Nachfolgeerklärung?", "en": "Is party identity or a valid succession declaration lacking?"},
+            "konstituierung_tage": {"de": "Wurde die 30-Tage-Frist für die Neukonstituierung versäumt?", "en": "Was the 30-day window for reconstitution missed?"},
+            "glaeubigersicherung_und_kein_verschulden": {"de": "Fällt den Liquidatoren ein schuldhafter Schaden bei der Abwicklung zur Last?", "en": "Are the liquidators chargeable with culpable loss during winding-up?"},
+            "sperrfrist_monate_abgelaufen": {"de": "Wurden Gelder vor Ablauf der sechsmonatigen Sperrfrist des Absatzes 6 ausgekehrt?", "en": "Were assets distributed before expiry of the § 62(6) six-month bar?"}
+          }
+        }
+      ]
+    }
+  ]
+}
