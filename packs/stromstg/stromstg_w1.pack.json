@@ -1,0 +1,1188 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "stromstg",
+  "jurabk": "StromStG",
+  "batch_id": "stromstg_w1",
+  "domain_id": "tax_fiscal",
+  "wave": 1,
+  "xml_sha256": "c8916e93f536b77ec81c81960c2ed79e586948f8cc1fcc68e6b736ea83847ea4",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s2",
+      "enbez": "§ 2",
+      "unit_slug": "s2_begriffsbestimmungen_stromstg",
+      "citation": "StromStG § 2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 2476,
+      "byte_end": 7419,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die gesetzlichen Tatbestandsmerkmale des Unternehmens des Produzierenden Gewerbes/Land- und Forstwirtschaft, Ladepunkts oder hocheffizienten KWK-Anlagenbegriffs nach § 2 StromStG sind erfüllt.",
+        "consequence_en": "The statutory definitions for manufacturing/agriculture enterprise, EV charging point, or high-efficiency CHP plant under § 2 StromStG are fulfilled."
+      },
+      "elements": [
+        {
+          "id": "wz2003_oder_werkstatt_ueberwiegend",
+          "kind": "BOOL",
+          "label_de": "Zuordnung zu WZ 2003 Abschnitt C–F bzw. A/05.02 oder § 219 SGB IX-Werkstatt mit überwiegend begünstigter Tätigkeit (§ 2 Nr. 3–6)",
+          "label_en": "Classification in WZ 2003 Sec. C–F / A / 05.02 or § 219 SGB IX workshop with predominantly eligible activity (§ 2 nr. 3–6)",
+          "xml_anchor": "wenn sie überwiegend eine wirtschaftliche Tätigkeit ausüben",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "ladepunkt_geeignet_und_speicher",
+          "kind": "BOOL",
+          "label_de": "Einzel-Ladepunkt ist technisch geeignet/bestimmt bzw. Stromspeicher verbleibt ortsfest außerhalb eines Fahrzeugs (§ 2 Nr. 8–9a)",
+          "label_en": "Single-vehicle charging point is suitable/intended or stationary electricity storage stays outside vehicles (§ 2 nr. 8–9a)",
+          "xml_anchor": "die geeignet und bestimmt ist zum Aufladen oder zum Auf- und Entladen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "kwk_anlage_geprueft",
+          "kind": "BOOL",
+          "label_de": "Ortsfeste KWK-Anlage erfüllt Kriterien des Anhangs III der Richtlinie (EU) 2023/1791 (§ 2 Nr. 10)",
+          "label_en": "Stationary CHP unit satisfies Annex III criteria of Directive (EU) 2023/1791 (§ 2 nr. 10)",
+          "xml_anchor": "hocheffiziente KWK-Anlagen: ortsfeste Anlagen zur gekoppelten Erzeugung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kwk_co2_gramm_je_kwh",
+          "kind": "COUNT",
+          "label_de": "Direkte CO2-Emissionen der KWK-Anlage aus fossilen Brennstoffen je kWh Energieertrag in Gramm (< 270 g, § 2 Nr. 10)",
+          "label_en": "Direct CO2 emissions of CHP unit from fossil fuels per kWh energy output in grams (< 270 g, § 2 nr. 10)",
+          "xml_anchor": "je Stromerzeugungseinheit weniger als 270 Gramm betragen",
+          "min": 0,
+          "max": 500,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "wz2003_oder_werkstatt_ueberwiegend"
+          },
+          {
+            "var": "kwk_anlage_geprueft"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "wz2003_oder_werkstatt_ueberwiegend"
+          },
+          {
+            "var": "ladepunkt_geeignet_und_speicher"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "kwk_anlage_geprueft"
+                }
+              },
+              {
+                "lt": [
+                  {
+                    "var": "kwk_co2_gramm_je_kwh"
+                  },
+                  {
+                    "int": 270
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "max_co2_emission_hocheffiziente_kwk_gramm",
+          "kind": "COUNT",
+          "label_de": "CO2-Emissionsgrenzwert für hocheffiziente KWK-Anlagen in Gramm je kWh (§ 2 Nr. 10)",
+          "label_en": "Direct CO2 emission ceiling for high-efficiency CHP units in grams per kWh (§ 2 nr. 10)",
+          "xml_anchor": "weniger als 270 Gramm",
+          "when_holds": {
+            "int": 270
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "sgb_9_2018",
+          "target_norm_id": "s219",
+          "relation": "requires",
+          "xml_anchor": "im Sinne des § 219 des Neunten Buches Sozialgesetzbuch"
+        }
+      ],
+      "defeater_note": "Encodes WZ 2003 sector classification (including § 219 SGB IX sheltered workshops), EV charging point / bidirectional storage definitions, and the <270 g CO2/kWh high-efficiency CHP threshold (§ 2 nr. 10).",
+      "seats": [
+        {
+          "party_id": "steuerpflichtiger_betrieb_s2",
+          "role_de": "Unternehmen / Anlagenbetreiber",
+          "role_en": "Enterprise / Plant Operator",
+          "questions": {
+            "wz2003_oder_werkstatt_ueberwiegend": {
+              "de": "Fällt der Betrieb unter Produzierendes Gewerbe (WZ C–F) oder Land-/Forstwirtschaft (A)?",
+              "en": "Does the firm fall under WZ 2003 Sec. C–F manufacturing or Sec. A agriculture?"
+            },
+            "ladepunkt_geeignet_und_speicher": {
+              "de": "Erfüllen Ladepunkt bzw. ortsfester Stromspeicher die Kriterien der Nr. 8a–9a?",
+              "en": "Do charging points or stationary storage meet nr. 8a–9a criteria?"
+            },
+            "kwk_anlage_geprueft": {
+              "de": "Wird die Einstufung als hocheffiziente KWK-Anlage geltend gemacht?",
+              "en": "Is high-efficiency CHP plant classification claimed under § 2 nr. 10?"
+            },
+            "kwk_co2_gramm_je_kwh": {
+              "de": "Bleiben die direkten fossilen CO2-Emissionen unter 270 Gramm je kWh?",
+              "en": "Do direct fossil CO2 emissions stay below 270 grams per kWh?"
+            }
+          }
+        },
+        {
+          "party_id": "hauptzollamt_s2",
+          "role_de": "Hauptzollamt",
+          "role_en": "Main Customs Office",
+          "questions": {
+            "wz2003_oder_werkstatt_ueberwiegend": {
+              "de": "Fehlt bei der Werkstatt für behinderte Menschen das Überwiegen der WZ-Tätigkeit?",
+              "en": "Does a workshop lack predominant eligible economic activity?"
+            },
+            "ladepunkt_geeignet_und_speicher": {
+              "de": "Dient die Anlage dem Fahrzeugantrieb statt stationärer Zwischenspeicherung?",
+              "en": "Is the storage asset part of a vehicle rather than stationary?"
+            },
+            "kwk_anlage_geprueft": {
+              "de": "Fehlen die Anhang-III-Kriterien der Richtlinie (EU) 2023/1791?",
+              "en": "Are Annex III criteria of Directive (EU) 2023/1791 missing?"
+            },
+            "kwk_co2_gramm_je_kwh": {
+              "de": "Erreichen die fossilen CO2-Emissionen 270 g/kWh oder mehr?",
+              "en": "Do fossil CO2 emissions reach or exceed 270 g/kWh?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "unit_slug": "s3_steuertarif_stromsteuer",
+      "citation": "StromStG § 3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 10267,
+      "byte_end": 10349,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Stromsteuer beträgt nach dem Regeltarif 20,50 Euro (2 050 Cent) für jede verbrauchte Megawattstunde (§ 3 StromStG).",
+        "consequence_en": "Electricity tax is payable at the standard statutory rate of EUR 20.50 (2,050 cents) per consumed megawatt-hour (§ 3 StromStG)."
+      },
+      "elements": [
+        {
+          "id": "steuerpflichtige_strommenge_mwh",
+          "kind": "COUNT",
+          "label_de": "Steuerpflichtig entnommene oder geleistete Strommenge in vollen Megawattstunden (§ 3)",
+          "label_en": "Taxable electricity quantity withdrawn or supplied in megawatt-hours (§ 3)",
+          "xml_anchor": "20,50 Euro für eine Megawattstunde",
+          "min": 0,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "regelsteuertarif_angewandt",
+          "kind": "BOOL",
+          "label_de": "Regelsteuersatz von 20,50 Euro je Megawattstunde mangels Sonderbefreiung oder -ermäßigung anwendbar (§ 3)",
+          "label_en": "Standard rate of EUR 20.50/MWh applicable absent special exemption or reduction (§ 3)",
+          "xml_anchor": "Die Steuer beträgt 20,50 Euro",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "ge": [
+          {
+            "var": "steuerpflichtige_strommenge_mwh"
+          },
+          {
+            "int": 1
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "ge": [
+              {
+                "var": "steuerpflichtige_strommenge_mwh"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "var": "regelsteuertarif_angewandt"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "stromsteuer_betrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gesetzliche Stromsteuerschuld in Cent (20,50 Euro je Megawattstunde, § 3)",
+          "label_en": "Statutory electricity tax due in cents (EUR 20.50 per MWh, § 3)",
+          "xml_anchor": "20,50 Euro für eine Megawattstunde",
+          "when_holds": {
+            "mul": [
+              {
+                "var": "steuerpflichtige_strommenge_mwh"
+              },
+              {
+                "int": 2050
+              }
+            ]
+          }
+        },
+        {
+          "id": "steuertarif_je_mwh_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Regeltarif je Megawattstunde (2 050 Cent, § 3)",
+          "label_en": "Standard tariff per megawatt-hour (2,050 cents, § 3)",
+          "xml_anchor": "20,50 Euro",
+          "when_holds": {
+            "int": 2050
+          }
+        }
+      ],
+      "norm_refs": [],
+      "defeater_note": "Computes standard electricity tax at EUR 20.50 (2,050 cents) per MWh when no § 9 exemption or reduced rate applies.",
+      "seats": [
+        {
+          "party_id": "hauptzollamt_tarif_s3",
+          "role_de": "Hauptzollamt",
+          "role_en": "Main Customs Office",
+          "questions": {
+            "steuerpflichtige_strommenge_mwh": {
+              "de": "Wie viele Megawattstunden unterliegen der Versteuerung?",
+              "en": "How many megawatt-hours are subject to electricity tax?"
+            },
+            "regelsteuertarif_angewandt": {
+              "de": "Greift für die entnommene Menge der Regelsteuersatz von 20,50 Euro/MWh?",
+              "en": "Does the standard EUR 20.50/MWh tax rate apply to the withdrawn power?"
+            }
+          }
+        },
+        {
+          "party_id": "steuerschuldner_tarif_s3",
+          "role_de": "Steuerschuldner (Versorger / Eigenerzeuger)",
+          "role_en": "Taxpayer (Supplier / Self-Generator)",
+          "questions": {
+            "steuerpflichtige_strommenge_mwh": {
+              "de": "Wurde mindestens eine Megawattstunde steuerpflichtig entnommen?",
+              "en": "Was at least one megawatt-hour withdrawn subject to tax?"
+            },
+            "regelsteuertarif_angewandt": {
+              "de": "Greift statt des Regeltarifs eine Befreiung oder Ermäßigung nach § 9?",
+              "en": "Does a § 9 exemption or reduced tariff displace the standard rate?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s8",
+      "enbez": "§ 8",
+      "unit_slug": "s8_steueranmeldung_faelligkeit_stromstg",
+      "citation": "StromStG § 8 Abs. 1–10",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 17917,
+      "byte_end": 23987,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Steueranmeldung, Ableseschätzung, monatliche Vorauszahlungsanpassung und Entrichtung an das Hauptzollamt entsprechen § 8 StromStG.",
+        "consequence_en": "Electricity tax self-assessment filing, meter-period allocation, monthly advance payment adjustment, and payment to customs comply with § 8 StromStG."
+      },
+      "elements": [
+        {
+          "id": "steueranmeldung_selbstberechnet",
+          "kind": "BOOL",
+          "label_de": "Steuerschuldner meldet Steuer nach § 5 Abs. 1 / § 7 fristgerecht selbst an (monatlich bis 15./25. oder jährlich bis 31.5./25.6., § 8 Abs. 1–5)",
+          "label_en": "Taxpayer self-assesses and pays timely (monthly 15th/25th or annually May 31/June 25, § 8(1)–(5))",
+          "xml_anchor": "eine Steuererklärung abzugeben und darin die Steuer selbst zu berechnen (Steueranmeldung)",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "voraussichtliche_steuerschuld_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Zum 30. Juni geschätzte voraussichtliche Jahressteuerschuld in Eurocent (Schwellenwerte 2 400 Euro und 100 000 Euro, § 8 Abs. 6)",
+          "label_en": "Estimated annual tax liability on June 30 in euro cents (thresholds EUR 2,400 and EUR 100,000, § 8(6))",
+          "xml_anchor": "Übersteigt diese Schätzung 100 000 Euro",
+          "min": 0,
+          "max": 30000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schaetzung_abweichung_bps",
+          "kind": "BPS",
+          "label_de": "Überschreitung der ursprünglich festgesetzten Jahressteuerschuld zum 30. Juni in Basispunkten (> 20 % = 2000 bps meldepflichtig bis 15.8., § 8 Abs. 6)",
+          "label_en": "June 30 estimate increase over original annual tax assessment in bps (> 20% = 2000 bps reportable by Aug 15, § 8(6))",
+          "xml_anchor": "um mehr als 20 Prozent, hat der Steuerschuldner dem Hauptzollamt die Schätzung bis zum 15. August",
+          "min": 0,
+          "max": 5000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aug15_meldung_oder_sofort_unverzueglich",
+          "kind": "BOOL",
+          "label_de": "Bei > 100 000 Euro & > 20 % Abweichung bis 15.8. gemeldet (bzw. bei § 8 Abs. 9-Verstoß unverzüglich angemeldet und gezahlt) (§ 8 Abs. 6, 9)",
+          "label_en": "Where >EUR 100k & >20% jump, reported by Aug 15 (or immediately filed/paid upon § 8(9) irregular withdrawal) (§ 8(6), (9))",
+          "xml_anchor": "hat der Steuerschuldner unverzüglich eine Steueranmeldung abzugeben",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "keine_erhebliche_vorauszahlungsabweichung",
+          "kind": "BOOL",
+          "label_de": "Antrag/Festsetzung zu monatlichen Vorauszahlungen berücksichtigt etwaige erhebliche Abweichung sachgerecht (§ 8 Abs. 6 S. 3)",
+          "label_en": "Monthly advance adjustments properly reflect any substantial deviation from projected annual tax (§ 8(6) s. 3)",
+          "xml_anchor": "erheblich von der voraussichtlichen Jahressteuerschuld abweichen würde",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "steueranmeldung_selbstberechnet"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "steueranmeldung_selbstberechnet"
+          },
+          {
+            "var": "keine_erhebliche_vorauszahlungsabweichung"
+          },
+          {
+            "any": [
+              {
+                "le": [
+                  {
+                    "var": "voraussichtliche_steuerschuld_cents"
+                  },
+                  {
+                    "int": 10000000
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "schaetzung_abweichung_bps"
+                  },
+                  {
+                    "int": 2000
+                  }
+                ]
+              },
+              {
+                "var": "aug15_meldung_oder_sofort_unverzueglich"
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "kleinschaetzung_schwelle_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Betragsgrenze für Befreiung von der unaufgeforderten Januarschätzung (2 400 Euro, § 8 Abs. 6 S. 5)",
+          "label_en": "Threshold below which unsolicited Jan 15 estimate is waived (EUR 2,400, § 8(6) s. 5)",
+          "xml_anchor": "weniger als 2 400 Euro",
+          "when_holds": {
+            "int": 240000
+          }
+        },
+        {
+          "id": "grossschaetzung_schwelle_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Betragsschwelle für obligatorische August-Nachmeldung bei Steigerung (100 000 Euro, § 8 Abs. 6 S. 7)",
+          "label_en": "Threshold for mandatory August mid-year re-estimate reporting (EUR 100,000, § 8(6) s. 7)",
+          "xml_anchor": "100 000 Euro",
+          "when_holds": {
+            "int": 10000000
+          }
+        },
+        {
+          "id": "vorauszahlung_steigerung_schwelle_bps",
+          "kind": "BPS",
+          "label_de": "Prozentuale Steigerungsschwelle für Pflicht zur Mitteilung der Juni-Schätzung bis 15. August (> 20 %, § 8 Abs. 6 S. 7)",
+          "label_en": "Percentage increase threshold triggering Aug 15 reporting duty (> 20%, § 8(6) s. 7)",
+          "xml_anchor": "mehr als 20 Prozent",
+          "when_holds": {
+            "int": 2000
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "stromstg",
+          "target_norm_id": "s4",
+          "relation": "requires",
+          "xml_anchor": "ohne Erlaubnis nach § 4 Absatz 1"
+        },
+        {
+          "target_law_slug": "stromstg",
+          "target_norm_id": "s5",
+          "relation": "requires",
+          "xml_anchor": "Steuer nach § 5 Abs. 1"
+        },
+        {
+          "target_law_slug": "stromstg",
+          "target_norm_id": "s6",
+          "relation": "requires",
+          "xml_anchor": "widerrechtlich nach § 6 entnommen"
+        },
+        {
+          "target_law_slug": "stromstg",
+          "target_norm_id": "s7",
+          "relation": "requires",
+          "xml_anchor": "oder § 7 entstanden ist"
+        },
+        {
+          "target_law_slug": "stromstg",
+          "target_norm_id": "s9",
+          "relation": "requires",
+          "xml_anchor": "Nichtberechtigten nach § 9 Absatz 8"
+        }
+      ],
+      "defeater_note": "Encodes monthly (15th/25th) vs. annual (May 31/June 25) filing & payment, 5-month exit filing, Jan 15 (<2,400 EUR exempt) and Aug 15 (>100,000 EUR & >20% jump) mid-year estimates, and immediate § 8(9) assessment; Abs. 8 is repealed.",
+      "seats": [
+        {
+          "party_id": "steuerschuldner_anmeldung_s8",
+          "role_de": "Steuerschuldner",
+          "role_en": "Electricity Taxpayer",
+          "questions": {
+            "steueranmeldung_selbstberechnet": {
+              "de": "Wurde die Stromsteueranmeldung innerhalb der Monats- oder Jahresfrist eingereicht?",
+              "en": "Was the electricity tax return filed within the monthly or annual deadline?"
+            },
+            "voraussichtliche_steuerschuld_cents": {
+              "de": "Übersteigt die Juni-Schätzung der Jahressteuerschuld 100 000 Euro?",
+              "en": "Does the June 30 annual tax estimate exceed EUR 100,000?"
+            },
+            "schaetzung_abweichung_bps": {
+              "de": "Steigt die Juni-Schätzung um mehr als 20 % gegenüber der bisherigen Festsetzung?",
+              "en": "Does the June 30 estimate rise by more than 20% over initial assessment?"
+            },
+            "aug15_meldung_oder_sofort_unverzueglich": {
+              "de": "Wurde bis 15. August gemeldet bzw. bei § 8 Abs. 9 sofort erklärt?",
+              "en": "Was an Aug 15 update filed or immediate § 8(9) filing submitted?"
+            },
+            "keine_erhebliche_vorauszahlungsabweichung": {
+              "de": "Wurde bei erheblicher Abweichung eine Anpassung der Vorauszahlungen beantragt?",
+              "en": "Was adjustment of advance payments requested upon substantial deviation?"
+            }
+          }
+        },
+        {
+          "party_id": "hauptzollamt_erhebung_s8",
+          "role_de": "Hauptzollamt",
+          "role_en": "Main Customs Office",
+          "questions": {
+            "steueranmeldung_selbstberechnet": {
+              "de": "Wurde das Wahlrecht (31.12. Vorjahr) oder eine Zahlungsfrist zum 25. versäumt?",
+              "en": "Was the Dec 31 option deadline or 25th payment date missed?"
+            },
+            "voraussichtliche_steuerschuld_cents": {
+              "de": "Greift wegen > 100 000 Euro die Mitteilungspflicht für die Sommer-Schätzung?",
+              "en": "Does >EUR 100,000 trigger mandatory summer re-estimate reporting?"
+            },
+            "schaetzung_abweichung_bps": {
+              "de": "Beträgt die Erhöhung gegenüber der festgesetzten Steuerschuld mehr als 20 Prozent?",
+              "en": "Does the increase exceed 20 percent of the assessed annual tax?"
+            },
+            "aug15_meldung_oder_sofort_unverzueglich": {
+              "de": "Unterblieb die Mitteilung bis zum 15. August oder bei § 8 Abs. 9?",
+              "en": "Was the Aug 15 mid-year update or immediate § 8(9) filing omitted?"
+            },
+            "keine_erhebliche_vorauszahlungsabweichung": {
+              "de": "Droht mangels Sicherheit oder Anpassung eine Steuergefährdung nach Abs. 10?",
+              "en": "Does revenue endangerment under § 8(10) require advance security?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s9",
+      "enbez": "§ 9",
+      "unit_slug": "s9_steuerbefreiungen_ermaessigungen_stromstg",
+      "citation": "StromStG § 9 Abs. 1–9",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 24258,
+      "byte_end": 31682,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der entnommene oder geleistete Strom ist nach § 9 Abs. 1 StromStG steuerbefreit oder unterliegt dem ermäßigten Steuersatz von 11,42 Euro bzw. 0,50 Euro je Megawattstunde.",
+        "consequence_en": "The withdrawn or supplied electricity is tax-exempt under § 9(1) StromStG or qualifies for the reduced EUR 11.42 or EUR 0.50 per MWh tax rate."
+      },
+      "elements": [
+        {
+          "id": "beguenstigung_kategorie",
+          "kind": "COUNT",
+          "label_de": "Tatbestand: 1 = Befreiung >2 MW Öko-Eigenverbrauch, 2 = Befreiung <=2 MW Öko/KWK, 3 = ÖPNV/Bahn 11,42 EUR/MWh, 4 = Landstrom Schiff 0,50 EUR/MWh (§ 9 Abs. 1–3)",
+          "label_en": "Regime: 1 = Exempt >2 MW green self-use, 2 = Exempt <=2 MW green/CHP, 3 = Rail/trolleybus EUR 11.42/MWh, 4 = Shore power EUR 0.50/MWh (§ 9(1)–(3))",
+          "xml_anchor": "Von der Steuer ist befreit: 1. Strom, der in Anlagen mit einer elektrischen Nennleistung von mehr als 2 Megawatt",
+          "min": 1,
+          "max": 4,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nennleistung_kw",
+          "kind": "COUNT",
+          "label_de": "Elektrische Nennleistung der Erzeugungsanlage in Kilowatt (2 MW = 2 000 kW, § 9 Abs. 1 Nr. 1, 3, 6)",
+          "label_en": "Rated electrical output of generation plant in kilowatts (2 MW = 2,000 kW, § 9(1) nr. 1, 3, 6)",
+          "xml_anchor": "elektrischen Nennleistung von bis zu 2 Megawatt",
+          "min": 1,
+          "max": 10000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "keine_netzeinspeisung_bei_nr1",
+          "kind": "BOOL",
+          "label_de": "Bei Nr. 1 (> 2 MW): Strom wird am Erzeugungsort selbst verbraucht und nicht (auch nicht kaufmännisch-bilanziell) ins Netz eingespeist (§ 9 Abs. 1 Nr. 1, 1a)",
+          "label_en": "For nr. 1 (> 2 MW): self-consumed on-site and not fed (even commercially/virtually) into the general grid (§ 9(1) nr. 1, (1a))",
+          "xml_anchor": "wenn er in ein Netz der allgemeinen Versorgung mit Strom eingespeist wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erlaubnis_und_zuverlaessigkeit",
+          "kind": "BOOL",
+          "label_de": "Erforderliche Erlaubnis bei steuerlicher Zuverlässigkeit erteilt und Strom zweckgemäß entnommen (§ 9 Abs. 4, 6)",
+          "label_en": "Required permit granted with tax reliability and electricity withdrawn strictly for permitted purpose (§ 9(4), (6))",
+          "xml_anchor": "gegen deren steuerliche Zuverlässigkeit keine Bedenken bestehen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "eu_freistellungsanzeige_aktiv",
+          "kind": "BOOL",
+          "label_de": "Erforderliche beihilferechtliche Freistellungsanzeige nach VO (EU) Nr. 651/2014 bei der EU-Kommission ist aktiv (§ 9 Abs. 9)",
+          "label_en": "Required state-aid block-exemption notification under Reg. (EU) No. 651/2014 with EU Commission remains active (§ 9(9))",
+          "xml_anchor": "der hierfür erforderlichen Freistellungsanzeigen bei der Europäischen Kommission",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "erlaubnis_und_zuverlaessigkeit"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "erlaubnis_und_zuverlaessigkeit"
+          },
+          {
+            "var": "eu_freistellungsanzeige_aktiv"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "beguenstigung_kategorie"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "nennleistung_kw"
+                      },
+                      {
+                        "int": 2000
+                      }
+                    ]
+                  },
+                  {
+                    "var": "keine_netzeinspeisung_bei_nr1"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "beguenstigung_kategorie"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "nennleistung_kw"
+                      },
+                      {
+                        "int": 2000
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "var": "beguenstigung_kategorie"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "var": "beguenstigung_kategorie"
+                  },
+                  {
+                    "int": 4
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "nennleistungsschwelle_kleinanlage_kw",
+          "kind": "COUNT",
+          "label_de": "Elektrische Nennleistungsgrenze für Kleinanlagenbefreiung in Kilowatt (2 MW = 2 000 kW, § 9 Abs. 1 Nr. 3, 6)",
+          "label_en": "Rated electrical capacity limit for small-plant exemption in kW (2 MW = 2,000 kW, § 9(1) nr. 3, 6)",
+          "xml_anchor": "bis zu 2 Megawatt",
+          "when_holds": {
+            "int": 2000
+          }
+        },
+        {
+          "id": "ermaessigter_satz_schienenbahn_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Ermäßigter Steuersatz für Oberleitungsomnibusse und Schienenbahnverkehr je MWh (11,42 Euro, § 9 Abs. 2)",
+          "label_en": "Reduced tax rate for trolleybuses and rail transport per MWh (EUR 11.42, § 9(2))",
+          "xml_anchor": "11,42 Euro für eine Megawattstunde",
+          "when_holds": {
+            "int": 1142
+          }
+        },
+        {
+          "id": "ermaessigter_satz_landstrom_schiff_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Ermäßigter Steuersatz für gewerbliche landseitige Schiffsversorgung je MWh (0,50 Euro, § 9 Abs. 3)",
+          "label_en": "Reduced tax rate for commercial shore-side ship power per MWh (EUR 0.50, § 9(3))",
+          "xml_anchor": "0,50 Euro für eine Megawattstunde",
+          "when_holds": {
+            "int": 50
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "stromstg",
+          "target_norm_id": "s3",
+          "relation": "modifies",
+          "xml_anchor": "nach dem Steuersatz des § 3"
+        }
+      ],
+      "defeater_note": "Distinguishes >2 MW renewable on-site exemptions (barred upon grid injection, § 9(1a)), <=2 MW green/CHP exemptions, EUR 11.42/MWh rail/trolleybus and EUR 0.50/MWh shore-power rates, permit reliability, and GBER notification (§ 9(9)); Abs. 2a, 5, 7 are repealed.",
+      "seats": [
+        {
+          "party_id": "erlaubnisinhaber_s9",
+          "role_de": "Anlagenbetreiber / Verkehrsunternehmen",
+          "role_en": "Plant Operator / Transport Undertaking",
+          "questions": {
+            "beguenstigung_kategorie": {
+              "de": "Welche Befreiung oder Steuerermäßigung nach § 9 Abs. 1 bis 3 wird beansprucht?",
+              "en": "Which exemption or reduced rate under § 9(1)–(3) is claimed?"
+            },
+            "nennleistung_kw": {
+              "de": "Welche elektrische Nennleistung in Kilowatt weist die Anlage auf?",
+              "en": "What rated electrical capacity in kW does the plant have?"
+            },
+            "keine_netzeinspeisung_bei_nr1": {
+              "de": "Wird der Strom bei > 2 MW ohne Netzeinspeisung am Ort selbst verbraucht?",
+              "en": "For >2 MW, is power self-consumed on-site without grid feed-in?"
+            },
+            "erlaubnis_und_zuverlaessigkeit": {
+              "de": "Liegt eine Erlaubnis nach Abs. 4 bei steuerlicher Zuverlässigkeit vor?",
+              "en": "Is a § 9(4) permit held with unchallenged tax reliability?"
+            },
+            "eu_freistellungsanzeige_aktiv": {
+              "de": "Ist die EU-Freistellungsanzeige nach VO 651/2014 noch nicht ausgelaufen?",
+              "en": "Is the EU Reg. 651/2014 block-exemption notification still active?"
+            }
+          }
+        },
+        {
+          "party_id": "hauptzollamt_s9",
+          "role_de": "Hauptzollamt",
+          "role_en": "Main Customs Office",
+          "questions": {
+            "beguenstigung_kategorie": {
+              "de": "Scheidet die Begünstigung bei Werksverkehr, Werftaufenthalt oder Privatschifffahrt aus?",
+              "en": "Is relief excluded for internal works transport, shipyard stays, or private vessels?"
+            },
+            "nennleistung_kw": {
+              "de": "Überschreitet die Erzeugungsanlage die 2-MW-Grenze der Nummer 3?",
+              "en": "Does the generation plant exceed the 2 MW ceiling of nr. 3?"
+            },
+            "keine_netzeinspeisung_bei_nr1": {
+              "de": "Erfolgte eine (auch kaufmännisch-bilanzielle) Einspeisung ins allgemeine Netz?",
+              "en": "Did any physical or accounting grid feed-in occur?"
+            },
+            "erlaubnis_und_zuverlaessigkeit": {
+              "de": "Fehlt die Erlaubnis, zweckgemäße Entnahme oder steuerliche Zuverlässigkeit?",
+              "en": "Is the permit, permitted use, or tax reliability lacking?"
+            },
+            "eu_freistellungsanzeige_aktiv": {
+              "de": "Wurde das Auslaufen der GBER-Freistellungsanzeige im BGBl bekanntgegeben?",
+              "en": "Has expiration of the GBER notification been published in BGBl?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s9b",
+      "enbez": "§ 9b",
+      "unit_slug": "s9b_steuerentlastung_unternehmen",
+      "citation": "StromStG § 9b Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 33877,
+      "byte_end": 35988,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Unternehmen des Produzierenden Gewerbes oder der Land- und Forstwirtschaft hat Anspruch auf Steuerentlastung in Höhe von 20 Euro je Megawattstunde (soweit 250 Euro im Kalenderjahr überstiegen werden).",
+        "consequence_en": "The manufacturing or agricultural/forestry enterprise is entitled to electricity tax relief of EUR 20 per MWh (to the extent exceeding EUR 250 per calendar year)."
+      },
+      "elements": [
+        {
+          "id": "betriebliches_unternehmen_prod_luf",
+          "kind": "BOOL",
+          "label_de": "Antragsteller ist Unternehmen des Produzierenden Gewerbes oder der Land- und Forstwirtschaft mit betrieblicher Entnahme (§ 9b Abs. 1, 3)",
+          "label_en": "Applicant is a manufacturing or agricultural/forestry enterprise withdrawing power for business purposes (§ 9b(1), (3))",
+          "xml_anchor": "ein Unternehmen des Produzierenden Gewerbes oder ein Unternehmen der Land- und Forstwirtschaft für betriebliche Zwecke",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "versteuert_kein_emobil_keine_weiterleitung",
+          "kind": "BOOL",
+          "label_de": "Strom nachweislich nach § 3 versteuert, nicht für Elektromobilität und bei Licht/Wärme/Kälte/Druckluft nicht an Dritte geleitet (§ 9b Abs. 1–1b)",
+          "label_en": "Electricity taxed under § 3, not used for electromobility, and converted energy/losses not supplied to third parties (§ 9b(1)–(1b))",
+          "xml_anchor": "Die Steuerentlastung wird nicht für Strom gewährt, der für Elektromobilität entnommen wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "entnommene_strommenge_mwh",
+          "kind": "COUNT",
+          "label_de": "Entlastungsfähige versteuerte Strommenge im Kalenderjahr in Megawattstunden (20 EUR/MWh; > 250 EUR ab 13 MWh, § 9b Abs. 2)",
+          "label_en": "Eligible taxed electricity withdrawn in calendar year in MWh (EUR 20/MWh; exceeds EUR 250 from 13 MWh, § 9b(2))",
+          "xml_anchor": "Die Steuerentlastung beträgt 20 Euro für eine Megawattstunde",
+          "min": 0,
+          "max": 500,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "freistellung_vo_651_2014_erforderlich",
+          "kind": "BOOL",
+          "label_de": "Erforderliche Freistellungsanzeige nach VO (EU) Nr. 651/2014 ist bei der EU-Kommission weiterhin wirksam (§ 9b Abs. 4)",
+          "label_en": "Required block-exemption notification under Reg. (EU) No. 651/2014 remains effective with EU Commission (§ 9b(4))",
+          "xml_anchor": "erforderlichen Freistellungsanzeige bei der Europäischen Kommission nach der Verordnung (EU) Nr. 651/2014",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "betriebliches_unternehmen_prod_luf"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "betriebliches_unternehmen_prod_luf"
+          },
+          {
+            "var": "versteuert_kein_emobil_keine_weiterleitung"
+          },
+          {
+            "gt": [
+              {
+                "mul": [
+                  {
+                    "var": "entnommene_strommenge_mwh"
+                  },
+                  {
+                    "int": 2000
+                  }
+                ]
+              },
+              {
+                "int": 25000
+              }
+            ]
+          },
+          {
+            "var": "freistellung_vo_651_2014_erforderlich"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "entlastungsbetrag_brutto_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Brutto-Steuerentlastungssumme vor Abzug des 250-Euro-Sockels (20 Euro je MWh, § 9b Abs. 2 S. 1)",
+          "label_en": "Gross tax relief amount prior to EUR 250 deductible (EUR 20 per MWh, § 9b(2) s. 1)",
+          "xml_anchor": "20 Euro für eine Megawattstunde",
+          "when_holds": {
+            "mul": [
+              {
+                "var": "entnommene_strommenge_mwh"
+              },
+              {
+                "int": 2000
+              }
+            ]
+          }
+        },
+        {
+          "id": "selbstbehalt_entlastung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Jährlicher Sockelbetrag / Selbstbehalt bei der Unternehmensentlastung (250 Euro, § 9b Abs. 2 S. 2)",
+          "label_en": "Annual deductible threshold for enterprise electricity tax relief (EUR 250, § 9b(2) s. 2)",
+          "xml_anchor": "Betrag von 250 Euro übersteigt",
+          "when_holds": {
+            "int": 25000
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "stromstg",
+          "target_norm_id": "s3",
+          "relation": "quantifies",
+          "xml_anchor": "nachweislich nach § 3 versteuerten Strom"
+        }
+      ],
+      "defeater_note": "Awards EUR 20/MWh relief to manufacturing and agricultural firms above a EUR 250 annual deductible (requiring >=13 MWh/yr), excluding electromobility, third-party storage delivery, and unutilized conversion losses; Abs. 2a is repealed.",
+      "seats": [
+        {
+          "party_id": "antragstellendes_unternehmen_s9b",
+          "role_de": "Unternehmen (Produzierendes Gewerbe / LuF)",
+          "role_en": "Enterprise (Manufacturing / Agriculture)",
+          "questions": {
+            "betriebliches_unternehmen_prod_luf": {
+              "de": "Wurde der Strom von mir als Unternehmen des Produzierenden Gewerbes oder LuF betrieblich entnommen?",
+              "en": "Did my manufacturing or agricultural firm withdraw the power for business use?"
+            },
+            "versteuert_kein_emobil_keine_weiterleitung": {
+              "de": "Handelt es sich um § 3-versteuerten Strom außerhalb von E-Mobilität und Fremdnutzung?",
+              "en": "Is the electricity § 3-taxed outside electromobility and third-party supply?"
+            },
+            "entnommene_strommenge_mwh": {
+              "de": "Übersteigt der Entlastungsbetrag von 20 Euro/MWh im Jahr 250 Euro?",
+              "en": "Does annual relief at EUR 20/MWh exceed EUR 250?"
+            },
+            "freistellung_vo_651_2014_erforderlich": {
+              "de": "Ist die EU-Freistellungsanzeige für das Entlastungsjahr gültig?",
+              "en": "Is the EU GBER block exemption active for the claim year?"
+            }
+          }
+        },
+        {
+          "party_id": "hauptzollamt_entlastung_s9b",
+          "role_de": "Hauptzollamt",
+          "role_en": "Main Customs Office",
+          "questions": {
+            "betriebliches_unternehmen_prod_luf": {
+              "de": "Fehlt der Nachweis als Unternehmen des Produzierenden Gewerbes oder LuF?",
+              "en": "Is qualifying manufacturing or agricultural status missing?"
+            },
+            "versteuert_kein_emobil_keine_weiterleitung": {
+              "de": "Wurde der Strom für Elektromobilität, Speicherung an Dritte oder Nutzenergieabgabe entnommen?",
+              "en": "Was power used for EVs, third-party storage return, or transferred heat/air?"
+            },
+            "entnommene_strommenge_mwh": {
+              "de": "Bleibt der Jahresbetrag bei höchstens 250 Euro (unter 13 MWh)?",
+              "en": "Does annual relief stay at or below EUR 250 (under 13 MWh)?"
+            },
+            "freistellung_vo_651_2014_erforderlich": {
+              "de": "Ist die GBER-Freistellungsanzeige bereits ausgelaufen?",
+              "en": "Has the GBER block-exemption notification already expired?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s9c",
+      "enbez": "§ 9c",
+      "unit_slug": "s9c_steuerentlastung_oepnv",
+      "citation": "StromStG § 9c Abs. 1–5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 36279,
+      "byte_end": 38321,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Dem Verkehrsunternehmen wird die Steuerentlastung für den Öffentlichen Personennahverkehr in Höhe von 9,08 Euro je Megawattstunde (mindestens 50 Euro im Kalenderjahr) gewährt.",
+        "consequence_en": "The public transit operator is entitled to electricity tax relief of EUR 9.08 per MWh (minimum EUR 50 per calendar year) under § 9c StromStG."
+      },
+      "elements": [
+        {
+          "id": "linienverkehr_pbefg_im_steuergebiet",
+          "kind": "BOOL",
+          "label_de": "Nach § 3 versteuerter Strom im Steuergebiet für Antrieb im genehmigten Linienverkehr (§§ 42, 43 PBefG / Freistellungs-VO, kein Werkverkehr) (§ 9c Abs. 1)",
+          "label_en": "§ 3-taxed electricity withdrawn in tax territory to drive licensed regular transit (§§ 42, 43 PBefG / FreistV, non-internal) (§ 9c(1))",
+          "xml_anchor": "im genehmigten Linienverkehr nach den §§ 42 und 43 des Personenbeförderungsgesetzes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mehrheit_reiseweite_km",
+          "kind": "COUNT",
+          "label_de": "Gesamte Reiseweite in der Mehrzahl der Beförderungsfälle in Kilometern (höchstens 50 km oder Reisezeit <= 1 Std., § 9c Abs. 1 S. 1)",
+          "label_en": "Total trip distance in the majority of passenger journeys in km (max 50 km or journey time <= 1 hour, § 9c(1) s. 1)",
+          "xml_anchor": "die gesamte Reiseweite 50 Kilometer oder die gesamte Reisezeit eine Stunde nicht übersteigt",
+          "min": 1,
+          "max": 100,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "entnommene_oepnv_mwh",
+          "kind": "COUNT",
+          "label_de": "Entnommene und versteuerte Antriebsstrommenge im Kalenderjahr in Megawattstunden (9,08 EUR/MWh; mind. 50 EUR ab 6 MWh, § 9c Abs. 2–3)",
+          "label_en": "Withdrawn and taxed propulsion electricity per calendar year in MWh (EUR 9.08/MWh; min EUR 50 from 6 MWh, § 9c(2)–(3))",
+          "xml_anchor": "mindestens 50 Euro im Kalenderjahr beträgt",
+          "min": 0,
+          "max": 500,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eu_freistellungsanzeige_erforderlich",
+          "kind": "BOOL",
+          "label_de": "Erforderliche Freistellungsanzeige nach VO (EU) Nr. 651/2014 bei der EU-Kommission ist noch nicht ausgelaufen (§ 9c Abs. 5)",
+          "label_en": "Required block-exemption notification under Reg. (EU) No. 651/2014 has not expired (§ 9c(5))",
+          "xml_anchor": "bis zum Auslaufen der hierfür erforderlichen Freistellungsanzeige",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "linienverkehr_pbefg_im_steuergebiet"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "linienverkehr_pbefg_im_steuergebiet"
+          },
+          {
+            "le": [
+              {
+                "var": "mehrheit_reiseweite_km"
+              },
+              {
+                "int": 50
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "mul": [
+                  {
+                    "var": "entnommene_oepnv_mwh"
+                  },
+                  {
+                    "int": 908
+                  }
+                ]
+              },
+              {
+                "int": 5000
+              }
+            ]
+          },
+          {
+            "var": "eu_freistellungsanzeige_erforderlich"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "oepnv_entlastung_gesamt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Steuerentlastungssumme für ÖPNV-Antriebsstrom (9,08 Euro je MWh, § 9c Abs. 2)",
+          "label_en": "Total public-transit propulsion electricity tax relief (EUR 9.08 per MWh, § 9c(2))",
+          "xml_anchor": "9,08 Euro für eine Megawattstunde",
+          "when_holds": {
+            "mul": [
+              {
+                "var": "entnommene_oepnv_mwh"
+              },
+              {
+                "int": 908
+              }
+            ]
+          }
+        },
+        {
+          "id": "oepnv_mindestentlastung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Jährlicher Mindestentlastungsbetrag im ÖPNV (50 Euro, § 9c Abs. 3)",
+          "label_en": "Annual minimum relief threshold for public local transit (EUR 50, § 9c(3))",
+          "xml_anchor": "mindestens 50 Euro im Kalenderjahr",
+          "when_holds": {
+            "int": 5000
+          }
+        },
+        {
+          "id": "max_reiseweite_oepnv_km",
+          "kind": "COUNT",
+          "label_de": "Maximale mehrheitliche Reiseweite für ÖPNV-Entlastung in Kilometern (§ 9c Abs. 1 S. 1)",
+          "label_en": "Maximum majority trip distance for public-transit relief in km (§ 9c(1) s. 1)",
+          "xml_anchor": "50 Kilometer",
+          "when_holds": {
+            "int": 50
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "stromstg",
+          "target_norm_id": "s1",
+          "relation": "requires",
+          "xml_anchor": "Steuergebiet nach § 1 Absatz 1 Satz 2"
+        },
+        {
+          "target_law_slug": "stromstg",
+          "target_norm_id": "s3",
+          "relation": "quantifies",
+          "xml_anchor": "nach § 3 versteuert worden ist"
+        },
+        {
+          "target_law_slug": "pbefg",
+          "target_norm_id": "s42",
+          "relation": "requires",
+          "xml_anchor": "nach den §§ 42 und 43 des Personenbeförderungsgesetzes"
+        },
+        {
+          "target_law_slug": "pbefg",
+          "target_norm_id": "s43",
+          "relation": "requires",
+          "xml_anchor": "nach den §§ 42 und 43 des Personenbeförderungsgesetzes"
+        }
+      ],
+      "defeater_note": "Grants EUR 9.08/MWh tax relief for propulsion electricity in licensed PBefG §§ 42–43 / FreistV public transit up to 50 km majority trip distance, subject to a EUR 50/yr minimum claim (>=6 MWh) and active EU GBER notice (§ 9c(5)).",
+      "seats": [
+        {
+          "party_id": "oepnv_betreiber_s9c",
+          "role_de": "ÖPNV-Verkehrsunternehmen",
+          "role_en": "Public Transit Operator",
+          "questions": {
+            "linienverkehr_pbefg_im_steuergebiet": {
+              "de": "Wurde § 3-versteuerter Antriebsstrom im genehmigten Linienverkehr nach §§ 42, 43 PBefG eingesetzt?",
+              "en": "Was § 3-taxed propulsion power used in licensed §§ 42, 43 PBefG regular transit?"
+            },
+            "mehrheit_reiseweite_km": {
+              "de": "Übersteigt die Reiseweite in der Mehrzahl der Fälle 50 Kilometer nicht?",
+              "en": "Does majority journey distance stay at or below 50 kilometers?"
+            },
+            "entnommene_oepnv_mwh": {
+              "de": "Erreicht der Jahresbetrag bei 9,08 Euro/MWh mindestens 50 Euro?",
+              "en": "Does annual relief at EUR 9.08/MWh reach at least EUR 50?"
+            },
+            "eu_freistellungsanzeige_erforderlich": {
+              "de": "Besteht die EU-Freistellungsanzeige nach VO 651/2014 fort?",
+              "en": "Does the EU GBER block exemption remain in effect?"
+            }
+          }
+        },
+        {
+          "party_id": "hauptzollamt_oepnv_s9c",
+          "role_de": "Hauptzollamt",
+          "role_en": "Main Customs Office",
+          "questions": {
+            "linienverkehr_pbefg_im_steuergebiet": {
+              "de": "Erfolgte die Entnahme für Werkverkehr, außerhalb des Steuergebiets oder bereits steuerfrei?",
+              "en": "Was withdrawal for internal works traffic, outside tax territory, or already exempt?"
+            },
+            "mehrheit_reiseweite_km": {
+              "de": "Überschreitet die mehrheitliche Reiseweite 50 km (und Reisezeit eine Stunde)?",
+              "en": "Does majority trip distance exceed 50 km (and travel time one hour)?"
+            },
+            "entnommene_oepnv_mwh": {
+              "de": "Unterschreitet die Entlastungssumme die Bagatellgrenze von 50 Euro im Jahr?",
+              "en": "Does annual relief fall below the EUR 50 minimum threshold?"
+            },
+            "eu_freistellungsanzeige_erforderlich": {
+              "de": "Ist die GBER-Freistellungsanzeige bei der EU-Kommission ausgelaufen?",
+              "en": "Has the EU Commission GBER notification expired?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
