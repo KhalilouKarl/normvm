@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "muschg_2018_s3_schutzfristen_vor_nach_entbindung",
+  "law_slug": "muschg_2018",
+  "sinneinheit_slug": "s3_schutzfristen_vor_nach_entbindung",
+  "statutory_citation": "MuSchG § 3 Abs. 1 Satz 1 und 2",
+  "jurisdiction": "Bund",
+  "domain_id": "social_labor",
+  "xml_sha256": "86e5885e53bbddbfda7733ac5a400a91b697ff361b7c607b81f5072205c5bbde",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "arbeitgeber",
+      "path": "seats/arbeitgeber.json"
+    },
+    {
+      "party_id": "schwangere",
+      "path": "seats/schwangere.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "MuSchG § 3 Abs. 1 Satz 1 (protection period before childbirth)",
+    "title_de": "MuSchG § 3 Abs. 1 Satz 1 (Schutzfrist vor der Entbindung)",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s3-schutzfristen-vor-nach-entbindung",
+    "inputs": [
+      {
+        "name": "schwanger",
+        "unit_kind": "BOOL",
+        "label_en": "The woman is pregnant (trigger)",
+        "label_de": "Die Frau ist schwanger (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "tage_bis_entbindung",
+        "unit_kind": "DAYS",
+        "label_en": "Days until the expected date of delivery (trigger)",
+        "label_de": "Tage bis zum voraussichtlichen Tag der Entbindung (Auslöser)",
+        "default": 42
+      },
+      {
+        "name": "ausdruecklich_bereit",
+        "unit_kind": "BOOL",
+        "label_en": "The woman expressly declared herself willing to work (not revoked)",
+        "label_de": "Die Frau hat sich ausdrücklich zur Arbeitsleistung bereit erklärt (und nicht widerrufen)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.Muschg2018S3.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "schwanger",
+        "kind": "BOOL",
+        "label_de": "Die Frau ist schwanger (Auslöser)",
+        "label_en": "The woman is pregnant (trigger)"
+      },
+      {
+        "id": "tage_bis_entbindung",
+        "kind": "DAYS",
+        "min": 0,
+        "max": 300,
+        "label_de": "Tage bis zum voraussichtlichen Tag der Entbindung (Auslöser)",
+        "label_en": "Days until the expected date of delivery (trigger)"
+      },
+      {
+        "id": "ausdruecklich_bereit",
+        "kind": "BOOL",
+        "label_de": "Die Frau hat sich ausdrücklich zur Arbeitsleistung bereit erklärt (und nicht widerrufen)",
+        "label_en": "The woman expressly declared herself willing to work (not revoked)"
+      }
+    ],
+    "trigger": {
+      "all": [
+        {
+          "var": "schwanger"
+        },
+        {
+          "le": [
+            {
+              "var": "tage_bis_entbindung"
+            },
+            {
+              "int": 42
+            }
+          ]
+        }
+      ]
+    },
+    "holds": {
+      "not": {
+        "var": "ausdruecklich_bereit"
+      }
+    }
+  }
+}
