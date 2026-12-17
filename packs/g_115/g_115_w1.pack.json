@@ -1,0 +1,2075 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "g_115",
+  "jurabk": "G 115",
+  "batch_id": "g_115_w1",
+  "wave": 1,
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "6bac7b8cc255278a34290fad29a4a54b90867745a681968cf24c21ea16d3b071",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s5",
+      "enbez": "§ 5",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s6",
+      "enbez": "§ 6",
+      "reason": "procedural_housekeeping"
+    }
+  ],
+  "norms": [
+    {
+      "norm_id": "s1",
+      "enbez": "§ 1",
+      "unit_slug": "s1_kreditermaechtigungen",
+      "citation": "G 115 § 1",
+      "byte_start": 1291,
+      "byte_end": 1928,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Kreditaufnahme nach Haushaltsgesetz gedeckt",
+        "consequence_en": "Borrowing covered by budget act"
+      },
+      "elements": [
+        {
+          "id": "ministry",
+          "kind": "BOOL",
+          "label_de": "Bundesfinanzministerium nimmt Kredit auf",
+          "label_en": "Ministry",
+          "xml_anchor": "Bundesministerium der Finanzen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "budget",
+          "kind": "BOOL",
+          "label_de": "Gesetzliche Ermächtigung",
+          "label_en": "Budget",
+          "xml_anchor": "Haushaltsgesetz",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "cash",
+          "kind": "BOOL",
+          "label_de": "Kassenverstärkungskredite",
+          "label_en": "Cash",
+          "xml_anchor": "Kassenverstärkungskredite",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "expenses",
+          "kind": "BOOL",
+          "label_de": "Deckung von Ausgaben",
+          "label_en": "Expenses",
+          "xml_anchor": "Deckung von Ausgaben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "pen_order",
+          "kind": "BOOL",
+          "label_de": "Aufrechterhaltung einer ordnungsmäßigen Kassenwirtschaft",
+          "label_en": "Order",
+          "xml_anchor": "Aufrechterhaltung einer ordnungsmäßigen Kassenwirtschaft",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "previous",
+          "kind": "EUR_CENTS",
+          "label_de": "Vorherige Kreditaufnahme brutto in Cent",
+          "label_en": "Previous",
+          "xml_anchor": "Kredite aufnehmen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000000000
+        },
+        {
+          "id": "amount",
+          "kind": "EUR_CENTS",
+          "label_de": "Aktuelle Inanspruchnahme in Cent",
+          "label_en": "Amount",
+          "xml_anchor": "Kredite aufnehmen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000000000
+        },
+        {
+          "id": "limit",
+          "kind": "EUR_CENTS",
+          "label_de": "Ermächtigungsgrenze in Cent",
+          "label_en": "Limit",
+          "xml_anchor": "bis zu welcher Höhe",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000000000
+        },
+        {
+          "id": "repaid",
+          "kind": "EUR_CENTS",
+          "label_de": "Bereits zurückgezahlte Kassenkredite in Cent",
+          "label_en": "Repaid",
+          "xml_anchor": "zurückgezahlt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000000000
+        },
+        {
+          "id": "months",
+          "kind": "MONTHS",
+          "label_de": "Volle Monate bis Fälligkeit ab Ablauf des betreffenden Haushaltsjahrs, vorher null",
+          "label_en": "Months",
+          "xml_anchor": "sechs Monate",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1500
+        },
+        {
+          "id": "months_extra",
+          "kind": "BOOL",
+          "label_de": "Zusätzliche Zeit über volle Monate",
+          "label_en": "Months extra",
+          "xml_anchor": "fällig werden",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "ministry"
+          },
+          {
+            "var": "budget"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "cash"
+                }
+              },
+              {
+                "var": "expenses"
+              },
+              {
+                "le": [
+                  {
+                    "add": [
+                      {
+                        "var": "previous"
+                      },
+                      {
+                        "var": "amount"
+                      }
+                    ]
+                  },
+                  {
+                    "var": "limit"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "cash"
+              },
+              {
+                "var": "pen_order"
+              },
+              {
+                "le": [
+                  {
+                    "var": "repaid"
+                  },
+                  {
+                    "var": "previous"
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "add": [
+                      {
+                        "var": "previous"
+                      },
+                      {
+                        "var": "amount"
+                      }
+                    ]
+                  },
+                  {
+                    "add": [
+                      {
+                        "var": "limit"
+                      },
+                      {
+                        "var": "repaid"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "lt": [
+                      {
+                        "var": "months"
+                      },
+                      {
+                        "int": 6
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "months"
+                          },
+                          {
+                            "int": 6
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "var": "months_extra"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligte",
+          "role_de": "Beteiligte Stelle",
+          "role_en": "Involved party",
+          "questions": {
+            "ministry": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Bundesfinanzministerium nimmt Kredit auf)?",
+              "en": "Which entries in the case file support this finding (Ministry)?"
+            },
+            "budget": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Gesetzliche Ermächtigung)?",
+              "en": "Which entries in the case file support this finding (Budget)?"
+            },
+            "cash": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Kassenverstärkungskredite)?",
+              "en": "Which entries in the case file support this finding (Cash)?"
+            },
+            "expenses": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Deckung von Ausgaben)?",
+              "en": "Which entries in the case file support this finding (Expenses)?"
+            },
+            "pen_order": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Aufrechterhaltung einer ordnungsmäßigen Kassenwirtschaft)?",
+              "en": "Which entries in the case file support this finding (Order)?"
+            },
+            "previous": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Vorherige Kreditaufnahme brutto in Cent)?",
+              "en": "Which entries in the case file support this finding (Previous)?"
+            },
+            "amount": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Aktuelle Inanspruchnahme in Cent)?",
+              "en": "Which entries in the case file support this finding (Amount)?"
+            },
+            "limit": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Ermächtigungsgrenze in Cent)?",
+              "en": "Which entries in the case file support this finding (Limit)?"
+            },
+            "repaid": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Bereits zurückgezahlte Kassenkredite in Cent)?",
+              "en": "Which entries in the case file support this finding (Repaid)?"
+            },
+            "months": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Volle Monate bis Fälligkeit ab Ablauf des betreffenden Haushaltsjahrs, vorher null)?",
+              "en": "Which entries in the case file support this finding (Months)?"
+            },
+            "months_extra": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Zusätzliche Zeit über volle Monate)?",
+              "en": "Which entries in the case file support this finding (Months extra)?"
+            }
+          }
+        },
+        {
+          "party_id": "traeger",
+          "role_de": "Prüfende Stelle",
+          "role_en": "Reviewing body",
+          "questions": {
+            "ministry": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Bundesfinanzministerium nimmt Kredit auf)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Ministry)?"
+            },
+            "budget": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Gesetzliche Ermächtigung)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Budget)?"
+            },
+            "cash": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Kassenverstärkungskredite)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Cash)?"
+            },
+            "expenses": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Deckung von Ausgaben)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Expenses)?"
+            },
+            "pen_order": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Aufrechterhaltung einer ordnungsmäßigen Kassenwirtschaft)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Order)?"
+            },
+            "previous": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Vorherige Kreditaufnahme brutto in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Previous)?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Aktuelle Inanspruchnahme in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Amount)?"
+            },
+            "limit": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Ermächtigungsgrenze in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Limit)?"
+            },
+            "repaid": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Bereits zurückgezahlte Kassenkredite in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Repaid)?"
+            },
+            "months": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Volle Monate bis Fälligkeit ab Ablauf des betreffenden Haushaltsjahrs, vorher null)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Months)?"
+            },
+            "months_extra": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Zusätzliche Zeit über volle Monate)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Months extra)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s1a",
+      "enbez": "§ 1a",
+      "unit_slug": "s1a_bereichsausnahme",
+      "citation": "G 115 § 1a",
+      "byte_start": 2162,
+      "byte_end": 3045,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Ausgabenzuordnung oder Abzug nach Bereichsausnahme zutreffend",
+        "consequence_en": "Sector classification or deduction correct"
+      },
+      "elements": [
+        {
+          "id": "gdp",
+          "kind": "EUR_CENTS",
+          "label_de": "Maßgebliches nominales BIP in Cent",
+          "label_en": "Gdp",
+          "xml_anchor": "nominalen Bruttoinlandsprodukt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000000000
+        },
+        {
+          "id": "budget",
+          "kind": "BOOL",
+          "label_de": "Haushaltsprüfung nach § 1a",
+          "label_en": "Budget",
+          "xml_anchor": "Haushaltsgesetz",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "issue",
+          "kind": "ENUM",
+          "label_de": "1 innerhalb, 2 außerhalb, 3 Abzug",
+          "label_en": "1 covered, 2 outside, 3 deduction",
+          "xml_anchor": "Bereichsausnahme",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 3
+        },
+        {
+          "id": "listed",
+          "kind": "BOOL",
+          "label_de": "Im Haushaltsgesetz näher bestimmt",
+          "label_en": "Listed",
+          "xml_anchor": "nähere Bestimmung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "transaction",
+          "kind": "BOOL",
+          "label_de": "finanzielle Transaktionen gemäß § 3",
+          "label_en": "Transaction",
+          "xml_anchor": "finanzielle Transaktionen gemäß § 3",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "defense",
+          "kind": "BOOL",
+          "label_de": "Verteidigungsausgaben",
+          "label_en": "Defense",
+          "xml_anchor": "Verteidigungsausgaben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "civil",
+          "kind": "BOOL",
+          "label_de": "Bundesausgaben hierfür",
+          "label_en": "Civil",
+          "xml_anchor": "Zivil- und Bevölkerungsschutz",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "intelligence",
+          "kind": "BOOL",
+          "label_de": "Bundesausgaben hierfür",
+          "label_en": "Intelligence",
+          "xml_anchor": "Nachrichtendienste",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "protection",
+          "kind": "BOOL",
+          "label_de": "Bundesausgaben hierfür",
+          "label_en": "Protection",
+          "xml_anchor": "Schutz der informationstechnischen Systeme",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aid",
+          "kind": "BOOL",
+          "label_de": "Bundesausgaben hierfür",
+          "label_en": "Aid",
+          "xml_anchor": "Hilfe für völkerrechtswidrig angegriffene Staaten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eligible",
+          "kind": "EUR_CENTS",
+          "label_de": "Gesamtbetrag in Cent",
+          "label_en": "Eligible",
+          "xml_anchor": "Ausgaben der Bereichsausnahme",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000000000
+        },
+        {
+          "id": "deduction",
+          "kind": "COUNT",
+          "label_de": "Abzug von Krediteinnahmen zur Ausgabendeckung in Hundertstelcent",
+          "label_en": "Deduction",
+          "xml_anchor": "abzuziehen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000000000
+        }
+      ],
+      "trigger": {
+        "var": "budget"
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "var": "listed"
+              },
+              {
+                "not": {
+                  "var": "transaction"
+                }
+              },
+              {
+                "any": [
+                  {
+                    "var": "defense"
+                  },
+                  {
+                    "var": "civil"
+                  },
+                  {
+                    "var": "intelligence"
+                  },
+                  {
+                    "var": "protection"
+                  },
+                  {
+                    "var": "aid"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "all": [
+                    {
+                      "var": "listed"
+                    },
+                    {
+                      "not": {
+                        "var": "transaction"
+                      }
+                    },
+                    {
+                      "any": [
+                        {
+                          "var": "defense"
+                        },
+                        {
+                          "var": "civil"
+                        },
+                        {
+                          "var": "intelligence"
+                        },
+                        {
+                          "var": "protection"
+                        },
+                        {
+                          "var": "aid"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "gt": [
+                  {
+                    "var": "gdp"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "le": [
+                          {
+                            "mul": [
+                              {
+                                "var": "eligible"
+                              },
+                              {
+                                "int": 100
+                              }
+                            ]
+                          },
+                          {
+                            "var": "gdp"
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "deduction"
+                          },
+                          {
+                            "int": 0
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "gt": [
+                          {
+                            "mul": [
+                              {
+                                "var": "eligible"
+                              },
+                              {
+                                "int": 100
+                              }
+                            ]
+                          },
+                          {
+                            "var": "gdp"
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "add": [
+                              {
+                                "var": "deduction"
+                              },
+                              {
+                                "var": "gdp"
+                              }
+                            ]
+                          },
+                          {
+                            "mul": [
+                              {
+                                "var": "eligible"
+                              },
+                              {
+                                "int": 100
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligte",
+          "role_de": "Beteiligte Stelle",
+          "role_en": "Involved party",
+          "questions": {
+            "gdp": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Maßgebliches nominales BIP in Cent)?",
+              "en": "Which entries in the case file support this finding (Gdp)?"
+            },
+            "budget": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Haushaltsprüfung nach § 1a)?",
+              "en": "Which entries in the case file support this finding (Budget)?"
+            },
+            "issue": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (1 innerhalb, 2 außerhalb, 3 Abzug)?",
+              "en": "Which entries in the case file support this finding (1 covered, 2 outside, 3 deduction)?"
+            },
+            "listed": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Im Haushaltsgesetz näher bestimmt)?",
+              "en": "Which entries in the case file support this finding (Listed)?"
+            },
+            "transaction": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (finanzielle Transaktionen gemäß § 3)?",
+              "en": "Which entries in the case file support this finding (Transaction)?"
+            },
+            "defense": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Verteidigungsausgaben)?",
+              "en": "Which entries in the case file support this finding (Defense)?"
+            },
+            "civil": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Bundesausgaben hierfür)?",
+              "en": "Which entries in the case file support this finding (Civil)?"
+            },
+            "intelligence": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Bundesausgaben hierfür)?",
+              "en": "Which entries in the case file support this finding (Intelligence)?"
+            },
+            "protection": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Bundesausgaben hierfür)?",
+              "en": "Which entries in the case file support this finding (Protection)?"
+            },
+            "aid": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Bundesausgaben hierfür)?",
+              "en": "Which entries in the case file support this finding (Aid)?"
+            },
+            "eligible": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Gesamtbetrag in Cent)?",
+              "en": "Which entries in the case file support this finding (Eligible)?"
+            },
+            "deduction": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Abzug von Krediteinnahmen zur Ausgabendeckung in Hundertstelcent)?",
+              "en": "Which entries in the case file support this finding (Deduction)?"
+            }
+          }
+        },
+        {
+          "party_id": "traeger",
+          "role_de": "Prüfende Stelle",
+          "role_en": "Reviewing body",
+          "questions": {
+            "gdp": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Maßgebliches nominales BIP in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Gdp)?"
+            },
+            "budget": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Haushaltsprüfung nach § 1a)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Budget)?"
+            },
+            "issue": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (1 innerhalb, 2 außerhalb, 3 Abzug)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (1 covered, 2 outside, 3 deduction)?"
+            },
+            "listed": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Im Haushaltsgesetz näher bestimmt)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Listed)?"
+            },
+            "transaction": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (finanzielle Transaktionen gemäß § 3)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Transaction)?"
+            },
+            "defense": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Verteidigungsausgaben)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Defense)?"
+            },
+            "civil": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Bundesausgaben hierfür)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Civil)?"
+            },
+            "intelligence": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Bundesausgaben hierfür)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Intelligence)?"
+            },
+            "protection": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Bundesausgaben hierfür)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Protection)?"
+            },
+            "aid": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Bundesausgaben hierfür)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Aid)?"
+            },
+            "eligible": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Gesamtbetrag in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Eligible)?"
+            },
+            "deduction": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Abzug von Krediteinnahmen zur Ausgabendeckung in Hundertstelcent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Deduction)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s2",
+      "enbez": "§ 2",
+      "unit_slug": "s2_grundsaetze_veranschlagung_kreditaufnahmen_deckung",
+      "citation": "G 115 § 2",
+      "byte_start": 3354,
+      "byte_end": 4126,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bereinigte Kreditaufnahme bleibt im strukturell und konjunkturell zulässigen Rahmen",
+        "consequence_en": "Adjusted borrowing falls within structural and cyclical limits"
+      },
+      "elements": [
+        {
+          "id": "gdp",
+          "kind": "EUR_CENTS",
+          "label_de": "Maßgebliches nominales BIP in Cent",
+          "label_en": "Gdp",
+          "xml_anchor": "nominalen Bruttoinlandsprodukt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000000000
+        },
+        {
+          "id": "budget",
+          "kind": "BOOL",
+          "label_de": "Haushaltsveranschlagung",
+          "label_en": "Budget",
+          "xml_anchor": "Veranschlagung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "adjusted",
+          "kind": "BOOL",
+          "label_de": "Einnahmen und Ausgaben darum bereinigt",
+          "label_en": "Adjusted",
+          "xml_anchor": "finanzielle Transaktionen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "balanced",
+          "kind": "BOOL",
+          "label_de": "Ausgleich ohne Kredite außer zulässigen Komponenten",
+          "label_en": "Balanced",
+          "xml_anchor": "auszugleichen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "pen_deviation",
+          "kind": "BOOL",
+          "label_de": "Abweichung von Normallage für Haushaltsjahr erwartet",
+          "label_en": "Deviation",
+          "xml_anchor": "abweichende wirtschaftliche Entwicklung",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "debt",
+          "kind": "EUR_CENTS",
+          "label_de": "Anzusetzende Krediteinnahmen in Cent",
+          "label_en": "Debt",
+          "xml_anchor": "Einnahmen aus Krediten",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000000000
+        },
+        {
+          "id": "increase",
+          "kind": "BOOL",
+          "label_de": "Erwartete Wirkung kreditsteigernd statt Haushaltsüberschuss",
+          "label_en": "Increase",
+          "xml_anchor": "Einnahmen aus Krediten oder",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "effect",
+          "kind": "EUR_CENTS",
+          "label_de": "Betrag der erwarteten Haushaltswirkung in Cent",
+          "label_en": "Effect",
+          "xml_anchor": "erwarteten Wirkung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000000000
+        }
+      ],
+      "trigger": {
+        "var": "budget"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "adjusted"
+          },
+          {
+            "var": "balanced"
+          },
+          {
+            "gt": [
+              {
+                "var": "gdp"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "pen_deviation"
+                    }
+                  },
+                  {
+                    "le": [
+                      {
+                        "mul": [
+                          {
+                            "var": "debt"
+                          },
+                          {
+                            "int": 2000
+                          }
+                        ]
+                      },
+                      {
+                        "mul": [
+                          {
+                            "var": "gdp"
+                          },
+                          {
+                            "int": 7
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "pen_deviation"
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "var": "increase"
+                          },
+                          {
+                            "le": [
+                              {
+                                "mul": [
+                                  {
+                                    "var": "debt"
+                                  },
+                                  {
+                                    "int": 2000
+                                  }
+                                ]
+                              },
+                              {
+                                "add": [
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "gdp"
+                                      },
+                                      {
+                                        "int": 7
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "effect"
+                                      },
+                                      {
+                                        "int": 2000
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "not": {
+                              "var": "increase"
+                            }
+                          },
+                          {
+                            "le": [
+                              {
+                                "mul": [
+                                  {
+                                    "add": [
+                                      {
+                                        "var": "debt"
+                                      },
+                                      {
+                                        "var": "effect"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "int": 2000
+                                  }
+                                ]
+                              },
+                              {
+                                "mul": [
+                                  {
+                                    "var": "gdp"
+                                  },
+                                  {
+                                    "int": 7
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligte",
+          "role_de": "Beteiligte Stelle",
+          "role_en": "Involved party",
+          "questions": {
+            "gdp": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Maßgebliches nominales BIP in Cent)?",
+              "en": "Which entries in the case file support this finding (Gdp)?"
+            },
+            "budget": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Haushaltsveranschlagung)?",
+              "en": "Which entries in the case file support this finding (Budget)?"
+            },
+            "adjusted": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Einnahmen und Ausgaben darum bereinigt)?",
+              "en": "Which entries in the case file support this finding (Adjusted)?"
+            },
+            "balanced": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Ausgleich ohne Kredite außer zulässigen Komponenten)?",
+              "en": "Which entries in the case file support this finding (Balanced)?"
+            },
+            "pen_deviation": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Abweichung von Normallage für Haushaltsjahr erwartet)?",
+              "en": "Which entries in the case file support this finding (Deviation)?"
+            },
+            "debt": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Anzusetzende Krediteinnahmen in Cent)?",
+              "en": "Which entries in the case file support this finding (Debt)?"
+            },
+            "increase": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Erwartete Wirkung kreditsteigernd statt Haushaltsüberschuss)?",
+              "en": "Which entries in the case file support this finding (Increase)?"
+            },
+            "effect": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Betrag der erwarteten Haushaltswirkung in Cent)?",
+              "en": "Which entries in the case file support this finding (Effect)?"
+            }
+          }
+        },
+        {
+          "party_id": "traeger",
+          "role_de": "Prüfende Stelle",
+          "role_en": "Reviewing body",
+          "questions": {
+            "gdp": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Maßgebliches nominales BIP in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Gdp)?"
+            },
+            "budget": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Haushaltsveranschlagung)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Budget)?"
+            },
+            "adjusted": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Einnahmen und Ausgaben darum bereinigt)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Adjusted)?"
+            },
+            "balanced": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Ausgleich ohne Kredite außer zulässigen Komponenten)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Balanced)?"
+            },
+            "pen_deviation": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Abweichung von Normallage für Haushaltsjahr erwartet)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Deviation)?"
+            },
+            "debt": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Anzusetzende Krediteinnahmen in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Debt)?"
+            },
+            "increase": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Erwartete Wirkung kreditsteigernd statt Haushaltsüberschuss)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Increase)?"
+            },
+            "effect": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Betrag der erwarteten Haushaltswirkung in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Effect)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s7",
+      "enbez": "§ 7",
+      "unit_slug": "s7_kontrollkonto",
+      "citation": "G 115 § 7",
+      "byte_start": 8159,
+      "byte_end": 9919,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Kontrollkontobuchung, Ausgleichsziel oder Folgereduktion zutreffend",
+        "consequence_en": "Control account entry, balance target or subsequent adjustment correct"
+      },
+      "elements": [
+        {
+          "id": "gdp",
+          "kind": "EUR_CENTS",
+          "label_de": "Maßgebliches nominales BIP in Cent",
+          "label_en": "Gdp",
+          "xml_anchor": "nominalen Bruttoinlandsprodukt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000000000
+        },
+        {
+          "id": "review",
+          "kind": "BOOL",
+          "label_de": "Kontrollkonto des Bundes",
+          "label_en": "Review",
+          "xml_anchor": "Kontrollkonto",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "issue",
+          "kind": "ENUM",
+          "label_de": "1 Verbuchung, 2 Termine, 3 Ausgleich und Sollziel, 4 Verringerung",
+          "label_en": "1 entry, 2 dates, 3 balance and target, 4 reduction",
+          "xml_anchor": "Kontrollkonto",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 4
+        },
+        {
+          "id": "actual",
+          "kind": "BOOL",
+          "label_de": "Obergrenze nach Abschluss mit tatsächlicher Konjunkturwirkung nach § 2 berechnet",
+          "label_en": "Actual",
+          "xml_anchor": "tatsächlichen Wirkung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "spending",
+          "kind": "BOOL",
+          "label_de": "Abzug § 1a nach tatsächlichen Ausgaben",
+          "label_en": "Spending",
+          "xml_anchor": "tatsächlich geleisteten Ausgaben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "emergency",
+          "kind": "BOOL",
+          "label_de": "Art. 115 II Satz 7 GG genutzt",
+          "label_en": "Emergency",
+          "xml_anchor": "Ausnahmeregelung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "corrected",
+          "kind": "BOOL",
+          "label_de": "Abweichung um beschlussbedingte Erhöhung bereinigt",
+          "label_en": "Corrected",
+          "xml_anchor": "erhöhte Nettokreditaufnahme",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "posted",
+          "kind": "BOOL",
+          "label_de": "Jede Abweichung tatsächlicher Kreditaufnahme von Obergrenze auf Kontrollkonto verbucht",
+          "label_en": "Posted",
+          "xml_anchor": "verbucht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "year",
+          "kind": "COUNT",
+          "label_de": "Bezugsjahr",
+          "label_en": "Year",
+          "xml_anchor": "Haushaltsjahr",
+          "epistemic": "tier1_fact",
+          "min": 1900,
+          "max": 2299
+        },
+        {
+          "id": "initial",
+          "kind": "ISO_DATE",
+          "label_de": "Erstfeststellung",
+          "label_en": "Initial",
+          "xml_anchor": "1. März",
+          "epistemic": "tier1_fact",
+          "min": 19000101,
+          "max": 23001231
+        },
+        {
+          "id": "updated",
+          "kind": "BOOL",
+          "label_de": "Im Jahresverlauf aktualisiert",
+          "label_en": "Updated",
+          "xml_anchor": "aktualisiert",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "final",
+          "kind": "ISO_DATE",
+          "label_de": "Abschließende Feststellung",
+          "label_en": "Final",
+          "xml_anchor": "1. September",
+          "epistemic": "tier1_fact",
+          "min": 19000101,
+          "max": 23001231
+        },
+        {
+          "id": "negative",
+          "kind": "BOOL",
+          "label_de": "Kontrollkontosaldo negativ",
+          "label_en": "Negative",
+          "xml_anchor": "negativ",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "effort",
+          "kind": "BOOL",
+          "label_de": "Auf Ausgleich hingewirkt",
+          "label_en": "Effort",
+          "xml_anchor": "hinzuwirken",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "balance",
+          "kind": "EUR_CENTS",
+          "label_de": "Absoluter Saldo in Cent",
+          "label_en": "Balance",
+          "xml_anchor": "Betrag des Saldos",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000000000
+        },
+        {
+          "id": "next_year",
+          "kind": "COUNT",
+          "label_de": "Jahr der Folgeberechnung",
+          "label_en": "Next year",
+          "xml_anchor": "nächsten Jahr",
+          "epistemic": "tier1_fact",
+          "min": 1900,
+          "max": 2300
+        },
+        {
+          "id": "positive",
+          "kind": "BOOL",
+          "label_de": "positiver Veränderung der Produktionslücke",
+          "label_en": "Positive",
+          "xml_anchor": "positiver Veränderung der Produktionslücke",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "reduction",
+          "kind": "COUNT",
+          "label_de": "Verringerung nach § 2 I Satz 2 in Zweitausendstel Cent",
+          "label_en": "Reduction",
+          "xml_anchor": "Kreditermächtigung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000000
+        }
+      ],
+      "trigger": {
+        "var": "review"
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "var": "actual"
+              },
+              {
+                "var": "spending"
+              },
+              {
+                "any": [
+                  {
+                    "not": {
+                      "var": "emergency"
+                    }
+                  },
+                  {
+                    "var": "corrected"
+                  }
+                ]
+              },
+              {
+                "var": "posted"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "var": "initial"
+                  },
+                  {
+                    "add": [
+                      {
+                        "mul": [
+                          {
+                            "add": [
+                              {
+                                "var": "year"
+                              },
+                              {
+                                "int": 1
+                              }
+                            ]
+                          },
+                          {
+                            "int": 10000
+                          }
+                        ]
+                      },
+                      {
+                        "int": 301
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "var": "updated"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "final"
+                  },
+                  {
+                    "add": [
+                      {
+                        "mul": [
+                          {
+                            "add": [
+                              {
+                                "var": "year"
+                              },
+                              {
+                                "int": 1
+                              }
+                            ]
+                          },
+                          {
+                            "int": 10000
+                          }
+                        ]
+                      },
+                      {
+                        "int": 901
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "var": "negative"
+              },
+              {
+                "var": "effort"
+              },
+              {
+                "gt": [
+                  {
+                    "var": "gdp"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "mul": [
+                      {
+                        "var": "balance"
+                      },
+                      {
+                        "int": 200
+                      }
+                    ]
+                  },
+                  {
+                    "mul": [
+                      {
+                        "var": "gdp"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "issue"
+                  },
+                  {
+                    "int": 4
+                  }
+                ]
+              },
+              {
+                "gt": [
+                  {
+                    "var": "gdp"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "var": "next_year"
+                  },
+                  {
+                    "add": [
+                      {
+                        "var": "year"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "not": {
+                              "var": "negative"
+                            }
+                          },
+                          {
+                            "le": [
+                              {
+                                "mul": [
+                                  {
+                                    "var": "balance"
+                                  },
+                                  {
+                                    "int": 100
+                                  }
+                                ]
+                              },
+                              {
+                                "var": "gdp"
+                              }
+                            ]
+                          },
+                          {
+                            "not": {
+                              "var": "positive"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "reduction"
+                          },
+                          {
+                            "int": 0
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "var": "negative"
+                      },
+                      {
+                        "var": "positive"
+                      },
+                      {
+                        "gt": [
+                          {
+                            "mul": [
+                              {
+                                "var": "balance"
+                              },
+                              {
+                                "int": 100
+                              }
+                            ]
+                          },
+                          {
+                            "var": "gdp"
+                          }
+                        ]
+                      },
+                      {
+                        "any": [
+                          {
+                            "all": [
+                              {
+                                "le": [
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "balance"
+                                      },
+                                      {
+                                        "int": 2000
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "gdp"
+                                      },
+                                      {
+                                        "int": 27
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  {
+                                    "add": [
+                                      {
+                                        "var": "reduction"
+                                      },
+                                      {
+                                        "mul": [
+                                          {
+                                            "var": "gdp"
+                                          },
+                                          {
+                                            "int": 20
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "balance"
+                                      },
+                                      {
+                                        "int": 2000
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "all": [
+                              {
+                                "gt": [
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "balance"
+                                      },
+                                      {
+                                        "int": 2000
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "gdp"
+                                      },
+                                      {
+                                        "int": 27
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  {
+                                    "var": "reduction"
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "gdp"
+                                      },
+                                      {
+                                        "int": 7
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligte",
+          "role_de": "Beteiligte Stelle",
+          "role_en": "Involved party",
+          "questions": {
+            "gdp": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Maßgebliches nominales BIP in Cent)?",
+              "en": "Which entries in the case file support this finding (Gdp)?"
+            },
+            "review": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Kontrollkonto des Bundes)?",
+              "en": "Which entries in the case file support this finding (Review)?"
+            },
+            "issue": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (1 Verbuchung, 2 Termine, 3 Ausgleich und Sollziel, 4 Verringerung)?",
+              "en": "Which entries in the case file support this finding (1 entry, 2 dates, 3 balance and target, 4 reduction)?"
+            },
+            "actual": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Obergrenze nach Abschluss mit tatsächlicher Konjunkturwirkung nach § 2 berechnet)?",
+              "en": "Which entries in the case file support this finding (Actual)?"
+            },
+            "spending": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Abzug § 1a nach tatsächlichen Ausgaben)?",
+              "en": "Which entries in the case file support this finding (Spending)?"
+            },
+            "emergency": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Art. 115 II Satz 7 GG genutzt)?",
+              "en": "Which entries in the case file support this finding (Emergency)?"
+            },
+            "corrected": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Abweichung um beschlussbedingte Erhöhung bereinigt)?",
+              "en": "Which entries in the case file support this finding (Corrected)?"
+            },
+            "posted": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Jede Abweichung tatsächlicher Kreditaufnahme von Obergrenze auf Kontrollkonto verbucht)?",
+              "en": "Which entries in the case file support this finding (Posted)?"
+            },
+            "year": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Bezugsjahr)?",
+              "en": "Which entries in the case file support this finding (Year)?"
+            },
+            "initial": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Erstfeststellung)?",
+              "en": "Which entries in the case file support this finding (Initial)?"
+            },
+            "updated": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Im Jahresverlauf aktualisiert)?",
+              "en": "Which entries in the case file support this finding (Updated)?"
+            },
+            "final": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Abschließende Feststellung)?",
+              "en": "Which entries in the case file support this finding (Final)?"
+            },
+            "negative": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Kontrollkontosaldo negativ)?",
+              "en": "Which entries in the case file support this finding (Negative)?"
+            },
+            "effort": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Auf Ausgleich hingewirkt)?",
+              "en": "Which entries in the case file support this finding (Effort)?"
+            },
+            "balance": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Absoluter Saldo in Cent)?",
+              "en": "Which entries in the case file support this finding (Balance)?"
+            },
+            "next_year": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Jahr der Folgeberechnung)?",
+              "en": "Which entries in the case file support this finding (Next year)?"
+            },
+            "positive": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (positiver Veränderung der Produktionslücke)?",
+              "en": "Which entries in the case file support this finding (Positive)?"
+            },
+            "reduction": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Verringerung nach § 2 I Satz 2 in Zweitausendstel Cent)?",
+              "en": "Which entries in the case file support this finding (Reduction)?"
+            }
+          }
+        },
+        {
+          "party_id": "traeger",
+          "role_de": "Prüfende Stelle",
+          "role_en": "Reviewing body",
+          "questions": {
+            "gdp": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Maßgebliches nominales BIP in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Gdp)?"
+            },
+            "review": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Kontrollkonto des Bundes)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Review)?"
+            },
+            "issue": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (1 Verbuchung, 2 Termine, 3 Ausgleich und Sollziel, 4 Verringerung)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (1 entry, 2 dates, 3 balance and target, 4 reduction)?"
+            },
+            "actual": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Obergrenze nach Abschluss mit tatsächlicher Konjunkturwirkung nach § 2 berechnet)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Actual)?"
+            },
+            "spending": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Abzug § 1a nach tatsächlichen Ausgaben)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Spending)?"
+            },
+            "emergency": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Art. 115 II Satz 7 GG genutzt)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Emergency)?"
+            },
+            "corrected": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Abweichung um beschlussbedingte Erhöhung bereinigt)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Corrected)?"
+            },
+            "posted": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Jede Abweichung tatsächlicher Kreditaufnahme von Obergrenze auf Kontrollkonto verbucht)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Posted)?"
+            },
+            "year": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Bezugsjahr)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Year)?"
+            },
+            "initial": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Erstfeststellung)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Initial)?"
+            },
+            "updated": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Im Jahresverlauf aktualisiert)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Updated)?"
+            },
+            "final": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Abschließende Feststellung)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Final)?"
+            },
+            "negative": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Kontrollkontosaldo negativ)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Negative)?"
+            },
+            "effort": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Auf Ausgleich hingewirkt)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Effort)?"
+            },
+            "balance": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Absoluter Saldo in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Balance)?"
+            },
+            "next_year": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Jahr der Folgeberechnung)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Next year)?"
+            },
+            "positive": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (positiver Veränderung der Produktionslücke)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Positive)?"
+            },
+            "reduction": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Verringerung nach § 2 I Satz 2 in Zweitausendstel Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Reduction)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s8",
+      "enbez": "§ 8",
+      "unit_slug": "s8_abweichungsrechte_nachtraegen_haushaltsgesetz_haushaltsplan",
+      "citation": "G 115 § 8",
+      "byte_start": 10223,
+      "byte_end": 10764,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Zusätzliche Kreditaufnahme im Nachtrag zulässig",
+        "consequence_en": "Supplementary borrowing within permitted amount"
+      },
+      "elements": [
+        {
+          "id": "supplement",
+          "kind": "BOOL",
+          "label_de": "Nachtrag zum Haushaltsgesetz und Haushaltsplan",
+          "label_en": "Supplement",
+          "xml_anchor": "Nachträgen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "excess",
+          "kind": "EUR_CENTS",
+          "label_de": "Überschreitung der Ermächtigung nach § 2 I Satz 2 in Cent",
+          "label_en": "Excess",
+          "xml_anchor": "überschritten",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000000000
+        },
+        {
+          "id": "tax",
+          "kind": "EUR_CENTS",
+          "label_de": "Veranschlagte Steuereinnahmen in Cent",
+          "label_en": "Tax",
+          "xml_anchor": "veranschlagten Steuereinnahmen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000000000
+        },
+        {
+          "id": "additional",
+          "kind": "BOOL",
+          "label_de": "Neue Maßnahme mit Mehrausgaben",
+          "label_en": "Additional",
+          "xml_anchor": "Mehrausgaben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "lost",
+          "kind": "BOOL",
+          "label_de": "Neue Maßnahme mit Mindereinnahmen",
+          "label_en": "Lost",
+          "xml_anchor": "Mindereinnahmen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "updated",
+          "kind": "BOOL",
+          "label_de": "Nur diese für Konjunkturkomponente aktualisiert",
+          "label_en": "Updated",
+          "xml_anchor": "ausschließlich die erwartete wirtschaftliche Entwicklung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unaffected",
+          "kind": "BOOL",
+          "label_de": "Regelungen nach § 7 gewahrt",
+          "label_en": "Unaffected",
+          "xml_anchor": "§ 7",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "supplement"
+      },
+      "holds": {
+        "all": [
+          {
+            "le": [
+              {
+                "mul": [
+                  {
+                    "var": "excess"
+                  },
+                  {
+                    "int": 100
+                  }
+                ]
+              },
+              {
+                "mul": [
+                  {
+                    "var": "tax"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "additional"
+            }
+          },
+          {
+            "not": {
+              "var": "lost"
+            }
+          },
+          {
+            "var": "updated"
+          },
+          {
+            "var": "unaffected"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligte",
+          "role_de": "Beteiligte Stelle",
+          "role_en": "Involved party",
+          "questions": {
+            "supplement": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Nachtrag zum Haushaltsgesetz und Haushaltsplan)?",
+              "en": "Which entries in the case file support this finding (Supplement)?"
+            },
+            "excess": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Überschreitung der Ermächtigung nach § 2 I Satz 2 in Cent)?",
+              "en": "Which entries in the case file support this finding (Excess)?"
+            },
+            "tax": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Veranschlagte Steuereinnahmen in Cent)?",
+              "en": "Which entries in the case file support this finding (Tax)?"
+            },
+            "additional": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Neue Maßnahme mit Mehrausgaben)?",
+              "en": "Which entries in the case file support this finding (Additional)?"
+            },
+            "lost": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Neue Maßnahme mit Mindereinnahmen)?",
+              "en": "Which entries in the case file support this finding (Lost)?"
+            },
+            "updated": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Nur diese für Konjunkturkomponente aktualisiert)?",
+              "en": "Which entries in the case file support this finding (Updated)?"
+            },
+            "unaffected": {
+              "de": "Welche Angaben im Vorgang belegen diesen Punkt (Regelungen nach § 7 gewahrt)?",
+              "en": "Which entries in the case file support this finding (Unaffected)?"
+            }
+          }
+        },
+        {
+          "party_id": "traeger",
+          "role_de": "Prüfende Stelle",
+          "role_en": "Reviewing body",
+          "questions": {
+            "supplement": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Nachtrag zum Haushaltsgesetz und Haushaltsplan)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Supplement)?"
+            },
+            "excess": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Überschreitung der Ermächtigung nach § 2 I Satz 2 in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Excess)?"
+            },
+            "tax": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Veranschlagte Steuereinnahmen in Cent)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Tax)?"
+            },
+            "additional": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Neue Maßnahme mit Mehrausgaben)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Additional)?"
+            },
+            "lost": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Neue Maßnahme mit Mindereinnahmen)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Lost)?"
+            },
+            "updated": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Nur diese für Konjunkturkomponente aktualisiert)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Updated)?"
+            },
+            "unaffected": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Gegenbelegen und der Anhörung (Regelungen nach § 7 gewahrt)?",
+              "en": "Which conflicting findings appear in the counterevidence and hearing (Unaffected)?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
