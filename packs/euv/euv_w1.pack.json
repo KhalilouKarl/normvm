@@ -1,0 +1,491 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "euv",
+  "jurabk": "EUV",
+  "batch_id": "euv_w1",
+  "domain_id": "transport_health_misc",
+  "wave": 1,
+  "xml_sha256": "f416a8d827c4ae0f2d6ddbb0c91641b94a45fd6ac6f1f2cdaf1121edea97418c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s2",
+      "enbez": "§ 2",
+      "unit_slug": "s2_untersuchungspflicht_unfaelle_meldepflicht_2_monate_euv",
+      "citation": "EUV § 2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 3557,
+      "byte_end": 5568,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Bundesstelle für Eisenbahnunfalluntersuchung untersucht schwere Unfälle zwingend und sonstige gefährliche Ereignisse nach pflichtgemäßem Ermessen binnen zwei Monaten ab Meldungseingang ohne Prüfung von Schuld- oder Haftungsfragen unter unverzüglicher Melde- und Auskunftspflicht der Eisenbahnen nach § 2 EUV.",
+        "consequence_en": "The Federal Rail Accident Investigation Body investigates serious accidents mandatorily and other dangerous occurrences by dutiful discretion within two months of notification without examining fault or liability, supported by prompt railway reporting and data duties under § 2 EUV."
+      },
+      "elements": [
+        {
+          "id": "gefaehrliches_ereignis_und_meldepflicht",
+          "kind": "BOOL",
+          "label_de": "Unverzügliche Meldung/Nachreichung gefährlicher Ereignisse durch EIU/EVU nach Anlage (und Information durch Sicherheitsbehörde sowie Auskunftserteilung) (§ 2 Abs. 3–5)",
+          "label_en": "Prompt reporting and updating of dangerous occurrences by infrastructure/transport railways per Annex (plus safety-authority notice and info supply) (§ 2(3)–(5))",
+          "xml_anchor": "unverzüglich sämtliche gefährliche Ereignisse im Eisenbahnbetrieb",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "schwerer_unfall_art_3_nr_12",
+          "kind": "BOOL",
+          "label_de": "Vorliegen eines schweren Unfalls gemäß Artikel 3 Nummer 12 Richtlinie (EU) 2016/798 (begründet zwingende Untersuchungspflicht, § 2 Abs. 2 S. 1)",
+          "label_en": "Occurrence of a serious accident under Art. 3(12) Directive (EU) 2016/798 (triggers mandatory investigation duty, § 2(2) s. 1)",
+          "xml_anchor": "nach schweren Unfällen gemäß Artikel 3 Nummer 12 der Richtlinie (EU) 2016/798",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ermessensentscheidung_monate_ab_meldung",
+          "kind": "MONTHS",
+          "label_de": "Monate ab Eingang der Ereignismeldung bis zur Entscheidung der Untersuchungsstelle über die Durchführung einer Untersuchung (höchstens 2 Monate, § 2 Abs. 2 S. 3)",
+          "label_en": "Months from receipt of occurrence report to investigation-body decision on opening an investigation (at most 2 months, § 2(2) s. 3)",
+          "xml_anchor": "spätestens innerhalb von zwei Monaten nach dem Eingang der Meldung",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "pflichtgemaesses_ermessen_ursachenermittlung",
+          "kind": "BOOL",
+          "label_de": "Ursachenermittlung zur Eisenbahnsicherheit ohne Schuld-/Haftungsprüfung sowie Entscheidung nach pflichtgemäßem Ermessen gemäß Art. 20 Abs. 2 RL (EU) 2016/798 (§ 2 Abs. 1–2)",
+          "label_en": "Safety-focused cause inquiry excluding fault/liability and decision by dutiful discretion under Art. 20(2) Dir. (EU) 2016/798 (§ 2(1)–(2))",
+          "xml_anchor": "nach pflichtgemäßem Ermessen und der Maßgabe des Artikels 20 Absatz 2",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "gefaehrliches_ereignis_und_meldepflicht"
+          },
+          {
+            "var": "schwerer_unfall_art_3_nr_12"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "gefaehrliches_ereignis_und_meldepflicht"
+          },
+          {
+            "var": "pflichtgemaesses_ermessen_ursachenermittlung"
+          },
+          {
+            "any": [
+              {
+                "var": "schwerer_unfall_art_3_nr_12"
+              },
+              {
+                "le": [
+                  {
+                    "var": "ermessensentscheidung_monate_ab_meldung"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "ermessensentscheidung_hoechstfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Höchstfrist für Ermessensentscheidung der Untersuchungsstelle ab Meldungseingang in Monaten (2 Monate, § 2 Abs. 2 S. 3)",
+          "label_en": "Maximum period for investigation body's discretionary decision from report receipt in months (2 months, § 2(2) s. 3)",
+          "xml_anchor": "innerhalb von zwei Monaten nach dem Eingang der Meldung",
+          "when_holds": {
+            "int": 2
+          }
+        }
+      ],
+      "norm_refs": [],
+      "seats": [
+        {
+          "party_id": "untersuchungsstelle_beu_s2",
+          "role_de": "Bundesstelle für Eisenbahnunfalluntersuchung (BEU)",
+          "role_en": "Federal Rail Accident Investigation Body (BEU)",
+          "questions": {
+            "gefaehrliches_ereignis_und_meldepflicht": {
+              "de": "Haben EIU/EVU das Ereignis unverzüglich gemeldet und alle Informationen bereitgestellt?",
+              "en": "Did infrastructure/transport railways promptly report the occurrence and provide all info?"
+            },
+            "schwerer_unfall_art_3_nr_12": {
+              "de": "Liegt ein schwerer Unfall nach Art. 3 Nr. 12 RL (EU) 2016/798 vor?",
+              "en": "Does the occurrence qualify as a serious accident under Art. 3(12) Dir. (EU) 2016/798?"
+            },
+            "ermessensentscheidung_monate_ab_meldung": {
+              "de": "Wurde die Ermessensentscheidung spätestens binnen zwei Monaten ab Meldung getroffen?",
+              "en": "Was the discretionary decision taken within two months of notification?"
+            },
+            "pflichtgemaesses_ermessen_ursachenermittlung": {
+              "de": "Bleibt die Untersuchung frei von Schuld- und Haftungsfeststellungen?",
+              "en": "Does the investigation strictly exclude guilt and liability determinations?"
+            }
+          }
+        },
+        {
+          "party_id": "eisenbahnunternehmen_sicherheitsbehoerde_s2",
+          "role_de": "Eisenbahnunternehmen / Sicherheitsbehörde",
+          "role_en": "Railway Undertaking / Safety Authority",
+          "questions": {
+            "gefaehrliches_ereignis_und_meldepflicht": {
+              "de": "Fehlten zum Meldezeitpunkt noch Angaben, die unverzüglich nachzureichen waren?",
+              "en": "Were initially unavailable details promptly supplemented per Annex?"
+            },
+            "schwerer_unfall_art_3_nr_12": {
+              "de": "Fehlt es an den Kriterien eines schweren Unfalls, sodass Ermessen greift?",
+              "en": "Are serious-accident criteria absent, making investigation discretionary?"
+            },
+            "ermessensentscheidung_monate_ab_meldung": {
+              "de": "Wurde die Zweimonatsfrist nach Eingang der Meldung überschritten?",
+              "en": "Was the two-month deadline from receipt of the occurrence report exceeded?"
+            },
+            "pflichtgemaesses_ermessen_ursachenermittlung": {
+              "de": "Wurden die Maßgaben des Art. 20 Abs. 2 RL (EU) 2016/798 ermessensfehlerfrei beachtet?",
+              "en": "Were Art. 20(2) Dir. (EU) 2016/798 factors properly weighed?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "unit_slug": "s3_zusammenarbeit_mitgliedstaaten_era_7_tage_landesbehoerde_euv",
+      "citation": "EUV § 3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 5885,
+      "byte_end": 7366,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Untersuchungsstelle ermöglicht bei grenzüberschreitendem Bezug (unter Gegenseitigkeit) die Mitwirkung ausländischer Untersuchungsstellen, teilt der Eisenbahnagentur der EU den Untersuchungsbeginn binnen sieben Tagen mit allen Eckdaten mit und unterrichtet bei nichtbundeseigener Infrastruktur unverzüglich die Landesgenehmigungsbehörde nach § 3 EUV.",
+        "consequence_en": "The investigation body enables cross-border partner participation (with reciprocity), notifies the EU Railway Agency within seven days of starting an investigation with full casualty/damage particulars, and promptly informs the Land licensing authority for non-federal infrastructure under § 3 EUV."
+      },
+      "elements": [
+        {
+          "id": "untersuchung_durchgefuehrt",
+          "kind": "BOOL",
+          "label_de": "Durchführung einer Eisenbahnunfalluntersuchung mit Inlands-, Grenz- oder Auslandsbezug (§ 3 Abs. 1–3)",
+          "label_en": "Conduct of rail accident investigation with domestic, border, or foreign Member State nexus (§ 3(1)–(3))",
+          "xml_anchor": "Führt die Untersuchungsstelle eine Untersuchung durch",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "era_mitteilungsfrist_tage",
+          "kind": "DAYS",
+          "label_de": "Tage ab Beginn der Untersuchung bis zur Mitteilung an die Eisenbahnagentur der Europäischen Union (höchstens 7 Tage, § 3 Abs. 2 S. 1)",
+          "label_en": "Days from start of investigation to notification to the EU Agency for Railways (at most 7 days, § 3(2) s. 1)",
+          "xml_anchor": "innerhalb von sieben Tagen nach Beginn der Untersuchung",
+          "min": 0,
+          "max": 30,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eckdaten_und_nichtbundeseigen_landesbehoerde",
+          "kind": "BOOL",
+          "label_de": "Vollständige Mitteilung (Datum, Zeit, Ort, Art, Folgen zu Toten/Verletzten/Sachschäden) sowie unverzügliche Unterrichtung der Landesgenehmigungsbehörde bei nichtbundeseigener Infrastruktur (§ 3 Abs. 2 S. 2, Abs. 4)",
+          "label_en": "Complete ERA notice (date, time, place, type, fatalities/injuries/damage) and prompt notice to Land authority for non-federal infrastructure (§ 3(2) s. 2, (4))",
+          "xml_anchor": "wird die zuständige Genehmigungsbehörde des Landes unverzüglich hierüber unterrichtet",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "gegenrecht_und_grenzzuordnung_beachtet",
+          "kind": "BOOL",
+          "label_de": "Beachtung von Gegenseitigkeit (§ 5d Abs. 3 AEG) bzw. Grenz-/Unklarheitszuordnung bei Mitwirkung ausländischer Stellen (§ 3 Abs. 1, 3)",
+          "label_en": "Observance of reciprocity (§ 5d(3) AEG) or border/ambiguous-location rules when involving foreign investigation bodies (§ 3(1), (3))",
+          "xml_anchor": "wenn das gefährliche Ereignis nicht eindeutig dem Inland oder Ausland zugeordnet werden kann",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "untersuchung_durchgefuehrt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "untersuchung_durchgefuehrt"
+          },
+          {
+            "le": [
+              {
+                "var": "era_mitteilungsfrist_tage"
+              },
+              {
+                "int": 7
+              }
+            ]
+          },
+          {
+            "var": "eckdaten_und_nichtbundeseigen_landesbehoerde"
+          },
+          {
+            "var": "gegenrecht_und_grenzzuordnung_beachtet"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "era_mitteilungsfrist_tage",
+          "kind": "DAYS",
+          "label_de": "Mitteilungsfrist an die Eisenbahnagentur der EU ab Untersuchungsbeginn in Tagen (7 Tage, § 3 Abs. 2 S. 1)",
+          "label_en": "Notification deadline to EU Railway Agency from investigation start in days (7 days, § 3(2) s. 1)",
+          "xml_anchor": "innerhalb von sieben Tagen",
+          "when_holds": {
+            "int": 7
+          }
+        }
+      ],
+      "norm_refs": [],
+      "seats": [
+        {
+          "party_id": "untersuchungsstelle_beu_s3",
+          "role_de": "Bundesstelle für Eisenbahnunfalluntersuchung (BEU)",
+          "role_en": "Federal Rail Accident Investigation Body (BEU)",
+          "questions": {
+            "untersuchung_durchgefuehrt": {
+              "de": "Wurde eine Untersuchung durch die BEU eröffnet oder eine ausländische Einladung angenommen?",
+              "en": "Did BEU open an investigation or accept a foreign invitation?"
+            },
+            "era_mitteilungsfrist_tage": {
+              "de": "Erfolgte die Mitteilung an die ERA innerhalb von sieben Tagen nach Beginn?",
+              "en": "Was notification to ERA sent within seven days of investigation start?"
+            },
+            "eckdaten_und_nichtbundeseigen_landesbehoerde": {
+              "de": "Wurden alle Folgenangaben übermittelt und ggf. die Landesbehörde unverzüglich unterrichtet?",
+              "en": "Were all casualty/damage details included and Land licensing authority promptly informed?"
+            },
+            "gegenrecht_und_grenzzuordnung_beachtet": {
+              "de": "Wurde bei Auslandsbezug die Mitwirkung unter Gegenseitigkeitsvorbehalt ermöglicht?",
+              "en": "Was foreign-body participation granted subject to reciprocity?"
+            }
+          }
+        },
+        {
+          "party_id": "auslaendische_stelle_era_landesbehoerde_s3",
+          "role_de": "Partner-Untersuchungsstelle / ERA / Landesbehörde",
+          "role_en": "Partner Investigation Body / ERA / Land Authority",
+          "questions": {
+            "untersuchung_durchgefuehrt": {
+              "de": "War ein ausländisches EVU oder Fahrzeug beteiligt bzw. ein Grenzereignis betroffen?",
+              "en": "Was a foreign railway/vehicle involved or did a border occurrence happen?"
+            },
+            "era_mitteilungsfrist_tage": {
+              "de": "Überschritt die Mitteilung an die Agentur die Sieben-Tage-Frist?",
+              "en": "Did notification to ERA exceed the seven-day period?"
+            },
+            "eckdaten_und_nichtbundeseigen_landesbehoerde": {
+              "de": "Fehlten in der Mitteilung Angaben zu Opferzahlen/Sachschäden oder die Landesunterrichtung?",
+              "en": "Did the notice omit casualty/damage figures or Land-authority notification?"
+            },
+            "gegenrecht_und_grenzzuordnung_beachtet": {
+              "de": "Fehlte es an der Gegenseitigkeit nach § 5d Abs. 3 AEG für eine zwingende Mitwirkung?",
+              "en": "Was reciprocity under § 5d(3) AEG lacking for mandatory participation?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s5",
+      "enbez": "§ 5",
+      "unit_slug": "s5_untersuchungsbericht_anhaerung_geheimschutz_12_monate_euv",
+      "citation": "EUV § 5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 8904,
+      "byte_end": 12154,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Untersuchungsstelle unterrichtet die Öffentlichkeit regelmäßig, hört Betroffene und Opfer zum Entwurf innerhalb angemessener Frist an, sondert sicherheitsrelevante Angaben in einen nicht zu veröffentlichenden Berichtsteil aus und veröffentlicht den Untersuchungsbericht binnen zwölf Monaten (bzw. jährlich Zwischenberichte) unter Zuleitung an Agentur und Landesbehörde nach § 5 EUV.",
+        "consequence_en": "The investigation body updates the public regularly, invites written draft comments within a reasonable period, segregates security-sensitive info into an unpublished section, and publishes the final report within 12 months (or annual interim reports) while forwarding it to ERA and Land authorities under § 5 EUV."
+      },
+      "elements": [
+        {
+          "id": "anhaerung_angemessene_frist_berechtigtes_interesse",
+          "kind": "BOOL",
+          "label_de": "Einräumung angemessener Äußerungsfrist zum Berichtsentwurf sowie Information anfragender Opfer/Angehöriger/Eigentümer bei berechtigtem Interesse (§ 5 Abs. 1, 4)",
+          "label_en": "Reasonable period for written comments on draft report and progress updates to requesting victims/relatives/owners with legitimate interest (§ 5(1), (4))",
+          "xml_anchor": "innerhalb einer von der Untersuchungsstelle festgelegten angemessenen Frist schriftlich äußern",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "anhang_v_geheimschutz_und_zuleitung",
+          "kind": "BOOL",
+          "label_de": "Bericht nach Anhang V RL 2004/49/EG mit erforderlichen Sicherheitsempfehlungen, strikte Aussonderung sicherheitsrelevanter Angaben sowie Zuleitung an ERA/Land (§ 5 Abs. 2–3, 5)",
+          "label_en": "Report per Annex V Dir. 2004/49/EC with necessary safety recommendations, strict exclusion of separate security part from all releases, and transmission to ERA/Land (§ 5(2)–(3), (5))",
+          "xml_anchor": "Jegliche Art der Veröffentlichung erfolgt ohne den gesonderten Berichtsteil",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "veroeffentlichung_monate_nach_ereignis",
+          "kind": "MONTHS",
+          "label_de": "Monate zwischen gefährlichem Ereignis und Veröffentlichung des Untersuchungsberichts (Sollfrist: höchstens 12 Monate, § 5 Abs. 5 S. 4)",
+          "label_en": "Months between dangerous occurrence and report publication (target deadline: not later than 12 months, § 5(5) s. 4)",
+          "xml_anchor": "nicht später als zwölf Monate nach dem gefährlichen Ereignis erfolgen",
+          "min": 0,
+          "max": 48,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jaehrlicher_zwischenbericht_veroeffentlicht",
+          "kind": "BOOL",
+          "label_de": "Veröffentlichung eines Zwischenberichts mindestens zu jedem Jahrestag bei Überschreitung von 12 Monaten (§ 5 Abs. 5 S. 5)",
+          "label_en": "Publication of interim report at least on each anniversary if final report exceeds 12 months (§ 5(5) s. 5)",
+          "xml_anchor": "mindestens zu jedem Jahrestag des gefährlichen Ereignisses einen Zwischenbericht heraus",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "anhaerung_angemessene_frist_berechtigtes_interesse"
+          },
+          {
+            "var": "anhang_v_geheimschutz_und_zuleitung"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "anhaerung_angemessene_frist_berechtigtes_interesse"
+          },
+          {
+            "var": "anhang_v_geheimschutz_und_zuleitung"
+          },
+          {
+            "any": [
+              {
+                "le": [
+                  {
+                    "var": "veroeffentlichung_monate_nach_ereignis"
+                  },
+                  {
+                    "int": 12
+                  }
+                ]
+              },
+              {
+                "var": "jaehrlicher_zwischenbericht_veroeffentlicht"
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "abschlussbericht_sollfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Sollfrist zur Veröffentlichung des Untersuchungsberichts nach Ereignis in Monaten (12 Monate, § 5 Abs. 5 S. 4)",
+          "label_en": "Target deadline for publishing final investigation report in months (12 months, § 5(5) s. 4)",
+          "xml_anchor": "zwölf Monate nach dem gefährlichen Ereignis",
+          "when_holds": {
+            "int": 12
+          }
+        },
+        {
+          "id": "zwischenbericht_turnus_jahre",
+          "kind": "YEARS",
+          "label_de": "Spätester Turnus für Zwischenberichte ab Jahrestag in Jahren (1 Jahr, § 5 Abs. 5 S. 5)",
+          "label_en": "Maximum interval for annual interim reports from anniversary in years (1 year, § 5(5) s. 5)",
+          "xml_anchor": "zu jedem Jahrestag des gefährlichen Ereignisses",
+          "when_holds": {
+            "int": 1
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "euv",
+          "target_norm_id": "s3",
+          "relation": "requires",
+          "xml_anchor": "im Fall des § 3 Absatz 4 der zuständigen Genehmigungsbehörde des Landes"
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "untersuchungsstelle_beu_s5",
+          "role_de": "Bundesstelle für Eisenbahnunfalluntersuchung (BEU)",
+          "role_en": "Federal Rail Accident Investigation Body (BEU)",
+          "questions": {
+            "anhaerung_angemessene_frist_berechtigtes_interesse": {
+              "de": "Wurden Betroffene und Opfer rechtzeitig auf ihr schriftliches Äußerungsrecht hingewiesen?",
+              "en": "Were affected parties and victims notified of their right to submit written draft comments?"
+            },
+            "anhang_v_geheimschutz_und_zuleitung": {
+              "de": "Blieb der gesonderte Sicherheitsteil von Veröffentlichung und Zuleitung strikt ausgenommen?",
+              "en": "Was the separate security section strictly omitted from all publications and distributions?"
+            },
+            "veroeffentlichung_monate_nach_ereignis": {
+              "de": "Erfolgte die Veröffentlichung innerhalb von zwölf Monaten ab dem Ereignis?",
+              "en": "Was the final report published within 12 months of the occurrence?"
+            },
+            "jaehrlicher_zwischenbericht_veroeffentlicht": {
+              "de": "Wurde bei > 12 Monaten jeweils zum Jahrestag ein Zwischenbericht veröffentlicht?",
+              "en": "Was an interim report issued on each anniversary when exceeding 12 months?"
+            }
+          }
+        },
+        {
+          "party_id": "betroffene_unfallopfer_eisenbahnen_s5",
+          "role_de": "Betroffene Eisenbahnen / Unfallopfer",
+          "role_en": "Affected Railways / Accident Victims",
+          "questions": {
+            "anhaerung_angemessene_frist_berechtigtes_interesse": {
+              "de": "War die gesetzte Anhörungsfrist zu kurz oder unterblieb die Fortschrittsinformation bei berechtigtem Interesse?",
+              "en": "Was the comment period too short or progress reporting refused despite legitimate interest?"
+            },
+            "anhang_v_geheimschutz_und_zuleitung": {
+              "de": "Fehlen Anhang-V-Angaben, erforderliche Sicherheitsempfehlungen oder Zuleitung an ERA/Landesbehörde?",
+              "en": "Are Annex V elements, safety recommendations, or ERA/Land transmittals missing?"
+            },
+            "veroeffentlichung_monate_nach_ereignis": {
+              "de": "Blieb die Veröffentlichung länger als zwölf Monate aus?",
+              "en": "Was publication delayed beyond twelve months?"
+            },
+            "jaehrlicher_zwischenbericht_veroeffentlicht": {
+              "de": "Fehlte trotz Überschreitung der 12-Monats-Frist ein Zwischenbericht zum Jahrestag?",
+              "en": "Was an annual interim report missing despite exceeding 12 months?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
