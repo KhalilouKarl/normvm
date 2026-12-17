@@ -1,0 +1,3618 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "aktg",
+  "jurabk": "AktG",
+  "batch_id": "aktg_w1_p06",
+  "domain_id": "civil_commercial",
+  "wave": 1,
+  "xml_sha256": "e0f7c614e975f2359f99ce98a47785bd9a09806b0726c777762ab4de0f560ca6",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s247",
+      "enbez": "§ 247",
+      "unit_slug": "s247_streitwert",
+      "citation": "AktG § 247 Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 496108,
+      "byte_end": 497884,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Streitwertbegrenzung auf ein Zehntel des Grundkapitals bzw. höchstens 500.000 Euro sowie die Streitwertspaltung greifen ein.",
+        "consequence_en": "The dispute-value cap at one-tenth of share capital or at most 500,000 EUR and split cost allocation apply."
+      },
+      "elements": [
+        {
+          "id": "anfechtungs_oder_nichtigkeitsklage",
+          "kind": "BOOL",
+          "label_de": "Anfechtungs- oder Nichtigkeitsklage anhängig vor dem Prozessgericht (§ 247 Abs. 1)",
+          "label_en": "Rescission or nullity action pending before the trial court (§ 247(1))",
+          "xml_anchor": "Den Streitwert bestimmt das Prozeßgericht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "streitwert_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Festgesetzter Streitwert in Cent (§ 247 Abs. 1 S. 2: Cap 500.000 Euro = 50000000 Cent)",
+          "label_en": "Determined dispute value in cents (§ 247(1) s. 2: 500,000 EUR = 50000000 cents cap)",
+          "xml_anchor": "wenn dieses Zehntel mehr als 500.000 Euro beträgt, 500.000 Euro",
+          "min": 0,
+          "max": 100000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "grundkapital_zehntel_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Ein Zehntel des Grundkapitals in Cent (§ 247 Abs. 1 S. 2)",
+          "label_en": "One-tenth of share capital in cents (§ 247(1) s. 2)",
+          "xml_anchor": "ein Zehntel des Grundkapitals",
+          "min": 0,
+          "max": 100000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bedeutung_hoeher_fuer_klaeger",
+          "kind": "BOOL",
+          "label_de": "Bedeutung der Sache für den Kläger übersteigt den Regelhöchstwert (§ 247 Abs. 1 S. 2)",
+          "label_en": "Significance of matter for claimant exceeds statutory cap (§ 247(1) s. 2)",
+          "xml_anchor": "Bedeutung der Sache für den Kläger höher zu bewerten ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "streitwertspaltung_gefaehrdung_antrag",
+          "kind": "BOOL",
+          "label_de": "Glaubhafte Gefährdung der wirtschaftlichen Lage bei Antrag vor Verhandlung zur Hauptsache (§ 247 Abs. 2, 3)",
+          "label_en": "Credible threat to economic position upon motion prior to main hearing (§ 247(2), (3))",
+          "xml_anchor": "wirtschaftliche Lage erheblich gefährden würde",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "anfechtungs_oder_nichtigkeitsklage"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "anfechtungs_oder_nichtigkeitsklage"
+          },
+          {
+            "any": [
+              {
+                "le": [
+                  {
+                    "var": "streitwert_cents"
+                  },
+                  {
+                    "min": [
+                      {
+                        "var": "grundkapital_zehntel_cents"
+                      },
+                      {
+                        "int": 50000000
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "var": "bedeutung_hoeher_fuer_klaeger"
+              },
+              {
+                "var": "streitwertspaltung_gefaehrdung_antrag"
+              }
+            ]
+          }
+        ]
+      },
+      "defeater_note": "Encodes min(1/10 share capital, 500,000 EUR = 50M cents) cap unless higher claimant significance applies (Abs. 1), plus Abs. 2–3 economic hardship split.",
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger / Antragsteller",
+          "role_en": "Claimant / Applicant",
+          "questions": {
+            "anfechtungs_oder_nichtigkeitsklage": {
+              "de": "Liegt eine aktienrechtliche Beschlussmängelklage vor?",
+              "en": "Is a corporate resolution-challenge action pending?"
+            },
+            "streitwert_cents": {
+              "de": "Wie hoch ist der angesetzte Streitwert in Cent?",
+              "en": "What is the assessed dispute value in cents?"
+            },
+            "grundkapital_zehntel_cents": {
+              "de": "Wie hoch ist ein Zehntel des Grundkapitals in Cent?",
+              "en": "What is one-tenth of share capital in cents?"
+            },
+            "bedeutung_hoeher_fuer_klaeger": {
+              "de": "Übersteigt die Bedeutung für mich ausnahmsweise den Höchstwert?",
+              "en": "Does significance for me exceptionally exceed the statutory cap?"
+            },
+            "streitwertspaltung_gefaehrdung_antrag": {
+              "de": "Gefährdet der Regelstreitwert meine wirtschaftliche Lage erheblich bei rechtzeitigem Antrag?",
+              "en": "Does regular value severely endanger my financial position on timely motion?"
+            }
+          }
+        },
+        {
+          "party_id": "gesellschaft",
+          "role_de": "Beklagte Gesellschaft",
+          "role_en": "Defendant company",
+          "questions": {
+            "anfechtungs_oder_nichtigkeitsklage": {
+              "de": "Greift der Streitwertrahmen des § 247 für die vorliegende Klage?",
+              "en": "Does the § 247 dispute-value framework apply to this suit?"
+            },
+            "streitwert_cents": {
+              "de": "Überschreitet der festgesetzte Streitwert 500.000 Euro bzw. 1/10 des Grundkapitals?",
+              "en": "Does the fixed dispute value exceed 500,000 EUR or 1/10 of share capital?"
+            },
+            "grundkapital_zehntel_cents": {
+              "de": "Welcher Betrag entspricht exakt einem Zehntel des Grundkapitals?",
+              "en": "What amount equals exactly one-tenth of share capital?"
+            },
+            "bedeutung_hoeher_fuer_klaeger": {
+              "de": "Rechtfertigt das wirtschaftliche Klägerinteresse einen höheren Streitwert?",
+              "en": "Does claimant's economic interest justify a higher dispute value?"
+            },
+            "streitwertspaltung_gefaehrdung_antrag": {
+              "de": "Wurde der Antrag erst nach Beginn der Hauptsacheverhandlung ohne Heraufsetzung gestellt?",
+              "en": "Was the motion filed after main hearing without an upward value revision?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "regel_streitwert_cap_s247",
+          "kind": "EUR_CENTS",
+          "label_de": "Regelhöchststreitwert (ein Zehntel des Grundkapitals, max. 500.000 Euro)",
+          "label_en": "Regular statutory dispute-value cap (one-tenth of share capital, max 500,000 EUR)",
+          "xml_anchor": "wenn dieses Zehntel mehr als 500.000 Euro beträgt, 500.000 Euro",
+          "when_holds": {
+            "min": [
+              {
+                "var": "grundkapital_zehntel_cents"
+              },
+              {
+                "int": 50000000
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s254",
+      "enbez": "§ 254",
+      "unit_slug": "s254_anfechtung_bilanzgewinn",
+      "citation": "AktG § 254 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 508631,
+      "byte_end": 509841,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Beschluss über die Verwendung des Bilanzgewinns ist wegen übermäßiger Rücklagenbildung anfechtbar.",
+        "consequence_en": "The resolution on appropriation of distributable profit may be contested for excessive reserve retention."
+      },
+      "elements": [
+        {
+          "id": "ruecklage_oder_vortrag_ungesperrt",
+          "kind": "BOOL",
+          "label_de": "Hauptversammlung stellt nicht gesperrte Beträge in Gewinnrücklagen ein oder trägt sie vor (§ 254 Abs. 1)",
+          "label_en": "General meeting allocates unrestricted amounts to profit reserves or carries forward (§ 254(1))",
+          "xml_anchor": "Beträge in Gewinnrücklagen einstellt oder als Gewinn vorträgt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kaufmaennisch_nicht_notwendig",
+          "kind": "BOOL",
+          "label_de": "Einstellung ist bei vernünftiger kaufmännischer Beurteilung zur Lebensfähigkeitssicherung nicht notwendig (§ 254 Abs. 1)",
+          "label_en": "Retention is unnecessary under reasonable commercial judgment to secure viability (§ 254(1))",
+          "xml_anchor": "bei vernünftiger kaufmännischer Beurteilung nicht notwendig ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "verteilter_gewinn_bps",
+          "kind": "BPS",
+          "label_de": "Verteilter Gewinn in Basispunkten des eingezahlten Grundkapitals (§ 254 Abs. 1: < 4% = 400 BPS)",
+          "label_en": "Distributed profit in basis points of called share capital (§ 254(1): < 4% = 400 BPS)",
+          "xml_anchor": "mindestens vier vom Hundert des Grundkapitals abzüglich von noch nicht eingeforderten Einlagen",
+          "min": 0,
+          "max": 2000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "klaeger_anteile",
+          "kind": "COUNT",
+          "label_de": "Anteile der anfechtenden Aktionäre (§ 254 Abs. 2 S. 3: >= 1/20)",
+          "label_en": "Shares held by contesting shareholders (§ 254(2) s. 3: >= 1/20)",
+          "xml_anchor": "zwanzigsten Teil des Grundkapitals",
+          "min": 0,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "grundkapital_anteile",
+          "kind": "COUNT",
+          "label_de": "Gesamtanteile des Grundkapitals (§ 254 Abs. 2 S. 3)",
+          "label_en": "Total shares of share capital (§ 254(2) s. 3)",
+          "xml_anchor": "zwanzigsten Teil des Grundkapitals oder den anteiligen Betrag",
+          "min": 1,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anteiliger_betrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Anteiliger Betrag der Kläger in Cent (§ 254 Abs. 2 S. 3: >= 500.000 Euro = 50000000 Cent)",
+          "label_en": "Pro-rata nominal amount of claimants in cents (§ 254(2) s. 3: >= 500,000 EUR = 50000000 cents)",
+          "xml_anchor": "anteiligen Betrag von 500.000 Euro erreichen",
+          "min": 0,
+          "max": 100000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "ruecklage_oder_vortrag_ungesperrt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "ruecklage_oder_vortrag_ungesperrt"
+          },
+          {
+            "var": "kaufmaennisch_nicht_notwendig"
+          },
+          {
+            "lt": [
+              {
+                "var": "verteilter_gewinn_bps"
+              },
+              {
+                "int": 400
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "ge": [
+                  {
+                    "mul": [
+                      {
+                        "var": "klaeger_anteile"
+                      },
+                      {
+                        "int": 20
+                      }
+                    ]
+                  },
+                  {
+                    "var": "grundkapital_anteile"
+                  }
+                ]
+              },
+              {
+                "ge": [
+                  {
+                    "var": "anteiliger_betrag_cents"
+                  },
+                  {
+                    "int": 50000000
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "aktg",
+          "target_norm_id": "s243",
+          "relation": "modifies",
+          "xml_anchor": "außer nach § 243 auch angefochten werden",
+          "note": "Erweitert die allgemeinen Anfechtungsgründe des § 243 AktG um Gewinnverwendungsanfechtung."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "aktionaer_minderheit",
+          "role_de": "Anfechtende Aktionäre",
+          "role_en": "Contesting shareholders",
+          "questions": {
+            "ruecklage_oder_vortrag_ungesperrt": {
+              "de": "Wurden ausschüttungsfähige Beträge in Gewinnrücklagen eingestellt oder vorgetragen?",
+              "en": "Were distributable amounts allocated to profit reserves or carried forward?"
+            },
+            "kaufmaennisch_nicht_notwendig": {
+              "de": "War diese Thesaurierung zur Sicherung der Widerstandsfähigkeit nicht notwendig?",
+              "en": "Was this retention unnecessary to secure business viability?"
+            },
+            "verteilter_gewinn_bps": {
+              "de": "Bleibt die beschlossene Dividende unter 4% (400 BPS) des eingezahlten Grundkapitals?",
+              "en": "Does the resolved dividend remain below 4% (400 BPS) of paid-in share capital?"
+            },
+            "klaeger_anteile": {
+              "de": "Erreichen unsere Anteile mindestens 1/20 des Grundkapitals?",
+              "en": "Do our shares reach at least 1/20 of share capital?"
+            },
+            "grundkapital_anteile": {
+              "de": "Wie viele Anteile bilden das gesamte Grundkapital?",
+              "en": "How many shares make up total share capital?"
+            },
+            "anteiliger_betrag_cents": {
+              "de": "Erreichen wir alternativ den anteiligen Betrag von 500.000 Euro?",
+              "en": "Do we alternatively reach the pro-rata nominal amount of 500,000 EUR?"
+            }
+          }
+        },
+        {
+          "party_id": "gesellschaft",
+          "role_de": "Gesellschaft",
+          "role_en": "Company",
+          "questions": {
+            "ruecklage_oder_vortrag_ungesperrt": {
+              "de": "Waren die Beträge bereits kraft Gesetzes oder Satzung von der Verteilung gesperrt?",
+              "en": "Were the amounts already barred from distribution by law or charter?"
+            },
+            "kaufmaennisch_nicht_notwendig": {
+              "de": "War die Rücklage bei vernünftiger kaufmännischer Beurteilung geboten?",
+              "en": "Was the reserve warranted under sound commercial judgment?"
+            },
+            "verteilter_gewinn_bps": {
+              "de": "Erreicht der ausgeschüttete Gewinn mindestens vier Prozent (400 BPS)?",
+              "en": "Does the distributed profit reach at least four percent (400 BPS)?"
+            },
+            "klaeger_anteile": {
+              "de": "Verfehlen die Klägeranteile den zwanzigsten Teil des Grundkapitals?",
+              "en": "Do claimants' shares fall below one-twentieth of share capital?"
+            },
+            "grundkapital_anteile": {
+              "de": "Welches Gesamtkapital gilt als Bezugsgröße?",
+              "en": "What total share capital governs the quorum denominator?"
+            },
+            "anteiliger_betrag_cents": {
+              "de": "Bleibt der anteilige Betrag der Kläger unter 500.000 Euro?",
+              "en": "Does claimants' pro-rata amount remain below 500,000 EUR?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s255",
+      "enbez": "§ 255",
+      "unit_slug": "s255_anfechtung_kapitalerhoehung_einlagen",
+      "citation": "AktG § 255 Abs. 1–7",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 510118,
+      "byte_end": 513547,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Dem vom Bezugsrecht betroffenen Aktionär steht bei unangemessen niedrigem Einlagewert ein baren Ausgleich nebst Zinsen von 5 Prozentpunkten über Basiszinssatz zu.",
+        "consequence_en": "A shareholder affected by preemptive-right disapplication is entitled to cash compensation plus interest at 5 percentage points above the base rate for an unduly low issue value."
+      },
+      "elements": [
+        {
+          "id": "bezugsrecht_anderweitig_betroffen",
+          "kind": "BOOL",
+          "label_de": "Bezugsrecht nicht nach § 186 Abs. 3 S. 4 ganz oder teilweise abbedungen (§ 255 Abs. 4)",
+          "label_en": "Preemptive right disapplied wholly or partly outside § 186(3) s. 4 (§ 255(4))",
+          "xml_anchor": "in anderer Weise als nach § 186 Absatz 3 Satz 4 ganz oder zum Teil ausgeschlossen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einlagewert_unangemessen_niedrig",
+          "kind": "BOOL",
+          "label_de": "Der auf eine Aktie entfallende Wert der Einlage ist unangemessen niedrig (§ 255 Abs. 2, 4)",
+          "label_en": "Contribution value per share is unduly low (§ 255(2), (4))",
+          "xml_anchor": "Wert der Einlage unangemessen niedrig ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "ausgabebetrag_wesentlich_unter_boersenkurs",
+          "kind": "BOOL",
+          "label_de": "Ausgabebetrag unterschreitet bei börsennotierter Gesellschaft den maßgeblichen Börsenkurs wesentlich (§ 255 Abs. 5)",
+          "label_en": "Issue price falls materially below relevant market price at listed company (§ 255(5))",
+          "xml_anchor": "Unterschreitet der Ausgabebetrag den Börsenkurs nicht wesentlich",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "boersentage_mit_kurs",
+          "kind": "COUNT",
+          "label_de": "Börsentage mit Kursfeststellung in den letzten drei Monaten (§ 255 Abs. 5 S. 3 Nr. 3: < 1/3)",
+          "label_en": "Trading days with price quotes in past three months (§ 255(5) s. 3 no. 3: < 1/3)",
+          "xml_anchor": "an weniger als einem Drittel der Börsentage Börsenkurse festgestellt wurden",
+          "min": 0,
+          "max": 100,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "boersentage_gesamt",
+          "kind": "COUNT",
+          "label_de": "Gesamtzahl der Börsentage im Dreimonatszeitraum (§ 255 Abs. 5 S. 3 Nr. 3)",
+          "label_en": "Total trading days in the three-month window (§ 255(5) s. 3 no. 3)",
+          "xml_anchor": "während der letzten drei Monate",
+          "min": 1,
+          "max": 100,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kursabweichung_bps",
+          "kind": "BPS",
+          "label_de": "Aufeinanderfolgende Kursabweichung in Basispunkten (5% = 500 BPS, § 255 Abs. 5 S. 3 Nr. 3)",
+          "label_en": "Consecutive price deviation in basis points (5% = 500 BPS, § 255(5) s. 3 no. 3)",
+          "xml_anchor": "um mehr als 5 Prozent voneinander abweichen",
+          "min": 0,
+          "max": 3000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "bezugsrecht_anderweitig_betroffen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "bezugsrecht_anderweitig_betroffen"
+          },
+          {
+            "var": "einlagewert_unangemessen_niedrig"
+          },
+          {
+            "var": "ausgabebetrag_wesentlich_unter_boersenkurs"
+          },
+          {
+            "any": [
+              {
+                "ge": [
+                  {
+                    "mul": [
+                      {
+                        "var": "boersentage_mit_kurs"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  },
+                  {
+                    "var": "boersentage_gesamt"
+                  }
+                ]
+              },
+              {
+                "gt": [
+                  {
+                    "var": "kursabweichung_bps"
+                  },
+                  {
+                    "int": 500
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "verzugszins_aufschlag_s255_abs6",
+          "kind": "BPS",
+          "label_de": "Jährlicher Zinsaufschlag über dem Basiszinssatz (5 Prozentpunkte = 500 BPS)",
+          "label_en": "Annual interest margin above base rate (5 percentage points = 500 bps)",
+          "xml_anchor": "mit jährlich 5 Prozentpunkten über dem jeweiligen Basiszinssatz",
+          "when_holds": {
+            "int": 500
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "aktg",
+          "target_norm_id": "s186",
+          "relation": "modifies",
+          "xml_anchor": "als nach § 186 Absatz 3 Satz 4",
+          "note": "Verweist Anfechtungsrügen wegen zu niedrigen Ausgabepreises ins Spruchverfahren."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "aktionaer",
+          "role_de": "Aktionär",
+          "role_en": "Shareholder",
+          "questions": {
+            "bezugsrecht_anderweitig_betroffen": {
+              "de": "Wurde mein Bezugsrecht außerhalb von § 186 Abs. 3 S. 4 abbedungen?",
+              "en": "Was my preemptive right disapplied outside § 186(3) s. 4?"
+            },
+            "einlagewert_unangemessen_niedrig": {
+              "de": "Ist der auf eine neue Aktie entfallende Einlagewert unangemessen niedrig?",
+              "en": "Is the per-share contribution value unduly low?"
+            },
+            "ausgabebetrag_wesentlich_unter_boersenkurs": {
+              "de": "Unterschreitet der Ausgabebetrag den Börsenkurs wesentlich?",
+              "en": "Does the issue price fall materially below market price?"
+            },
+            "boersentage_mit_kurs": {
+              "de": "An wie vielen Börsentagen wurden in den letzten drei Monaten Kurse festgestellt?",
+              "en": "On how many trading days were prices quoted in the past three months?"
+            },
+            "boersentage_gesamt": {
+              "de": "Wie viele Börsentage umfasste der Dreimonatszeitraum?",
+              "en": "How many trading days were in the three-month period?"
+            },
+            "kursabweichung_bps": {
+              "de": "Wichen aufeinanderfolgende Kurse um mehr als 5% (500 BPS) ab?",
+              "en": "Did consecutive prices deviate by more than 5% (500 BPS)?"
+            }
+          }
+        },
+        {
+          "party_id": "gesellschaft",
+          "role_de": "Gesellschaft",
+          "role_en": "Company",
+          "questions": {
+            "bezugsrecht_anderweitig_betroffen": {
+              "de": "Fällt die Maßnahme unter die Ausnahme des § 186 Abs. 3 S. 4?",
+              "en": "Does the measure fall under the § 186(3) s. 4 safe harbor?"
+            },
+            "einlagewert_unangemessen_niedrig": {
+              "de": "Entspricht der Ausgabebetrag einer angemessenen Bewertung der Einlage?",
+              "en": "Does the issue price reflect an appropriate contribution valuation?"
+            },
+            "ausgabebetrag_wesentlich_unter_boersenkurs": {
+              "de": "Unterschreitet der Ausgabepreis den Börsenkurs allenfalls unwesentlich?",
+              "en": "Is any discount to market price at most immaterial?"
+            },
+            "boersentage_mit_kurs": {
+              "de": "Erreichten die Börsentage mit Kursnotierung mindestens ein Drittel?",
+              "en": "Did trading days with quotes reach at least one-third?"
+            },
+            "boersentage_gesamt": {
+              "de": "Wie viele Gesamtbörsentage lagen im Vergleichszeitraum vor?",
+              "en": "How many total trading days occurred in the reference window?"
+            },
+            "kursabweichung_bps": {
+              "de": "Blieben Kurssprünge innerhalb von fünf Prozent (500 BPS)?",
+              "en": "Did price swings stay within five percent (500 BPS)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s255a",
+      "enbez": "§ 255a",
+      "unit_slug": "s255a_gewaehrung_zusaetzlicher_aktien",
+      "citation": "AktG § 255a Abs. 1–7",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 513809,
+      "byte_end": 516650,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Anstelle oder neben baren Zahlungen werden zusätzliche Aktien gewährt sowie Entschädigungen und nachträgliche Bezugsrechte eingeräumt.",
+        "consequence_en": "Additional shares are granted instead of or alongside cash payments, together with compensation and retroactive subscription rights."
+      },
+      "elements": [
+        {
+          "id": "beschluss_zusaetzliche_aktien",
+          "kind": "BOOL",
+          "label_de": "Kapitalerhöhungsbeschluss sieht zusätzliche Aktien statt barer Ausgleichszahlung vor (§ 255a Abs. 1)",
+          "label_en": "Capital-increase resolution provides additional shares instead of cash compensation (§ 255a(1))",
+          "xml_anchor": "anstelle einer baren Ausgleichszahlung (§ 255 Absatz 4) zusätzliche Aktien",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nachtraegliches_bezugsrecht_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate ab Rechtskraft bis Ausübung des nachträglichen Bezugsrechts (§ 255a Abs. 2 S. 3: <= 1 Monat)",
+          "label_en": "Months from finality until exercise of retroactive subscription right (§ 255a(2) s. 3: <= 1 month)",
+          "xml_anchor": "binnen eines Monats nach Eintritt der Rechtskraft der Entscheidung",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "spitzen_oder_unmoeglich_barzuzahlung",
+          "kind": "BOOL",
+          "label_de": "Bare Zuzahlung bei Spitzenbeträgen oder Unmöglichkeit der Aktiengewährung (§ 255a Abs. 3)",
+          "label_en": "Cash top-up for fractional amounts or impossibility of share grant (§ 255a(3))",
+          "xml_anchor": "um Spitzenbeträge auszugleichen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "entschaedigung_ausgleich_s304_abs5",
+          "kind": "BOOL",
+          "label_de": "Geldentschädigung für entgangene Gewinne oder angemessenen Ausgleich nach § 304 (§ 255a Abs. 5)",
+          "label_en": "Cash compensation for missed dividends or appropriate § 304 compensation (§ 255a(5))",
+          "xml_anchor": "angemessenen Ausgleich gemäß § 304 des Aktiengesetzes",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "beschluss_zusaetzliche_aktien"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "beschluss_zusaetzliche_aktien"
+          },
+          {
+            "le": [
+              {
+                "var": "nachtraegliches_bezugsrecht_monate"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "spitzen_oder_unmoeglich_barzuzahlung"
+              },
+              {
+                "var": "entschaedigung_ausgleich_s304_abs5"
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "aktg",
+          "target_norm_id": "s255",
+          "relation": "modifies",
+          "xml_anchor": "§ 255 Absatz 4",
+          "note": "Ermöglicht Aktienausgleich anstelle der Barabfindung des § 255 Abs. 4 AktG."
+        },
+        {
+          "target_law_slug": "aktg",
+          "target_norm_id": "s304",
+          "relation": "requires",
+          "xml_anchor": "§ 304 des Aktiengesetzes",
+          "note": "Bezieht entgangenen angemessenen Ausgleich nach § 304 AktG in die Geldentschädigung ein."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "aktionaer",
+          "role_de": "Berechtigter Aktionär",
+          "role_en": "Entitled shareholder",
+          "questions": {
+            "beschluss_zusaetzliche_aktien": {
+              "de": "Sieht der Beschluss die Gewährung zusätzlicher Aktien statt Barauszahlung vor?",
+              "en": "Does the resolution provide additional shares instead of cash payment?"
+            },
+            "nachtraegliches_bezugsrecht_monate": {
+              "de": "Habe ich das nachträgliche Bezugsrecht binnen eines Monats nach Rechtskraft ausgeübt?",
+              "en": "Did I exercise the retroactive subscription right within one month of finality?"
+            },
+            "spitzen_oder_unmoeglich_barzuzahlung": {
+              "de": "Entstehen Spitzenbeträge oder ist die Aktienlieferung unmöglich geworden?",
+              "en": "Do fractions arise or has share delivery become impossible?"
+            },
+            "entschaedigung_ausgleich_s304_abs5": {
+              "de": "Blieben Gewinne oder § 304-Ausgleichszahlungen infolge der Unterbewertung aus?",
+              "en": "Were profits or § 304 payments missed due to the low issue value?"
+            }
+          }
+        },
+        {
+          "party_id": "gesellschaft",
+          "role_de": "Gesellschaft",
+          "role_en": "Company",
+          "questions": {
+            "beschluss_zusaetzliche_aktien": {
+              "de": "Enthält der Kapitalerhöhungsbeschluss eine Aktiengewährungs-Option?",
+              "en": "Does the capital-increase resolution include a share-grant option?"
+            },
+            "nachtraegliches_bezugsrecht_monate": {
+              "de": "Verstrich die einmonatige Ausübungsfrist nach Rechtskraft des Spruchbeschlusses?",
+              "en": "Did the one-month exercise deadline after finality expire?"
+            },
+            "spitzen_oder_unmoeglich_barzuzahlung": {
+              "de": "Können alle Ansprüche vollständig in ganzen Aktien ohne Spitzen erfüllt werden?",
+              "en": "Can all claims be satisfied entirely in whole shares without fractions?"
+            },
+            "entschaedigung_ausgleich_s304_abs5": {
+              "de": "Wurden alle laufenden Gewinne und Ausgleichsansprüche ungekürzt geleistet?",
+              "en": "Were all ongoing dividends and compensation claims paid in full?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s256",
+      "enbez": "§ 256",
+      "unit_slug": "s256_nichtigkeit_jahresabschluss",
+      "citation": "AktG § 256 Abs. 1–7",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 520659,
+      "byte_end": 526327,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Der festgestellte Jahresabschluss ist nichtig und die Nichtigkeit kann noch fristgerecht geltend gemacht werden.",
+        "consequence_en": "The adopted annual financial statements are void and nullity can still be asserted within the statutory period."
+      },
+      "elements": [
+        {
+          "id": "schwerer_mangel_abs1_bis_3",
+          "kind": "BOOL",
+          "label_de": "Gläubigerschutz-, Prüfungs-, Rücklagen- oder Organmitwirkungsmangel (§ 256 Abs. 1–3)",
+          "label_en": "Creditor-protection, audit, reserve, or corporate-body defect (§ 256(1)–(3))",
+          "xml_anchor": "ausschließlich oder überwiegend zum Schutz der Gläubiger der Gesellschaft",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "gliederung_wesentlich_beeintraechtigt_abs4",
+          "kind": "BOOL",
+          "label_de": "Klarheit und Übersichtlichkeit durch Gliederungs- oder Formblattverstoß wesentlich beeinträchtigt (§ 256 Abs. 4)",
+          "label_en": "Clarity and transparency materially impaired by classification or form breach (§ 256(4))",
+          "xml_anchor": "Klarheit und Übersichtlichkeit dadurch wesentlich beeinträchtigt sind",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "bewertungsverstoss_abs5",
+          "kind": "BOOL",
+          "label_de": "Überbewertung oder vorsätzlich unrichtige bzw. verschleiernde Unterbewertung (§ 256 Abs. 5)",
+          "label_en": "Overvaluation or intentional misstating/concealing undervaluation (§ 256(5))",
+          "xml_anchor": "Posten überbewertet oder",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monate_seit_unternehmensregister",
+          "kind": "MONTHS",
+          "label_de": "Monate seit Einstellung des Jahresabschlusses in das Unternehmensregister (§ 256 Abs. 6: 6 Monate bzw. 3 Jahre)",
+          "label_en": "Months since filing of financial statements in company register (§ 256(6): 6 months or 3 years)",
+          "xml_anchor": "Einstellung des Jahresabschlusses in das Unternehmensregister",
+          "min": 0,
+          "max": 60,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sechs_monate_heilungsfall",
+          "kind": "BOOL",
+          "label_de": "Fallgruppe der sechsmonatigen Heilungsfrist nach Abs. 1 Nr. 3, 4, Abs. 2 oder Abs. 3 Nr. 1, 2 (§ 256 Abs. 6)",
+          "label_en": "Category subject to six-month cure period under subsec. 1(3)–(4), (2), or (3)(1)–(2) (§ 256(6))",
+          "xml_anchor": "des Absatzes 2 und des Absatzes 3 Nr. 1 und 2 sechs Monate",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nichtigkeitsklage_rechtshaengig",
+          "kind": "BOOL",
+          "label_de": "Nichtigkeitsklage ist vor Fristablauf rechtshängig geworden (§ 256 Abs. 6 S. 2)",
+          "label_en": "Action for declaration of nullity became pending prior to expiry (§ 256(6) s. 2)",
+          "xml_anchor": "Klage auf Feststellung der Nichtigkeit des Jahresabschlusses rechtshängig",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "schwerer_mangel_abs1_bis_3"
+          },
+          {
+            "var": "gliederung_wesentlich_beeintraechtigt_abs4"
+          },
+          {
+            "var": "bewertungsverstoss_abs5"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "var": "schwerer_mangel_abs1_bis_3"
+              },
+              {
+                "var": "gliederung_wesentlich_beeintraechtigt_abs4"
+              },
+              {
+                "var": "bewertungsverstoss_abs5"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "nichtigkeitsklage_rechtshaengig"
+              },
+              {
+                "all": [
+                  {
+                    "var": "sechs_monate_heilungsfall"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "monate_seit_unternehmensregister"
+                      },
+                      {
+                        "int": 6
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "sechs_monate_heilungsfall"
+                    }
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "monate_seit_unternehmensregister"
+                      },
+                      {
+                        "int": 36
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "aktg",
+          "target_norm_id": "s249",
+          "relation": "requires",
+          "xml_anchor": "gilt § 249 sinngemäß",
+          "note": "Prozessrecht der Nichtigkeitsklage gegen den Jahresabschluss richtet sich nach § 249 AktG."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger (Aktionär / Organ)",
+          "role_en": "Claimant (Shareholder / Corporate body)",
+          "questions": {
+            "schwerer_mangel_abs1_bis_3": {
+              "de": "Liegt ein Verstoß gegen Gläubigerschutz, Prüfungspflicht, Rücklagen oder Mitwirkung vor?",
+              "en": "Is there a breach of creditor protection, audit duty, reserves, or body participation?"
+            },
+            "gliederung_wesentlich_beeintraechtigt_abs4": {
+              "de": "Wird die Klarheit und Übersichtlichkeit wesentlich beeinträchtigt?",
+              "en": "Are clarity and transparency materially impaired?"
+            },
+            "bewertungsverstoss_abs5": {
+              "de": "Wurden Aktiv- oder Passivposten unzulässig über- oder vorsätzlich unterbewertet?",
+              "en": "Were asset or liability items impermissibly over- or intentionally undervalued?"
+            },
+            "monate_seit_unternehmensregister": {
+              "de": "Wie viele Monate sind seit Einstellung im Unternehmensregister vergangen?",
+              "en": "How many months elapsed since filing in the company register?"
+            },
+            "sechs_monate_heilungsfall": {
+              "de": "Unterliegt der konkrete Mangel der verkürzten Sechsmonatsfrist?",
+              "en": "Is the specific defect subject to the shortened six-month deadline?"
+            },
+            "nichtigkeitsklage_rechtshaengig": {
+              "de": "Wurde rechtzeitig vor Fristablauf Nichtigkeitsklage erhoben?",
+              "en": "Was a nullity action brought before deadline expiration?"
+            }
+          }
+        },
+        {
+          "party_id": "gesellschaft",
+          "role_de": "Gesellschaft",
+          "role_en": "Company",
+          "questions": {
+            "schwerer_mangel_abs1_bis_3": {
+              "de": "Wurden Gläubigerschutz-, Prüfungs-, Rücklagen- und Zuständigkeitsregeln gewahrt?",
+              "en": "Were creditor, audit, reserve, and competence rules observed?"
+            },
+            "gliederung_wesentlich_beeintraechtigt_abs4": {
+              "de": "Bleibt die Übersichtlichkeit trotz etwaiger Gliederungsabweichung gewahrt?",
+              "en": "Does transparency remain intact despite any presentation deviation?"
+            },
+            "bewertungsverstoss_abs5": {
+              "de": "Greift eine sektorale Bewertungsvorschrift nach §§ 340e ff. oder 341b ff. HGB?",
+              "en": "Does a sector valuation rule under §§ 340e et seq. or 341b et seq. HGB apply?"
+            },
+            "monate_seit_unternehmensregister": {
+              "de": "Ist die Heilungsfrist von 6 Monaten bzw. 3 Jahren bereits abgelaufen?",
+              "en": "Has the 6-month or 3-year cure period already expired?"
+            },
+            "sechs_monate_heilungsfall": {
+              "de": "Greift zugunsten der Heilung bereits die Sechsmonatsfrist des Absatzes 6?",
+              "en": "Does the six-month cure period under subsection 6 apply?"
+            },
+            "nichtigkeitsklage_rechtshaengig": {
+              "de": "Blieb eine fristwahrende Rechtshängigkeit aus?",
+              "en": "Was timely lis pendens absent?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s258",
+      "enbez": "§ 258",
+      "unit_slug": "s258_bestellung_sonderpruefer_abschluss",
+      "citation": "AktG § 258 Abs. 1–5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 527896,
+      "byte_end": 531412,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Landgericht hat auf Minderheitsantrag Sonderprüfer wegen Unterbewertung oder fehlender Anhangangaben zu bestellen.",
+        "consequence_en": "The Regional Court must appoint special auditors upon minority motion for undervaluation or omitted notes disclosures."
+      },
+      "elements": [
+        {
+          "id": "anlass_unterbewertung_oder_anhang",
+          "kind": "BOOL",
+          "label_de": "Anlass für Annahme nicht unwesentlicher Unterbewertung oder unvollständiger Anhangangaben nach Nachfrage (§ 258 Abs. 1)",
+          "label_en": "Grounds to suspect non-immaterial undervaluation or incomplete notes after HV inquiry (§ 258(1))",
+          "xml_anchor": "nicht unwesentlich unterbewertet sind",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "kreditinstitut_s340f_ausnahme",
+          "kind": "BOOL",
+          "label_de": "Abweichung beruht auf zulässiger Anwendung von § 340f HGB bei Kreditinstituten (§ 258 Abs. 1a Ausschluss)",
+          "label_en": "Deviation rests on permissible § 340f HGB reserve rule for banks (§ 258(1a) bar)",
+          "xml_anchor": "auf der Anwendung des § 340f des Handelsgesetzbuchs beruhen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "antrag_monate_nach_hv",
+          "kind": "MONTHS",
+          "label_de": "Monate nach Hauptversammlung bis Antragstellung (§ 258 Abs. 2 S. 1: <= 1 Monat)",
+          "label_en": "Months after general meeting until motion filing (§ 258(2) s. 1: <= 1 month)",
+          "xml_anchor": "innerhalb eines Monats nach der Hauptversammlung",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "quorum_s142_abs2_erreicht",
+          "kind": "BOOL",
+          "label_de": "Antragsteller erreichen Schwellenwert des § 142 Abs. 2 und hinterlegen Aktien (§ 258 Abs. 2 S. 3, 4)",
+          "label_en": "Applicants meet § 142(2) threshold and deposit/lock shares (§ 258(2) s. 3, 4)",
+          "xml_anchor": "Schwellenwert des § 142 Abs. 2 erreichen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besitzdauer_vor_hv_monate",
+          "kind": "MONTHS",
+          "label_de": "Vorbesitzdauer der Aktien vor der Hauptversammlung in Monaten (§ 258 Abs. 2 S. 4: >= 3 Monate)",
+          "label_en": "Pre-meeting share holding duration in months (§ 258(2) s. 4: >= 3 months)",
+          "xml_anchor": "seit mindestens drei Monaten vor dem Tag der Hauptversammlung Inhaber der Aktien sind",
+          "min": 0,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "pruefer_unabhaengig_3j",
+          "kind": "BOOL",
+          "label_de": "Vorgeschlagener Wirtschaftsprüfer war in den letzten 3 Jahren nicht Abschlussprüfer (§ 258 Abs. 4 S. 3)",
+          "label_en": "Proposed CPA was not statutory auditor in the past 3 years (§ 258(4) s. 3)",
+          "xml_anchor": "in den letzten drei Jahren vor der Bestellung Abschlußprüfer der Gesellschaft waren",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "anlass_unterbewertung_oder_anhang"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "anlass_unterbewertung_oder_anhang"
+          },
+          {
+            "not": {
+              "var": "kreditinstitut_s340f_ausnahme"
+            }
+          },
+          {
+            "le": [
+              {
+                "var": "antrag_monate_nach_hv"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "var": "quorum_s142_abs2_erreicht"
+          },
+          {
+            "ge": [
+              {
+                "var": "besitzdauer_vor_hv_monate"
+              },
+              {
+                "int": 3
+              }
+            ]
+          },
+          {
+            "var": "pruefer_unabhaengig_3j"
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "aktg",
+          "target_norm_id": "s142",
+          "relation": "requires",
+          "xml_anchor": "Schwellenwert des § 142 Abs. 2",
+          "note": "Übernimmt Antragsquorum (1% / 100.000 EUR) und Vergütungsregeln aus § 142 AktG."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "minderheit",
+          "role_de": "Antragstellende Aktionäre",
+          "role_en": "Applicant shareholders",
+          "questions": {
+            "anlass_unterbewertung_oder_anhang": {
+              "de": "Besteht Anlass für nicht unwesentliche Unterbewertung oder fehlende Anhangangaben?",
+              "en": "Is there cause for non-immaterial undervaluation or missing notes?"
+            },
+            "kreditinstitut_s340f_ausnahme": {
+              "de": "Beruht die stille Reserve etwa auf § 340f HGB?",
+              "en": "Does the hidden reserve rest on § 340f HGB?"
+            },
+            "antrag_monate_nach_hv": {
+              "de": "Wurde der Antrag binnen eines Monats nach der Hauptversammlung gestellt?",
+              "en": "Was the motion filed within one month of the general meeting?"
+            },
+            "quorum_s142_abs2_erreicht": {
+              "de": "Sind Schwellenwert nach § 142 Abs. 2 und Veräußerungsverbot belegt?",
+              "en": "Are § 142(2) threshold and non-disposal assurance documented?"
+            },
+            "besitzdauer_vor_hv_monate": {
+              "de": "Hielten wir die Aktien mindestens drei Monate vor dem HV-Tag?",
+              "en": "Did we hold the shares at least three months before the meeting date?"
+            },
+            "pruefer_unabhaengig_3j": {
+              "de": "Ist der Sonderprüfer frei von dreijähriger Vorbefassung als Abschlussprüfer?",
+              "en": "Is the special auditor free of statutory-auditor status in the past 3 years?"
+            }
+          }
+        },
+        {
+          "party_id": "gesellschaft",
+          "role_de": "Gesellschaft",
+          "role_en": "Company",
+          "questions": {
+            "anlass_unterbewertung_oder_anhang": {
+              "de": "Fehlt ein konkreter Anhaltspunkt für wesentliche Unterbewertung oder Frageverweigerung?",
+              "en": "Is concrete basis for material undervaluation or refused inquiry lacking?"
+            },
+            "kreditinstitut_s340f_ausnahme": {
+              "de": "Greift das Bankprivileg des § 340f HGB ein?",
+              "en": "Does the banking privilege under § 340f HGB apply?"
+            },
+            "antrag_monate_nach_hv": {
+              "de": "Wurde die Monatsfrist nach der Hauptversammlung versäumt?",
+              "en": "Was the one-month deadline after the general meeting missed?"
+            },
+            "quorum_s142_abs2_erreicht": {
+              "de": "Fehlen §-142-Quorum oder Aktienhinterlegung bzw. Sperrbestätigung?",
+              "en": "Are § 142 quorum or share lock-up confirmation missing?"
+            },
+            "besitzdauer_vor_hv_monate": {
+              "de": "Blieb die Vorbesitzzeit unter drei Monaten vor der Hauptversammlung?",
+              "en": "Did prior holding duration fall below three months before the meeting?"
+            },
+            "pruefer_unabhaengig_3j": {
+              "de": "Besteht ein Ausschlussgrund wegen Prüfertätigkeit in den letzten drei Jahren?",
+              "en": "Is there a disqualification from auditing within the last three years?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s260",
+      "enbez": "§ 260",
+      "unit_slug": "s260_gerichtliche_entscheidung_sonderpruefer",
+      "citation": "AktG § 260 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 535053,
+      "byte_end": 537137,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das zuständige Gericht entscheidet über die abschließenden Feststellungen der Sonderprüfer zu Mindest- bzw. Höchstansätzen.",
+        "consequence_en": "The competent court decides on the special auditors' final findings regarding minimum asset or maximum liability valuations."
+      },
+      "elements": [
+        {
+          "id": "feststellung_s259_veroeffentlicht",
+          "kind": "BOOL",
+          "label_de": "Abschließende Feststellungen der Sonderprüfer nach § 259 Abs. 2, 3 im Bundesanzeiger veröffentlicht (§ 260 Abs. 1)",
+          "label_en": "Final findings of special auditors under § 259(2), (3) published in Federal Gazette (§ 260(1))",
+          "xml_anchor": "abschließende Feststellungen der Sonderprüfer nach § 259 Abs. 2 und 3",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "antrag_monate_nach_veroeffentlichung",
+          "kind": "MONTHS",
+          "label_de": "Monate seit Veröffentlichung im Bundesanzeiger bis Antragstellung (§ 260 Abs. 1 S. 1: <= 1 Monat)",
+          "label_en": "Months from Federal Gazette publication until motion filing (§ 260(1) s. 1: <= 1 month)",
+          "xml_anchor": "innerhalb eines Monats nach der Veröffentlichung im Bundesanzeiger",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "antrag_durch_gesellschaft",
+          "kind": "BOOL",
+          "label_de": "Antrag wird von der Gesellschaft selbst gestellt (§ 260 Abs. 1 S. 1, 4)",
+          "label_en": "Motion is filed by the company itself (§ 260(1) s. 1, 4)",
+          "xml_anchor": "können die Gesellschaft oder Aktionäre",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "antragsteller_anteile",
+          "kind": "COUNT",
+          "label_de": "Anteile antragstellender Aktionäre (§ 260 Abs. 1 S. 1: >= 1/20)",
+          "label_en": "Shares held by applicant shareholders (§ 260(1) s. 1: >= 1/20)",
+          "xml_anchor": "zwanzigsten Teil des Grundkapitals",
+          "min": 0,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "grundkapital_anteile",
+          "kind": "COUNT",
+          "label_de": "Gesamtanteile des Grundkapitals (§ 260 Abs. 1 S. 1)",
+          "label_en": "Total shares of share capital (§ 260(1) s. 1)",
+          "xml_anchor": "zwanzigsten Teil des Grundkapitals oder den anteiligen Betrag",
+          "min": 1,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anteiliger_betrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Anteiliger Grundkapitalbetrag der Aktionäre in Cent (§ 260 Abs. 1 S. 1: >= 500.000 Euro = 50000000 Cent)",
+          "label_en": "Shareholders' pro-rata nominal amount in cents (§ 260(1) s. 1: >= 500,000 EUR = 50000000 cents)",
+          "xml_anchor": "Betrag von 500 000 Euro erreichen",
+          "min": 0,
+          "max": 100000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "feststellung_s259_veroeffentlicht"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "feststellung_s259_veroeffentlicht"
+          },
+          {
+            "le": [
+              {
+                "var": "antrag_monate_nach_veroeffentlichung"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "antrag_durch_gesellschaft"
+              },
+              {
+                "ge": [
+                  {
+                    "mul": [
+                      {
+                        "var": "antragsteller_anteile"
+                      },
+                      {
+                        "int": 20
+                      }
+                    ]
+                  },
+                  {
+                    "var": "grundkapital_anteile"
+                  }
+                ]
+              },
+              {
+                "ge": [
+                  {
+                    "var": "anteiliger_betrag_cents"
+                  },
+                  {
+                    "int": 50000000
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "aktg",
+          "target_norm_id": "s247",
+          "relation": "requires",
+          "xml_anchor": "§ 247 gilt sinngemäß",
+          "note": "Kosten- und Streitwertbemessung verweist entsprechend auf § 247 AktG."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragsteller (Gesellschaft / Minderheit)",
+          "role_en": "Applicant (Company / Minority)",
+          "questions": {
+            "feststellung_s259_veroeffentlicht": {
+              "de": "Liegen abschließende Feststellungen der Sonderprüfer nach § 259 vor?",
+              "en": "Were final special-auditor findings issued under § 259?"
+            },
+            "antrag_monate_nach_veroeffentlichung": {
+              "de": "Wurde der Antrag binnen eines Monats nach Bundesanzeiger-Veröffentlichung eingereicht?",
+              "en": "Was the motion filed within one month of Federal Gazette publication?"
+            },
+            "antrag_durch_gesellschaft": {
+              "de": "Stellt die Gesellschaft selbst den Antrag auf gerichtliche Entscheidung?",
+              "en": "Does the company itself petition for judicial review?"
+            },
+            "antragsteller_anteile": {
+              "de": "Erreichen antragstellende Aktionäre mindestens 1/20 des Grundkapitals?",
+              "en": "Do applicant shareholders reach at least 1/20 of share capital?"
+            },
+            "grundkapital_anteile": {
+              "de": "Wie hoch ist die Gesamtanteilszahl des Grundkapitals?",
+              "en": "What is the total share count of share capital?"
+            },
+            "anteiliger_betrag_cents": {
+              "de": "Erreichen die Antragsteller mindestens 500.000 Euro anteiliges Grundkapital?",
+              "en": "Do applicants hold at least 500,000 EUR pro-rata share capital?"
+            }
+          }
+        },
+        {
+          "party_id": "gegner",
+          "role_de": "Verfahrensbeteiligte Gegenseite",
+          "role_en": "Opposing party",
+          "questions": {
+            "feststellung_s259_veroeffentlicht": {
+              "de": "Fehlt es an einer abschließenden Feststellung nach § 259 Abs. 2 oder 3?",
+              "en": "Is a final finding under § 259(2) or (3) absent?"
+            },
+            "antrag_monate_nach_veroeffentlichung": {
+              "de": "Ist die einmonatige Antragsfrist ab Bekanntmachung verstrichen?",
+              "en": "Has the one-month deadline from publication elapsed?"
+            },
+            "antrag_durch_gesellschaft": {
+              "de": "Handelt ein nicht antragsberechtigter Dritter statt Gesellschaft oder Quorum?",
+              "en": "Is an unauthorized party filing instead of the company or minority quorum?"
+            },
+            "antragsteller_anteile": {
+              "de": "Unterschreitet die Aktionärsgruppe den zwanzigsten Teil?",
+              "en": "Does the shareholder group fall short of one-twentieth?"
+            },
+            "grundkapital_anteile": {
+              "de": "Welches Gesamtkapital gilt als Bezugsgröße?",
+              "en": "What total share capital is used as denominator?"
+            },
+            "anteiliger_betrag_cents": {
+              "de": "Bleibt der anteilige Kapitalbetrag unter 500.000 Euro?",
+              "en": "Does pro-rata nominal capital remain below 500,000 EUR?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s262",
+      "enbez": "§ 262",
+      "unit_slug": "s262_aufloesungsgruende",
+      "citation": "AktG § 262 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 542827,
+      "byte_end": 544292,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Aktiengesellschaft ist aufgelöst und tritt in das Abwicklungsstadium ein.",
+        "consequence_en": "The stock corporation is dissolved and enters liquidation."
+      },
+      "elements": [
+        {
+          "id": "gesetzlicher_oder_gerichtlicher_aufloesungsgrund",
+          "kind": "BOOL",
+          "label_de": "Zeitablauf, Insolvenzeröffnung, Ablehnung mangels Masse, Satzungsmangel oder Vermögenslosigkeit (§ 262 Abs. 1 Nr. 1, 3–6)",
+          "label_en": "Term expiry, insolvency opening, dismissal for lack of assets, charter defect, or assetlessness (§ 262(1) nos. 1, 3–6)",
+          "xml_anchor": "durch Ablauf der in der Satzung bestimmten Zeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hv_aufloesungsbeschluss",
+          "kind": "BOOL",
+          "label_de": "Hauptversammlung beschließt die Auflösung der Gesellschaft (§ 262 Abs. 1 Nr. 2)",
+          "label_en": "General meeting resolves dissolution of the company (§ 262(1) no. 2)",
+          "xml_anchor": "durch Beschluß der Hauptversammlung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ja_kapital_einheiten",
+          "kind": "COUNT",
+          "label_de": "Zustimmendes Grundkapital beim Auflösungsbeschluss (§ 262 Abs. 1 Nr. 2: >= 3/4)",
+          "label_en": "Affirmative share capital on dissolution vote (§ 262(1) no. 2: >= 3/4)",
+          "xml_anchor": "mindestens drei Viertel des bei der Beschlußfassung vertretenen Grundkapitals",
+          "min": 0,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vertretenes_kapital_einheiten",
+          "kind": "COUNT",
+          "label_de": "Vertretenes Grundkapital beim Auflösungsbeschluss (§ 262 Abs. 1 Nr. 2)",
+          "label_en": "Represented share capital on dissolution vote (§ 262(1) no. 2)",
+          "xml_anchor": "vertretenen Grundkapitals umfaßt",
+          "min": 1,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "gesetzlicher_oder_gerichtlicher_aufloesungsgrund"
+          },
+          {
+            "var": "hv_aufloesungsbeschluss"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "var": "gesetzlicher_oder_gerichtlicher_aufloesungsgrund"
+          },
+          {
+            "all": [
+              {
+                "var": "hv_aufloesungsbeschluss"
+              },
+              {
+                "ge": [
+                  {
+                    "mul": [
+                      {
+                        "var": "ja_kapital_einheiten"
+                      },
+                      {
+                        "int": 4
+                      }
+                    ]
+                  },
+                  {
+                    "mul": [
+                      {
+                        "var": "vertretenes_kapital_einheiten"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "defeater_note": "Exact 3/4 represented-capital cross-multiplication for shareholder dissolution (Nr. 2) alongside automatic statutory/insolvency dissolution triggers (Nr. 1, 3–6).",
+      "seats": [
+        {
+          "party_id": "gesellschaft",
+          "role_de": "Gesellschaft / Vorstand",
+          "role_en": "Company / Board",
+          "questions": {
+            "gesetzlicher_oder_gerichtlicher_aufloesungsgrund": {
+              "de": "Liegt Zeitablauf, Insolvenz, Satzungsmangelfeststellung oder Vermögenslosigkeit vor?",
+              "en": "Did term expiry, insolvency, charter-defect order, or assetlessness occur?"
+            },
+            "hv_aufloesungsbeschluss": {
+              "de": "Hat die Hauptversammlung einen Auflösungsbeschluss gefasst?",
+              "en": "Did the general meeting pass a dissolution resolution?"
+            },
+            "ja_kapital_einheiten": {
+              "de": "Wie hoch war die zustimmende Kapitalmehrheit?",
+              "en": "How much capital voted in favor?"
+            },
+            "vertretenes_kapital_einheiten": {
+              "de": "Wie viel Grundkapital war bei der Beschlussfassung vertreten?",
+              "en": "How much share capital was represented at the vote?"
+            }
+          }
+        },
+        {
+          "party_id": "aktionaer_register",
+          "role_de": "Aktionär / Registergericht",
+          "role_en": "Shareholder / Registry court",
+          "questions": {
+            "gesetzlicher_oder_gerichtlicher_aufloesungsgrund": {
+              "de": "Sind gerichtliche bzw. registerrechtliche Auflösungsverfügungen rechtskräftig geworden?",
+              "en": "Have judicial or registry dissolution orders become final?"
+            },
+            "hv_aufloesungsbeschluss": {
+              "de": "Wurde ein satzungsgemäßer Auflösungsbeschluss ordnungsgemäß beurkundet?",
+              "en": "Was a charter-compliant dissolution resolution properly recorded?"
+            },
+            "ja_kapital_einheiten": {
+              "de": "Erreichte der Auflösungsbeschluss mindestens drei Viertel (und etwaiges Satzungsmehr)?",
+              "en": "Did dissolution reach at least three-quarters (and any higher charter quorum)?"
+            },
+            "vertretenes_kapital_einheiten": {
+              "de": "Welches vertretene Grundkapital ist zugrunde zu legen?",
+              "en": "What represented share capital serves as denominator?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s265",
+      "enbez": "§ 265",
+      "unit_slug": "s265_abwickler",
+      "citation": "AktG § 265 Abs. 1–6",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 546744,
+      "byte_end": 548461,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Gericht hat auf Antrag des Aufsichtsrats oder einer Aktionärsminderheit Abwickler aus wichtigem Grund zu bestellen oder abzuberufen.",
+        "consequence_en": "The court must appoint or dismiss liquidators for good cause upon motion by the supervisory board or a shareholder minority."
+      },
+      "elements": [
+        {
+          "id": "antrag_aufsichtsrat",
+          "kind": "BOOL",
+          "label_de": "Antrag auf Bestellung oder Abberufung durch den Aufsichtsrat (§ 265 Abs. 3 S. 1)",
+          "label_en": "Motion for appointment or dismissal by the supervisory board (§ 265(3) s. 1)",
+          "xml_anchor": "Auf Antrag des Aufsichtsrats oder einer Minderheit von Aktionären",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "antragsteller_anteile",
+          "kind": "COUNT",
+          "label_de": "Anteile der antragstellenden Aktionärsminderheit (§ 265 Abs. 3 S. 1: >= 1/20)",
+          "label_en": "Shares held by applicant shareholder minority (§ 265(3) s. 1: >= 1/20)",
+          "xml_anchor": "zwanzigsten Teil des Grundkapitals",
+          "min": 0,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "grundkapital_anteile",
+          "kind": "COUNT",
+          "label_de": "Gesamtanteile des Grundkapitals (§ 265 Abs. 3 S. 1)",
+          "label_en": "Total shares of share capital (§ 265(3) s. 1)",
+          "xml_anchor": "zwanzigsten Teil des Grundkapitals oder den anteiligen Betrag",
+          "min": 1,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anteiliger_betrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Anteiliger Grundkapitalbetrag in Cent (§ 265 Abs. 3 S. 1: >= 500.000 Euro = 50000000 Cent)",
+          "label_en": "Pro-rata share capital in cents (§ 265(3) s. 1: >= 500,000 EUR = 50000000 cents)",
+          "xml_anchor": "Betrag von 500 000 Euro erreichen",
+          "min": 0,
+          "max": 100000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aktienbesitz_monate",
+          "kind": "MONTHS",
+          "label_de": "Glaubhaft gemachte Vorbesitzdauer in Monaten (§ 265 Abs. 3 S. 2: >= 3 Monate)",
+          "label_en": "Substantiated share holding duration in months (§ 265(3) s. 2: >= 3 months)",
+          "xml_anchor": "seit mindestens drei Monaten Inhaber der Aktien sind",
+          "min": 0,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wichtiger_grund_gegeben",
+          "kind": "BOOL",
+          "label_de": "Wichtiger Grund für gerichtliche Bestellung oder Abberufung des Abwicklers (§ 265 Abs. 3 S. 1)",
+          "label_en": "Good cause exists for judicial appointment or dismissal of liquidator (§ 265(3) s. 1)",
+          "xml_anchor": "Vorliegen eines wichtigen Grundes",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "antrag_aufsichtsrat"
+          },
+          {
+            "gt": [
+              {
+                "var": "antragsteller_anteile"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "anteiliger_betrag_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "wichtiger_grund_gegeben"
+          },
+          {
+            "any": [
+              {
+                "var": "antrag_aufsichtsrat"
+              },
+              {
+                "all": [
+                  {
+                    "ge": [
+                      {
+                        "var": "aktienbesitz_monate"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "ge": [
+                          {
+                            "mul": [
+                              {
+                                "var": "antragsteller_anteile"
+                              },
+                              {
+                                "int": 20
+                              }
+                            ]
+                          },
+                          {
+                            "var": "grundkapital_anteile"
+                          }
+                        ]
+                      },
+                      {
+                        "ge": [
+                          {
+                            "var": "anteiliger_betrag_cents"
+                          },
+                          {
+                            "int": 50000000
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Aufsichtsrat / Minderheit",
+          "role_en": "Supervisory board / Minority",
+          "questions": {
+            "antrag_aufsichtsrat": {
+              "de": "Stellt der Aufsichtsrat den Antrag nach § 265 Abs. 3?",
+              "en": "Is the supervisory board filing the motion under § 265(3)?"
+            },
+            "antragsteller_anteile": {
+              "de": "Erreichen die Antragsteller mindestens 1/20 des Grundkapitals?",
+              "en": "Do applicants hold at least 1/20 of share capital?"
+            },
+            "grundkapital_anteile": {
+              "de": "Wie viele Anteile umfasst das Grundkapital insgesamt?",
+              "en": "How many shares comprise total share capital?"
+            },
+            "anteiliger_betrag_cents": {
+              "de": "Erreicht der anteilige Betrag mindestens 500.000 Euro?",
+              "en": "Does the pro-rata amount reach at least 500,000 EUR?"
+            },
+            "aktienbesitz_monate": {
+              "de": "Besteht der Aktienbesitz seit mindestens drei Monaten vor Antragstellung?",
+              "en": "Has shareholding lasted at least three months prior to motion?"
+            },
+            "wichtiger_grund_gegeben": {
+              "de": "Liegt ein wichtiger Grund gegen den bisherigen Abwickler vor?",
+              "en": "Does good cause exist concerning the incumbent liquidator?"
+            }
+          }
+        },
+        {
+          "party_id": "abwickler_gesellschaft",
+          "role_de": "Abwickler / Gesellschaft",
+          "role_en": "Liquidator / Company",
+          "questions": {
+            "antrag_aufsichtsrat": {
+              "de": "Fehlt ein wirksamer Antrag des Aufsichtsrats?",
+              "en": "Is a valid supervisory board motion absent?"
+            },
+            "antragsteller_anteile": {
+              "de": "Unterschreitet die Minderheit das 1/20-Quorum?",
+              "en": "Does the minority fall below the 1/20 quorum?"
+            },
+            "grundkapital_anteile": {
+              "de": "Welcher Kapitalbestand gilt als Bezugsgröße?",
+              "en": "What share capital figure is the denominator?"
+            },
+            "anteiliger_betrag_cents": {
+              "de": "Bleibt der anteilige Kapitalbetrag unter 500.000 Euro?",
+              "en": "Does pro-rata capital remain below 500,000 EUR?"
+            },
+            "aktienbesitz_monate": {
+              "de": "Fehlt die Glaubhaftmachung des dreimonatigen Vorbesitzes?",
+              "en": "Is substantiation of three-month prior holding lacking?"
+            },
+            "wichtiger_grund_gegeben": {
+              "de": "Wird die Abwicklung ordnungsgemäß ohne wichtigen Abberufungsgrund geführt?",
+              "en": "Is liquidation properly conducted without good cause for removal?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s273",
+      "enbez": "§ 273",
+      "unit_slug": "s273_schluss_der_abwicklung",
+      "citation": "AktG § 273 Abs. 1–5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 557027,
+      "byte_end": 557851,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Schluss der Abwicklung wird eingetragen, die Gesellschaft gelöscht und die Unterlagen für zehn Jahre hinterlegt.",
+        "consequence_en": "Conclusion of liquidation is registered, the company deleted, and corporate records deposited for ten years."
+      },
+      "elements": [
+        {
+          "id": "abwicklung_beendet_schlussrechnung",
+          "kind": "BOOL",
+          "label_de": "Abwicklung vollständig beendet und Schlussrechnung gelegt (§ 273 Abs. 1 S. 1)",
+          "label_en": "Liquidation completed and final accounts rendered (§ 273(1) s. 1)",
+          "xml_anchor": "Abwicklung beendet und die Schlußrechnung gelegt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anmeldung_schluss_und_loeschung",
+          "kind": "BOOL",
+          "label_de": "Anmeldung des Schlusses der Abwicklung zum Handelsregister zur Löschung (§ 273 Abs. 1)",
+          "label_en": "Filing conclusion of liquidation for commercial-register deletion (§ 273(1))",
+          "xml_anchor": "Schluß der Abwicklung zur Eintragung in das Handelsregister anzumelden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufbewahrung_jahre",
+          "kind": "YEARS",
+          "label_de": "Hinterlegungsdauer für Bücher und Schriften am gerichtlich bestimmten Ort (§ 273 Abs. 2: >= 10 Jahre)",
+          "label_en": "Deposit duration for books and records at court-designated place (§ 273(2): >= 10 years)",
+          "xml_anchor": "zur Aufbewahrung auf zehn Jahre zu hinterlegen",
+          "min": 0,
+          "max": 20,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nachtragsabwicklung_noetig",
+          "kind": "BOOL",
+          "label_de": "Weitere Abwicklungsmaßnahmen stellen sich nachträglich als nötig heraus (§ 273 Abs. 4)",
+          "label_en": "Further liquidation measures subsequently prove necessary (§ 273(4))",
+          "xml_anchor": "weitere Abwicklungsmaßnahmen nötig sind",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "abwicklung_beendet_schlussrechnung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "abwicklung_beendet_schlussrechnung"
+          },
+          {
+            "var": "anmeldung_schluss_und_loeschung"
+          },
+          {
+            "ge": [
+              {
+                "var": "aufbewahrung_jahre"
+              },
+              {
+                "int": 10
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "nachtragsabwicklung_noetig"
+            }
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "aktg",
+          "target_norm_id": "s265",
+          "relation": "requires",
+          "xml_anchor": "§ 265 Abs. 4 gilt",
+          "note": "Vergütung und Auslagenersatz neu bestellter Nachtragsabwickler richten sich nach § 265 Abs. 4 AktG."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "abwickler",
+          "role_de": "Abwickler",
+          "role_en": "Liquidator",
+          "questions": {
+            "abwicklung_beendet_schlussrechnung": {
+              "de": "Ist das gesamte Gesellschaftsvermögen verteilt und Schlussrechnung gelegt?",
+              "en": "Have all corporate assets been distributed and final accounts rendered?"
+            },
+            "anmeldung_schluss_und_loeschung": {
+              "de": "Wurde der Schluss der Abwicklung beim Handelsregister angemeldet?",
+              "en": "Was conclusion of liquidation filed with the commercial register?"
+            },
+            "aufbewahrung_jahre": {
+              "de": "Sind die Bücher und Schriften für mindestens zehn Jahre hinterlegt?",
+              "en": "Are books and records deposited for at least ten years?"
+            },
+            "nachtragsabwicklung_noetig": {
+              "de": "Besteht aktuell noch unverteiltes Vermögen oder Abwicklungsbedarf?",
+              "en": "Do undistributed assets or remaining liquidation tasks exist?"
+            }
+          }
+        },
+        {
+          "party_id": "register_beteiligter",
+          "role_de": "Registergericht / Beteiligter",
+          "role_en": "Registry court / Interested party",
+          "questions": {
+            "abwicklung_beendet_schlussrechnung": {
+              "de": "Stehen noch offene Abwicklungsmaßnahmen oder Schlussrechnungen aus?",
+              "en": "Are liquidation tasks or final accounts still outstanding?"
+            },
+            "anmeldung_schluss_und_loeschung": {
+              "de": "Fehlt die formgerechte Schlussanmeldung zur Löschung?",
+              "en": "Is a proper final filing for deletion lacking?"
+            },
+            "aufbewahrung_jahre": {
+              "de": "Unterschreitet die geplante Aufbewahrung zehn Jahre?",
+              "en": "Does planned retention fall below ten years?"
+            },
+            "nachtragsabwicklung_noetig": {
+              "de": "Ist gemäß Absatz 4 eine Nachtragsliquidation anzuordnen?",
+              "en": "Must supplemental liquidation be ordered under subsection 4?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s274",
+      "enbez": "§ 274",
+      "unit_slug": "s274_fortsetzung_aufgeloeste_gesellschaft",
+      "citation": "AktG § 274 Abs. 1–4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 558126,
+      "byte_end": 560010,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Beschluss über die Fortsetzung der aufgelösten Aktiengesellschaft wird mit Eintragung im Handelsregister wirksam.",
+        "consequence_en": "The resolution to continue the dissolved stock corporation takes effect upon commercial-register entry."
+      },
+      "elements": [
+        {
+          "id": "fortsetzungsfaehige_aufloesung",
+          "kind": "BOOL",
+          "label_de": "Auflösung durch Zeitablauf, HV-Beschluss, Insolvenzeinstellung/-plan oder geheilten Satzungsmangel (§ 274 Abs. 1, 2)",
+          "label_en": "Dissolution by term expiry, HV resolution, insolvency discontinuance/plan, or cured charter defect (§ 274(1), (2))",
+          "xml_anchor": "durch Zeitablauf oder durch Beschluß der Hauptversammlung aufgelöst",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "keine_vermoegensverteilung_begonnen",
+          "kind": "BOOL",
+          "label_de": "Noch nicht mit der Verteilung des Vermögens unter die Aktionäre begonnen, nachgewiesen (§ 274 Abs. 1, 3)",
+          "label_en": "Asset distribution to shareholders has not yet begun, duly proven (§ 274(1), (3))",
+          "xml_anchor": "noch nicht mit der Verteilung des Vermögens unter die Aktionäre begonnen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ja_kapital_einheiten",
+          "kind": "COUNT",
+          "label_de": "Zustimmendes Grundkapital für Fortsetzungsbeschluss (§ 274 Abs. 1 S. 2: >= 3/4)",
+          "label_en": "Affirmative share capital on continuation resolution (§ 274(1) s. 2: >= 3/4)",
+          "xml_anchor": "mindestens drei Viertel des bei der Beschlußfassung vertretenen Grundkapitals",
+          "min": 0,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vertretenes_kapital_einheiten",
+          "kind": "COUNT",
+          "label_de": "Vertretenes Grundkapital beim Fortsetzungsbeschluss (§ 274 Abs. 1 S. 2)",
+          "label_en": "Represented share capital on continuation resolution (§ 274(1) s. 2)",
+          "xml_anchor": "vertretenen Grundkapitals umfaßt",
+          "min": 1,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "handelsregister_eingetragen_abs4",
+          "kind": "BOOL",
+          "label_de": "Fortsetzungsbeschluss (nebst etwaiger Satzungsänderung) im Handelsregister eingetragen (§ 274 Abs. 4)",
+          "label_en": "Continuation resolution (and any charter amendment) entered in commercial register (§ 274(4))",
+          "xml_anchor": "in das Handelsregister des Sitzes der Gesellschaft eingetragen worden ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "fortsetzungsfaehige_aufloesung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "fortsetzungsfaehige_aufloesung"
+          },
+          {
+            "var": "keine_vermoegensverteilung_begonnen"
+          },
+          {
+            "ge": [
+              {
+                "mul": [
+                  {
+                    "var": "ja_kapital_einheiten"
+                  },
+                  {
+                    "int": 4
+                  }
+                ]
+              },
+              {
+                "mul": [
+                  {
+                    "var": "vertretenes_kapital_einheiten"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "var": "handelsregister_eingetragen_abs4"
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "aktg",
+          "target_norm_id": "s262",
+          "relation": "modifies",
+          "xml_anchor": "Mangels der Satzung nach § 262 Abs. 1 Nr. 5",
+          "note": "Ermöglicht die Fortsetzung nach den Auflösungstatbeständen des § 262 AktG."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "gesellschaft",
+          "role_de": "Gesellschaft / Abwickler",
+          "role_en": "Company / Liquidator",
+          "questions": {
+            "fortsetzungsfaehige_aufloesung": {
+              "de": "Beruht die Auflösung auf Zeitablauf, HV-Beschluss, Insolvenzplan oder Satzungsmangel?",
+              "en": "Does dissolution stem from term expiry, HV resolution, insolvency plan, or charter defect?"
+            },
+            "keine_vermoegensverteilung_begonnen": {
+              "de": "Wurde noch keine Vermögensverteilung unter den Aktionären begonnen?",
+              "en": "Has no asset distribution among shareholders begun?"
+            },
+            "ja_kapital_einheiten": {
+              "de": "Wie hoch war die Ja-Mehrheit für die Fortsetzung?",
+              "en": "How large was the affirmative capital vote for continuation?"
+            },
+            "vertretenes_kapital_einheiten": {
+              "de": "Wie hoch war das vertretene Grundkapital?",
+              "en": "What was the represented share capital?"
+            },
+            "handelsregister_eingetragen_abs4": {
+              "de": "Wurde der Fortsetzungsbeschluss ins Handelsregister eingetragen?",
+              "en": "Was the continuation resolution registered in the commercial register?"
+            }
+          }
+        },
+        {
+          "party_id": "registergericht",
+          "role_de": "Registergericht",
+          "role_en": "Registry court",
+          "questions": {
+            "fortsetzungsfaehige_aufloesung": {
+              "de": "Liegt ein nicht fortsetzungsfähiger Auflösungsgrund vor?",
+              "en": "Is there a non-continuable ground for dissolution?"
+            },
+            "keine_vermoegensverteilung_begonnen": {
+              "de": "Fehlt der Anmeldenachweis, dass die Vermögensverteilung noch nicht begonnen hat?",
+              "en": "Is filing proof that asset distribution has not begun missing?"
+            },
+            "ja_kapital_einheiten": {
+              "de": "Verfehlte der Fortsetzungsbeschluss die Dreiviertelmehrheit?",
+              "en": "Did the continuation vote fall short of a three-quarters majority?"
+            },
+            "vertretenes_kapital_einheiten": {
+              "de": "Welches vertretene Kapital bildet das Quorum?",
+              "en": "What represented share capital sets the quorum?"
+            },
+            "handelsregister_eingetragen_abs4": {
+              "de": "Steht die gemeinsame Eintragung von Fortsetzung und Satzungsänderung noch aus?",
+              "en": "Is joint registration of continuation and charter amendment still pending?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s275",
+      "enbez": "§ 275",
+      "unit_slug": "s275_klage_nichtigerklaerung",
+      "citation": "AktG § 275 Abs. 1–4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 560675,
+      "byte_end": 562010,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die Aktiengesellschaft wird wegen wesentlichen Satzungsmangels auf Nichtigkeitsklage für nichtig erklärt.",
+        "consequence_en": "The stock corporation is declared void upon nullity action due to a fundamental charter defect."
+      },
+      "elements": [
+        {
+          "id": "satzungsmangel_grundkapital_oder_gegenstand",
+          "kind": "BOOL",
+          "label_de": "Satzung ohne Bestimmung zu Grundkapital oder Unternehmensgegenstand bzw. nichtiger Gegenstand (§ 275 Abs. 1)",
+          "label_en": "Charter lacks share capital or corporate-object clause or has void object (§ 275(1))",
+          "xml_anchor": "keine Bestimmungen über die Höhe des Grundkapitals oder über den Gegenstand",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "klaeger_befugt_abs1",
+          "kind": "BOOL",
+          "label_de": "Kläger ist Aktionär, Vorstands- oder Aufsichtsratsmitglied (§ 275 Abs. 1)",
+          "label_en": "Claimant is shareholder, management-board, or supervisory-board member (§ 275(1))",
+          "xml_anchor": "jeder Aktionär und jedes Mitglied des Vorstands und des Aufsichtsrats",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mangel_heilbar_s276",
+          "kind": "BOOL",
+          "label_de": "Satzungsmangel ist nach § 276 heilbar (§ 275 Abs. 2)",
+          "label_en": "Charter defect is curable under § 276 (§ 275(2))",
+          "xml_anchor": "Mangel nach § 276 geheilt werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monate_nach_heilungsaufforderung",
+          "kind": "MONTHS",
+          "label_de": "Monate seit erfolgloser Aufforderung zur Mängelbeseitigung (§ 275 Abs. 2: >= 3 Monate)",
+          "label_en": "Months since unheeded demand to cure defect (§ 275(2): >= 3 months)",
+          "xml_anchor": "binnen drei Monaten dieser Aufforderung nicht nachgekommen ist",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jahre_seit_eintragung",
+          "kind": "YEARS",
+          "label_de": "Jahre seit Eintragung der Gesellschaft bei Klageerhebung (§ 275 Abs. 3: <= 3 Jahre)",
+          "label_en": "Years since company registration at filing of action (§ 275(3): <= 3 years)",
+          "xml_anchor": "binnen drei Jahren nach Eintragung der Gesellschaft erhoben",
+          "min": 0,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "satzungsmangel_grundkapital_oder_gegenstand"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "satzungsmangel_grundkapital_oder_gegenstand"
+          },
+          {
+            "var": "klaeger_befugt_abs1"
+          },
+          {
+            "le": [
+              {
+                "var": "jahre_seit_eintragung"
+              },
+              {
+                "int": 3
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "mangel_heilbar_s276"
+                }
+              },
+              {
+                "ge": [
+                  {
+                    "var": "monate_nach_heilungsaufforderung"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "aktg",
+          "target_norm_id": "s276",
+          "relation": "modifies",
+          "xml_anchor": "Mangel nach § 276 geheilt werden",
+          "note": "Bei heilbaren Mängeln erfordert Abs. 2 vorherige dreimonatige Abhilfeaufforderung."
+        },
+        {
+          "target_law_slug": "aktg",
+          "target_norm_id": "s247",
+          "relation": "requires",
+          "xml_anchor": "§§ 247, 248 Abs. 1 Satz 1",
+          "note": "Verweist für Streitwert und Verfahrensregeln auf §§ 246–249 AktG."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger (Aktionär / Organ)",
+          "role_en": "Claimant (Shareholder / Officer)",
+          "questions": {
+            "satzungsmangel_grundkapital_oder_gegenstand": {
+              "de": "Fehlt der Satzung eine Angabe zu Grundkapital oder Unternehmensgegenstand?",
+              "en": "Does the charter lack share-capital or corporate-object provisions?"
+            },
+            "klaeger_befugt_abs1": {
+              "de": "Gehört der Kläger zu Aktionären, Vorstand oder Aufsichtsrat?",
+              "en": "Is claimant a shareholder, management-board, or supervisory-board member?"
+            },
+            "mangel_heilbar_s276": {
+              "de": "Handelt es sich um einen nach § 276 heilbaren Satzungsmangel?",
+              "en": "Is the charter defect curable under § 276?"
+            },
+            "monate_nach_heilungsaufforderung": {
+              "de": "Wartete der Kläger drei Monate nach Aufforderung zur Heilung ab?",
+              "en": "Did claimant wait three months after demanding cure?"
+            },
+            "jahre_seit_eintragung": {
+              "de": "Wurde die Klage binnen drei Jahren nach Eintragung erhoben?",
+              "en": "Was the suit brought within three years of company registration?"
+            }
+          }
+        },
+        {
+          "party_id": "gesellschaft",
+          "role_de": "Gesellschaft",
+          "role_en": "Company",
+          "questions": {
+            "satzungsmangel_grundkapital_oder_gegenstand": {
+              "de": "Enthält die Satzung wirksame Bestimmungen über Grundkapital und Gegenstand?",
+              "en": "Does the charter contain valid capital and corporate-object clauses?"
+            },
+            "klaeger_befugt_abs1": {
+              "de": "Fehlt dem Kläger die Aktivlegitimation nach Absatz 1?",
+              "en": "Does claimant lack standing under subsection 1?"
+            },
+            "mangel_heilbar_s276": {
+              "de": "Wurde der Mangel bereits nach § 276 rechtzeitig geheilt?",
+              "en": "Was the defect already cured timely under § 276?"
+            },
+            "monate_nach_heilungsaufforderung": {
+              "de": "Wurde Klage verfrüht vor Ablauf von drei Monaten nach Aufforderung erhoben?",
+              "en": "Was suit filed prematurely before three months from cure demand?"
+            },
+            "jahre_seit_eintragung": {
+              "de": "Ist die dreijährige Ausschlussfrist ab Eintragung bereits abgelaufen?",
+              "en": "Has the three-year limitation period from registration expired?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s284",
+      "enbez": "§ 284",
+      "unit_slug": "s284_wettbewerbsverbot_kgaa",
+      "citation": "AktG § 284 Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 571378,
+      "byte_end": 572770,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die KGaA kann von dem persönlich haftenden Gesellschafter Schadenersatz oder Eintritt und Vergütungsherausgabe verlangen.",
+        "consequence_en": "The KGaA may claim damages or exercise step-in and fee-disgorgement rights against the general partner."
+      },
+      "elements": [
+        {
+          "id": "wettbewerbshandlung_phg",
+          "kind": "BOOL",
+          "label_de": "Persönlich haftender Gesellschafter macht Geschäfte im Geschäftszweig oder führt gleichartige Gesellschaft (§ 284 Abs. 1)",
+          "label_en": "General partner conducts competing business or serves as officer in similar commercial firm (§ 284(1))",
+          "xml_anchor": "im Geschäftszweig der Gesellschaft für eigene oder fremde Rechnung Geschäfte machen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausdrueckliche_einwilligung_erteilt",
+          "kind": "BOOL",
+          "label_de": "Ausdrückliche Einwilligung der übrigen phG und des Aufsichtsrats für bestimmte Geschäfte liegt vor (§ 284 Abs. 1)",
+          "label_en": "Express consent of co-general partners and supervisory board for specified acts granted (§ 284(1))",
+          "xml_anchor": "ohne ausdrückliche Einwilligung der übrigen persönlich haftenden Gesellschafter und des Aufsichtsrats",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kenntnis_oder_grobe_fahrlaessigkeit_vorliegend",
+          "kind": "BOOL",
+          "label_de": "Übrige phG und Aufsichtsrat hatten Kenntnis oder hätten diese ohne grobe Fahrlässigkeit haben müssen (§ 284 Abs. 3 S. 1)",
+          "label_en": "Co-general partners and supervisory board knew or ought to have known absent gross negligence (§ 284(3) s. 1)",
+          "xml_anchor": "Kenntnis erlangen oder ohne grobe Fahrlässigkeit erlangen müssten",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "monate_seit_kenntnis",
+          "kind": "MONTHS",
+          "label_de": "Monate seit Kenntniserlangung bis Geltendmachung (§ 284 Abs. 3 S. 1: <= 3 Monate)",
+          "label_en": "Months since knowledge until assertion of claim (§ 284(3) s. 1: <= 3 months)",
+          "xml_anchor": "verjähren in drei Monaten seit dem Zeitpunkt",
+          "min": 0,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jahre_seit_entstehung",
+          "kind": "YEARS",
+          "label_de": "Jahre seit Anspruchsentstehung bis Geltendmachung (§ 284 Abs. 3 S. 2: <= 5 Jahre)",
+          "label_en": "Years since accrual of claim until assertion (§ 284(3) s. 2: <= 5 years)",
+          "xml_anchor": "in fünf Jahren von ihrer Entstehung an",
+          "min": 0,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "wettbewerbshandlung_phg"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "wettbewerbshandlung_phg"
+          },
+          {
+            "not": {
+              "var": "ausdrueckliche_einwilligung_erteilt"
+            }
+          },
+          {
+            "le": [
+              {
+                "var": "jahre_seit_entstehung"
+              },
+              {
+                "int": 5
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "kenntnis_oder_grobe_fahrlaessigkeit_vorliegend"
+                }
+              },
+              {
+                "le": [
+                  {
+                    "var": "monate_seit_kenntnis"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "gesellschaft",
+          "role_de": "KGaA (übrige phG / Aufsichtsrat)",
+          "role_en": "KGaA (co-general partners / Supervisory board)",
+          "questions": {
+            "wettbewerbshandlung_phg": {
+              "de": "Hat der phG im Geschäftszweig gehandelt oder Organfunktionen in Konkurrenzunternehmen übernommen?",
+              "en": "Did the general partner trade in the company's line or join a competing firm?"
+            },
+            "ausdrueckliche_einwilligung_erteilt": {
+              "de": "Fehlte die ausdrückliche Einwilligung für die konkrete Geschäftsart oder Gesellschaft?",
+              "en": "Was express consent for that specific business or firm missing?"
+            },
+            "kenntnis_oder_grobe_fahrlaessigkeit_vorliegend": {
+              "de": "Bestand bisher keine Kenntnis oder grob fahrlässige Unkenntnis von dem Verstoß?",
+              "en": "Was knowledge or gross negligence absent regarding the breach?"
+            },
+            "monate_seit_kenntnis": {
+              "de": "Wurde der Anspruch innerhalb von drei Monaten ab Kenntnis geltend gemacht?",
+              "en": "Was the claim pursued within three months of knowledge?"
+            },
+            "jahre_seit_entstehung": {
+              "de": "Liegt die Entstehung des Anspruchs höchstens fünf Jahre zurück?",
+              "en": "Did the claim accrue at most five years ago?"
+            }
+          }
+        },
+        {
+          "party_id": "phg_beklagter",
+          "role_de": "Persönlich haftender Gesellschafter",
+          "role_en": "General partner",
+          "questions": {
+            "wettbewerbshandlung_phg": {
+              "de": "Lag das Geschäft außerhalb des Geschäftszweigs der KGaA?",
+              "en": "Did the transaction lie outside the KGaA's business scope?"
+            },
+            "ausdrueckliche_einwilligung_erteilt": {
+              "de": "Wurde das Geschäft durch ausdrückliche Zustimmung von phG und Aufsichtsrat gedeckt?",
+              "en": "Was the act covered by express consent of co-general partners and supervisory board?"
+            },
+            "kenntnis_oder_grobe_fahrlaessigkeit_vorliegend": {
+              "de": "Waren die Organe bereits länger informiert oder hätten sie es ohne grobe Fahrlässigkeit sein müssen?",
+              "en": "Did the corporate bodies know earlier or owe knowledge absent gross negligence?"
+            },
+            "monate_seit_kenntnis": {
+              "de": "Ist die kurze dreimonatige Verjährungsfrist ab Kenntnis abgelaufen?",
+              "en": "Has the short three-month limitation from knowledge expired?"
+            },
+            "jahre_seit_entstehung": {
+              "de": "Greift die fünfjährige kenntnisunabhängige Höchstverjährung?",
+              "en": "Does the five-year absolute limitation period bar the claim?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s289",
+      "enbez": "§ 289",
+      "unit_slug": "s289_aufloesung_kgaa",
+      "citation": "AktG § 289 Abs. 1–6",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 580200,
+      "byte_end": 582680,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Kommanditgesellschaft auf Aktien wird aufgelöst und die Auflösung zur Eintragung im Handelsregister angemeldet.",
+        "consequence_en": "The partnership limited by shares (KGaA) is dissolved and the dissolution filed for commercial-register entry."
+      },
+      "elements": [
+        {
+          "id": "kgaa_aufloesungsgrund_hgb_oder_abs2",
+          "kind": "BOOL",
+          "label_de": "Auflösungsgrund nach HGB-KG-Recht oder Abs. 2 (Masseablehnung, Satzungsmangel, Vermögenslosigkeit) (§ 289 Abs. 1, 2)",
+          "label_en": "Dissolution ground under HGB-KG law or subsec. 2 (lack of assets, charter defect, assetlessness) (§ 289(1), (2))",
+          "xml_anchor": "Die Kommanditgesellschaft auf Aktien wird auch aufgelöst",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hv_beschluss_kommanditaktionaere_noetig",
+          "kind": "BOOL",
+          "label_de": "Kündigung, Zustimmung zur Auflösung oder gerichtlicher Auflösungsantrag der Kommanditaktionäre (§ 289 Abs. 4)",
+          "label_en": "Termination, dissolution consent, or court dissolution petition by limited shareholders (§ 289(4))",
+          "xml_anchor": "Beschluß der Hauptversammlung nötig",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ja_kapital_einheiten",
+          "kind": "COUNT",
+          "label_de": "Zustimmendes Grundkapital der Hauptversammlung (§ 289 Abs. 4 S. 3: >= 3/4)",
+          "label_en": "Affirmative share capital of general meeting (§ 289(4) s. 3: >= 3/4)",
+          "xml_anchor": "mindestens drei Viertel des bei der Beschlußfassung vertretenen Grundkapitals",
+          "min": 0,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vertretenes_kapital_einheiten",
+          "kind": "COUNT",
+          "label_de": "Vertretenes Grundkapital beim KGaA-HV-Beschluss (§ 289 Abs. 4 S. 3)",
+          "label_en": "Represented share capital at KGaA general meeting (§ 289(4) s. 3)",
+          "xml_anchor": "vertretenen Grundkapitals umfaßt",
+          "min": 1,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anmeldung_alle_phg_oder_amtswegig",
+          "kind": "BOOL",
+          "label_de": "Anmeldung durch alle persönlich haftenden Gesellschafter oder amtswegige Eintragung (§ 289 Abs. 6)",
+          "label_en": "Filing by all general partners or ex officio court registration (§ 289(6))",
+          "xml_anchor": "von allen persönlich haftenden Gesellschaftern zur Eintragung in das Handelsregister anzumelden",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "kgaa_aufloesungsgrund_hgb_oder_abs2"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "kgaa_aufloesungsgrund_hgb_oder_abs2"
+          },
+          {
+            "var": "anmeldung_alle_phg_oder_amtswegig"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "hv_beschluss_kommanditaktionaere_noetig"
+                }
+              },
+              {
+                "ge": [
+                  {
+                    "mul": [
+                      {
+                        "var": "ja_kapital_einheiten"
+                      },
+                      {
+                        "int": 4
+                      }
+                    ]
+                  },
+                  {
+                    "mul": [
+                      {
+                        "var": "vertretenes_kapital_einheiten"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "phg",
+          "role_de": "Persönlich haftende Gesellschafter",
+          "role_en": "General partners",
+          "questions": {
+            "kgaa_aufloesungsgrund_hgb_oder_abs2": {
+              "de": "Liegt ein gesetzlicher, insolvenzrechtlicher oder gesellschaftsvertraglicher Auflösungsgrund vor?",
+              "en": "Does a statutory, insolvency, or partnership dissolution ground exist?"
+            },
+            "hv_beschluss_kommanditaktionaere_noetig": {
+              "de": "Setzt die konkrete Auflösung einen HV-Beschluss der Kommanditaktionäre voraus?",
+              "en": "Does this dissolution require a limited-shareholders' meeting resolution?"
+            },
+            "ja_kapital_einheiten": {
+              "de": "Wie hoch war das zustimmende Grundkapital?",
+              "en": "How much share capital voted in favor?"
+            },
+            "vertretenes_kapital_einheiten": {
+              "de": "Wie viel Grundkapital war vertreten?",
+              "en": "How much share capital was represented?"
+            },
+            "anmeldung_alle_phg_oder_amtswegig": {
+              "de": "Haben sämtliche persönlich haftenden Gesellschafter die Auflösung angemeldet?",
+              "en": "Did all general partners file the dissolution for registration?"
+            }
+          }
+        },
+        {
+          "party_id": "kommanditaktionaer",
+          "role_de": "Kommanditaktionäre",
+          "role_en": "Limited shareholders",
+          "questions": {
+            "kgaa_aufloesungsgrund_hgb_oder_abs2": {
+              "de": "Versuchte ein Privatgläubiger eines Kommanditaktionärs unzulässig zu kündigen?",
+              "en": "Did a creditor of a limited shareholder impermissibly attempt termination?"
+            },
+            "hv_beschluss_kommanditaktionaere_noetig": {
+              "de": "Wurde die nötige Hauptversammlung der Kommanditaktionäre einberufen?",
+              "en": "Was the required general meeting of limited shareholders convened?"
+            },
+            "ja_kapital_einheiten": {
+              "de": "Erreichte die Zustimmung mindestens drei Viertel des vertretenen Kapitals?",
+              "en": "Did consent reach at least three-quarters of represented capital?"
+            },
+            "vertretenes_kapital_einheiten": {
+              "de": "Welcher Kapitalbetrag gilt als Quorum-Nenner?",
+              "en": "What capital figure serves as quorum denominator?"
+            },
+            "anmeldung_alle_phg_oder_amtswegig": {
+              "de": "Steht die Anmeldung aller phG oder Eintragung von Amts wegen noch aus?",
+              "en": "Is filing by all general partners or ex officio entry still pending?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s293",
+      "enbez": "§ 293",
+      "unit_slug": "s293_zustimmung_unternehmensvertrag",
+      "citation": "AktG § 293 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 588699,
+      "byte_end": 589508,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der schriftliche Unternehmensvertrag erlangt durch die qualifizierte Zustimmung der Hauptversammlung(en) Wirksamkeit.",
+        "consequence_en": "The written enterprise agreement becomes valid upon qualified general-meeting approval."
+      },
+      "elements": [
+        {
+          "id": "vertrag_schriftform_abs3",
+          "kind": "BOOL",
+          "label_de": "Unternehmensvertrag ist in schriftlicher Form geschlossen (§ 293 Abs. 3)",
+          "label_en": "Enterprise agreement concluded in written form (§ 293(3))",
+          "xml_anchor": "Der Vertrag bedarf der schriftlichen Form",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hv_zustimmung_gesellschaft",
+          "kind": "BOOL",
+          "label_de": "Hauptversammlung der verpflichteten Gesellschaft stimmt dem Unternehmensvertrag zu (§ 293 Abs. 1)",
+          "label_en": "General meeting of the bound company consents to the enterprise agreement (§ 293(1))",
+          "xml_anchor": "nur mit Zustimmung der Hauptversammlung wirksam",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ja_kapital_einheiten",
+          "kind": "COUNT",
+          "label_de": "Zustimmendes Grundkapital beim Zustimmungsbeschluss (§ 293 Abs. 1 S. 2: >= 3/4)",
+          "label_en": "Affirmative share capital on approval vote (§ 293(1) s. 2: >= 3/4)",
+          "xml_anchor": "mindestens drei Viertel des bei der Beschlußfassung vertretenen Grundkapitals",
+          "min": 0,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vertretenes_kapital_einheiten",
+          "kind": "COUNT",
+          "label_de": "Vertretenes Grundkapital beim Zustimmungsbeschluss (§ 293 Abs. 1 S. 2)",
+          "label_en": "Represented share capital on approval vote (§ 293(1) s. 2)",
+          "xml_anchor": "vertretenen Grundkapitals umfaßt",
+          "min": 1,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gegenueber_ag_kgaa_zustimmung_abs2",
+          "kind": "BOOL",
+          "label_de": "Bei Beherrschungs-/Gewinnabführungsvertrag mit anderer AG/KGaA liegt auch deren qualifizierte HV-Zustimmung vor (§ 293 Abs. 2)",
+          "label_en": "For control/profit-transfer pact with another AG/KGaA, counterparty's qualified HV approval also granted (§ 293(2))",
+          "xml_anchor": "wenn auch die Hauptversammlung dieser Gesellschaft zustimmt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "vertrag_schriftform_abs3"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vertrag_schriftform_abs3"
+          },
+          {
+            "var": "hv_zustimmung_gesellschaft"
+          },
+          {
+            "ge": [
+              {
+                "mul": [
+                  {
+                    "var": "ja_kapital_einheiten"
+                  },
+                  {
+                    "int": 4
+                  }
+                ]
+              },
+              {
+                "mul": [
+                  {
+                    "var": "vertretenes_kapital_einheiten"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "var": "gegenueber_ag_kgaa_zustimmung_abs2"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "gesellschaft",
+          "role_de": "Gesellschaft / Vorstand",
+          "role_en": "Company / Board",
+          "questions": {
+            "vertrag_schriftform_abs3": {
+              "de": "Liegt der Unternehmensvertrag in gesetzlicher Schriftform vor?",
+              "en": "Is the enterprise agreement executed in written form?"
+            },
+            "hv_zustimmung_gesellschaft": {
+              "de": "Hat unsere Hauptversammlung dem Vertrag zugestimmt?",
+              "en": "Did our general meeting approve the agreement?"
+            },
+            "ja_kapital_einheiten": {
+              "de": "Wie viel Grundkapital stimmte dem Unternehmensvertrag zu?",
+              "en": "How much share capital voted in favor of the agreement?"
+            },
+            "vertretenes_kapital_einheiten": {
+              "de": "Wie hoch war das vertretene Grundkapital?",
+              "en": "What was the represented share capital?"
+            },
+            "gegenueber_ag_kgaa_zustimmung_abs2": {
+              "de": "Hat bei Bedarf auch die Hauptversammlung des anderen Vertragsteils (AG/KGaA) zugestimmt?",
+              "en": "Where applicable, did the counterparty AG/KGaA general meeting also consent?"
+            }
+          }
+        },
+        {
+          "party_id": "aktionaer",
+          "role_de": "Aktionär",
+          "role_en": "Shareholder",
+          "questions": {
+            "vertrag_schriftform_abs3": {
+              "de": "Fehlt es an einer unterzeichneten Vertragsurkunde?",
+              "en": "Is a signed written contract document missing?"
+            },
+            "hv_zustimmung_gesellschaft": {
+              "de": "Unterblieb eine wirksame HV-Zustimmung unserer Gesellschaft?",
+              "en": "Was valid general-meeting approval by our company omitted?"
+            },
+            "ja_kapital_einheiten": {
+              "de": "Unterschritt der Beschluss die erforderliche Dreiviertelmehrheit oder ein Satzungsquorum?",
+              "en": "Did the resolution fail the 3/4 majority or higher charter quorum?"
+            },
+            "vertretenes_kapital_einheiten": {
+              "de": "Welches Kapital diente als Bezugsgröße?",
+              "en": "What share capital served as denominator?"
+            },
+            "gegenueber_ag_kgaa_zustimmung_abs2": {
+              "de": "Fehlt bei einem Beherrschungs- oder Gewinnabführungsvertrag die HV-Zustimmung der Obergesellschaft?",
+              "en": "Is parent AG/KGaA general-meeting approval lacking for a control/profit pact?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s301",
+      "enbez": "§ 301",
+      "unit_slug": "s301_hoechstbetrag_gewinnabfuehrung",
+      "citation": "AktG § 301",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 605027,
+      "byte_end": 605691,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der abzuführende Gewinn hält die gesetzliche Höchstgrenze aus Jahresüberschuss abzüglich Verlustvortrag, § 300-Rücklage und § 268 Abs. 8 HGB-Sperre ein.",
+        "consequence_en": "The profit transfer complies with the statutory ceiling of annual net profit minus loss carryforward, § 300 reserve, and § 268(8) HGB distribution lock."
+      },
+      "elements": [
+        {
+          "id": "abzufuehrender_gewinn_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Abzuführender Gewinn in Cent (§ 301 S. 1)",
+          "label_en": "Profit to be transferred in cents (§ 301 s. 1)",
+          "xml_anchor": "als ihren Gewinn höchstens den ohne die Gewinnabführung entstehenden Jahresüberschuss",
+          "min": 0,
+          "max": 1000000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jahresueberschuss_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Ohne Gewinnabführung entstehender Jahresüberschuss in Cent (§ 301 S. 1)",
+          "label_en": "Annual net profit prior to profit transfer in cents (§ 301 s. 1)",
+          "xml_anchor": "ohne die Gewinnabführung entstehenden Jahresüberschuss",
+          "min": 0,
+          "max": 1000000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abzuege_verlust_s300_s268_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Summe aus Verlustvortrag, § 300-Rücklageneinstellung und § 268 Abs. 8 HGB-Sperrbetrag in Cent (§ 301 S. 1)",
+          "label_en": "Sum of prior-year loss carryforward, § 300 reserve allocation, and § 268(8) HGB locked amount in cents (§ 301 s. 1)",
+          "xml_anchor": "vermindert um einen Verlustvortrag aus dem Vorjahr",
+          "min": 0,
+          "max": 1000000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "entnahme_andere_gewinnruecklagen_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Während Vertragsdauer eingestellte und nun entnommene andere Gewinnrücklagen in Cent (§ 301 S. 2)",
+          "label_en": "Other revenue reserves funded during contract term and now released in cents (§ 301 s. 2)",
+          "xml_anchor": "Beträge den anderen Gewinnrücklagen entnommen und als Gewinn abgeführt",
+          "min": 0,
+          "max": 1000000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "gt": [
+          {
+            "var": "abzufuehrender_gewinn_cents"
+          },
+          {
+            "int": 0
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "gt": [
+              {
+                "var": "abzufuehrender_gewinn_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "abzufuehrender_gewinn_cents"
+              },
+              {
+                "sub": [
+                  {
+                    "add": [
+                      {
+                        "var": "jahresueberschuss_cents"
+                      },
+                      {
+                        "var": "entnahme_andere_gewinnruecklagen_cents"
+                      }
+                    ]
+                  },
+                  {
+                    "var": "abzuege_verlust_s300_s268_cents"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "aktg",
+          "target_norm_id": "s300",
+          "relation": "requires",
+          "xml_anchor": "nach § 300 in die gesetzlichen Rücklagen einzustellen ist",
+          "note": "Verpflichtende Einstellung in die gesetzliche Rücklage nach § 300 mindert den abführungsfähigen Gewinn."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "tochtergesellschaft",
+          "role_de": "Abhängige Gesellschaft",
+          "role_en": "Subsidiary company",
+          "questions": {
+            "abzufuehrender_gewinn_cents": {
+              "de": "Welcher Gewinn soll abgeführt werden (in Cent)?",
+              "en": "What profit amount is scheduled for transfer (in cents)?"
+            },
+            "jahresueberschuss_cents": {
+              "de": "Wie hoch ist der Jahresüberschuss vor Gewinnabführung?",
+              "en": "What is annual net profit prior to profit transfer?"
+            },
+            "abzuege_verlust_s300_s268_cents": {
+              "de": "Wie hoch sind Verlustvortrag, §-300-Rücklage und §-268-Abs.-8-HGB-Sperre zusammen?",
+              "en": "What is the combined deduction for loss carryforward, § 300 reserve, and § 268(8) HGB lock?"
+            },
+            "entnahme_andere_gewinnruecklagen_cents": {
+              "de": "Werden vertragszeitlich gebildete andere Gewinnrücklagen zulässig entnommen?",
+              "en": "Are other revenue reserves formed during the contract validly released?"
+            }
+          }
+        },
+        {
+          "party_id": "mutter_glaeubiger",
+          "role_de": "Anderer Vertragsteil / Gläubiger",
+          "role_en": "Parent / Creditor",
+          "questions": {
+            "abzufuehrender_gewinn_cents": {
+              "de": "Überschreitet der Abführungsbetrag das gesetzliche Maximum nach § 301?",
+              "en": "Does the transfer amount exceed the statutory ceiling under § 301?"
+            },
+            "jahresueberschuss_cents": {
+              "de": "Wurde der fiktive Jahresüberschuss ohne Abzug der Gewinnabführung korrekt ermittelt?",
+              "en": "Was hypothetical annual net profit before profit transfer accurately calculated?"
+            },
+            "abzuege_verlust_s300_s268_cents": {
+              "de": "Blieben Verlustvortrag, § 300-Einstellung oder Ausschüttungssperren unberücksichtigt?",
+              "en": "Were loss carryforward, § 300 reserve, or payout locks omitted?"
+            },
+            "entnahme_andere_gewinnruecklagen_cents": {
+              "de": "Stammten die entnommenen Gewinnrücklagen etwa noch aus vorvertraglicher Zeit?",
+              "en": "Did released revenue reserves originate from pre-contract periods?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s302",
+      "enbez": "§ 302",
+      "unit_slug": "s302_verlustuebernahme",
+      "citation": "AktG § 302 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 605938,
+      "byte_end": 607672,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der andere Vertragsteil bzw. das herrschende Unternehmen hat den Jahresfehlbetrag auszugleichen und der Anspruch ist noch durchsetzbar.",
+        "consequence_en": "The counterparty or controlling enterprise must compensate the annual net loss and the claim remains enforceable."
+      },
+      "elements": [
+        {
+          "id": "beherrschungs_gewinn_oder_pachtvertrag",
+          "kind": "BOOL",
+          "label_de": "Beherrschungs-, Gewinnabführungs- oder Unternehmenspachtvertrag mit Unterentgelt (§ 302 Abs. 1, 2)",
+          "label_en": "Control, profit-transfer, or enterprise-lease contract with below-market consideration (§ 302(1), (2))",
+          "xml_anchor": "jeden während der Vertragsdauer sonst entstehenden Jahresfehlbetrag auszugleichen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "verzicht_oder_vergleich_erklaert",
+          "kind": "BOOL",
+          "label_de": "Gesellschaft erklärt Verzicht oder Vergleich über den Verlustausgleichsanspruch (§ 302 Abs. 3)",
+          "label_en": "Company declares waiver or settlement of the loss-compensation claim (§ 302(3))",
+          "xml_anchor": "auf den Anspruch auf Ausgleich erst drei Jahre nach dem Tag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jahre_seit_beendigung_bekanntmachung",
+          "kind": "YEARS",
+          "label_de": "Jahre seit Bekanntmachung der Vertragsbeendigung (§ 302 Abs. 3, 4: Verzicht >= 3 Jahre, Verjährung <= 10 Jahre)",
+          "label_en": "Years since publication of contract termination (§ 302(3), (4): waiver >= 3 years, limitation <= 10 years)",
+          "xml_anchor": "Eintragung der Beendigung des Vertrags in das Handelsregister nach § 10 des Handelsgesetzbuchs",
+          "min": 0,
+          "max": 15,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sonderbeschluss_aussenstehende_ohne_10pct_widerspruch",
+          "kind": "BOOL",
+          "label_de": "Außenstehende Aktionäre stimmen zu und keine Minderheit >= 1/10 widerspricht (§ 302 Abs. 3 S. 3)",
+          "label_en": "Outside shareholders approve and no >= 1/10 minority objects (§ 302(3) s. 3)",
+          "xml_anchor": "zehnten Teil des bei der Beschlußfassung vertretenen Grundkapitals",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "widerspruch_anteile",
+          "kind": "COUNT",
+          "label_de": "Widersprechende Anteile außenstehender Aktionäre (§ 302 Abs. 3 S. 3: < 1/10)",
+          "label_en": "Objecting shares of outside shareholders (§ 302(3) s. 3: < 1/10)",
+          "xml_anchor": "zur Niederschrift Widerspruch erhebt",
+          "min": 0,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vertretenes_kapital_einheiten",
+          "kind": "COUNT",
+          "label_de": "Vertretenes Grundkapital beim Sonderbeschluss (§ 302 Abs. 3 S. 3)",
+          "label_en": "Represented share capital at special resolution (§ 302(3) s. 3)",
+          "xml_anchor": "bei der Beschlußfassung vertretenen Grundkapitals",
+          "min": 1,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "beherrschungs_gewinn_oder_pachtvertrag"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "beherrschungs_gewinn_oder_pachtvertrag"
+          },
+          {
+            "le": [
+              {
+                "var": "jahre_seit_beendigung_bekanntmachung"
+              },
+              {
+                "int": 10
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "verzicht_oder_vergleich_erklaert"
+                }
+              },
+              {
+                "lt": [
+                  {
+                    "var": "jahre_seit_beendigung_bekanntmachung"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "var": "sonderbeschluss_aussenstehende_ohne_10pct_widerspruch"
+                }
+              },
+              {
+                "ge": [
+                  {
+                    "mul": [
+                      {
+                        "var": "widerspruch_anteile"
+                      },
+                      {
+                        "int": 10
+                      }
+                    ]
+                  },
+                  {
+                    "var": "vertretenes_kapital_einheiten"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "tochter_glaeubiger",
+          "role_de": "Abhängige Gesellschaft / Gläubiger",
+          "role_en": "Subsidiary / Creditor",
+          "questions": {
+            "beherrschungs_gewinn_oder_pachtvertrag": {
+              "de": "Besteht ein Beherrschungs-, Gewinnabführungs- oder unterentgeltlicher Betriebsüberlassungsvertrag?",
+              "en": "Does a control, profit-transfer, or under-priced lease contract exist?"
+            },
+            "verzicht_oder_vergleich_erklaert": {
+              "de": "Wurde ein Verzicht oder Vergleich über den Ausgleichsanspruch geschlossen?",
+              "en": "Was a waiver or settlement executed over the loss-compensation claim?"
+            },
+            "jahre_seit_beendigung_bekanntmachung": {
+              "de": "Wie viele Jahre sind seit Bekanntmachung der Vertragsbeendigung vergangen?",
+              "en": "How many years elapsed since notice of contract termination?"
+            },
+            "sonderbeschluss_aussenstehende_ohne_10pct_widerspruch": {
+              "de": "Stimmten außenstehende Aktionäre dem Verzicht per Sonderbeschluss zu?",
+              "en": "Did outside shareholders approve the waiver by special resolution?"
+            },
+            "widerspruch_anteile": {
+              "de": "Wie viele Anteile erhoben Widerspruch zur Niederschrift?",
+              "en": "How many shares recorded an objection in the minutes?"
+            },
+            "vertretenes_kapital_einheiten": {
+              "de": "Wie viel Grundkapital war beim Sonderbeschluss vertreten?",
+              "en": "How much share capital was represented at the special resolution?"
+            }
+          }
+        },
+        {
+          "party_id": "herrschendes_unternehmen",
+          "role_de": "Herrschendes Unternehmen",
+          "role_en": "Controlling enterprise",
+          "questions": {
+            "beherrschungs_gewinn_oder_pachtvertrag": {
+              "de": "Wurde der Fehlbetrag bereits aus während der Vertragsdauer gebildeten Gewinnrücklagen gedeckt?",
+              "en": "Was the deficit covered from revenue reserves formed during the contract?"
+            },
+            "verzicht_oder_vergleich_erklaert": {
+              "de": "Erfolgte ein wirksamer Verzicht oder Insolvenzvergleich gemäß Absatz 3?",
+              "en": "Was a valid waiver or insolvency settlement under subsec. 3 executed?"
+            },
+            "jahre_seit_beendigung_bekanntmachung": {
+              "de": "Ist der Anspruch bereits nach Ablauf von zehn Jahren verjährt?",
+              "en": "Has the claim become time-barred after ten years?"
+            },
+            "sonderbeschluss_aussenstehende_ohne_10pct_widerspruch": {
+              "de": "Lag ein zustimmender Sonderbeschluss der außenstehenden Aktionäre vor?",
+              "en": "Was an affirmative special resolution of outside shareholders passed?"
+            },
+            "widerspruch_anteile": {
+              "de": "Blieb der Widerspruch unter einem Zehntel des vertretenen Grundkapitals?",
+              "en": "Did objections remain below one-tenth of represented share capital?"
+            },
+            "vertretenes_kapital_einheiten": {
+              "de": "Welches vertretene Kapital bildet das 1/10-Vetoquorum?",
+              "en": "What represented capital sets the 1/10 veto threshold?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s303",
+      "enbez": "§ 303",
+      "unit_slug": "s303_glaeubigerschutz_unternehmensvertrag",
+      "citation": "AktG § 303 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 607918,
+      "byte_end": 608953,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der andere Vertragsteil ist verpflichtet, den Altgläubigern nach Beendigung des Unternehmensvertrags Sicherheit zu leisten oder sich zu verbürgen.",
+        "consequence_en": "The counterparty must provide security or a direct guarantee to prior creditors upon termination of the enterprise agreement."
+      },
+      "elements": [
+        {
+          "id": "vertrag_beendet_bekanntgemacht",
+          "kind": "BOOL",
+          "label_de": "Beherrschungs- oder Gewinnabführungsvertrag endet und Eintragung ist bekanntgemacht (§ 303 Abs. 1)",
+          "label_en": "Control or profit-transfer contract ends and registration is published (§ 303(1))",
+          "xml_anchor": "Endet ein Beherrschungs- oder ein Gewinnabführungsvertrag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "forderung_vor_bekanntmachung_begruendet",
+          "kind": "BOOL",
+          "label_de": "Gläubigerforderung vor Bekanntmachung der Beendigung begründet (§ 303 Abs. 1 S. 1)",
+          "label_en": "Creditor claim established prior to publication of contract termination (§ 303(1) s. 1)",
+          "xml_anchor": "deren Forderungen begründet worden sind, bevor die Eintragung der Beendigung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "meldung_monate_nach_bekanntmachung",
+          "kind": "MONTHS",
+          "label_de": "Monate ab Bekanntmachung bis zur Anmeldung der Sicherheitsforderung (§ 303 Abs. 1 S. 1: <= 6 Monate)",
+          "label_en": "Months from publication until creditor security request (§ 303(1) s. 1: <= 6 months)",
+          "xml_anchor": "binnen sechs Monaten nach der Bekanntmachung der Eintragung zu diesem Zweck bei ihm melden",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "deckungsmasse_vorrecht_abs2",
+          "kind": "BOOL",
+          "label_de": "Gläubiger genießt Vorzugsrecht aus gesetzlich überwachter Deckungsmasse (§ 303 Abs. 2 Ausnahme)",
+          "label_en": "Creditor holds statutory priority from state-supervised cover pool (§ 303(2) exception)",
+          "xml_anchor": "Befriedigung aus einer Deckungsmasse haben",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "vertrag_beendet_bekanntgemacht"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vertrag_beendet_bekanntgemacht"
+          },
+          {
+            "var": "forderung_vor_bekanntmachung_begruendet"
+          },
+          {
+            "le": [
+              {
+                "var": "meldung_monate_nach_bekanntmachung"
+              },
+              {
+                "int": 6
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "deckungsmasse_vorrecht_abs2"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "glaeubiger",
+          "role_de": "Altgläubiger",
+          "role_en": "Prior creditor",
+          "questions": {
+            "vertrag_beendet_bekanntgemacht": {
+              "de": "Wurde die Beendigung des Unternehmensvertrags nach § 10 HGB bekanntgemacht?",
+              "en": "Was termination of the enterprise contract published under § 10 HGB?"
+            },
+            "forderung_vor_bekanntmachung_begruendet": {
+              "de": "Ist meine Forderung vor der Bekanntmachung entstanden?",
+              "en": "Did my claim arise prior to publication?"
+            },
+            "meldung_monate_nach_bekanntmachung": {
+              "de": "Habe ich mich binnen sechs Monaten nach Bekanntmachung gemeldet?",
+              "en": "Did I notify the counterparty within six months of publication?"
+            },
+            "deckungsmasse_vorrecht_abs2": {
+              "de": "Fehlt mir ein Vorzugsrecht aus staatlich überwachter Deckungsmasse?",
+              "en": "Do I lack priority from a state-supervised cover pool?"
+            }
+          }
+        },
+        {
+          "party_id": "vertragsteil",
+          "role_de": "Anderer Vertragsteil",
+          "role_en": "Counterparty",
+          "questions": {
+            "vertrag_beendet_bekanntgemacht": {
+              "de": "Handelt es sich überhaupt um einen beendeten Beherrschungs- oder Gewinnabführungsvertrag?",
+              "en": "Is a terminated control or profit-transfer contract involved?"
+            },
+            "forderung_vor_bekanntmachung_begruendet": {
+              "de": "Wurde die Forderung erst nach Bekanntmachung der Beendigung begründet?",
+              "en": "Was the claim established only after publication of termination?"
+            },
+            "meldung_monate_nach_bekanntmachung": {
+              "de": "Versäumte der Gläubiger die sechsmonatige Meldefrist?",
+              "en": "Did the creditor miss the six-month notification period?"
+            },
+            "deckungsmasse_vorrecht_abs2": {
+              "de": "Ist der Gläubiger durch eine gesetzliche Deckungsmasse vorrangig gesichert?",
+              "en": "Is the creditor already protected by a statutory cover pool?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s304",
+      "enbez": "§ 304",
+      "unit_slug": "s304_angemessener_ausgleich",
+      "citation": "AktG § 304 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 609670,
+      "byte_end": 612219,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Vertrag gewährleistet außenstehenden Aktionären einen angemessenen wiederkehrenden Ausgleich bzw. gerichtliche Ausgleichsbestimmung mit zweimonatigem Kündigungsrecht.",
+        "consequence_en": "The contract guarantees outside shareholders appropriate recurring compensation or judicial adjustment with a two-month termination option."
+      },
+      "elements": [
+        {
+          "id": "beherrschungs_oder_gewinnabfuehrungsvertrag",
+          "kind": "BOOL",
+          "label_de": "Gewinnabführungs- oder Beherrschungsvertrag liegt vor (§ 304 Abs. 1)",
+          "label_en": "Profit-transfer or control agreement is in place (§ 304(1))",
+          "xml_anchor": "Ein Gewinnabführungsvertrag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aussenstehende_aktionaere_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Im Zeitpunkt des HV-Beschlusses sind außenstehende Aktionäre vorhanden (§ 304 Abs. 1 S. 3)",
+          "label_en": "Outside shareholders exist at the time of the general-meeting vote (§ 304(1) s. 3)",
+          "xml_anchor": "keinen außenstehenden Aktionär hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausgleich_vorgesehen_abs3",
+          "kind": "BOOL",
+          "label_de": "Vertrag sieht überhaupt eine Ausgleichszahlung vor — Fehlen führt zu Nichtigkeit (§ 304 Abs. 3 S. 1)",
+          "label_en": "Contract provides some compensation — total omission renders it void (§ 304(3) s. 1)",
+          "xml_anchor": "überhaupt keinen Ausgleich vorsieht, ist nichtig",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausgleich_angemessen_abs2",
+          "kind": "BOOL",
+          "label_de": "Ausgleichszahlung entspricht durchschnittlichem Gewinnanteil bzw. Verschmelzungs-Umrechnungsverhältnis (§ 304 Abs. 2)",
+          "label_en": "Compensation matches average projected dividend or merger exchange ratio (§ 304(2))",
+          "xml_anchor": "durchschnittlicher Gewinnanteil auf die einzelne Aktie",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "kuendigung_monate_nach_spruch",
+          "kind": "MONTHS",
+          "label_de": "Monate ab Rechtskraft des Spruchbeschlusses für Kündigung durch anderen Vertragsteil (§ 304 Abs. 4: <= 2 Monate)",
+          "label_en": "Months from final appraisal ruling for counterparty termination (§ 304(4): <= 2 months)",
+          "xml_anchor": "binnen zwei Monaten nach Rechtskraft der Entscheidung ohne Einhaltung einer Kündigungsfrist",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "beherrschungs_oder_gewinnabfuehrungsvertrag"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "beherrschungs_oder_gewinnabfuehrungsvertrag"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "aussenstehende_aktionaere_vorhanden"
+                }
+              },
+              {
+                "all": [
+                  {
+                    "var": "ausgleich_vorgesehen_abs3"
+                  },
+                  {
+                    "any": [
+                      {
+                        "var": "ausgleich_angemessen_abs2"
+                      },
+                      {
+                        "le": [
+                          {
+                            "var": "kuendigung_monate_nach_spruch"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "aussenstehender_aktionaer",
+          "role_de": "Außenstehender Aktionär",
+          "role_en": "Outside shareholder",
+          "questions": {
+            "beherrschungs_oder_gewinnabfuehrungsvertrag": {
+              "de": "Besteht ein Gewinnabführungs- oder Beherrschungsvertrag?",
+              "en": "Is a profit-transfer or control agreement in place?"
+            },
+            "aussenstehende_aktionaere_vorhanden": {
+              "de": "Gab es beim HV-Beschluss außenstehende Aktionäre?",
+              "en": "Were there outside shareholders at the general-meeting vote?"
+            },
+            "ausgleich_vorgesehen_abs3": {
+              "de": "Sieht der Vertrag überhaupt eine Ausgleichszahlung vor (sonst Nichtigkeit)?",
+              "en": "Does the contract provide any compensation at all (otherwise void)?"
+            },
+            "ausgleich_angemessen_abs2": {
+              "de": "Entspricht die Garantiedividende der Ertragslage und den Aussichten?",
+              "en": "Does the guaranteed payment reflect past earnings and future prospects?"
+            },
+            "kuendigung_monate_nach_spruch": {
+              "de": "Wurde das Kündigungsrecht nach Spruchentscheidung binnen zwei Monaten geprüft?",
+              "en": "Was the termination option after appraisal ruling reviewed within two months?"
+            }
+          }
+        },
+        {
+          "party_id": "vertragsteil",
+          "role_de": "Anderer Vertragsteil",
+          "role_en": "Counterparty",
+          "questions": {
+            "beherrschungs_oder_gewinnabfuehrungsvertrag": {
+              "de": "Handelt es sich um einen ausgleichspflichtigen Unternehmensvertrag?",
+              "en": "Is a compensation-triggering enterprise agreement involved?"
+            },
+            "aussenstehende_aktionaere_vorhanden": {
+              "de": "Befanden sich alle Aktien im Zeitpunkt des Beschlusses in einer Hand?",
+              "en": "Were all shares held by the counterparty at resolution time?"
+            },
+            "ausgleich_vorgesehen_abs3": {
+              "de": "Wurde eine wiederkehrende Geldleistung im Vertrag vereinbart?",
+              "en": "Was a recurring monetary payment agreed in the contract?"
+            },
+            "ausgleich_angemessen_abs2": {
+              "de": "Ist der vertragliche Ausgleich oder das Umrechnungsverhältnis angemessen?",
+              "en": "Is the contractual compensation or exchange ratio appropriate?"
+            },
+            "kuendigung_monate_nach_spruch": {
+              "de": "Blieb eine Kündigung nach Spruchverfahren innerhalb von zwei Monaten ab Rechtskraft?",
+              "en": "Did post-appraisal termination occur within two months of finality?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s305",
+      "enbez": "§ 305",
+      "unit_slug": "s305_abfindung_aussenstehende",
+      "citation": "AktG § 305 Abs. 1–5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 612461,
+      "byte_end": 616242,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der andere Vertragsteil muss Aktien außenstehender Aktionäre gegen angemessene Abfindung nebst Zinsen von 5 Prozentpunkten über Basiszinssatz erwerben.",
+        "consequence_en": "The counterparty must acquire outside shareholders' shares for appropriate severance compensation plus interest at 5 percentage points above the base rate."
+      },
+      "elements": [
+        {
+          "id": "abfindungspflichtiger_vertrag",
+          "kind": "BOOL",
+          "label_de": "Beherrschungs- oder Gewinnabführungsvertrag mit Abfindungsverpflichtung (§ 305 Abs. 1)",
+          "label_en": "Control or profit-transfer contract carrying share-acquisition obligation (§ 305(1))",
+          "xml_anchor": "Beherrschungs- oder ein Gewinnabführungsvertrag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "richtige_abfindungsart_abs2",
+          "kind": "BOOL",
+          "label_de": "Zulässige Abfindungsart (EU/EWR-Aktiengewährung oder Barabfindung) nach Abs. 2 eingehalten (§ 305 Abs. 2)",
+          "label_en": "Permissible compensation form (EU/EEA stock or cash) under subsec. 2 satisfied (§ 305(2))",
+          "xml_anchor": "in allen anderen Fällen eine Barabfindung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "angemessene_abfindung_abs3",
+          "kind": "BOOL",
+          "label_de": "Abfindung ist nach Verschmelzungsverhältnis bzw. Gesellschaftsverhältnissen am Beschlusstag angemessen (§ 305 Abs. 3)",
+          "label_en": "Severance is appropriate based on merger ratio or company value at resolution date (§ 305(3))",
+          "xml_anchor": "Verhältnisse der Gesellschaft im Zeitpunkt der Beschlußfassung",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "annahmefrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Mindestlaufzeit einer vereinbarten Abfindungsfrist in Monaten (§ 305 Abs. 4: >= 2 Monate)",
+          "label_en": "Minimum duration of any contractual severance deadline in months (§ 305(4): >= 2 months)",
+          "xml_anchor": "endet frühestens zwei Monate nach dem Tag",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verzinsung_5_prozentpunkte",
+          "kind": "BOOL",
+          "label_de": "Barabfindung wird ab Wirksamkeitstag mit jährlich 5 Prozentpunkten über Basiszinssatz verzinst (§ 305 Abs. 3 S. 3)",
+          "label_en": "Cash severance bears interest at 5 percentage points p.a. above base rate from effective date (§ 305(3) s. 3)",
+          "xml_anchor": "mit jährlich 5 Prozentpunkten über dem jeweiligen Basiszinssatz",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "abfindungspflichtiger_vertrag"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "abfindungspflichtiger_vertrag"
+          },
+          {
+            "var": "richtige_abfindungsart_abs2"
+          },
+          {
+            "var": "angemessene_abfindung_abs3"
+          },
+          {
+            "ge": [
+              {
+                "var": "annahmefrist_monate"
+              },
+              {
+                "int": 2
+              }
+            ]
+          },
+          {
+            "var": "verzinsung_5_prozentpunkte"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "abfindungszins_aufschlag_s305_abs3",
+          "kind": "BPS",
+          "label_de": "Jährlicher Zinsaufschlag auf Barabfindung über Basiszinssatz (500 BPS)",
+          "label_en": "Annual interest margin on cash compensation above base rate (500 bps)",
+          "xml_anchor": "mit jährlich 5 Prozentpunkten über dem jeweiligen Basiszinssatz",
+          "when_holds": {
+            "int": 500
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "aktg",
+          "target_norm_id": "s304",
+          "relation": "analogous",
+          "xml_anchor": "§ 304 Abs. 4 gilt sinngemäß",
+          "note": "Verweist für das außerordentliche Kündigungsrecht nach Spruchverfahren auf § 304 Abs. 4 AktG."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "aussenstehender_aktionaer",
+          "role_de": "Außenstehender Aktionär",
+          "role_en": "Outside shareholder",
+          "questions": {
+            "abfindungspflichtiger_vertrag": {
+              "de": "Verlange ich als außenstehender Aktionär den Erwerb meiner Aktien nach § 305?",
+              "en": "Am I demanding acquisition of my shares as an outside shareholder under § 305?"
+            },
+            "richtige_abfindungsart_abs2": {
+              "de": "Schuldet der Vertragsteil nach Absatz 2 zwingend eine Barabfindung oder EU/EWR-Aktien?",
+              "en": "Does subsec. 2 mandate cash compensation or EU/EEA shares?"
+            },
+            "angemessene_abfindung_abs3": {
+              "de": "Berücksichtigt die Barabfindung den vollen Unternehmenswert am Beschlusstag?",
+              "en": "Does cash severance reflect full company value on resolution date?"
+            },
+            "annahmefrist_monate": {
+              "de": "Läuft die Annahmefrist mindestens zwei Monate nach Register- bzw. Spruchbekanntmachung?",
+              "en": "Does the acceptance period run at least two months after register or appraisal notice?"
+            },
+            "verzinsung_5_prozentpunkte": {
+              "de": "Wird die Barabfindung ab Wirksamkeit mit 5 Prozentpunkten über Basiszinssatz verzinst?",
+              "en": "Does cash severance accrue 5 percentage points above base rate from effective date?"
+            }
+          }
+        },
+        {
+          "party_id": "vertragsteil",
+          "role_de": "Anderer Vertragsteil",
+          "role_en": "Counterparty",
+          "questions": {
+            "abfindungspflichtiger_vertrag": {
+              "de": "Enthält der Unternehmensvertrag eine wirksame Abfindungszusage?",
+              "en": "Does the enterprise agreement contain a valid severance commitment?"
+            },
+            "richtige_abfindungsart_abs2": {
+              "de": "Wurde die nach Absatz 2 Nr. 1–3 richtige Abfindungsform gewählt?",
+              "en": "Was the proper severance form under subsec. 2 nos. 1–3 chosen?"
+            },
+            "angemessene_abfindung_abs3": {
+              "de": "Ist das Umtauschverhältnis bzw. die Barabfindung angemessen bemessen?",
+              "en": "Is the exchange ratio or cash severance appropriately determined?"
+            },
+            "annahmefrist_monate": {
+              "de": "Endet die Befristung frühestens zwei Monate nach Bekanntmachung?",
+              "en": "Does any time limit expire no earlier than two months after publication?"
+            },
+            "verzinsung_5_prozentpunkte": {
+              "de": "Erfolgt die Verzinsung mit 5 Prozentpunkten über dem jeweiligen Basiszinssatz?",
+              "en": "Is interest paid at 5 percentage points above the respective base rate?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
