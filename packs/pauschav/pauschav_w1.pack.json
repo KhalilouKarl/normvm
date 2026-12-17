@@ -1,0 +1,1467 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "pauschav",
+  "jurabk": "PauschAV",
+  "batch_id": "pauschav_w1",
+  "wave": 1,
+  "domain_id": "social_labor",
+  "xml_sha256": "df73e0e74820b83101e7bf438f3a7519b98ee74efc8c9bab5484521b744b1160",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s5",
+      "enbez": "§ 5",
+      "reason": "procedural_housekeeping"
+    }
+  ],
+  "norms": [
+    {
+      "norm_id": "s2",
+      "enbez": "§ 2",
+      "unit_slug": "s2_zu_beruecksichtigende_ausgaben",
+      "citation": "PauschAV § 2",
+      "byte_start": 2176,
+      "byte_end": 2960,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Ausgabe ist einzubeziehen oder der Summenausweis erfüllt die geprüfte Anforderung.",
+        "consequence_en": "The expense qualifies or the reported total meets the selected requirement."
+      },
+      "elements": [
+        {
+          "id": "fund",
+          "kind": "BOOL",
+          "label_de": "Krankenkasse mit versicherungsfremden Leistungen",
+          "label_en": "Fund",
+          "xml_anchor": "Krankenkassen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stage",
+          "kind": "ENUM",
+          "label_de": "1 Einzubeitrag, 2 Vierteljahresrechnung, 3 endgültige Verteilungsgrundlage",
+          "label_en": "Stage",
+          "xml_anchor": "Ausgaben",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 3
+        },
+        {
+          "id": "listed",
+          "kind": "BOOL",
+          "label_de": "Geprüfter Teil in Anlage aufgeführt",
+          "label_en": "Listed",
+          "xml_anchor": "Anlage",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "regulation",
+          "kind": "BOOL",
+          "label_de": "Buchung nach § 37 Verwaltungsvorschrift Rechnungswesen Sozialversicherung in Erhebungsfassung",
+          "label_en": "Regulation",
+          "xml_anchor": "§ 37",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ledger",
+          "kind": "BOOL",
+          "label_de": "Nach Kontenrahmen gesetzlicher Krankenversicherung gebucht",
+          "label_en": "Ledger",
+          "xml_anchor": "Kontenrahmens",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "separate",
+          "kind": "BOOL",
+          "label_de": "Gesondert in jeweiliger Vierteljahresrechnung angegeben",
+          "label_en": "Separate",
+          "xml_anchor": "gesondert",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "complete",
+          "kind": "BOOL",
+          "label_de": "Genau die Summe der Ausgaben nach Absatz 1",
+          "label_en": "Complete",
+          "xml_anchor": "Summe",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "full",
+          "kind": "BOOL",
+          "label_de": "Berichtszeitraum 1. Januar bis 31. Dezember",
+          "label_en": "Full",
+          "xml_anchor": "1. Januar bis 31. Dezember",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "final",
+          "kind": "BOOL",
+          "label_de": "Als endgültige Summe für Verteilung auf Kassen verwendet",
+          "label_en": "Final",
+          "xml_anchor": "endgültige Summe",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "fund"
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "stage"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "var": "listed"
+              },
+              {
+                "var": "regulation"
+              },
+              {
+                "var": "ledger"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "stage"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "var": "separate"
+              },
+              {
+                "var": "complete"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "stage"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "var": "separate"
+              },
+              {
+                "var": "complete"
+              },
+              {
+                "var": "full"
+              },
+              {
+                "var": "final"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "fund": {
+              "de": "Welche Belege legen Sie hierzu vor (Krankenkasse mit versicherungsfremden Leistungen)?",
+              "en": "What evidence supports your statement regarding Fund?"
+            },
+            "stage": {
+              "de": "Welche Belege legen Sie hierzu vor (1 Einzubeitrag, 2 Vierteljahresrechnung, 3 endgültige Verteilungsgrundlage)?",
+              "en": "What evidence supports your statement regarding Stage?"
+            },
+            "listed": {
+              "de": "Welche Belege legen Sie hierzu vor (Geprüfter Teil in Anlage aufgeführt)?",
+              "en": "What evidence supports your statement regarding Listed?"
+            },
+            "regulation": {
+              "de": "Welche Belege legen Sie hierzu vor (Buchung nach § 37 Verwaltungsvorschrift Rechnungswesen Sozialversicherung in Erhebungsfassung)?",
+              "en": "What evidence supports your statement regarding Regulation?"
+            },
+            "ledger": {
+              "de": "Welche Belege legen Sie hierzu vor (Nach Kontenrahmen gesetzlicher Krankenversicherung gebucht)?",
+              "en": "What evidence supports your statement regarding Ledger?"
+            },
+            "separate": {
+              "de": "Welche Belege legen Sie hierzu vor (Gesondert in jeweiliger Vierteljahresrechnung angegeben)?",
+              "en": "What evidence supports your statement regarding Separate?"
+            },
+            "complete": {
+              "de": "Welche Belege legen Sie hierzu vor (Genau die Summe der Ausgaben nach Absatz 1)?",
+              "en": "What evidence supports your statement regarding Complete?"
+            },
+            "full": {
+              "de": "Welche Belege legen Sie hierzu vor (Berichtszeitraum 1. Januar bis 31. Dezember)?",
+              "en": "What evidence supports your statement regarding Full?"
+            },
+            "final": {
+              "de": "Welche Belege legen Sie hierzu vor (Als endgültige Summe für Verteilung auf Kassen verwendet)?",
+              "en": "What evidence supports your statement regarding Final?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "fund": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Krankenkasse mit versicherungsfremden Leistungen)?",
+              "en": "What contrary evidence does the opposing record contain regarding Fund?"
+            },
+            "stage": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (1 Einzubeitrag, 2 Vierteljahresrechnung, 3 endgültige Verteilungsgrundlage)?",
+              "en": "What contrary evidence does the opposing record contain regarding Stage?"
+            },
+            "listed": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Geprüfter Teil in Anlage aufgeführt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Listed?"
+            },
+            "regulation": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Buchung nach § 37 Verwaltungsvorschrift Rechnungswesen Sozialversicherung in Erhebungsfassung)?",
+              "en": "What contrary evidence does the opposing record contain regarding Regulation?"
+            },
+            "ledger": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Nach Kontenrahmen gesetzlicher Krankenversicherung gebucht)?",
+              "en": "What contrary evidence does the opposing record contain regarding Ledger?"
+            },
+            "separate": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Gesondert in jeweiliger Vierteljahresrechnung angegeben)?",
+              "en": "What contrary evidence does the opposing record contain regarding Separate?"
+            },
+            "complete": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Genau die Summe der Ausgaben nach Absatz 1)?",
+              "en": "What contrary evidence does the opposing record contain regarding Complete?"
+            },
+            "full": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Berichtszeitraum 1. Januar bis 31. Dezember)?",
+              "en": "What contrary evidence does the opposing record contain regarding Full?"
+            },
+            "final": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Als endgültige Summe für Verteilung auf Kassen verwendet)?",
+              "en": "What contrary evidence does the opposing record contain regarding Final?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "unit_slug": "s3_verteilungsquote",
+      "citation": "PauschAV § 3",
+      "byte_start": 3197,
+      "byte_end": 4718,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Quotenfestsetzung oder Bekanntgabe entspricht der geprüften Vorgabe.",
+        "consequence_en": "The distribution ratio or its notification meets the selected requirement."
+      },
+      "elements": [
+        {
+          "id": "payment",
+          "kind": "BOOL",
+          "label_de": "Bundeszahlungen nach § 221 Absatz 1 Satz 1 SGB V",
+          "label_en": "Payment",
+          "xml_anchor": "Abgeltungsbeträge",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stage",
+          "kind": "ENUM",
+          "label_de": "1 Endquote, 2 zum 1. Mai, 3 zum 1. November, 4 Mitteilungen für endgültige und vorläufige Quote",
+          "label_en": "Stage",
+          "xml_anchor": "Verteilungsquote",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 4
+        },
+        {
+          "id": "office",
+          "kind": "BOOL",
+          "label_de": "Zuständiges Bundesamt handelt",
+          "label_en": "Office",
+          "xml_anchor": "Bundesamt für Soziale Sicherung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "expenses",
+          "kind": "EUR_CENTS",
+          "label_de": "Summe endgültiger Ausgaben nach § 2 Abs. 2 Satz 2 in Cent",
+          "label_en": "Expenses",
+          "xml_anchor": "Ausgaben",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "denominator",
+          "kind": "COUNT",
+          "label_de": "Nenner des ungekürzten Quotienten in Cent",
+          "label_en": "Denominator",
+          "xml_anchor": "Verhältnis",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "numerator",
+          "kind": "COUNT",
+          "label_de": "Zähler des ungekürzten Quotienten in Cent",
+          "label_en": "Numerator",
+          "xml_anchor": "Verhältnis",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "federal",
+          "kind": "EUR_CENTS",
+          "label_de": "Summe der Bundesleistungen in Cent",
+          "label_en": "Federal",
+          "xml_anchor": "Summe der in Satz 1 genannten Beträge",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "previous",
+          "kind": "BOOL",
+          "label_de": "Ausgaben § 2 Vierteljahresrechnung 1. Januar bis 31. Dezember Vorjahr zugrunde gelegt",
+          "label_en": "Previous",
+          "xml_anchor": "Vorjahres",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "preliminary",
+          "kind": "BOOL",
+          "label_de": "Vorläufige Quote zum genannten Zahlungstermin festgelegt",
+          "label_en": "Preliminary",
+          "xml_anchor": "vorläufige Verteilungsquote",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "annual",
+          "kind": "BOOL",
+          "label_de": "Gesamter Jahresabgeltungsbetrag zugrunde gelegt",
+          "label_en": "Annual",
+          "xml_anchor": "gesamte Abgeltungsbetrag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "half",
+          "kind": "BOOL",
+          "label_de": "Ausgaben § 2 Vierteljahresrechnung 1. Januar bis 30. Juni zugrunde gelegt",
+          "label_en": "Half",
+          "xml_anchor": "1. Januar bis 30. Juni",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "associations",
+          "kind": "BOOL",
+          "label_de": "Amt teilt Quote unverzüglich den Spitzenverbänden mit",
+          "label_en": "Associations",
+          "xml_anchor": "Spitzenverbänden",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "funds",
+          "kind": "BOOL",
+          "label_de": "Verbände sichern unverzügliche Kenntnis ihrer Kassen",
+          "label_en": "Funds",
+          "xml_anchor": "unverzüglich Kenntnis",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "published",
+          "kind": "BOOL",
+          "label_de": "Bekanntmachung im Bundesanzeiger",
+          "label_en": "Published",
+          "xml_anchor": "Bundesanzeiger",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "payment"
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "stage"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "var": "office"
+              },
+              {
+                "gt": [
+                  {
+                    "var": "expenses"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              },
+              {
+                "gt": [
+                  {
+                    "var": "denominator"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "var": "numerator"
+                  },
+                  {
+                    "var": "federal"
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "var": "denominator"
+                  },
+                  {
+                    "var": "expenses"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "stage"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "var": "office"
+              },
+              {
+                "var": "previous"
+              },
+              {
+                "var": "preliminary"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "stage"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "var": "office"
+              },
+              {
+                "var": "annual"
+              },
+              {
+                "var": "half"
+              },
+              {
+                "var": "preliminary"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "stage"
+                  },
+                  {
+                    "int": 4
+                  }
+                ]
+              },
+              {
+                "var": "office"
+              },
+              {
+                "var": "associations"
+              },
+              {
+                "var": "funds"
+              },
+              {
+                "var": "published"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "payment": {
+              "de": "Welche Belege legen Sie hierzu vor (Bundeszahlungen nach § 221 Absatz 1 Satz 1 SGB V)?",
+              "en": "What evidence supports your statement regarding Payment?"
+            },
+            "stage": {
+              "de": "Welche Belege legen Sie hierzu vor (1 Endquote, 2 zum 1. Mai, 3 zum 1. November, 4 Mitteilungen für endgültige und vorläufige Quote)?",
+              "en": "What evidence supports your statement regarding Stage?"
+            },
+            "office": {
+              "de": "Welche Belege legen Sie hierzu vor (Zuständiges Bundesamt handelt)?",
+              "en": "What evidence supports your statement regarding Office?"
+            },
+            "expenses": {
+              "de": "Welche Belege legen Sie hierzu vor (Summe endgültiger Ausgaben nach § 2 Abs. 2 Satz 2 in Cent)?",
+              "en": "What evidence supports your statement regarding Expenses?"
+            },
+            "denominator": {
+              "de": "Welche Belege legen Sie hierzu vor (Nenner des ungekürzten Quotienten in Cent)?",
+              "en": "What evidence supports your statement regarding Denominator?"
+            },
+            "numerator": {
+              "de": "Welche Belege legen Sie hierzu vor (Zähler des ungekürzten Quotienten in Cent)?",
+              "en": "What evidence supports your statement regarding Numerator?"
+            },
+            "federal": {
+              "de": "Welche Belege legen Sie hierzu vor (Summe der Bundesleistungen in Cent)?",
+              "en": "What evidence supports your statement regarding Federal?"
+            },
+            "previous": {
+              "de": "Welche Belege legen Sie hierzu vor (Ausgaben § 2 Vierteljahresrechnung 1. Januar bis 31. Dezember Vorjahr zugrunde gelegt)?",
+              "en": "What evidence supports your statement regarding Previous?"
+            },
+            "preliminary": {
+              "de": "Welche Belege legen Sie hierzu vor (Vorläufige Quote zum genannten Zahlungstermin festgelegt)?",
+              "en": "What evidence supports your statement regarding Preliminary?"
+            },
+            "annual": {
+              "de": "Welche Belege legen Sie hierzu vor (Gesamter Jahresabgeltungsbetrag zugrunde gelegt)?",
+              "en": "What evidence supports your statement regarding Annual?"
+            },
+            "half": {
+              "de": "Welche Belege legen Sie hierzu vor (Ausgaben § 2 Vierteljahresrechnung 1. Januar bis 30. Juni zugrunde gelegt)?",
+              "en": "What evidence supports your statement regarding Half?"
+            },
+            "associations": {
+              "de": "Welche Belege legen Sie hierzu vor (Amt teilt Quote unverzüglich den Spitzenverbänden mit)?",
+              "en": "What evidence supports your statement regarding Associations?"
+            },
+            "funds": {
+              "de": "Welche Belege legen Sie hierzu vor (Verbände sichern unverzügliche Kenntnis ihrer Kassen)?",
+              "en": "What evidence supports your statement regarding Funds?"
+            },
+            "published": {
+              "de": "Welche Belege legen Sie hierzu vor (Bekanntmachung im Bundesanzeiger)?",
+              "en": "What evidence supports your statement regarding Published?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "payment": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Bundeszahlungen nach § 221 Absatz 1 Satz 1 SGB V)?",
+              "en": "What contrary evidence does the opposing record contain regarding Payment?"
+            },
+            "stage": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (1 Endquote, 2 zum 1. Mai, 3 zum 1. November, 4 Mitteilungen für endgültige und vorläufige Quote)?",
+              "en": "What contrary evidence does the opposing record contain regarding Stage?"
+            },
+            "office": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Zuständiges Bundesamt handelt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Office?"
+            },
+            "expenses": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Summe endgültiger Ausgaben nach § 2 Abs. 2 Satz 2 in Cent)?",
+              "en": "What contrary evidence does the opposing record contain regarding Expenses?"
+            },
+            "denominator": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Nenner des ungekürzten Quotienten in Cent)?",
+              "en": "What contrary evidence does the opposing record contain regarding Denominator?"
+            },
+            "numerator": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Zähler des ungekürzten Quotienten in Cent)?",
+              "en": "What contrary evidence does the opposing record contain regarding Numerator?"
+            },
+            "federal": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Summe der Bundesleistungen in Cent)?",
+              "en": "What contrary evidence does the opposing record contain regarding Federal?"
+            },
+            "previous": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Ausgaben § 2 Vierteljahresrechnung 1. Januar bis 31. Dezember Vorjahr zugrunde gelegt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Previous?"
+            },
+            "preliminary": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Vorläufige Quote zum genannten Zahlungstermin festgelegt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Preliminary?"
+            },
+            "annual": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Gesamter Jahresabgeltungsbetrag zugrunde gelegt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Annual?"
+            },
+            "half": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Ausgaben § 2 Vierteljahresrechnung 1. Januar bis 30. Juni zugrunde gelegt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Half?"
+            },
+            "associations": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Amt teilt Quote unverzüglich den Spitzenverbänden mit)?",
+              "en": "What contrary evidence does the opposing record contain regarding Associations?"
+            },
+            "funds": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Verbände sichern unverzügliche Kenntnis ihrer Kassen)?",
+              "en": "What contrary evidence does the opposing record contain regarding Funds?"
+            },
+            "published": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Bekanntmachung im Bundesanzeiger)?",
+              "en": "What contrary evidence does the opposing record contain regarding Published?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "anl",
+      "enbez": "Anlage",
+      "unit_slug": "anl_zu_2_abs_1",
+      "citation": "PauschAV Anlage",
+      "byte_start": 7828,
+      "byte_end": 11335,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Buchung entspricht einem aufgeführten Leistungsposten.",
+        "consequence_en": "The booking matches a listed expense category."
+      },
+      "elements": [
+        {
+          "id": "booking",
+          "kind": "BOOL",
+          "label_de": "Buchung zur Prüfung",
+          "label_en": "Booking",
+          "xml_anchor": "Bezeichnung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "code",
+          "kind": "COUNT",
+          "label_de": "Kontonummer in Gruppe 47 sonst Kontenart",
+          "label_en": "Code",
+          "xml_anchor": "Kontos",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 9999
+        },
+        {
+          "id": "age",
+          "kind": "YEARS",
+          "label_de": "Alter des Mitglieds in Jahren",
+          "label_en": "Age",
+          "xml_anchor": "unter 12 Jahre",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 130
+        },
+        {
+          "id": "item1a",
+          "kind": "BOOL",
+          "label_de": "Krankengeld und Beiträge aus Krankengeld / Krankengeld bei Betreuung eines kranken Kindes - Mitglieder bis unter 12 Jahre -",
+          "label_en": "Item1a",
+          "xml_anchor": "Konto 4710:",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "item1b",
+          "kind": "BOOL",
+          "label_de": "Krankengeld und Beiträge aus Krankengeld / Krankengeld bei Betreuung eines kranken Kindes - Mitglieder ab 12 Jahre -",
+          "label_en": "Item1b",
+          "xml_anchor": "Konto 4715:",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "item1c",
+          "kind": "BOOL",
+          "label_de": "Krankengeld und Beiträge aus Krankengeld / Krankengeld bei Vorsorgeleistungen und medizinischer Vorsorge für Mütter",
+          "label_en": "Item1c",
+          "xml_anchor": "Konto 4720:",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "item1d",
+          "kind": "BOOL",
+          "label_de": "Krankengeld und Beiträge aus Krankengeld / Krankengeld bei stationären Rehabilitationsleistungen und medizinischer Rehabilitation für Mütter",
+          "label_en": "Item1d",
+          "xml_anchor": "Konto 4730:",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "item1e",
+          "kind": "BOOL",
+          "label_de": "Krankengeld und Beiträge aus Krankengeld / Krankengeld bei Sterilisation und Schwangerschaftsabbruch",
+          "label_en": "Item1e",
+          "xml_anchor": "Konto 4740:",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "item2a",
+          "kind": "BOOL",
+          "label_de": "Empfängnisverhütung, Sterilisation und Schwangerschaftsabbruch / Ärztliche Beratung und Behandlung",
+          "label_en": "Item2a",
+          "xml_anchor": "Kontenart 530:",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "item2b",
+          "kind": "BOOL",
+          "label_de": "Empfängnisverhütung, Sterilisation und Schwangerschaftsabbruch / Krankenhausbehandlung",
+          "label_en": "Item2b",
+          "xml_anchor": "Kontenart 531:",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "item2c",
+          "kind": "BOOL",
+          "label_de": "Empfängnisverhütung, Sterilisation und Schwangerschaftsabbruch / Arznei- und Verbandmittel",
+          "label_en": "Item2c",
+          "xml_anchor": "Kontenart 532:",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "item2d",
+          "kind": "BOOL",
+          "label_de": "Empfängnisverhütung, Sterilisation und Schwangerschaftsabbruch / Investitionszuschlag nach Art. 14 Abs. 3 GSG",
+          "label_en": "Item2d",
+          "xml_anchor": "Kontenart 537:",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "item2e",
+          "kind": "BOOL",
+          "label_de": "Empfängnisverhütung, Sterilisation und Schwangerschaftsabbruch / Übrige Aufwendungen",
+          "label_en": "Item2e",
+          "xml_anchor": "Kontenart 539:",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "item3a",
+          "kind": "BOOL",
+          "label_de": "Leistungen bei Schwangerschaft und Mutterschaft / Ärztliche Betreuung",
+          "label_en": "Item3a",
+          "xml_anchor": "Kontenart 550:",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "item3b",
+          "kind": "BOOL",
+          "label_de": "Leistungen bei Schwangerschaft und Mutterschaft / Hebammenhilfe",
+          "label_en": "Item3b",
+          "xml_anchor": "Kontenart 551:",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "item3c",
+          "kind": "BOOL",
+          "label_de": "Leistungen bei Schwangerschaft und Mutterschaft / Stationäre Entbindung",
+          "label_en": "Item3c",
+          "xml_anchor": "Kontenart 552:",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "item3d",
+          "kind": "BOOL",
+          "label_de": "Leistungen bei Schwangerschaft und Mutterschaft / Häusliche Pflege wegen Schwangerschaft oder Entbindung",
+          "label_en": "Item3d",
+          "xml_anchor": "Kontenart 553:",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "item3e",
+          "kind": "BOOL",
+          "label_de": "Leistungen bei Schwangerschaft und Mutterschaft / Haushaltshilfe wegen Schwangerschaft oder Entbindung",
+          "label_en": "Item3e",
+          "xml_anchor": "Kontenart 554:",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "item3f",
+          "kind": "BOOL",
+          "label_de": "Leistungen bei Schwangerschaft und Mutterschaft / Sonstige Sachleistungen",
+          "label_en": "Item3f",
+          "xml_anchor": "Kontenart 555:",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "item3g",
+          "kind": "BOOL",
+          "label_de": "Leistungen bei Schwangerschaft und Mutterschaft / Mutterschaftsgeld nach § 200 RVO, § 29 KVLG/Beiträge zur Bundesagentur für Arbeit",
+          "label_en": "Item3g",
+          "xml_anchor": "Kontenart 556:",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "item3h",
+          "kind": "BOOL",
+          "label_de": "Leistungen bei Schwangerschaft und Mutterschaft / Investitionszuschlag nach Art. 14 Abs. 3 GSG",
+          "label_en": "Item3h",
+          "xml_anchor": "Kontenart 559:",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "item4a",
+          "kind": "BOOL",
+          "label_de": "Betriebs-, Haushaltshilfe und häusliche Krankenpflege / Gestellte Haushaltshilfe - Regelleistung -",
+          "label_en": "Item4a",
+          "xml_anchor": "Kontenart 564:",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "item4b",
+          "kind": "BOOL",
+          "label_de": "Betriebs-, Haushaltshilfe und häusliche Krankenpflege / Erstattungen für selbst beschaffte Haushaltshilfe - Regelleistung -",
+          "label_en": "Item4b",
+          "xml_anchor": "Kontenart 565:",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "booking"
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "code"
+                  },
+                  {
+                    "int": 4710
+                  }
+                ]
+              },
+              {
+                "var": "item1a"
+              },
+              {
+                "lt": [
+                  {
+                    "var": "age"
+                  },
+                  {
+                    "int": 12
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "code"
+                  },
+                  {
+                    "int": 4715
+                  }
+                ]
+              },
+              {
+                "var": "item1b"
+              },
+              {
+                "ge": [
+                  {
+                    "var": "age"
+                  },
+                  {
+                    "int": 12
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "code"
+                  },
+                  {
+                    "int": 4720
+                  }
+                ]
+              },
+              {
+                "var": "item1c"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "code"
+                  },
+                  {
+                    "int": 4730
+                  }
+                ]
+              },
+              {
+                "var": "item1d"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "code"
+                  },
+                  {
+                    "int": 4740
+                  }
+                ]
+              },
+              {
+                "var": "item1e"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "code"
+                  },
+                  {
+                    "int": 530
+                  }
+                ]
+              },
+              {
+                "var": "item2a"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "code"
+                  },
+                  {
+                    "int": 531
+                  }
+                ]
+              },
+              {
+                "var": "item2b"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "code"
+                  },
+                  {
+                    "int": 532
+                  }
+                ]
+              },
+              {
+                "var": "item2c"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "code"
+                  },
+                  {
+                    "int": 537
+                  }
+                ]
+              },
+              {
+                "var": "item2d"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "code"
+                  },
+                  {
+                    "int": 539
+                  }
+                ]
+              },
+              {
+                "var": "item2e"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "code"
+                  },
+                  {
+                    "int": 550
+                  }
+                ]
+              },
+              {
+                "var": "item3a"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "code"
+                  },
+                  {
+                    "int": 551
+                  }
+                ]
+              },
+              {
+                "var": "item3b"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "code"
+                  },
+                  {
+                    "int": 552
+                  }
+                ]
+              },
+              {
+                "var": "item3c"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "code"
+                  },
+                  {
+                    "int": 553
+                  }
+                ]
+              },
+              {
+                "var": "item3d"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "code"
+                  },
+                  {
+                    "int": 554
+                  }
+                ]
+              },
+              {
+                "var": "item3e"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "code"
+                  },
+                  {
+                    "int": 555
+                  }
+                ]
+              },
+              {
+                "var": "item3f"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "code"
+                  },
+                  {
+                    "int": 556
+                  }
+                ]
+              },
+              {
+                "var": "item3g"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "code"
+                  },
+                  {
+                    "int": 559
+                  }
+                ]
+              },
+              {
+                "var": "item3h"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "code"
+                  },
+                  {
+                    "int": 564
+                  }
+                ]
+              },
+              {
+                "var": "item4a"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "code"
+                  },
+                  {
+                    "int": 565
+                  }
+                ]
+              },
+              {
+                "var": "item4b"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "booking": {
+              "de": "Welche Belege legen Sie hierzu vor (Buchung zur Prüfung)?",
+              "en": "What evidence supports your statement regarding Booking?"
+            },
+            "code": {
+              "de": "Welche Belege legen Sie hierzu vor (Kontonummer in Gruppe 47 sonst Kontenart)?",
+              "en": "What evidence supports your statement regarding Code?"
+            },
+            "age": {
+              "de": "Welche Belege legen Sie hierzu vor (Alter des Mitglieds in Jahren)?",
+              "en": "What evidence supports your statement regarding Age?"
+            },
+            "item1a": {
+              "de": "Welche Belege legen Sie hierzu vor (Krankengeld und Beiträge aus Krankengeld / Krankengeld bei Betreuung eines kranken Kindes - Mitglieder bis unter 12 Jahre -)?",
+              "en": "What evidence supports your statement regarding Item1a?"
+            },
+            "item1b": {
+              "de": "Welche Belege legen Sie hierzu vor (Krankengeld und Beiträge aus Krankengeld / Krankengeld bei Betreuung eines kranken Kindes - Mitglieder ab 12 Jahre -)?",
+              "en": "What evidence supports your statement regarding Item1b?"
+            },
+            "item1c": {
+              "de": "Welche Belege legen Sie hierzu vor (Krankengeld und Beiträge aus Krankengeld / Krankengeld bei Vorsorgeleistungen und medizinischer Vorsorge für Mütter)?",
+              "en": "What evidence supports your statement regarding Item1c?"
+            },
+            "item1d": {
+              "de": "Welche Belege legen Sie hierzu vor (Krankengeld und Beiträge aus Krankengeld / Krankengeld bei stationären Rehabilitationsleistungen und medizinischer Rehabilitation für Mütter)?",
+              "en": "What evidence supports your statement regarding Item1d?"
+            },
+            "item1e": {
+              "de": "Welche Belege legen Sie hierzu vor (Krankengeld und Beiträge aus Krankengeld / Krankengeld bei Sterilisation und Schwangerschaftsabbruch)?",
+              "en": "What evidence supports your statement regarding Item1e?"
+            },
+            "item2a": {
+              "de": "Welche Belege legen Sie hierzu vor (Empfängnisverhütung, Sterilisation und Schwangerschaftsabbruch / Ärztliche Beratung und Behandlung)?",
+              "en": "What evidence supports your statement regarding Item2a?"
+            },
+            "item2b": {
+              "de": "Welche Belege legen Sie hierzu vor (Empfängnisverhütung, Sterilisation und Schwangerschaftsabbruch / Krankenhausbehandlung)?",
+              "en": "What evidence supports your statement regarding Item2b?"
+            },
+            "item2c": {
+              "de": "Welche Belege legen Sie hierzu vor (Empfängnisverhütung, Sterilisation und Schwangerschaftsabbruch / Arznei- und Verbandmittel)?",
+              "en": "What evidence supports your statement regarding Item2c?"
+            },
+            "item2d": {
+              "de": "Welche Belege legen Sie hierzu vor (Empfängnisverhütung, Sterilisation und Schwangerschaftsabbruch / Investitionszuschlag nach Art. 14 Abs. 3 GSG)?",
+              "en": "What evidence supports your statement regarding Item2d?"
+            },
+            "item2e": {
+              "de": "Welche Belege legen Sie hierzu vor (Empfängnisverhütung, Sterilisation und Schwangerschaftsabbruch / Übrige Aufwendungen)?",
+              "en": "What evidence supports your statement regarding Item2e?"
+            },
+            "item3a": {
+              "de": "Welche Belege legen Sie hierzu vor (Leistungen bei Schwangerschaft und Mutterschaft / Ärztliche Betreuung)?",
+              "en": "What evidence supports your statement regarding Item3a?"
+            },
+            "item3b": {
+              "de": "Welche Belege legen Sie hierzu vor (Leistungen bei Schwangerschaft und Mutterschaft / Hebammenhilfe)?",
+              "en": "What evidence supports your statement regarding Item3b?"
+            },
+            "item3c": {
+              "de": "Welche Belege legen Sie hierzu vor (Leistungen bei Schwangerschaft und Mutterschaft / Stationäre Entbindung)?",
+              "en": "What evidence supports your statement regarding Item3c?"
+            },
+            "item3d": {
+              "de": "Welche Belege legen Sie hierzu vor (Leistungen bei Schwangerschaft und Mutterschaft / Häusliche Pflege wegen Schwangerschaft oder Entbindung)?",
+              "en": "What evidence supports your statement regarding Item3d?"
+            },
+            "item3e": {
+              "de": "Welche Belege legen Sie hierzu vor (Leistungen bei Schwangerschaft und Mutterschaft / Haushaltshilfe wegen Schwangerschaft oder Entbindung)?",
+              "en": "What evidence supports your statement regarding Item3e?"
+            },
+            "item3f": {
+              "de": "Welche Belege legen Sie hierzu vor (Leistungen bei Schwangerschaft und Mutterschaft / Sonstige Sachleistungen)?",
+              "en": "What evidence supports your statement regarding Item3f?"
+            },
+            "item3g": {
+              "de": "Welche Belege legen Sie hierzu vor (Leistungen bei Schwangerschaft und Mutterschaft / Mutterschaftsgeld nach § 200 RVO, § 29 KVLG/Beiträge zur Bundesagentur für Arbeit)?",
+              "en": "What evidence supports your statement regarding Item3g?"
+            },
+            "item3h": {
+              "de": "Welche Belege legen Sie hierzu vor (Leistungen bei Schwangerschaft und Mutterschaft / Investitionszuschlag nach Art. 14 Abs. 3 GSG)?",
+              "en": "What evidence supports your statement regarding Item3h?"
+            },
+            "item4a": {
+              "de": "Welche Belege legen Sie hierzu vor (Betriebs-, Haushaltshilfe und häusliche Krankenpflege / Gestellte Haushaltshilfe - Regelleistung -)?",
+              "en": "What evidence supports your statement regarding Item4a?"
+            },
+            "item4b": {
+              "de": "Welche Belege legen Sie hierzu vor (Betriebs-, Haushaltshilfe und häusliche Krankenpflege / Erstattungen für selbst beschaffte Haushaltshilfe - Regelleistung -)?",
+              "en": "What evidence supports your statement regarding Item4b?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "booking": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Buchung zur Prüfung)?",
+              "en": "What contrary evidence does the opposing record contain regarding Booking?"
+            },
+            "code": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Kontonummer in Gruppe 47 sonst Kontenart)?",
+              "en": "What contrary evidence does the opposing record contain regarding Code?"
+            },
+            "age": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Alter des Mitglieds in Jahren)?",
+              "en": "What contrary evidence does the opposing record contain regarding Age?"
+            },
+            "item1a": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Krankengeld und Beiträge aus Krankengeld / Krankengeld bei Betreuung eines kranken Kindes - Mitglieder bis unter 12 Jahre -)?",
+              "en": "What contrary evidence does the opposing record contain regarding Item1a?"
+            },
+            "item1b": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Krankengeld und Beiträge aus Krankengeld / Krankengeld bei Betreuung eines kranken Kindes - Mitglieder ab 12 Jahre -)?",
+              "en": "What contrary evidence does the opposing record contain regarding Item1b?"
+            },
+            "item1c": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Krankengeld und Beiträge aus Krankengeld / Krankengeld bei Vorsorgeleistungen und medizinischer Vorsorge für Mütter)?",
+              "en": "What contrary evidence does the opposing record contain regarding Item1c?"
+            },
+            "item1d": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Krankengeld und Beiträge aus Krankengeld / Krankengeld bei stationären Rehabilitationsleistungen und medizinischer Rehabilitation für Mütter)?",
+              "en": "What contrary evidence does the opposing record contain regarding Item1d?"
+            },
+            "item1e": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Krankengeld und Beiträge aus Krankengeld / Krankengeld bei Sterilisation und Schwangerschaftsabbruch)?",
+              "en": "What contrary evidence does the opposing record contain regarding Item1e?"
+            },
+            "item2a": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Empfängnisverhütung, Sterilisation und Schwangerschaftsabbruch / Ärztliche Beratung und Behandlung)?",
+              "en": "What contrary evidence does the opposing record contain regarding Item2a?"
+            },
+            "item2b": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Empfängnisverhütung, Sterilisation und Schwangerschaftsabbruch / Krankenhausbehandlung)?",
+              "en": "What contrary evidence does the opposing record contain regarding Item2b?"
+            },
+            "item2c": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Empfängnisverhütung, Sterilisation und Schwangerschaftsabbruch / Arznei- und Verbandmittel)?",
+              "en": "What contrary evidence does the opposing record contain regarding Item2c?"
+            },
+            "item2d": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Empfängnisverhütung, Sterilisation und Schwangerschaftsabbruch / Investitionszuschlag nach Art. 14 Abs. 3 GSG)?",
+              "en": "What contrary evidence does the opposing record contain regarding Item2d?"
+            },
+            "item2e": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Empfängnisverhütung, Sterilisation und Schwangerschaftsabbruch / Übrige Aufwendungen)?",
+              "en": "What contrary evidence does the opposing record contain regarding Item2e?"
+            },
+            "item3a": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Leistungen bei Schwangerschaft und Mutterschaft / Ärztliche Betreuung)?",
+              "en": "What contrary evidence does the opposing record contain regarding Item3a?"
+            },
+            "item3b": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Leistungen bei Schwangerschaft und Mutterschaft / Hebammenhilfe)?",
+              "en": "What contrary evidence does the opposing record contain regarding Item3b?"
+            },
+            "item3c": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Leistungen bei Schwangerschaft und Mutterschaft / Stationäre Entbindung)?",
+              "en": "What contrary evidence does the opposing record contain regarding Item3c?"
+            },
+            "item3d": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Leistungen bei Schwangerschaft und Mutterschaft / Häusliche Pflege wegen Schwangerschaft oder Entbindung)?",
+              "en": "What contrary evidence does the opposing record contain regarding Item3d?"
+            },
+            "item3e": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Leistungen bei Schwangerschaft und Mutterschaft / Haushaltshilfe wegen Schwangerschaft oder Entbindung)?",
+              "en": "What contrary evidence does the opposing record contain regarding Item3e?"
+            },
+            "item3f": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Leistungen bei Schwangerschaft und Mutterschaft / Sonstige Sachleistungen)?",
+              "en": "What contrary evidence does the opposing record contain regarding Item3f?"
+            },
+            "item3g": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Leistungen bei Schwangerschaft und Mutterschaft / Mutterschaftsgeld nach § 200 RVO, § 29 KVLG/Beiträge zur Bundesagentur für Arbeit)?",
+              "en": "What contrary evidence does the opposing record contain regarding Item3g?"
+            },
+            "item3h": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Leistungen bei Schwangerschaft und Mutterschaft / Investitionszuschlag nach Art. 14 Abs. 3 GSG)?",
+              "en": "What contrary evidence does the opposing record contain regarding Item3h?"
+            },
+            "item4a": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Betriebs-, Haushaltshilfe und häusliche Krankenpflege / Gestellte Haushaltshilfe - Regelleistung -)?",
+              "en": "What contrary evidence does the opposing record contain regarding Item4a?"
+            },
+            "item4b": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Betriebs-, Haushaltshilfe und häusliche Krankenpflege / Erstattungen für selbst beschaffte Haushaltshilfe - Regelleistung -)?",
+              "en": "What contrary evidence does the opposing record contain regarding Item4b?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
