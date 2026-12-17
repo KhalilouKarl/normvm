@@ -1,0 +1,2450 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "tierschg",
+  "jurabk": "TierSchG",
+  "batch_id": "tierschg_w1",
+  "domain_id": "admin_data_env",
+  "wave": 1,
+  "xml_sha256": "97f1c4bf8cf136d3e5646dfa27a911e8d8df0e7dce8729f48e4642db90b93c1c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s5",
+      "enbez": "§ 5",
+      "unit_slug": "s5_betaeubungspflicht_eingriffe",
+      "citation": "TierSchG § 5 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 25329,
+      "byte_end": 29994,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die Vornahme des mit Schmerzen verbundenen Eingriffs an dem Wirbeltier ohne wirksame Betäubung ist verboten.",
+        "consequence_en": "Performing the painful intervention on the vertebrate without valid anesthesia is prohibited."
+      },
+      "elements": [
+        {
+          "id": "wirbeltier_schmerzhafter_eingriff",
+          "kind": "BOOL",
+          "label_de": "Mit Schmerzen verbundener Eingriff an einem Wirbeltier (§ 5 Abs. 1 S. 1)",
+          "label_en": "Painful intervention performed on a vertebrate (§ 5(1) s. 1)",
+          "xml_anchor": "An einem Wirbeltier darf ohne Betäubung ein mit Schmerzen verbundener Eingriff",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tieraerztliche_betaeubung_erfolgt",
+          "kind": "BOOL",
+          "label_de": "Betäubung durch Tierarzt bzw. zugelassenes örtliches Tierarzneimittel durchgeführt (§ 5 Abs. 1)",
+          "label_en": "Anesthesia performed by veterinarian or approved local veterinary drug (§ 5(1))",
+          "xml_anchor": "Betäubung warmblütiger Wirbeltiere sowie von Amphibien und Reptilien ist von einem Tierarzt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausnahme_abs2_mensch_oder_undurchfuehrbar",
+          "kind": "BOOL",
+          "label_de": "Ausnahme nach Abs. 2: vergleichbarer Eingriff beim Menschen ohne Betäubung, geringfügiger Schmerz oder tierärztlich undurchführbar (§ 5 Abs. 2)",
+          "label_en": "Exception under subsec. 2: comparable human procedure unanesthetized, minor pain, or medically infeasible (§ 5(2))",
+          "xml_anchor": "wenn bei vergleichbaren Eingriffen am Menschen eine Betäubung in der Regel unterbleibt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "ausnahme_abs3_katalog",
+          "kind": "BOOL",
+          "label_de": "Ausnahmekatalog nach Abs. 3 Nr. 1–7 (z. B. Kastration, Enthornen, Schwanzkürzen, Eckzähne, Kennzeichnung) (§ 5 Abs. 3)",
+          "label_en": "Statutory exemption catalog under subsec. 3 nos. 1–7 (e.g., castration, dehorning, tail docking, teeth, marking) (§ 5(3))",
+          "xml_anchor": "Kastrieren von unter vier Wochen alten männlichen Rindern",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tier_alter_tage",
+          "kind": "DAYS",
+          "label_de": "Lebensalter des Jungtieres in Tagen (Abs. 3: < 4 Tage Ferkelschwanz; < 8 Tage Lamm/Ferkel; < 28 Tage Kastration; < 42 Tage Enthornung)",
+          "label_en": "Age of young animal in days (subsec. 3: < 4d piglet tail; < 8d lamb/piglet; < 28d castration; < 42d dehorning)",
+          "xml_anchor": "unter sechs Wochen alten Rindern",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100
+        },
+        {
+          "id": "katalog_altersgrenze_tage",
+          "kind": "DAYS",
+          "label_de": "Maßgebliche Höchstaltersschwelle des jeweiligen Abs. 3-Tatbestands (4, 8, 28 oder 42 Tage)",
+          "label_en": "Applicable maximum age threshold for the subsec. 3 item (4, 8, 28, or 42 days)",
+          "xml_anchor": "unter acht Tage alten Lämmern",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 42
+        }
+      ],
+      "trigger": {
+        "var": "wirbeltier_schmerzhafter_eingriff"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "wirbeltier_schmerzhafter_eingriff"
+          },
+          {
+            "not": {
+              "var": "tieraerztliche_betaeubung_erfolgt"
+            }
+          },
+          {
+            "not": {
+              "var": "ausnahme_abs2_mensch_oder_undurchfuehrbar"
+            }
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "ausnahme_abs3_katalog"
+                }
+              },
+              {
+                "ge": [
+                  {
+                    "var": "tier_alter_tage"
+                  },
+                  {
+                    "var": "katalog_altersgrenze_tage"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "veterinaerbehoerde",
+          "role_de": "Tierschutzbehörde",
+          "role_en": "Animal welfare authority",
+          "questions": {
+            "wirbeltier_schmerzhafter_eingriff": {
+              "de": "Wird an einem Wirbeltier ein mit Schmerzen verbundener Eingriff durchgeführt?",
+              "en": "Is a painful intervention being performed on a vertebrate?"
+            },
+            "tieraerztliche_betaeubung_erfolgt": {
+              "de": "Unterblieb eine ordnungsgemäße Betäubung durch einen Tierarzt oder zugelassenes Lokalanästhetikum?",
+              "en": "Was proper anesthesia by a vet or approved local anesthetic omitted?"
+            },
+            "ausnahme_abs2_mensch_oder_undurchfuehrbar": {
+              "de": "Fehlt ein Ausnahmetatbestand nach Absatz 2 wegen Geringfügigkeit oder Undurchführbarkeit?",
+              "en": "Is a subsection 2 exception for minor pain or infeasibility absent?"
+            },
+            "ausnahme_abs3_katalog": {
+              "de": "Fällt der Eingriff nicht unter einen Katalogtatbestand des Absatzes 3?",
+              "en": "Does the intervention fall outside the subsection 3 exemption catalog?"
+            },
+            "tier_alter_tage": {
+              "de": "Hat das Tier die jeweilige Altershöchstgrenze in Tagen bereits erreicht oder überschritten?",
+              "en": "Has the animal reached or exceeded the applicable age limit in days?"
+            },
+            "katalog_altersgrenze_tage": {
+              "de": "Welche gesetzliche Altersgrenze (4, 8, 28 oder 42 Tage) gilt für die Tierart?",
+              "en": "Which statutory age limit (4, 8, 28, or 42 days) applies to the species?"
+            }
+          }
+        },
+        {
+          "party_id": "tierhalter_oder_tierarzt",
+          "role_de": "Tierhalter / Eingreifender",
+          "role_en": "Animal keeper / Practitioner",
+          "questions": {
+            "wirbeltier_schmerzhafter_eingriff": {
+              "de": "Ist die Maßnahme am Tier überhaupt nicht mit Schmerzen verbunden?",
+              "en": "Is the procedure completely painless for the animal?"
+            },
+            "tieraerztliche_betaeubung_erfolgt": {
+              "de": "Wurde der Eingriff unter tierärztlicher bzw. zugelassener örtlicher Betäubung ausgeführt?",
+              "en": "Was the intervention carried out under veterinary or approved local anesthesia?"
+            },
+            "ausnahme_abs2_mensch_oder_undurchfuehrbar": {
+              "de": "Ist die Betäubung tierärztlich undurchführbar oder der Eingriffsschmerz geringer als die Betäubungsbelastung?",
+              "en": "Is anesthesia medically infeasible or less justified than unanesthetized pain?"
+            },
+            "ausnahme_abs3_katalog": {
+              "de": "Greift ein gesetzlich betäubungsfreier Eingriff nach Absatz 3 Nr. 1 bis 7 ein?",
+              "en": "Does a statutorily anesthesia-exempt intervention under subsec. 3 nos. 1–7 apply?"
+            },
+            "tier_alter_tage": {
+              "de": "Liegt das Alter des Jungtieres noch strikt unterhalb der Tagesgrenze?",
+              "en": "Is the young animal's age strictly below the day threshold?"
+            },
+            "katalog_altersgrenze_tage": {
+              "de": "Welcher Tatbestand des Absatzes 3 bestimmt die maßgebliche Altersschwelle?",
+              "en": "Which subsection 3 item sets the governing age threshold?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "tierschg",
+          "target_norm_id": "s6",
+          "relation": "requires",
+          "xml_anchor": "§ 6 Absatz 1 Satz 2 Nummer 2a",
+          "note": "Verweist für Ferkelkastration-Lokalanästhesie auf § 6 Abs. 1 S. 2 Nr. 2a TierSchG."
+        },
+        {
+          "target_law_slug": "tierschg",
+          "target_norm_id": "s1",
+          "relation": "requires",
+          "xml_anchor": "mit § 1 vereinbar ist",
+          "note": "Verordnungsermächtigung nach Abs. 4 Nr. 1 muss mit § 1 TierSchG vereinbar sein."
+        }
+      ],
+      "defeater_note": "Human-comparison/infeasibility exceptions (Abs. 2) and age-bounded catalog exemptions (Abs. 3) modeled."
+    },
+    {
+      "norm_id": "s6",
+      "enbez": "§ 6",
+      "unit_slug": "s6_amputationsverbot_wirbeltiere",
+      "citation": "TierSchG § 6 Abs. 1–6",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 30198,
+      "byte_end": 38173,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Das vollständige oder teilweise Amputieren von Körperteilen sowie Entnehmen/Zerstören von Organen oder die Verwendung elastischer Ringe ist verboten.",
+        "consequence_en": "Complete or partial amputation of body parts, removal/destruction of organs, or use of elastic rings on vertebrates is prohibited."
+      },
+      "elements": [
+        {
+          "id": "amputation_oder_organentnahme",
+          "kind": "BOOL",
+          "label_de": "Vollständiges/teilweises Amputieren von Körperteilen oder Entnehmen/Zerstören von Organen/Geweben eines Wirbeltieres (§ 6 Abs. 1)",
+          "label_en": "Complete/partial amputation of body parts or removal/destruction of organs/tissues of a vertebrate (§ 6(1))",
+          "xml_anchor": "vollständige oder teilweise Amputieren von Körperteilen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "indikation_oder_unfruchtbarmachung",
+          "kind": "BOOL",
+          "label_de": "Tierärztliche Indikation (Nr. 1a), unerlässliche Jagdhund-/Schutznutzung (Nr. 1b, 3), oder Unfruchtbarmachung (Nr. 5) (§ 6 Abs. 1 S. 2)",
+          "label_en": "Veterinary indication (no. 1a), indispensable hunting-dog/protection use (nos. 1b, 3), or sterilization (no. 5) (§ 6(1) s. 2)",
+          "xml_anchor": "nach tierärztlicher Indikation geboten ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "transplant_kultur_nr4_mit_anzeige",
+          "kind": "BOOL",
+          "label_de": "Organentnahme zu Transplantations-/Kultur-/Untersuchungszwecken (Nr. 4) mit rechtzeitiger Behördenanzeige (§ 6 Abs. 1 S. 2 Nr. 4, Abs. 1a)",
+          "label_en": "Organ removal for transplant/culture/study (no. 4) with timely authority notice (§ 6(1) s. 2 no. 4, (1a))",
+          "xml_anchor": "spätestens zwei Wochen vor Beginn der zuständigen Behörde anzuzeigen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anzeige_vorlauf_tage",
+          "kind": "DAYS",
+          "label_de": "Tage Vorlauf zwischen Anzeige und Eingriffsbeginn nach Abs. 1a (>= 14 Tage, bei Verlängerung bis 28 Tage)",
+          "label_en": "Days between notification and intervention start under subsec. 1a (>= 14 days, extendable to 28 days)",
+          "xml_anchor": "auf bis zu vier Wochen verlängert werden",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 60
+        },
+        {
+          "id": "schwein_kastration_nr2a",
+          "kind": "BOOL",
+          "label_de": "Kastration männlicher Schweine unter 8 Tagen ohne abweichenden Befund (§ 6 Abs. 1 S. 2 Nr. 2a)",
+          "label_en": "Castration of male pigs under 8 days old without abnormal finding (§ 6(1) s. 2 no. 2a)",
+          "xml_anchor": "unter acht Tage alte männliche Schweine kastriert werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tier_alter_tage",
+          "kind": "DAYS",
+          "label_de": "Lebensalter in Tagen (Nr. 2a: < 8 Tage; Abs. 3 Nr. 1: < 10 Tage Küken; Abs. 3 Nr. 3: < 90 Tage Kälber)",
+          "label_en": "Animal age in days (no. 2a: < 8d; subsec. 3 no. 1: < 10d chicks; subsec. 3 no. 3: < 90d calves)",
+          "xml_anchor": "unter zehn Tage alten Küken",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 180
+        },
+        {
+          "id": "elastische_ringe_verwendet",
+          "kind": "BOOL",
+          "label_de": "Verwendung elastischer Ringe beim Amputieren oder Kastrieren außerhalb von Abs. 3 Nr. 3 / § 5 Abs. 3 Nr. 4 (§ 6 Abs. 2)",
+          "label_en": "Use of elastic rings for amputation or castration outside subsec. 3 no. 3 / § 5(3) no. 4 (§ 6(2))",
+          "xml_anchor": "beim Amputieren oder Kastrieren elastische Ringe zu verwenden",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "amputation_oder_organentnahme"
+          },
+          {
+            "var": "elastische_ringe_verwendet"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "var": "elastische_ringe_verwendet"
+          },
+          {
+            "all": [
+              {
+                "var": "amputation_oder_organentnahme"
+              },
+              {
+                "not": {
+                  "var": "indikation_oder_unfruchtbarmachung"
+                }
+              },
+              {
+                "any": [
+                  {
+                    "not": {
+                      "var": "transplant_kultur_nr4_mit_anzeige"
+                    }
+                  },
+                  {
+                    "lt": [
+                      {
+                        "var": "anzeige_vorlauf_tage"
+                      },
+                      {
+                        "int": 14
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "not": {
+                      "var": "schwein_kastration_nr2a"
+                    }
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "tier_alter_tage"
+                      },
+                      {
+                        "int": 8
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "veterinaerbehoerde",
+          "role_de": "Tierschutzbehörde",
+          "role_en": "Animal welfare authority",
+          "questions": {
+            "amputation_oder_organentnahme": {
+              "de": "Erfolgt eine Amputation oder Organ- bzw. Gewebeentnahme an einem Wirbeltier?",
+              "en": "Is an amputation or organ/tissue removal performed on a vertebrate?"
+            },
+            "indikation_oder_unfruchtbarmachung": {
+              "de": "Fehlt es an einer tierärztlichen Indikation, Unfruchtbarmachung oder unerlässlichen Schutznutzung?",
+              "en": "Is a veterinary indication, sterilization, or indispensable protective use absent?"
+            },
+            "transplant_kultur_nr4_mit_anzeige": {
+              "de": "Fehlt ein privilegierter Transplantations-/Kulturzweck nach Nr. 4?",
+              "en": "Is a privileged transplant/culture purpose under no. 4 absent?"
+            },
+            "anzeige_vorlauf_tage": {
+              "de": "Wurde die zweiwöchige Voranzeigefrist vor Eingriffsbeginn unterschritten?",
+              "en": "Was the two-week prior notification period before intervention missed?"
+            },
+            "schwein_kastration_nr2a": {
+              "de": "Handelt es sich nicht um eine privilegierte Ferkelkastration nach Nr. 2a?",
+              "en": "Is this not a privileged piglet castration under no. 2a?"
+            },
+            "tier_alter_tage": {
+              "de": "War das Schwein bereits acht Tage oder älter?",
+              "en": "Was the pig already eight days old or older?"
+            },
+            "elastische_ringe_verwendet": {
+              "de": "Werden unzulässigerweise elastische Ringe eingesetzt?",
+              "en": "Are elastic rings impermissibly used?"
+            }
+          }
+        },
+        {
+          "party_id": "tierhalter_oder_tierarzt",
+          "role_de": "Tierhalter / Tierarzt",
+          "role_en": "Animal keeper / Veterinarian",
+          "questions": {
+            "amputation_oder_organentnahme": {
+              "de": "Unterbleibt jeder amputierende oder organentnehmende Eingriff?",
+              "en": "Is no amputation or organ removal taking place?"
+            },
+            "indikation_oder_unfruchtbarmachung": {
+              "de": "Ist der Eingriff tierärztlich indiziert, zur Unfruchtbarmachung oder unerlässlich?",
+              "en": "Is the intervention medically indicated, for sterilization, or indispensable?"
+            },
+            "transplant_kultur_nr4_mit_anzeige": {
+              "de": "Dient der Eingriff Transplantations-, Kultur- oder Untersuchungszwecken nach Nr. 4?",
+              "en": "Does the intervention serve transplant, culture, or study purposes under no. 4?"
+            },
+            "anzeige_vorlauf_tage": {
+              "de": "Wurde die Anzeige mindestens zwei Wochen vor Beginn eingereicht?",
+              "en": "Was notification filed at least two weeks before start?"
+            },
+            "schwein_kastration_nr2a": {
+              "de": "Betrifft der Eingriff ein männliches Schwein nach Nr. 2a ohne Befund?",
+              "en": "Does the procedure concern a male piglet under no. 2a without abnormal finding?"
+            },
+            "tier_alter_tage": {
+              "de": "War das Ferkel zum Eingriffszeitpunkt unter acht Tage alt?",
+              "en": "Was the piglet strictly under eight days old at intervention?"
+            },
+            "elastische_ringe_verwendet": {
+              "de": "Wurde auf die Verwendung elastischer Ringe verzichtet bzw. greift eine Ausnahme?",
+              "en": "Were elastic rings avoided or covered by a statutory exception?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "tierschg",
+          "target_norm_id": "s5",
+          "relation": "requires",
+          "xml_anchor": "§ 5 Abs. 3 Nr. 1 oder 7",
+          "note": "Verweist auf betäubungsfreie Eingriffe nach § 5 Abs. 3 TierSchG."
+        },
+        {
+          "target_law_slug": "tierschg",
+          "target_norm_id": "s7",
+          "relation": "requires",
+          "xml_anchor": "§ 7 Absatz 1 Satz 2 Nummer 1",
+          "note": "Erstreckt § 7/§ 7a/§ 9-Pflichten auf Organentnahmen nach Abs. 1 S. 2 Nr. 4."
+        }
+      ],
+      "defeater_note": "Closed statutory exceptions (Nr. 1–5, Abs. 1a 14-day notice, Abs. 3 permits) and elastic-ring ban modeled."
+    },
+    {
+      "norm_id": "s11",
+      "enbez": "§ 11",
+      "unit_slug": "s11_erlaubnispflicht_tierhaltung_zucht",
+      "citation": "TierSchG § 11 Abs. 1–8",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 74713,
+      "byte_end": 83408,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die erlaubnispflichtige Tierhaltungs-, Zucht-, Handels- oder Ausbildungstätigkeit darf mit behördlicher Erlaubnis bzw. nach fristgerechter Gehegewild-Anzeige ausgeübt werden.",
+        "consequence_en": "The licensable animal-keeping, breeding, trading, or training activity may be exercised with authority permission or timely game-enclosure notice."
+      },
+      "elements": [
+        {
+          "id": "erlaubnispflichtige_taetigkeit_abs1",
+          "kind": "BOOL",
+          "label_de": "Tätigkeit nach Abs. 1 S. 1 Nr. 1–8 (Versuchstierzucht, Tierheim, Zoo, Handel, Schutzhund, Tierbörse, gewerbl. Zucht/Reitbetrieb/Schau/Schädlingsbekämpfung/Hundeausbildung) (§ 11 Abs. 1)",
+          "label_en": "Activity under subsec. 1 s. 1 nos. 1–8 (lab breeding, shelter, zoo, trade, guard-dog, fair, commercial breeding/riding/display/pest/dog-training) (§ 11(1))",
+          "xml_anchor": "bedarf der Erlaubnis der zuständigen Behörde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erlaubnis_erteilt",
+          "kind": "BOOL",
+          "label_de": "Erlaubnis der zuständigen Behörde vor Tätigkeitsbeginn erteilt (§ 11 Abs. 1, 5 S. 1)",
+          "label_en": "License granted by competent authority prior to commencing activity (§ 11(1), (5) s. 1)",
+          "xml_anchor": "erst nach Erteilung der Erlaubnis begonnen werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bearbeitungsfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Entscheidungsfrist der Behörde ab Antragseingang in Monaten (4 Monate, verlängerbar um bis zu 2 Monate = max. 6, § 11 Abs. 5 S. 2, 3)",
+          "label_en": "Authority decision deadline from receipt in months (4 months, extendable by up to 2 months = max 6, § 11(5) s. 2, 3)",
+          "xml_anchor": "innerhalb einer Frist von vier Monaten ab Eingang des Antrags",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 12
+        },
+        {
+          "id": "gehegewild_gewerbsmaessig_abs6",
+          "kind": "BOOL",
+          "label_de": "Gewerbsmäßige Gehegewildhaltung nach Abs. 6 (Anzeige 4 Wochen vor Aufnahme)",
+          "label_en": "Commercial game-enclosure keeping under subsec. 6 (4-week prior notice)",
+          "xml_anchor": "gewerbsmäßig Gehegewild halten will",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gehegewild_anzeige_tage",
+          "kind": "DAYS",
+          "label_de": "Vorlauf der Gehegewild-Anzeige vor Tätigkeitsaufnahme in Tagen (§ 11 Abs. 6 S. 1: >= 28 Tage)",
+          "label_en": "Lead time of game-enclosure notice before starting activity in days (§ 11(6) s. 1: >= 28 days)",
+          "xml_anchor": "vier Wochen vor Aufnahme der Tätigkeit",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 60
+        },
+        {
+          "id": "kein_wechselort_verbot_abs4",
+          "kind": "BOOL",
+          "label_de": "Tierart unterliegt beim Zurschaustellen an wechselnden Orten keinem Verbot wegen erheblicher Schmerzen/Leiden (§ 11 Abs. 1 S. 2, Abs. 4)",
+          "label_en": "Animal species is not subject to traveling-exhibition ban for severe pain/suffering (§ 11(1) s. 2, (4))",
+          "xml_anchor": "erheblichen Schmerzen, Leiden oder Schäden",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "eigenkontrolle_s2_nutztiere",
+          "kind": "BOOL",
+          "label_de": "Bei Nutztierhaltung zu Erwerbszwecken werden betriebliche Eigenkontrollen mit Tierschutzindikatoren durchgeführt (§ 11 Abs. 8)",
+          "label_en": "For commercial livestock keeping, internal self-checks with animal-welfare indicators are conducted (§ 11(8))",
+          "xml_anchor": "betriebliche Eigenkontrollen sicherzustellen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "erlaubnispflichtige_taetigkeit_abs1"
+          },
+          {
+            "var": "gehegewild_gewerbsmaessig_abs6"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "kein_wechselort_verbot_abs4"
+          },
+          {
+            "var": "eigenkontrolle_s2_nutztiere"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "erlaubnispflichtige_taetigkeit_abs1"
+                  },
+                  {
+                    "var": "erlaubnis_erteilt"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "bearbeitungsfrist_monate"
+                      },
+                      {
+                        "int": 6
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "erlaubnispflichtige_taetigkeit_abs1"
+                    }
+                  },
+                  {
+                    "var": "gehegewild_gewerbsmaessig_abs6"
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "gehegewild_anzeige_tage"
+                      },
+                      {
+                        "int": 28
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Tierhalter / Betriebsinhaber",
+          "role_en": "Animal keeper / Operator",
+          "questions": {
+            "erlaubnispflichtige_taetigkeit_abs1": {
+              "de": "Betreibe ich eine nach § 11 Abs. 1 Nr. 1–8 erlaubnispflichtige Tätigkeit?",
+              "en": "Am I conducting an activity requiring a § 11(1) nos. 1–8 permit?"
+            },
+            "erlaubnis_erteilt": {
+              "de": "Wurde mir die behördliche Erlaubnis vor Betriebsaufnahme erteilt?",
+              "en": "Was the authority permit granted before starting operations?"
+            },
+            "bearbeitungsfrist_monate": {
+              "de": "Entschied die Behörde binnen 4 bzw. verlängerten 6 Monaten?",
+              "en": "Did the authority decide within 4 or extended 6 months?"
+            },
+            "gehegewild_gewerbsmaessig_abs6": {
+              "de": "Halte ich gewerbsmäßig Gehegewild nach Absatz 6?",
+              "en": "Am I keeping farmed game commercially under subsection 6?"
+            },
+            "gehegewild_anzeige_tage": {
+              "de": "Erfolgte die Gehegewild-Anzeige mindestens vier Wochen vor Beginn?",
+              "en": "Was game-enclosure notice filed at least four weeks prior to start?"
+            },
+            "kein_wechselort_verbot_abs4": {
+              "de": "Ist das Zurschaustellen der Art an wechselnden Orten nicht verboten?",
+              "en": "Is traveling exhibition of the species not prohibited?"
+            },
+            "eigenkontrolle_s2_nutztiere": {
+              "de": "Führen wir bei Nutztierhaltung betriebliche Eigenkontrollen mit Indikatoren durch?",
+              "en": "Do we conduct internal self-checks with welfare indicators for livestock?"
+            }
+          }
+        },
+        {
+          "party_id": "genehmigungsbehoerde",
+          "role_de": "Zuständige Behörde",
+          "role_en": "Competent authority",
+          "questions": {
+            "erlaubnispflichtige_taetigkeit_abs1": {
+              "de": "Handelt es sich um eine bloß anzeigepflichtige Gehegewildhaltung außerhalb von Abs. 1?",
+              "en": "Is this solely notifiable game-enclosure keeping outside subsec. 1?"
+            },
+            "erlaubnis_erteilt": {
+              "de": "Wurde die Tätigkeit ohne die erforderliche Erlaubnis aufgenommen (Untersagung/Schließung)?",
+              "en": "Was the activity started without the required permit (prohibition/closure)?"
+            },
+            "bearbeitungsfrist_monate": {
+              "de": "Blieben Fristhemmungen wegen fehlender Antragsunterlagen unberücksichtigt?",
+              "en": "Were tolling periods due to incomplete application documents overlooked?"
+            },
+            "gehegewild_gewerbsmaessig_abs6": {
+              "de": "Greift die eigenständige Anzeigepflicht für gewerbsmäßiges Gehegewild?",
+              "en": "Does the standalone notification duty for commercial game apply?"
+            },
+            "gehegewild_anzeige_tage": {
+              "de": "Wurde die Vierwochenfrist vor Aufnahme der Gehegewildhaltung unterschritten?",
+              "en": "Was the four-week lead time before game keeping missed?"
+            },
+            "kein_wechselort_verbot_abs4": {
+              "de": "Steht der mobilen Schau ein Artverbot wegen erheblicher Transport-/Haltungsleiden entgegen?",
+              "en": "Does a species ban for severe transport/keeping suffering bar traveling display?"
+            },
+            "eigenkontrolle_s2_nutztiere": {
+              "de": "Fehlen bei gewerblicher Nutztierhaltung die gebotenen Tierschutzindikator-Eigenkontrollen?",
+              "en": "Are required welfare-indicator self-checks absent in commercial livestock keeping?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "tierschg",
+          "target_norm_id": "s2",
+          "relation": "requires",
+          "xml_anchor": "Anforderungen des § 2 eingehalten werden",
+          "note": "Eigenkontrollen nach Abs. 8 sichern § 2 TierSchG."
+        },
+        {
+          "target_law_slug": "tierschg",
+          "target_norm_id": "s6",
+          "relation": "requires",
+          "xml_anchor": "§ 6 Absatz 1 Satz 2 Nummer 4",
+          "note": "Abs. 1 Nr. 2 erfasst Wirbeltierzucht/-haltung für § 6 Abs. 1 S. 2 Nr. 4."
+        }
+      ],
+      "defeater_note": "4-month + 2-month decision deadline (Abs. 5), 4-week farmed-game notice (Abs. 6), and traveling-display species ban (Abs. 4) modeled."
+    },
+    {
+      "norm_id": "s11c",
+      "enbez": "§ 11c",
+      "unit_slug": "s11c_abgabeverbot_jugendliche",
+      "citation": "TierSchG § 11c",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 91239,
+      "byte_end": 91415,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die Abgabe eines Wirbeltieres an ein Kind oder einen Jugendlichen unter 16 Jahren ohne Einwilligung der Erziehungsberechtigten ist verboten.",
+        "consequence_en": "Handing over a vertebrate to a child or minor under age 16 without parental consent is prohibited."
+      },
+      "elements": [
+        {
+          "id": "wirbeltier_abgabe",
+          "kind": "BOOL",
+          "label_de": "Abgabe eines Wirbeltieres an eine Person (§ 11c)",
+          "label_en": "Transfer/handover of a vertebrate to a person (§ 11c)",
+          "xml_anchor": "Wirbeltiere an Kinder oder Jugendliche",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "empfaenger_alter_jahre",
+          "kind": "YEARS",
+          "label_de": "Vollendetes Lebensalter des Empfängers in Jahren (§ 11c: < 16 Jahre)",
+          "label_en": "Completed age of recipient in years (§ 11c: < 16 years)",
+          "xml_anchor": "bis zum vollendeten 16. Lebensjahr",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 30
+        },
+        {
+          "id": "einwilligung_erziehungsberechtigte",
+          "kind": "BOOL",
+          "label_de": "Einwilligung der Erziehungsberechtigten liegt vor (§ 11c)",
+          "label_en": "Consent of legal guardians/parents is present (§ 11c)",
+          "xml_anchor": "Ohne Einwilligung der Erziehungsberechtigten",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "wirbeltier_abgabe"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "wirbeltier_abgabe"
+          },
+          {
+            "lt": [
+              {
+                "var": "empfaenger_alter_jahre"
+              },
+              {
+                "int": 16
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "einwilligung_erziehungsberechtigte"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "ordnungsbehoerde",
+          "role_de": "Ordnungs- / Tierschutzbehörde",
+          "role_en": "Regulatory / Animal welfare authority",
+          "questions": {
+            "wirbeltier_abgabe": {
+              "de": "Wurde ein Wirbeltier an einen Abnehmer abgegeben?",
+              "en": "Was a vertebrate handed over to a recipient?"
+            },
+            "empfaenger_alter_jahre": {
+              "de": "Hatte das Kind bzw. der Jugendliche das 16. Lebensjahr noch nicht vollendet?",
+              "en": "Was the child or adolescent still under age 16?"
+            },
+            "einwilligung_erziehungsberechtigte": {
+              "de": "Fehlte bei der Abgabe die Einwilligung der Erziehungsberechtigten?",
+              "en": "Was parental/guardian consent lacking at handover?"
+            }
+          }
+        },
+        {
+          "party_id": "abgebender",
+          "role_de": "Abgebender Tierhalter / Händler",
+          "role_en": "Transferring keeper / Dealer",
+          "questions": {
+            "wirbeltier_abgabe": {
+              "de": "Handelte es sich um ein wirbelloses Tier statt eines Wirbeltieres?",
+              "en": "Was the animal an invertebrate rather than a vertebrate?"
+            },
+            "empfaenger_alter_jahre": {
+              "de": "Hatte der Erwerber bereits mindestens das 16. Lebensjahr vollendet?",
+              "en": "Had the recipient already reached at least age 16?"
+            },
+            "einwilligung_erziehungsberechtigte": {
+              "de": "Hatten die Erziehungsberechtigten wirksam in die Tierabgabe eingewilligt?",
+              "en": "Had the legal guardians validly consented to the transfer?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s16",
+      "enbez": "§ 16",
+      "unit_slug": "s16_ueberwachung_tierschutzbehoerde",
+      "citation": "TierSchG § 16 Abs. 1–7",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 112361,
+      "byte_end": 125877,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Einrichtung unterliegt der behördlichen Tierschutzaufsicht einschließlich Betretungs-, Kontroll- und Auskunftspflichten.",
+        "consequence_en": "The facility is subject to official animal-welfare supervision including inspection, sampling, and disclosure duties."
+      },
+      "elements": [
+        {
+          "id": "aufsichtspflichtiger_betrieb_abs1",
+          "kind": "BOOL",
+          "label_de": "Betrieb nach Abs. 1 Nr. 1–8 (Nutztierhaltung, Schlachthof, Tierversuch, § 11-Betrieb, Tiertransport, Zirkus, Stalleinrichtungshersteller)",
+          "label_en": "Facility under subsec. 1 nos. 1–8 (livestock, slaughterhouse, lab, § 11 facility, transport, circus, housing equipment)",
+          "xml_anchor": "Der Aufsicht durch die zuständige Behörde unterliegen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kontrollen_jahr",
+          "kind": "COUNT",
+          "label_de": "Jährlich kontrollierte § 11 Abs. 1 Nr. 1-Versuchstiereinrichtungen (§ 16 Abs. 1 S. 5: >= 1/3)",
+          "label_en": "Annually inspected § 11(1) no. 1 lab-animal facilities (§ 16(1) s. 5: >= 1/3)",
+          "xml_anchor": "jährlich mindestens bei einem Drittel dieser Einrichtungen Kontrollen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000
+        },
+        {
+          "id": "einrichtungen_gesamt",
+          "kind": "COUNT",
+          "label_de": "Gesamtzahl der kontrollpflichtigen Einrichtungen (§ 16 Abs. 1 S. 5)",
+          "label_en": "Total inspectable facilities (§ 16(1) s. 5)",
+          "xml_anchor": "dieser Einrichtungen Kontrollen durchgeführt werden",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 1000
+        },
+        {
+          "id": "kontrollaufzeichnung_jahre",
+          "kind": "YEARS",
+          "label_de": "Aufbewahrungsdauer der Kontrollaufzeichnungen in Jahren (§ 16 Abs. 1 S. 8: >= 5 Jahre)",
+          "label_en": "Retention period of inspection records in years (§ 16(1) s. 8: >= 5 years)",
+          "xml_anchor": "mindestens fünf Jahre aufzubewahren",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 15
+        },
+        {
+          "id": "schlacht_gve_woechentlich",
+          "kind": "COUNT",
+          "label_de": "Durchschnittlich wöchentlich geschlachtete Großvieheinheiten (§ 16 Abs. 4a: >= 50 GVE -> Benennung Verantwortlicher)",
+          "label_en": "Average weekly slaughtered livestock units (§ 16(4a): >= 50 units -> responsible officer required)",
+          "xml_anchor": "im Durchschnitt wöchentlich mindestens 50 Großvieheinheiten schlachtet",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 500
+        },
+        {
+          "id": "verantwortlicher_benannt",
+          "kind": "BOOL",
+          "label_de": "Weisungsbefugter Verantwortlicher für Tierschutz-Compliance benannt (§ 16 Abs. 4a)",
+          "label_en": "Empowered compliance officer designated (§ 16(4a))",
+          "xml_anchor": "weisungsbefugten Verantwortlichen für die Einhaltung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "auskunftsverweigerung_strafgefahr_abs4",
+          "kind": "BOOL",
+          "label_de": "Auskunftsverweigerung wegen Straf-/OWiG-Selbstbelastungsgefahr für sich oder § 383 ZPO-Angehörige (§ 16 Abs. 4)",
+          "label_en": "Refusal to answer due to self/family incrimination risk under § 383 ZPO (§ 16(4))",
+          "xml_anchor": "Gefahr strafgerichtlicher Verfolgung oder eines Verfahrens nach dem Gesetz über Ordnungswidrigkeiten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "daten_aufbewahrung_jahre",
+          "kind": "YEARS",
+          "label_de": "Aufbewahrungsdauer übermittelter Überwachungsdaten in Jahren (§ 16 Abs. 6a: <= 3 Jahre)",
+          "label_en": "Retention period of transmitted supervision data in years (§ 16(6a): <= 3 years)",
+          "xml_anchor": "für die Dauer von drei Jahren aufbewahrt werden",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10
+        },
+        {
+          "id": "dringende_gefahr_oder_betriebszeit",
+          "kind": "BOOL",
+          "label_de": "Betreten während Betriebszeit oder bei dringender Gefahr außerhalb / in Wohnräumen (§ 16 Abs. 3 Nr. 1, 2)",
+          "label_en": "Entry during business hours or for urgent public-safety danger outside/in residences (§ 16(3) nos. 1, 2)",
+          "xml_anchor": "zur Verhütung dringender Gefahren für die öffentliche Sicherheit",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "aufsichtspflichtiger_betrieb_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "aufsichtspflichtiger_betrieb_abs1"
+          },
+          {
+            "ge": [
+              {
+                "mul": [
+                  {
+                    "var": "kontrollen_jahr"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "var": "einrichtungen_gesamt"
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "kontrollaufzeichnung_jahre"
+              },
+              {
+                "int": 5
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "lt": [
+                  {
+                    "var": "schlacht_gve_woechentlich"
+                  },
+                  {
+                    "int": 50
+                  }
+                ]
+              },
+              {
+                "var": "verantwortlicher_benannt"
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "auskunftsverweigerung_strafgefahr_abs4"
+            }
+          },
+          {
+            "le": [
+              {
+                "var": "daten_aufbewahrung_jahre"
+              },
+              {
+                "int": 3
+              }
+            ]
+          },
+          {
+            "var": "dringende_gefahr_oder_betriebszeit"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "ueberwachungsbehoerde",
+          "role_de": "Zuständige Überwachungsbehörde",
+          "role_en": "Competent supervisory authority",
+          "questions": {
+            "aufsichtspflichtiger_betrieb_abs1": {
+              "de": "Fällt die Einrichtung unter die Aufsichtskategorien des § 16 Abs. 1?",
+              "en": "Does the facility fall within the supervisory categories of § 16(1)?"
+            },
+            "kontrollen_jahr": {
+              "de": "Werden jährlich mindestens ein Drittel der Versuchstier-Einrichtungen kontrolliert?",
+              "en": "Are at least one-third of lab-animal facilities inspected annually?"
+            },
+            "einrichtungen_gesamt": {
+              "de": "Wie viele kontrollpflichtige Einrichtungen sind im Bezirk registriert?",
+              "en": "How many inspectable facilities are registered in the jurisdiction?"
+            },
+            "kontrollaufzeichnung_jahre": {
+              "de": "Werden die Kontrollberichte mindestens fünf Jahre aufbewahrt?",
+              "en": "Are inspection records retained for at least five years?"
+            },
+            "schlacht_gve_woechentlich": {
+              "de": "Schlachtet der Betrieb wöchentlich im Schnitt mindestens 50 Großvieheinheiten?",
+              "en": "Does the facility slaughter on average at least 50 livestock units weekly?"
+            },
+            "verantwortlicher_benannt": {
+              "de": "Wurde bei >= 50 GVE ein weisungsbefugter Verantwortlicher benannt?",
+              "en": "Was an empowered compliance officer named where >= 50 units apply?"
+            },
+            "auskunftsverweigerung_strafgefahr_abs4": {
+              "de": "Besteht für die konkret verlangte Auskunft keine Selbstbelastungsgefahr?",
+              "en": "Is self-incrimination risk under § 383 ZPO absent for the specific question?"
+            },
+            "daten_aufbewahrung_jahre": {
+              "de": "Werden übermittelte Fremdbehördendaten spätestens nach drei Jahren gelöscht?",
+              "en": "Are transmitted inter-agency data deleted within three years?"
+            },
+            "dringende_gefahr_oder_betriebszeit": {
+              "de": "Erfolgt die Kontrolle zu Betriebszeiten oder wegen dringender Gefahr?",
+              "en": "Does entry occur during operating hours or for urgent danger?"
+            }
+          }
+        },
+        {
+          "party_id": "auskunftspflichtiger",
+          "role_de": "Auskunftspflichtiger Betrieb",
+          "role_en": "Supervised operator",
+          "questions": {
+            "aufsichtspflichtiger_betrieb_abs1": {
+              "de": "Handelt es sich um eine reine Privathaltung außerhalb von Absatz 1?",
+              "en": "Is this purely private animal keeping outside subsection 1?"
+            },
+            "kontrollen_jahr": {
+              "de": "Wurde das gesetzliche Drittel-Kontrollpensum der Behörde unterschritten?",
+              "en": "Did the authority fall short of the one-third annual inspection quota?"
+            },
+            "einrichtungen_gesamt": {
+              "de": "Welche Gesamtzahl von Einrichtungen bildet den Maßstab?",
+              "en": "Which total facility count sets the quota denominator?"
+            },
+            "kontrollaufzeichnung_jahre": {
+              "de": "Wurde die fünfjährige Aufbewahrungsfrist für Kontrollunterlagen verletzt?",
+              "en": "Was the five-year retention duty for inspection records breached?"
+            },
+            "schlacht_gve_woechentlich": {
+              "de": "Liegt der Schlachtdurchschnitt unter 50 Großvieheinheiten pro Woche?",
+              "en": "Does average slaughter remain below 50 livestock units per week?"
+            },
+            "verantwortlicher_benannt": {
+              "de": "Fehlt es trotz Schwellenüberschreitung an einem benannten Verantwortlichen?",
+              "en": "Is a designated officer missing despite exceeding the threshold?"
+            },
+            "auskunftsverweigerung_strafgefahr_abs4": {
+              "de": "Darf ich die Auskunft wegen drohender Straf- oder OWiG-Verfolgung verweigern?",
+              "en": "May I refuse to answer due to risk of criminal or administrative prosecution?"
+            },
+            "daten_aufbewahrung_jahre": {
+              "de": "Überschreitet die Datenspeicherung die dreijährige Löschfrist des Absatzes 6a?",
+              "en": "Does data retention exceed the three-year deletion limit under subsec. 6a?"
+            },
+            "dringende_gefahr_oder_betriebszeit": {
+              "de": "Soll ein Wohnraum ohne dringende Gefahr betreten werden?",
+              "en": "Is entry into residential premises sought without urgent danger?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s383",
+          "relation": "requires",
+          "xml_anchor": "§ 383 Abs. 1 Nr. 1 bis 3 der Zivilprozessordnung",
+          "bind_elem_id": "auskunftsverweigerung_strafgefahr_abs4",
+          "note": "Angehörigen-Auskunftsverweigerungsrecht verweist auf § 383 Abs. 1 Nr. 1–3 ZPO."
+        },
+        {
+          "target_law_slug": "gg",
+          "target_norm_id": "art13",
+          "relation": "modifies",
+          "xml_anchor": "Artikel 13 des Grundgesetzes",
+          "note": "Wohnraum-Betretungsrecht bei dringender Gefahr schränkt Art. 13 GG ein."
+        },
+        {
+          "target_law_slug": "tierschg",
+          "target_norm_id": "s11",
+          "relation": "requires",
+          "xml_anchor": "§ 11 Abs. 1 Satz 1",
+          "note": "Aufsicht umfasst alle Erlaubnisbetriebe nach § 11 Abs. 1 TierSchG."
+        },
+        {
+          "target_law_slug": "tierschg",
+          "target_norm_id": "s13",
+          "relation": "requires",
+          "xml_anchor": "§ 13 Abs. 3",
+          "note": "Umfasst genehmigungspflichtige Tierhaltungen nach § 13 Abs. 3."
+        }
+      ],
+      "defeater_note": "Self-incrimination privilege (Abs. 4), 1/3 annual lab quota (Abs. 1), 50-GVE threshold (Abs. 4a), and 3-year data cap (Abs. 6a) modeled."
+    },
+    {
+      "norm_id": "s16e",
+      "enbez": "§ 16e",
+      "unit_slug": "s16e_tierschutzbericht_bundesregierung",
+      "citation": "TierSchG § 16e",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 133483,
+      "byte_end": 133642,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Bundesregierung erstattet dem Deutschen Bundestag alle vier Jahre einen Bericht über den Stand der Entwicklung des Tierschutzes.",
+        "consequence_en": "The Federal Government submits a report on the state of animal-welfare development to the German Bundestag every four years."
+      },
+      "elements": [
+        {
+          "id": "bundesregierung_zustaendig",
+          "kind": "BOOL",
+          "label_de": "Zuständigkeit der Bundesregierung zur Berichterstattung an den Deutschen Bundestag (§ 16e)",
+          "label_en": "Competence of Federal Government to report to German Bundestag (§ 16e)",
+          "xml_anchor": "Die Bundesregierung erstattet dem Deutschen Bundestag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jahre_seit_letztem_bericht",
+          "kind": "YEARS",
+          "label_de": "Abstand seit dem vorherigen Tierschutzbericht in Jahren (§ 16e: alle vier Jahre)",
+          "label_en": "Interval since previous animal-welfare report in years (§ 16e: every 4 years)",
+          "xml_anchor": "alle vier Jahre einen Bericht",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10
+        },
+        {
+          "id": "inhalt_stand_tierschutz",
+          "kind": "BOOL",
+          "label_de": "Bericht behandelt den aktuellen Stand der Entwicklung des Tierschutzes (§ 16e)",
+          "label_en": "Report covers the state of development of animal welfare (§ 16e)",
+          "xml_anchor": "Stand der Entwicklung des Tierschutzes",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "bundesregierung_zustaendig"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "bundesregierung_zustaendig"
+          },
+          {
+            "le": [
+              {
+                "var": "jahre_seit_letztem_bericht"
+              },
+              {
+                "int": 4
+              }
+            ]
+          },
+          {
+            "var": "inhalt_stand_tierschutz"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "bundestag",
+          "role_de": "Deutscher Bundestag",
+          "role_en": "German Bundestag",
+          "questions": {
+            "bundesregierung_zustaendig": {
+              "de": "Trifft die Berichtspflicht nach § 16e die Bundesregierung gegenüber dem Bundestag?",
+              "en": "Does the § 16e reporting duty fall on the Federal Government toward the Bundestag?"
+            },
+            "jahre_seit_letztem_bericht": {
+              "de": "Wurde der Bericht innerhalb des vierjährigen Turnus vorgelegt?",
+              "en": "Was the report submitted within the four-year cycle?"
+            },
+            "inhalt_stand_tierschutz": {
+              "de": "Stellt der Bericht den Stand der Entwicklung des Tierschutzes umfassend dar?",
+              "en": "Does the report set out the state of development of animal welfare?"
+            }
+          }
+        },
+        {
+          "party_id": "bundesregierung",
+          "role_de": "Bundesregierung",
+          "role_en": "Federal Government",
+          "questions": {
+            "bundesregierung_zustaendig": {
+              "de": "Ist die Organzuständigkeit der Bundesregierung berührt?",
+              "en": "Is the Federal Government's institutional competence engaged?"
+            },
+            "jahre_seit_letztem_bericht": {
+              "de": "Ist die vierjährige Berichtsfrist seit der letzten Vorlage noch nicht abgelaufen?",
+              "en": "Has the four-year reporting interval since the last submission not yet elapsed?"
+            },
+            "inhalt_stand_tierschutz": {
+              "de": "Genügt der vorgelegte Bericht dem gesetzlichen Themenrahmen nicht?",
+              "en": "Does the submitted report fall short of the statutory subject scope?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "berichtsintervall_jahre_s16e",
+          "kind": "YEARS",
+          "label_de": "Gesetzlicher Berichtsabstand an den Deutschen Bundestag (4 Jahre)",
+          "label_en": "Statutory reporting interval to the German Bundestag (4 years)",
+          "xml_anchor": "alle vier Jahre einen Bericht",
+          "when_holds": {
+            "int": 4
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s16i",
+      "enbez": "§ 16i",
+      "unit_slug": "s16i_schlichtung_tiertransporte_eu",
+      "citation": "TierSchG § 16i Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 137043,
+      "byte_end": 138163,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Streitigkeit über eine Tiertransport-Maßnahme aus anderen Mitgliedstaaten wird durch den Schiedsspruch eines EU-Sachverständigen geschlichtet.",
+        "consequence_en": "The dispute over an animal-transport measure from another Member State is resolved by an EU-listed expert's arbitral award."
+      },
+      "elements": [
+        {
+          "id": "streit_eu_tiertransport_einvernehmen",
+          "kind": "BOOL",
+          "label_de": "Streitigkeit über Maßnahme bei Tiertransport aus anderem Mitgliedstaat mit Schiedsvereinbarung (§ 16i Abs. 1)",
+          "label_en": "Dispute over animal-transport measure from another Member State with mutual arbitration agreement (§ 16i(1))",
+          "xml_anchor": "Durchführung von Tiertransporten aus anderen Mitgliedstaaten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorlage_tage",
+          "kind": "DAYS",
+          "label_de": "Tage ab Bekanntgabe der Maßnahme bis Vorlage an EU-Verzeichnis-Sachverständigen (§ 16i Abs. 1 S. 2: <= 30 Tage)",
+          "label_en": "Days from notice of measure until referral to EU-list expert (§ 16i(1) s. 2: <= 30 days)",
+          "xml_anchor": "binnen eines Monats nach Bekanntgabe der Maßnahme",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 60
+        },
+        {
+          "id": "gutachten_stunden",
+          "kind": "COUNT",
+          "label_de": "Stunden bis zur Gutachtenerstattung durch den Sachverständigen (§ 16i Abs. 1 S. 3: <= 72 Stunden)",
+          "label_en": "Hours until expert report delivery (§ 16i(1) s. 3: <= 72 hours)",
+          "xml_anchor": "binnen 72 Stunden zu erstatten",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 168
+        },
+        {
+          "id": "aufhebungsantrag_vg",
+          "kind": "BOOL",
+          "label_de": "Gerichtlicher Aufhebungsantrag beim zuständigen Verwaltungsgericht gestellt (§ 16i Abs. 2)",
+          "label_en": "Judicial annulment motion filed with competent administrative court (§ 16i(2))",
+          "xml_anchor": "Aufhebungsantrag innerhalb eines Monats bei Gericht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufhebungsantrag_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate bis Einreichung des Aufhebungsantrags bei Gericht (§ 16i Abs. 2 S. 3: <= 1 Monat)",
+          "label_en": "Months until judicial annulment motion filed (§ 16i(2) s. 3: <= 1 month)",
+          "xml_anchor": "innerhalb eines Monats bei Gericht eingereicht",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 6
+        }
+      ],
+      "trigger": {
+        "var": "streit_eu_tiertransport_einvernehmen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "streit_eu_tiertransport_einvernehmen"
+          },
+          {
+            "le": [
+              {
+                "var": "vorlage_tage"
+              },
+              {
+                "int": 30
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "gutachten_stunden"
+              },
+              {
+                "int": 72
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "aufhebungsantrag_vg"
+                }
+              },
+              {
+                "le": [
+                  {
+                    "var": "aufhebungsantrag_monate"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "verfuegungsberechtigter",
+          "role_de": "Verfügungsberechtigter (Transporteur)",
+          "role_en": "Authorized party / Transporter",
+          "questions": {
+            "streit_eu_tiertransport_einvernehmen": {
+              "de": "Liegt eine einvernehmliche Schiedsabrede über eine EU-Tiertransport-Maßnahme vor?",
+              "en": "Is there a mutual arbitration agreement over an EU animal-transport measure?"
+            },
+            "vorlage_tage": {
+              "de": "Wurde der Streit binnen eines Monats ab Bekanntgabe dem EU-Sachverständigen vorgelegt?",
+              "en": "Was the dispute referred to the EU-listed expert within one month of notice?"
+            },
+            "gutachten_stunden": {
+              "de": "Erstattete der Sachverständige das Gutachten fristgerecht binnen 72 Stunden?",
+              "en": "Did the expert issue the opinion timely within 72 hours?"
+            },
+            "aufhebungsantrag_vg": {
+              "de": "Wurde gegen den Schiedsspruch ein Aufhebungsantrag beim Verwaltungsgericht gestellt?",
+              "en": "Was an annulment motion against the award filed at the administrative court?"
+            },
+            "aufhebungsantrag_monate": {
+              "de": "Ging der Aufhebungsantrag binnen eines Monats beim Verwaltungsgericht ein?",
+              "en": "Was the annulment motion filed within one month at the administrative court?"
+            }
+          }
+        },
+        {
+          "party_id": "behoerde",
+          "role_de": "Zuständige Behörde",
+          "role_en": "Competent authority",
+          "questions": {
+            "streit_eu_tiertransport_einvernehmen": {
+              "de": "Fehlt das Einvernehmen über die Sachverständigenschlichtung?",
+              "en": "Is mutual consent to expert arbitration absent?"
+            },
+            "vorlage_tage": {
+              "de": "Verstrich seit Bekanntgabe der Maßnahme mehr als ein Monat vor Vorlage?",
+              "en": "Did more than one month elapse from notice before referral?"
+            },
+            "gutachten_stunden": {
+              "de": "Wurde die 72-Stunden-Frist für das Sachverständigengutachten überschritten?",
+              "en": "Was the 72-hour deadline for the expert report exceeded?"
+            },
+            "aufhebungsantrag_vg": {
+              "de": "Greift die Behörde selbst den Schiedsspruch gerichtlich an?",
+              "en": "Is the authority itself seeking judicial annulment of the award?"
+            },
+            "aufhebungsantrag_monate": {
+              "de": "Ist die verkürzte einmonatige Aufhebungsfrist nach Absatz 2 Satz 3 abgelaufen?",
+              "en": "Has the shortened one-month annulment deadline under subsec. 2 s. 3 expired?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s1025",
+          "relation": "analogous",
+          "xml_anchor": "§§ 1025 bis 1065 der Zivilprozessordnung",
+          "note": "Schiedsverfahren richtet sich entsprechend nach §§ 1025–1065 ZPO."
+        },
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s1059",
+          "relation": "modifies",
+          "xml_anchor": "§ 1059 Abs. 3 Satz 1 der Zivilprozessordnung",
+          "note": "Verkürzt Aufhebungsfrist abweichend von § 1059 Abs. 3 S. 1 ZPO auf 1 Monat."
+        },
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s1062",
+          "relation": "modifies",
+          "xml_anchor": "§ 1062 der Zivilprozessordnung",
+          "note": "Weist Zuständigkeit dem Verwaltungsgericht zu."
+        },
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s1065",
+          "relation": "modifies",
+          "xml_anchor": "§ 1065 der Zivilprozessordnung",
+          "note": "Weist Beschwerdezuständigkeit dem Oberverwaltungsgericht zu."
+        }
+      ]
+    },
+    {
+      "norm_id": "s17",
+      "enbez": "§ 17",
+      "unit_slug": "s17_strafvorschriften_tierquaelerei",
+      "citation": "TierSchG § 17",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 139126,
+      "byte_end": 139754,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Täter wird wegen grundloser Wirbeltiertötung oder erheblicher Tierquälerei mit Freiheitsstrafe bis zu drei Jahren oder Geldstrafe bestraft.",
+        "consequence_en": "The offender is punishable for killing a vertebrate without reasonable cause or inflicting severe pain/suffering by up to three years' imprisonment or a fine."
+      },
+      "elements": [
+        {
+          "id": "tatobjekt_wirbeltier",
+          "kind": "BOOL",
+          "label_de": "Tat richtet sich gegen ein Wirbeltier (§ 17)",
+          "label_en": "Act is directed against a vertebrate (§ 17)",
+          "xml_anchor": "ein Wirbeltier",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "toetung_ohne_vernuenftigen_grund",
+          "kind": "BOOL",
+          "label_de": "Tötung eines Wirbeltieres ohne vernünftigen Grund (§ 17 Nr. 1)",
+          "label_en": "Killing a vertebrate without reasonable cause (§ 17 no. 1)",
+          "xml_anchor": "ohne vernünftigen Grund tötet",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "rohheit_erhebliche_schmerzen",
+          "kind": "BOOL",
+          "label_de": "Zufügen erheblicher Schmerzen oder Leiden aus Rohheit (§ 17 Nr. 2a)",
+          "label_en": "Inflicting significant pain or suffering out of brutality (§ 17 no. 2a)",
+          "xml_anchor": "aus Rohheit erhebliche Schmerzen oder Leiden",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "laenger_wiederholend_schmerzen",
+          "kind": "BOOL",
+          "label_de": "Zufügen länger anhaltender oder sich wiederholender erheblicher Schmerzen oder Leiden (§ 17 Nr. 2b)",
+          "label_en": "Inflicting prolonged or repeated significant pain or suffering (§ 17 no. 2b)",
+          "xml_anchor": "länger anhaltende oder sich wiederholende erhebliche Schmerzen oder Leiden",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "freiheitsstrafe_jahre",
+          "kind": "YEARS",
+          "label_de": "Verhängte Freiheitsstrafe in Jahren (§ 17: <= 3 Jahre)",
+          "label_en": "Imposed prison term in years (§ 17: <= 3 years)",
+          "xml_anchor": "Freiheitsstrafe bis zu drei Jahren",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 5
+        }
+      ],
+      "trigger": {
+        "var": "tatobjekt_wirbeltier"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "tatobjekt_wirbeltier"
+          },
+          {
+            "any": [
+              {
+                "var": "toetung_ohne_vernuenftigen_grund"
+              },
+              {
+                "var": "rohheit_erhebliche_schmerzen"
+              },
+              {
+                "var": "laenger_wiederholend_schmerzen"
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "freiheitsstrafe_jahre"
+              },
+              {
+                "int": 3
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "staatsanwaltschaft",
+          "role_de": "Strafverfolgungsbehörde",
+          "role_en": "Prosecution authority",
+          "questions": {
+            "tatobjekt_wirbeltier": {
+              "de": "Handelte es sich bei dem betroffenen Tier um ein Wirbeltier?",
+              "en": "Was the affected animal a vertebrate?"
+            },
+            "toetung_ohne_vernuenftigen_grund": {
+              "de": "Wurde das Wirbeltier ohne vernünftigen Grund getötet (Nr. 1)?",
+              "en": "Was the vertebrate killed without reasonable cause (no. 1)?"
+            },
+            "rohheit_erhebliche_schmerzen": {
+              "de": "Fügte der Täter dem Tier aus Rohheit erhebliche Schmerzen oder Leiden zu (Nr. 2a)?",
+              "en": "Did the offender inflict significant pain or suffering out of brutality (no. 2a)?"
+            },
+            "laenger_wiederholend_schmerzen": {
+              "de": "Verursachte der Täter länger anhaltende oder sich wiederholende erhebliche Schmerzen (Nr. 2b)?",
+              "en": "Did the offender cause prolonged or repeated significant pain or suffering (no. 2b)?"
+            },
+            "freiheitsstrafe_jahre": {
+              "de": "Wahrt die verhängte Freiheitsstrafe die Höchstgrenze von drei Jahren?",
+              "en": "Does the imposed prison sentence stay within the three-year limit?"
+            }
+          }
+        },
+        {
+          "party_id": "beschuldigter",
+          "role_de": "Beschuldigter",
+          "role_en": "Accused",
+          "questions": {
+            "tatobjekt_wirbeltier": {
+              "de": "Handelte es sich um ein wirbelloses Tier außerhalb des § 17?",
+              "en": "Was the animal an invertebrate outside the scope of § 17?"
+            },
+            "toetung_ohne_vernuenftigen_grund": {
+              "de": "Lag für die Tötung ein gesetzlich anerkannter vernünftiger Grund vor?",
+              "en": "Was there a legally recognized reasonable cause for the killing?"
+            },
+            "rohheit_erhebliche_schmerzen": {
+              "de": "Fehlten sowohl Rohheit als auch die Erheblichkeit von Schmerzen oder Leiden?",
+              "en": "Were both brutality and significant pain or suffering absent?"
+            },
+            "laenger_wiederholend_schmerzen": {
+              "de": "Waren etwaige Beeinträchtigungen weder länger anhaltend noch sich wiederholend?",
+              "en": "Were any impairments neither prolonged nor repeated?"
+            },
+            "freiheitsstrafe_jahre": {
+              "de": "Überschreitet das geforderte Strafmaß die dreijährige Höchststrafe?",
+              "en": "Does the requested sentence exceed the three-year statutory maximum?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "max_freiheitsstrafe_s17",
+          "kind": "YEARS",
+          "label_de": "Höchstmaß der Freiheitsstrafe bei Tierquälerei (3 Jahre)",
+          "label_en": "Maximum prison sentence for animal cruelty (3 years)",
+          "xml_anchor": "Freiheitsstrafe bis zu drei Jahren",
+          "when_holds": {
+            "int": 3
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s18",
+      "enbez": "§ 18",
+      "unit_slug": "s18_ordnungswidrigkeiten_tierschutz",
+      "citation": "TierSchG § 18 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 139959,
+      "byte_end": 147642,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Ordnungswidrigkeit wird je nach Tatbestand mit einer Geldbuße bis zu 25.000 Euro bzw. 5.000 Euro geahndet.",
+        "consequence_en": "The administrative offense is punishable by a fine of up to 25,000 EUR or 5,000 EUR depending on the violation category."
+      },
+      "elements": [
+        {
+          "id": "vorsatz_oder_fahrlaessigkeit",
+          "kind": "BOOL",
+          "label_de": "Vorsätzliches oder fahrlässiges Handeln (§ 18 Abs. 1, 3)",
+          "label_en": "Intentional or negligent conduct (§ 18(1), (3))",
+          "xml_anchor": "vorsätzlich oder fahrlässig",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "schwerer_bussgeldfall_25k",
+          "kind": "BOOL",
+          "label_de": "Qualifizierter Tatbestand nach Abs. 1 Nr. 1, 3a, 4–8, 11, 12, 17, 20, 20a, 22, 25, Abs. 2 oder Abs. 3 Nr. 1a/2a (bis 25.000 EUR, § 18 Abs. 4)",
+          "label_en": "Qualified offense under subsec. 1 nos. 1, 3a, 4–8, 11, 12, 17, 20, 20a, 22, 25, (2), or (3) nos. 1a/2a (up to 25,000 EUR, § 18(4))",
+          "xml_anchor": "Geldbuße bis zu fünfundzwanzigtausend Euro",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sonstiger_bussgeldfall_5k",
+          "kind": "BOOL",
+          "label_de": "Übriger Bußgeldtatbestand nach Abs. 1 oder Abs. 3 (z. B. Anzeigepflicht, § 11c, elastische Ringe; bis 5.000 EUR, § 18 Abs. 4)",
+          "label_en": "Remaining offense under subsec. 1 or 3 (e.g., notice duty, § 11c, elastic rings; up to 5,000 EUR, § 18(4))",
+          "xml_anchor": "Geldbuße bis zu fünftausend Euro",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geldbusse_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Festgesetzte Geldbuße in Cent (<= 25.000 EUR bzw. <= 5.000 EUR, § 18 Abs. 4)",
+          "label_en": "Imposed administrative fine in cents (<= 25,000 EUR or <= 5,000 EUR, § 18(4))",
+          "xml_anchor": "Geldbuße bis zu fünfundzwanzigtausend Euro",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 4000000
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "schwerer_bussgeldfall_25k"
+          },
+          {
+            "var": "sonstiger_bussgeldfall_5k"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vorsatz_oder_fahrlaessigkeit"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "schwerer_bussgeldfall_25k"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "geldbusse_cents"
+                      },
+                      {
+                        "int": 2500000
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "sonstiger_bussgeldfall_5k"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "geldbusse_cents"
+                      },
+                      {
+                        "int": 500000
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "bussgeldbehoerde",
+          "role_de": "Ordnungs- / Bußgeldbehörde",
+          "role_en": "Administrative fining authority",
+          "questions": {
+            "vorsatz_oder_fahrlaessigkeit": {
+              "de": "Handelte der Betroffene mindestens fahrlässig?",
+              "en": "Did the person act at least negligently?"
+            },
+            "schwerer_bussgeldfall_25k": {
+              "de": "Liegt ein mit bis zu 25.000 Euro bedrohter Verstoß (z. B. §§ 3, 4, 5, 6, 11 Abs. 1, 11b) vor?",
+              "en": "Did a violation carrying up to 25,000 EUR (e.g., §§ 3–6, 11(1), 11b) occur?"
+            },
+            "sonstiger_bussgeldfall_5k": {
+              "de": "Wurde ein sonstiger Bußgeldtatbestand bis 5.000 Euro (z. B. § 11c oder Anzeigepflicht) verwirklicht?",
+              "en": "Was another offense up to 5,000 EUR (e.g., § 11c or notice duty) committed?"
+            },
+            "geldbusse_cents": {
+              "de": "Liegt die festgesetzte Geldbuße innerhalb der Obergrenze von 25.000 bzw. 5.000 Euro?",
+              "en": "Does the imposed fine stay within the 25,000 or 5,000 EUR cap?"
+            }
+          }
+        },
+        {
+          "party_id": "betroffener",
+          "role_de": "Betroffener",
+          "role_en": "Affected party",
+          "questions": {
+            "vorsatz_oder_fahrlaessigkeit": {
+              "de": "Fehlt es mangels Vorhersehbarkeit auch an Fahrlässigkeit?",
+              "en": "Is even negligence absent for lack of foreseeability?"
+            },
+            "schwerer_bussgeldfall_25k": {
+              "de": "Fehlt ein nach Absatz 4 mit bis zu 25.000 Euro bewehrter Tatbestand?",
+              "en": "Is an offense punishable up to 25,000 EUR under subsec. 4 absent?"
+            },
+            "sonstiger_bussgeldfall_5k": {
+              "de": "Wurden alle Anzeige-, Duldungs- und Abgabevorschriften befolgt?",
+              "en": "Were all notification, cooperation, and transfer rules complied with?"
+            },
+            "geldbusse_cents": {
+              "de": "Überschreitet der Bußgeldbescheid den gesetzlichen Höchstbetrag?",
+              "en": "Does the fine notice exceed the statutory maximum?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "tierschg",
+          "target_norm_id": "s5",
+          "relation": "requires",
+          "xml_anchor": "§ 5 Abs. 1 Satz 1",
+          "note": "Nr. 7 bewehrt Verstoß gegen Betäubungspflicht nach § 5 Abs. 1."
+        },
+        {
+          "target_law_slug": "tierschg",
+          "target_norm_id": "s6",
+          "relation": "requires",
+          "xml_anchor": "§ 6 Abs. 1 Satz 1",
+          "note": "Nr. 8 und 10 bewehren Verstöße gegen § 6 TierSchG."
+        },
+        {
+          "target_law_slug": "tierschg",
+          "target_norm_id": "s11",
+          "relation": "requires",
+          "xml_anchor": "§ 11 Abs. 1 Satz 1",
+          "note": "Nr. 20 bewehrt erlaubnislose Tätigkeit nach § 11 Abs. 1."
+        },
+        {
+          "target_law_slug": "tierschg",
+          "target_norm_id": "s11c",
+          "relation": "requires",
+          "xml_anchor": "entgegen § 11c",
+          "note": "Nr. 23 bewehrt Abgabe an Minderjährige nach § 11c TierSchG."
+        },
+        {
+          "target_law_slug": "tierschg",
+          "target_norm_id": "s16",
+          "relation": "requires",
+          "xml_anchor": "§ 16 Abs. 2",
+          "note": "Nr. 25a und 26 bewehren Überwachungspflichten nach § 16."
+        }
+      ],
+      "soweit_verified": true,
+      "non_numeric_reason": "Fine ceilings (25,000 EUR and 5,000 EUR) are modeled directly in EUR_CENTS; § 11c age reference is modeled in s11c.",
+      "defeater_note": "Two-tier administrative fine ceiling (25,000 EUR vs. 5,000 EUR) under Abs. 4 modeled."
+    },
+    {
+      "norm_id": "s20",
+      "enbez": "§ 20",
+      "unit_slug": "s20_tierhaltungsverbot",
+      "citation": "TierSchG § 20 Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 150379,
+      "byte_end": 151472,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Gericht ordnet ein ein- bis fünfjähriges oder lebenslanges Tierhaltungs- und Umgangsverbot an bzw. ahndet dessen Zuwiderhandlung.",
+        "consequence_en": "The court orders a one-to-five-year or permanent animal-keeping and handling ban or penalizes its violation."
+      },
+      "elements": [
+        {
+          "id": "s17_tat_verurteilt_oder_schuldunfaehig",
+          "kind": "BOOL",
+          "label_de": "Verurteilung wegen § 17-Tat oder Freispruch mangels Schuldunfähigkeit (§ 20 Abs. 1)",
+          "label_en": "Conviction under § 17 or non-conviction solely due to incapacity (§ 20(1))",
+          "xml_anchor": "wegen einer nach § 17 rechtswidrigen Tat verurteilt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gefahr_weiterer_s17_taten",
+          "kind": "BOOL",
+          "label_de": "Gefahr, dass Täter weiterhin rechtswidrige Taten nach § 17 begehen wird (§ 20 Abs. 1)",
+          "label_en": "Danger that offender will continue committing unlawful § 17 acts (§ 20(1))",
+          "xml_anchor": "wenn die Gefahr besteht, dass er weiterhin eine nach § 17 rechtswidrige Tat begehen wird",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "dauerhaft_fuer_immer",
+          "kind": "BOOL",
+          "label_de": "Anordnung des Verbots für immer statt zeitlich befristet (§ 20 Abs. 1)",
+          "label_en": "Ordering ban permanently rather than for a fixed term (§ 20(1))",
+          "xml_anchor": "für immer verbieten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verbotsdauer_monate",
+          "kind": "MONTHS",
+          "label_de": "Befristete Verbotsdauer in Monaten (1 bis 5 Jahre = 12..60 Monate, § 20 Abs. 1)",
+          "label_en": "Fixed ban duration in months (1 to 5 years = 12..60 months, § 20(1))",
+          "xml_anchor": "Dauer von einem Jahr bis zu fünf Jahren",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 120
+        },
+        {
+          "id": "aufhebung_beantragt_abs2",
+          "kind": "BOOL",
+          "label_de": "Vorzeitige Aufhebung des Verbots wegen Gefahrwegfalls beantragt (§ 20 Abs. 2 S. 3)",
+          "label_en": "Early lifting of ban requested due to cessation of danger (§ 20(2) s. 3)",
+          "xml_anchor": "kann das Gericht das Verbot aufheben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bisherige_dauer_monate",
+          "kind": "MONTHS",
+          "label_de": "Bisherige Verbotsdauer ohne Anstaltsverwahrung in Monaten (>= 6 Monate für Aufhebung, § 20 Abs. 2 S. 2, 3)",
+          "label_en": "Elapsed ban duration excluding institutional confinement in months (>= 6 months to lift, § 20(2) s. 2, 3)",
+          "xml_anchor": "wenn es mindestens sechs Monate gedauert hat",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 120
+        },
+        {
+          "id": "zuwiderhandlung_abs3",
+          "kind": "BOOL",
+          "label_de": "Zuwiderhandlung gegen wirksames Tierhaltungsverbot (§ 20 Abs. 3: <= 1 Jahr)",
+          "label_en": "Violation of effective animal-keeping ban (§ 20(3): <= 1 year)",
+          "xml_anchor": "Wer einem Verbot nach Absatz 1 zuwiderhandelt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "freiheitsstrafe_jahre_abs3",
+          "kind": "YEARS",
+          "label_de": "Freiheitsstrafe bei Verbotszuwiderhandlung in Jahren (§ 20 Abs. 3: <= 1 Jahr)",
+          "label_en": "Prison sentence for violating ban in years (§ 20(3): <= 1 year)",
+          "xml_anchor": "Freiheitsstrafe bis zu einem Jahr",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 3
+        }
+      ],
+      "trigger": {
+        "var": "s17_tat_verurteilt_oder_schuldunfaehig"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "s17_tat_verurteilt_oder_schuldunfaehig"
+          },
+          {
+            "var": "gefahr_weiterer_s17_taten"
+          },
+          {
+            "any": [
+              {
+                "var": "dauerhaft_fuer_immer"
+              },
+              {
+                "all": [
+                  {
+                    "ge": [
+                      {
+                        "var": "verbotsdauer_monate"
+                      },
+                      {
+                        "int": 12
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "verbotsdauer_monate"
+                      },
+                      {
+                        "int": 60
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "aufhebung_beantragt_abs2"
+                }
+              },
+              {
+                "ge": [
+                  {
+                    "var": "bisherige_dauer_monate"
+                  },
+                  {
+                    "int": 6
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "zuwiderhandlung_abs3"
+                }
+              },
+              {
+                "le": [
+                  {
+                    "var": "freiheitsstrafe_jahre_abs3"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "staatsanwaltschaft",
+          "role_de": "Staatsanwaltschaft / Vollstreckungsgericht",
+          "role_en": "Prosecution / Enforcement court",
+          "questions": {
+            "s17_tat_verurteilt_oder_schuldunfaehig": {
+              "de": "Wurde eine nach § 17 rechtswidrige Tat durch Urteil oder wegen Schuldunfähigkeit festgestellt?",
+              "en": "Was an unlawful act under § 17 established by conviction or incapacity?"
+            },
+            "gefahr_weiterer_s17_taten": {
+              "de": "Besteht weiterhin die Gefahr erneuter Straftaten nach § 17 TierSchG?",
+              "en": "Does a continuing risk of further § 17 offenses exist?"
+            },
+            "dauerhaft_fuer_immer": {
+              "de": "Ist wegen der Schwere ein lebenslanges Verbot erforderlich?",
+              "en": "Is a permanent lifetime ban warranted?"
+            },
+            "verbotsdauer_monate": {
+              "de": "Liegt eine befristete Verbotsdauer zwischen 12 und 60 Monaten?",
+              "en": "Does a fixed ban duration fall between 12 and 60 months?"
+            },
+            "aufhebung_beantragt_abs2": {
+              "de": "Wurde bereits ein Aufhebungsantrag nach Absatz 2 gestellt?",
+              "en": "Was a motion to lift the ban under subsection 2 filed?"
+            },
+            "bisherige_dauer_monate": {
+              "de": "Hat das Verbot ohne Anstaltszeiten mindestens sechs Monate gedauert?",
+              "en": "Has the ban lasted at least six months excluding institutional detention?"
+            },
+            "zuwiderhandlung_abs3": {
+              "de": "Hat der Verurteilte gegen das wirksame Verbot verstoßen?",
+              "en": "Did the convicted person violate the effective ban?"
+            },
+            "freiheitsstrafe_jahre_abs3": {
+              "de": "Wahrt die Zuwiderhandlungsstrafe den Rahmen bis zu einem Jahr?",
+              "en": "Does the violation sentence stay within the one-year ceiling?"
+            }
+          }
+        },
+        {
+          "party_id": "betroffener",
+          "role_de": "Verurteilter / Betroffener",
+          "role_en": "Convicted / Affected person",
+          "questions": {
+            "s17_tat_verurteilt_oder_schuldunfaehig": {
+              "de": "Fehlt es an einer rechtswidrigen Anlasstat im Sinne des § 17?",
+              "en": "Is a qualifying predicate act under § 17 absent?"
+            },
+            "gefahr_weiterer_s17_taten": {
+              "de": "Ist die Gefahr weiterer § 17-Verstöße inzwischen weggefallen?",
+              "en": "Has the danger of further § 17 violations now ceased?"
+            },
+            "dauerhaft_fuer_immer": {
+              "de": "Reicht ein zeitlich begrenztes Verbot aus statt lebenslanger Dauer?",
+              "en": "Is a time-limited ban sufficient rather than a permanent one?"
+            },
+            "verbotsdauer_monate": {
+              "de": "Unterschreitet oder überschreitet die Frist den Rahmen von ein bis fünf Jahren?",
+              "en": "Does the term fall outside the one-to-five-year statutory range?"
+            },
+            "aufhebung_beantragt_abs2": {
+              "de": "Mache ich einen Aufhebungsanspruch nach Absatz 2 Satz 3 geltend?",
+              "en": "Am I asserting a motion to lift under subsection 2 s. 3?"
+            },
+            "bisherige_dauer_monate": {
+              "de": "Sind noch keine sechs Monate seit Rechtskraft vergangen?",
+              "en": "Have fewer than six months elapsed since finality?"
+            },
+            "zuwiderhandlung_abs3": {
+              "de": "Wurde dem Verbot zu keinem Zeitpunkt zuwidergehandelt?",
+              "en": "Was the ban never violated?"
+            },
+            "freiheitsstrafe_jahre_abs3": {
+              "de": "Überschreitet die Strafe nach Absatz 3 das Höchstmaß von einem Jahr?",
+              "en": "Does the sentence under subsec. 3 exceed the one-year maximum?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "tierschg",
+          "target_norm_id": "s17",
+          "relation": "requires",
+          "xml_anchor": "nach § 17 rechtswidrigen Tat",
+          "bind_elem_id": "s17_tat_verurteilt_oder_schuldunfaehig",
+          "note": "Anordnung und Gefahrprognose knüpfen an § 17 TierSchG an."
+        }
+      ]
+    },
+    {
+      "norm_id": "s20a",
+      "enbez": "§ 20a",
+      "unit_slug": "s20a_vorlaeufiges_tierhaltungsverbot",
+      "citation": "TierSchG § 20a Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 151678,
+      "byte_end": 152331,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Richter ordnet durch Beschluss ein vorläufiges Tierhaltungs- und Umgangsverbot an bzw. ahndet dessen Zuwiderhandlung.",
+        "consequence_en": "The judge orders a provisional animal-keeping and handling ban by court order or penalizes its violation."
+      },
+      "elements": [
+        {
+          "id": "dringende_gruende_fuer_s20",
+          "kind": "BOOL",
+          "label_de": "Dringende Gründe für Annahme der künftigen Anordnung eines Verbots nach § 20 (§ 20a Abs. 1)",
+          "label_en": "Urgent grounds to believe a § 20 ban will be ordered (§ 20a(1))",
+          "xml_anchor": "dringende Gründe für die Annahme vorhanden",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "aufhebungsgrund_abs2",
+          "kind": "BOOL",
+          "label_de": "Grund weggefallen oder Urteil/Strafbefehl ordnet kein § 20-Verbot an (§ 20a Abs. 2)",
+          "label_en": "Ground ceased or final judgment/penal order omits § 20 ban (§ 20a(2))",
+          "xml_anchor": "wenn sein Grund weggefallen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zuwiderhandlung_abs3",
+          "kind": "BOOL",
+          "label_de": "Zuwiderhandlung gegen das vorläufige Verbot nach Absatz 1 (§ 20a Abs. 3)",
+          "label_en": "Violation of provisional ban under subsection 1 (§ 20a(3))",
+          "xml_anchor": "Wer einem Verbot nach Absatz 1 zuwiderhandelt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "freiheitsstrafe_jahre",
+          "kind": "YEARS",
+          "label_de": "Freiheitsstrafe bei Zuwiderhandlung in Jahren (§ 20a Abs. 3: <= 1 Jahr)",
+          "label_en": "Prison term for violation in years (§ 20a(3): <= 1 year)",
+          "xml_anchor": "Freiheitsstrafe bis zu einem Jahr",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 3
+        }
+      ],
+      "trigger": {
+        "var": "dringende_gruende_fuer_s20"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "dringende_gruende_fuer_s20"
+          },
+          {
+            "not": {
+              "var": "aufhebungsgrund_abs2"
+            }
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "zuwiderhandlung_abs3"
+                }
+              },
+              {
+                "le": [
+                  {
+                    "var": "freiheitsstrafe_jahre"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "staatsanwaltschaft",
+          "role_de": "Strafverfolgungsbehörde / Gericht",
+          "role_en": "Prosecution / Court",
+          "questions": {
+            "dringende_gruende_fuer_s20": {
+              "de": "Liegen dringende Gründe für die Prognose eines späteren § 20-Verbots vor?",
+              "en": "Are urgent grounds present to expect a subsequent § 20 ban?"
+            },
+            "aufhebungsgrund_abs2": {
+              "de": "Bestehen die Anordnungsgründe ohne freisprechendes/abweichendes Endurteil fort?",
+              "en": "Do the grounds persist without a superseding judgment omitting the ban?"
+            },
+            "zuwiderhandlung_abs3": {
+              "de": "Verstieß der Beschuldigte gegen das vorläufige Verbot?",
+              "en": "Did the accused violate the provisional ban?"
+            },
+            "freiheitsstrafe_jahre": {
+              "de": "Hält sich eine Zuwiderhandlungsstrafe im Rahmen bis zu einem Jahr?",
+              "en": "Does any violation sentence remain within the one-year limit?"
+            }
+          }
+        },
+        {
+          "party_id": "beschuldigter",
+          "role_de": "Beschuldigter",
+          "role_en": "Accused",
+          "questions": {
+            "dringende_gruende_fuer_s20": {
+              "de": "Fehlt ein dringender Tatverdacht für eine künftige § 20-Anordnung?",
+              "en": "Are urgent grounds for a future § 20 ban absent?"
+            },
+            "aufhebungsgrund_abs2": {
+              "de": "Ist der Grund weggefallen oder hat das Urteil von § 20 abgesehen (Aufhebungspflicht)?",
+              "en": "Has the ground ceased or did the judgment omit § 20 (mandatory lifting)?"
+            },
+            "zuwiderhandlung_abs3": {
+              "de": "Wurde das vorläufige Tierhaltungsverbot vollständig beachtet?",
+              "en": "Was the provisional animal-keeping ban fully respected?"
+            },
+            "freiheitsstrafe_jahre": {
+              "de": "Überschreitet die Strafe das Höchstmaß von einem Jahr?",
+              "en": "Does the sentence exceed the one-year maximum?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "tierschg",
+          "target_norm_id": "s20",
+          "relation": "requires",
+          "xml_anchor": "Verbot nach § 20 angeordnet werden wird",
+          "bind_elem_id": "dringende_gruende_fuer_s20",
+          "note": "Vorläufiges Verbot sichert künftiges Verbot nach § 20 TierSchG."
+        }
+      ],
+      "defeater_note": "Mandatory lifting upon cessation of grounds or non-imposition in final judgment (Abs. 2) modeled."
+    },
+    {
+      "norm_id": "s21",
+      "enbez": "§ 21",
+      "unit_slug": "s21_uebergangsvorschriften_tierschg",
+      "citation": "TierSchG § 21 Abs. 1–8",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 152955,
+      "byte_end": 159232,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die gesetzliche Übergangsregelung (Ferkelkastration, Schenkelbrand, vorläufige § 11-Erlaubnis, Tierversuchs-Altrecht) findet Anwendung.",
+        "consequence_en": "The statutory transitional rule (piglet castration, horse branding, provisional § 11 permit, legacy lab-animal rules) applies."
+      },
+      "elements": [
+        {
+          "id": "stichtag_datum",
+          "kind": "ISO_DATE",
+          "label_de": "Maßgebliches Stichtags- oder Handlungsdatum (JJJJMMTT, § 21 Abs. 1–8)",
+          "label_en": "Relevant cutoff or action date (YYYYMMDD, § 21(1)–(8))",
+          "xml_anchor": "Ablauf des 31. Dezember 2020",
+          "epistemic": "tier1_fact",
+          "min": 19000101,
+          "max": 21001231
+        },
+        {
+          "id": "ferkel_kastration_abs1",
+          "kind": "BOOL",
+          "label_de": "Übergang für betäubungslose Kastration männlicher Schweine bis 31.12.2020 (§ 21 Abs. 1)",
+          "label_en": "Transition for unanesthetized male piglet castration until Dec 31, 2020 (§ 21(1))",
+          "xml_anchor": "Kastrieren von unter acht Tage alten männlichen Schweinen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ferkel_alter_tage",
+          "kind": "DAYS",
+          "label_de": "Alter des männlichen Schweins in Tagen (§ 21 Abs. 1: < 8 Tage)",
+          "label_en": "Age of male piglet in days (§ 21(1): < 8 days)",
+          "xml_anchor": "unter acht Tage alten männlichen Schweinen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 30
+        },
+        {
+          "id": "bericht_abstand_monate",
+          "kind": "MONTHS",
+          "label_de": "Abstand der Ferkelkastrations-Fortschrittsberichte in Monaten (§ 21 Abs. 1b: <= 6 Monate)",
+          "label_en": "Interval of piglet-castration progress reports in months (§ 21(1b): <= 6 months)",
+          "xml_anchor": "mindestens alle sechs Monate dem zuständigen Fachausschuss",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 12
+        },
+        {
+          "id": "tierversuch_altrecht_abs8",
+          "kind": "BOOL",
+          "label_de": "Altrechtlicher Tierversuch nach § 7 Abs. 2 vor dem 01.12.2021 genehmigt oder unbeanstandet angezeigt (§ 21 Abs. 8)",
+          "label_en": "Legacy animal experiment under § 7(2) approved or validly notified before Dec 1, 2021 (§ 21(8))",
+          "xml_anchor": "bis zum 1. Dezember 2023 die bis zum 1. Dezember 2021 anzuwendenden Vorschriften",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "ferkel_kastration_abs1"
+          },
+          {
+            "var": "tierversuch_altrecht_abs8"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "le": [
+              {
+                "var": "bericht_abstand_monate"
+              },
+              {
+                "int": 6
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "ferkel_kastration_abs1"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "stichtag_datum"
+                      },
+                      {
+                        "int": 20201231
+                      }
+                    ]
+                  },
+                  {
+                    "lt": [
+                      {
+                        "var": "ferkel_alter_tage"
+                      },
+                      {
+                        "int": 8
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "tierversuch_altrecht_abs8"
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "stichtag_datum"
+                      },
+                      {
+                        "int": 20211201
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "stichtag_datum"
+                      },
+                      {
+                        "int": 20231201
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "anwender",
+          "role_de": "Betroffener Tierhalter / Versuchseinrichtung",
+          "role_en": "Affected keeper / Research facility",
+          "questions": {
+            "stichtag_datum": {
+              "de": "Fiel der Vorgang bzw. Versuch in den gesetzlichen Übergangszeitraum (<= 31.12.2020 bzw. 01.12.2021–01.12.2023)?",
+              "en": "Did the event or experiment fall within the statutory transition window (<= Dec 31, 2020 or Dec 1, 2021–Dec 1, 2023)?"
+            },
+            "ferkel_kastration_abs1": {
+              "de": "Greift die Übergangsausnahme für Ferkelkastration nach Absatz 1?",
+              "en": "Does the transitional piglet-castration exception under subsec. 1 apply?"
+            },
+            "ferkel_alter_tage": {
+              "de": "War das männliche Schwein unter acht Tage alt ohne anatomische Abweichung?",
+              "en": "Was the male piglet under eight days old without anatomical abnormality?"
+            },
+            "bericht_abstand_monate": {
+              "de": "Wurde der Fortschrittsbericht mindestens alle sechs Monate erstattet?",
+              "en": "Was the progress report submitted at least every six months?"
+            },
+            "tierversuch_altrecht_abs8": {
+              "de": "War der Tierversuch bereits vor dem 1. Dezember 2021 genehmigt oder unbeanstandet angezeigt?",
+              "en": "Was the animal experiment approved or validly notified before Dec 1, 2021?"
+            }
+          }
+        },
+        {
+          "party_id": "aufsichtsbehoerde",
+          "role_de": "Zuständige Behörde",
+          "role_en": "Competent authority",
+          "questions": {
+            "stichtag_datum": {
+              "de": "Lag das Handlungsdatum außerhalb der abgelaufenen Übergangsfristen?",
+              "en": "Did the action date fall outside the expired transitional deadlines?"
+            },
+            "ferkel_kastration_abs1": {
+              "de": "Betrifft der Eingriff gar keine Ferkelkastration nach Absatz 1?",
+              "en": "Does the intervention not involve piglet castration under subsec. 1?"
+            },
+            "ferkel_alter_tage": {
+              "de": "Hatte das Ferkel das Alter von acht Tagen bereits erreicht?",
+              "en": "Had the piglet already reached eight days of age?"
+            },
+            "bericht_abstand_monate": {
+              "de": "Wurde der sechsmonatige Berichtsturnus des Absatzes 1b überschritten?",
+              "en": "Was the six-month reporting interval under subsec. 1b exceeded?"
+            },
+            "tierversuch_altrecht_abs8": {
+              "de": "Fehlte vor dem 1. Dezember 2021 eine wirksame Altrechts-Genehmigung oder Anzeige?",
+              "en": "Was a valid pre-Dec 1, 2021 approval or unchallenged notice missing?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "tierschg",
+          "target_norm_id": "s5",
+          "relation": "modifies",
+          "xml_anchor": "abweichend von § 5 Absatz 1 Satz 1",
+          "note": "Befristete Übergangsausnahmen von § 5 Abs. 1 S. 1 TierSchG."
+        },
+        {
+          "target_law_slug": "tierschg",
+          "target_norm_id": "s6",
+          "relation": "requires",
+          "xml_anchor": "§ 6 Absatz 6",
+          "note": "Bundestags-Vorlagepflicht für Rechtsverordnung nach § 6 Abs. 6."
+        },
+        {
+          "target_law_slug": "tierschg",
+          "target_norm_id": "s11",
+          "relation": "modifies",
+          "xml_anchor": "§ 11 Absatz 1 Satz 1 Nummer 1 und 2",
+          "note": "Vorläufige Erlaubnisfiktion und Stichtagsregelung für § 11 Abs. 1."
+        },
+        {
+          "target_law_slug": "tierschg",
+          "target_norm_id": "s7",
+          "relation": "modifies",
+          "xml_anchor": "§ 7 Absatz 2 Satz 1",
+          "note": "Fortgeltung alten Versuchstierrechts bis 01.12.2023 nach Abs. 8."
+        }
+      ]
+    }
+  ]
+}
