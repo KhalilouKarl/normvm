@@ -1,0 +1,1242 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "eaeg",
+  "jurabk": "EAEG",
+  "batch_id": "eaeg_w1",
+  "domain_id": "banking_markets_econ",
+  "wave": 1,
+  "xml_sha256": "2e57447dd121cd51ea317c4493f33feab476551952ba3d34ddcaca29c216ef0b",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "unit_slug": "s3_entschaedigungsanspruch",
+      "citation": "EAEG § 3 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 9106,
+      "byte_end": 14163,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3, 4],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Dem Gläubiger des Instituts steht im Entschädigungsfall ein unverjährter Entschädigungsanspruch gegen die Entschädigungseinrichtung zu.",
+        "consequence_en": "The institution's creditor holds an unbarred compensation claim against the investor-compensation scheme upon a compensation event."
+      },
+      "elements": [
+        {
+          "id": "glaeubiger_im_entschaedigungsfall",
+          "kind": "BOOL",
+          "label_de": "Gläubiger eines zugeordneten Instituts im festgestellten Entschädigungsfall (§ 3 Abs. 1)",
+          "label_en": "Creditor of a member institution upon a determined compensation event (§ 3(1))",
+          "xml_anchor": "Der Gläubiger eines Instituts hat im Entschädigungsfall gegen die Entschädigungseinrichtung einen Anspruch auf Entschädigung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausschluss_institut_staat_konzern_geldwaesche",
+          "kind": "BOOL",
+          "label_de": "Ausschluss als Finanzinstitut, Versicherer, Kapitalverwaltungsgesellschaft, Gebietskörperschaft, Konzernunternehmen, Großunternehmen oder Geldwäsche-Kontext (§ 3 Abs. 2 Nr. 1–4, 7, 9–10)",
+          "label_en": "Excluded as financial institution, insurer, management firm, public body, group entity, large firm, or money-laundering claim (§ 3(2) nos. 1–4, 7, 9–10)",
+          "xml_anchor": "Keinen Anspruch haben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kapitalanteil_bps",
+          "kind": "BPS",
+          "label_de": "Kapitalbeteiligung des Gläubigers am Institut in BPS (Ausschluss ab >= 500 BPS = 5 Prozent, § 3 Abs. 2 Nr. 5)",
+          "label_en": "Creditor's capital stake in institution in BPS (excluded at >= 500 BPS = 5 percent, § 3(2) no. 5)",
+          "xml_anchor": "mindestens 5 Prozent des Kapitals des Instituts halten",
+          "min": 0,
+          "max": 10000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "angehoeriger_mit_eigenem_vermoegen",
+          "kind": "BOOL",
+          "label_de": "Ehegatte, Lebenspartner oder naher Verwandter nach Nr. 6 mit Mitteln aus eigenem Vermögen (§ 3 Abs. 2 Nr. 6)",
+          "label_en": "Spouse, partner, or close relative under no. 6 using funds from own assets (§ 3(2) no. 6)",
+          "xml_anchor": "aus dem eigenen Vermögen der Ehegatten, Lebenspartner oder Verwandten stammen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schwierigkeiten_wesentlich_verursacht",
+          "kind": "BOOL",
+          "label_de": "Gläubiger hat Sachverhalte herbeigeführt/genutzt, die wesentlich zur Schieflage beitrugen (§ 3 Abs. 2 Nr. 8)",
+          "label_en": "Creditor caused or exploited circumstances materially contributing to financial distress (§ 3(2) no. 8)",
+          "xml_anchor": "wesentlich zur Verschlechterung der finanziellen Lage des Instituts beigetragen haben",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "jahre_seit_unterrichtung",
+          "kind": "YEARS",
+          "label_de": "Jahre seit Unterrichtung nach § 5 Abs. 4 bis Geltendmachung (Verjährung nach 5 Jahren, § 3 Abs. 3)",
+          "label_en": "Years since § 5(4) notification until claim assertion (5-year limitation, § 3(3))",
+          "xml_anchor": "verjährt in fünf Jahren nach Unterrichtung des Entschädigungsberechtigten",
+          "min": 0,
+          "max": 15,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "glaeubiger_im_entschaedigungsfall"
+      },
+      "holds": {
+        "all": [
+          {"var": "glaeubiger_im_entschaedigungsfall"},
+          {"not": {"var": "ausschluss_institut_staat_konzern_geldwaesche"}},
+          {"any": [{"lt": [{"var": "kapitalanteil_bps"}, {"int": 500}]}, {"var": "angehoeriger_mit_eigenem_vermoegen"}]},
+          {"not": {"var": "schwierigkeiten_wesentlich_verursacht"}},
+          {"le": [{"var": "jahre_seit_unterrichtung"}, {"int": 5}]}
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "eaeg",
+          "target_norm_id": "s4",
+          "relation": "requires",
+          "xml_anchor": "nach Maßgabe des § 4",
+          "note": "Umfang und Obergrenze des Anspruchs richten sich nach § 4 EAEG."
+        },
+        {
+          "target_law_slug": "kredwg",
+          "target_norm_id": "s1",
+          "relation": "requires",
+          "xml_anchor": "§ 1 Absatz 3d Satz 1 des Kreditwesengesetzes",
+          "note": "Begriff des CRR-Kreditinstituts nach § 1 Abs. 3d KWG."
+        },
+        {
+          "target_law_slug": "aktg",
+          "target_norm_id": "s18",
+          "relation": "requires",
+          "xml_anchor": "Konzern im Sinne des § 18 des Aktiengesetzes",
+          "note": "Konzernausschluss verweist auf § 18 AktG."
+        }
+      ],
+      "defeater_note": "Encodes Abs. 2 nos. 1–10 creditor exclusions, >= 5% (500 BPS) stake bar, own-assets carve-out (no. 6), distress-contribution bar (no. 8), and 5-year limitation (Abs. 3).",
+      "seats": [
+        {
+          "party_id": "glaeubiger",
+          "role_de": "Anleger / Gläubiger",
+          "role_en": "Investor / Creditor",
+          "questions": {
+            "glaeubiger_im_entschaedigungsfall": {"de": "Habe ich eine Forderung aus Wertpapiergeschäften gegen ein betroffenes Institut?", "en": "Do I hold a securities-business claim against a failed institution?"},
+            "ausschluss_institut_staat_konzern_geldwaesche": {"de": "Handle ich als Privatanleger außerhalb der Ausnahmekataloge des Absatzes 2?", "en": "Am I acting as a private investor outside the § 3(2) exclusions?"},
+            "kapitalanteil_bps": {"de": "Liegt meine Kapitalbeteiligung am Institut unter 5 Prozent (500 BPS)?", "en": "Is my capital stake in the institution below 5 percent (500 BPS)?"},
+            "angehoeriger_mit_eigenem_vermoegen": {"de": "Stammen meine angelegten Mittel als naher Angehöriger nachweislich aus eigenem Vermögen?", "en": "Do my invested funds as close relative derive from my own assets?"},
+            "schwierigkeiten_wesentlich_verursacht": {"de": "Habe ich weder hohe Sonderzinsen ausgehandelt noch zur Schieflage beigetragen?", "en": "Did I neither negotiate special high rates nor contribute to the distress?"},
+            "jahre_seit_unterrichtung": {"de": "Mache ich meinen Anspruch innerhalb von fünf Jahren ab Unterrichtung geltend?", "en": "Am I asserting my claim within five years of notification?"}
+          }
+        },
+        {
+          "party_id": "entschaedigungseinrichtung",
+          "role_de": "Entschädigungseinrichtung",
+          "role_en": "Compensation scheme",
+          "questions": {
+            "glaeubiger_im_entschaedigungsfall": {"de": "Ist der Entschädigungsfall nach § 5 von der BaFin festgestellt?", "en": "Has BaFin formally determined the compensation event under § 5?"},
+            "ausschluss_institut_staat_konzern_geldwaesche": {"de": "Greift ein persönlicher Ausschlussgrund nach § 3 Absatz 2 ein?", "en": "Does a personal exclusion ground under § 3(2) apply?"},
+            "kapitalanteil_bps": {"de": "Hält der Gläubiger mindestens fünf Prozent des Institutskapitals?", "en": "Does the creditor hold at least five percent of the institution's capital?"},
+            "angehoeriger_mit_eigenem_vermoegen": {"de": "Fehlt bei einem Organ-Angehörigen der Nachweis eigener Vermögensherkunft?", "en": "Does an insider relative lack proof of own-asset origin?"},
+            "schwierigkeiten_wesentlich_verursacht": {"de": "Trug das Gläubigerverhalten wesentlich zur Verschlechterung der Lage bei?", "en": "Did the creditor's conduct materially worsen the financial position?"},
+            "jahre_seit_unterrichtung": {"de": "Ist die fünfjährige Verjährungsfrist bereits abgelaufen?", "en": "Has the five-year limitation period already expired?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "unit_slug": "s4_umfang_des_entschaedigungsanspruchs",
+      "citation": "EAEG § 4 Abs. 1–6",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 14555,
+      "byte_end": 16469,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3, 4, 5, 6],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Entschädigungsanspruch besteht auf EU-Währung/Euro unter Abzug von Gegenrechten und Drittleistungen bis zur doppelten Obergrenze von 90 Prozent und 20.000 Euro.",
+        "consequence_en": "The compensation claim covers EU-currency/EUR liabilities net of setoffs and third-party payments up to the dual cap of 90 percent and 20,000 EUR."
+      },
+      "elements": [
+        {
+          "id": "waehrung_eu_oder_euro",
+          "kind": "BOOL",
+          "label_de": "Gelder lauten auf Euro oder die Währung eines EU-Mitgliedstaates (§ 4 Abs. 1 S. 2)",
+          "label_en": "Funds are denominated in Euro or an EU Member State currency (§ 4(1) s. 2)",
+          "xml_anchor": "auf die Währung eines EU-Mitgliedstaates oder auf Euro lauten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verbindlichkeiten_inkl_zinsen_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Verbindlichkeiten aus Wertpapiergeschäften inkl. aufgelaufener Zinsen in Cent (§ 4 Abs. 1, 3)",
+          "label_en": "Securities-business liabilities including accrued interest in cents (§ 4(1), (3))",
+          "xml_anchor": "Höhe und dem Umfang der ihm gegenüber bestehenden Verbindlichkeiten aus Wertpapiergeschäften",
+          "min": 0,
+          "max": 100000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufrechnung_und_drittleistung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Aufrechnungs-/Zurückbehaltungsrechte des Instituts sowie Ausgleichsleistungen Dritter in Cent (§ 4 Abs. 1, 3 S. 4)",
+          "label_en": "Institution setoff/retention rights and third-party loss-offset payments in cents (§ 4(1), (3) s. 4)",
+          "xml_anchor": "Aufrechnungs- und Zurückbehaltungsrechte des Instituts",
+          "min": 0,
+          "max": 100000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "begehrte_entschaedigung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Geltend gemachter Entschädigungsbetrag in Cent (gedeckelt auf 90% und 2.000.000 Cent = 20.000 Euro, § 4 Abs. 2)",
+          "label_en": "Claimed compensation amount in cents (capped at 90% and 2,000,000 cents = 20,000 EUR, § 4(2))",
+          "xml_anchor": "90 Prozent der Verbindlichkeiten aus Wertpapiergeschäften und den Gegenwert von 20 000 Euro",
+          "min": 0,
+          "max": 20000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "gt": [{"var": "verbindlichkeiten_inkl_zinsen_cents"}, {"int": 0}]
+      },
+      "holds": {
+        "all": [
+          {"var": "waehrung_eu_oder_euro"},
+          {"gt": [{"var": "verbindlichkeiten_inkl_zinsen_cents"}, {"var": "aufrechnung_und_drittleistung_cents"}]},
+          {"gt": [{"var": "begehrte_entschaedigung_cents"}, {"int": 0}]},
+          {
+            "le": [
+              {"var": "begehrte_entschaedigung_cents"},
+              {
+                "min": [
+                  {
+                    "div_floor": [
+                      {"mul": [{"sub": [{"var": "verbindlichkeiten_inkl_zinsen_cents"}, {"var": "aufrechnung_und_drittleistung_cents"}]}, {"int": 9000}]},
+                      {"int": 10000}
+                    ]
+                  },
+                  {"int": 2000000}
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "erstattungsfaehige_entschaedigung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Durch 90-Prozent-Quote und 20.000-Euro-Höchstgrenze gedeckelte Entschädigung (Cent, § 4 Abs. 2 EAEG)",
+          "label_en": "Compensation capped at 90 percent quota and 20,000 EUR ceiling (cents, § 4(2) EAEG)",
+          "xml_anchor": "Obergrenze nach Absatz 2",
+          "when_holds": {
+            "min": [
+              {
+                "div_floor": [
+                  {"mul": [{"sub": [{"var": "verbindlichkeiten_inkl_zinsen_cents"}, {"var": "aufrechnung_und_drittleistung_cents"}]}, {"int": 9000}]},
+                  {"int": 10000}
+                ]
+              },
+              {"int": 2000000}
+            ]
+          }
+        }
+      ],
+      "defeater_note": "Encodes EU-currency requirement, setoff/third-party deductions, and exact dual cap min(90% of net liabilities, 20,000 EUR) via div_floor and EUR_CENTS.",
+      "seats": [
+        {
+          "party_id": "glaeubiger",
+          "role_de": "Entschädigungsberechtigter Gläubiger",
+          "role_en": "Entitled creditor",
+          "questions": {
+            "waehrung_eu_oder_euro": {"de": "Lauten meine Geldforderungen auf Euro oder eine EU-Währung?", "en": "Are my cash claims denominated in Euro or an EU currency?"},
+            "verbindlichkeiten_inkl_zinsen_cents": {"de": "Wie hoch ist der Marktwert meiner Finanzinstrumente und Gelder samt Zinsen?", "en": "What is the market value of my instruments and funds plus interest?"},
+            "aufrechnung_und_drittleistung_cents": {"de": "Welche Gegenansprüche oder Drittleistungen sind abzuziehen?", "en": "Which counterclaims or third-party recoveries must be deducted?"},
+            "begehrte_entschaedigung_cents": {"de": "Welchen Entschädigungsbetrag innerhalb von 90% und 20.000 EUR mache ich geltend?", "en": "What compensation amount within 90% and 20,000 EUR am I claiming?"}
+          }
+        },
+        {
+          "party_id": "entschaedigungseinrichtung",
+          "role_de": "Entschädigungseinrichtung",
+          "role_en": "Compensation scheme",
+          "questions": {
+            "waehrung_eu_oder_euro": {"de": "Schließt Absatz 1 Satz 2 Drittstaatswährungen von der Entschädigung aus?", "en": "Does § 4(1) s. 2 exclude non-EU currencies from compensation?"},
+            "verbindlichkeiten_inkl_zinsen_cents": {"de": "Welcher Ausgangsbetrag bestand bei Eintritt des Entschädigungsfalls?", "en": "What baseline liability existed upon occurrence of the compensation event?"},
+            "aufrechnung_und_drittleistung_cents": {"de": "Minderte sich der Schaden durch Aufrechnung oder Drittzahlungen?", "en": "Was the loss reduced by setoff or third-party payments?"},
+            "begehrte_entschaedigung_cents": {"de": "Überschreitet die Forderung 90 Prozent oder die 20.000-Euro-Gesamtobergrenze?", "en": "Does the claim exceed 90 percent or the 20,000 EUR aggregate cap?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s5",
+      "enbez": "§ 5",
+      "unit_slug": "s5_entschaedigungsverfahren",
+      "citation": "EAEG § 5 Abs. 1–8",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 16850,
+      "byte_end": 19508,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3, 4, 5, 6, 7, 8],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Entschädigungsverfahren von der BaFin-Feststellung über die einjährige Anmeldefrist bis zur Auszahlung binnen drei Monaten wird ordnungsgemäß durchgeführt.",
+        "consequence_en": "The compensation procedure from BaFin determination through the one-year filing limit to payout within three months is properly conducted."
+      },
+      "elements": [
+        {
+          "id": "feststellung_unverzueglich_tage",
+          "kind": "DAYS",
+          "label_de": "Tage ab Kenntnis der Nichterfüllung bis BaFin-Feststellung (unverzüglich, spätestens 21 Tage; oder > 42 Tage Moratorium, § 5 Abs. 1)",
+          "label_en": "Days from knowledge of default until BaFin determination (promptly, max 21 days; or > 42 days moratorium, § 5(1))",
+          "xml_anchor": "spätestens jedoch innerhalb von 21 Tagen",
+          "min": 0,
+          "max": 90,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "institut_unterlagen_unverzueglich_woche",
+          "kind": "BOOL",
+          "label_de": "Institut liefert erforderliche Unterlagen unverzüglich, spätestens binnen 1 Woche, und Einrichtung trifft geeignete Maßnahmen (§ 5 Abs. 4)",
+          "label_en": "Institution supplies necessary records promptly within 1 week and scheme takes suitable steps (§ 5(4))",
+          "xml_anchor": "spätestens jedoch innerhalb einer Woche, die für die Entschädigung der Gläubiger erforderlichen Unterlagen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "anmeldung_monate_nach_unterrichtung",
+          "kind": "MONTHS",
+          "label_de": "Monate nach Unterrichtung bis schriftliche Anspruchsanmeldung (Ausschlussfrist 12 Monate = 1 Jahr, § 5 Abs. 5)",
+          "label_en": "Months after notice until written claim filing (12-month = 1-year cutoff, § 5(5))",
+          "xml_anchor": "schriftlich innerhalb eines Jahres nach Unterrichtung",
+          "min": 0,
+          "max": 36,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fristversaeumnis_nicht_zu_vertreten",
+          "kind": "BOOL",
+          "label_de": "Versäumung der Jahresfrist ist nicht vom Entschädigungsberechtigten zu vertreten (§ 5 Abs. 5 S. 2)",
+          "label_en": "Failure to meet the 1-year deadline is not attributable to the entitled creditor (§ 5(5) s. 2)",
+          "xml_anchor": "es sei denn, die Fristversäumnis ist nicht vom Entschädigungsberechtigten zu vertreten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "auszahlung_monate_nach_pruefung",
+          "kind": "MONTHS",
+          "label_de": "Monate ab Feststellung von Berechtigung und Höhe bis Erfüllung (<= 3 Monate, verlängerbar um <= 3 Monate, § 5 Abs. 6)",
+          "label_en": "Months from verification of entitlement/amount until payout (<= 3 months, extendable by <= 3 months, § 5(6))",
+          "xml_anchor": "spätestens drei Monate, nachdem sie die Berechtigung und die Höhe der Ansprüche festgestellt hat",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geldwaesche_aussetzung_laeuft",
+          "kind": "BOOL",
+          "label_de": "Aussetzung der Leistung wegen laufenden Geldwäsche-Ermittlungsverfahrens (§ 5 Abs. 8)",
+          "label_en": "Suspension of payout due to pending money-laundering investigation (§ 5(8))",
+          "xml_anchor": "Strafverfahren wegen Geldwäsche im Sinne des Artikels 1 der Richtlinie 2005/60/EG ermittelt wird",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "le": [{"var": "feststellung_unverzueglich_tage"}, {"int": 60}]
+      },
+      "holds": {
+        "all": [
+          {"le": [{"var": "feststellung_unverzueglich_tage"}, {"int": 21}]},
+          {"var": "institut_unterlagen_unverzueglich_woche"},
+          {"any": [{"le": [{"var": "anmeldung_monate_nach_unterrichtung"}, {"int": 12}]}, {"var": "fristversaeumnis_nicht_zu_vertreten"}]},
+          {"le": [{"var": "auszahlung_monate_nach_pruefung"}, {"int": 6}]},
+          {"not": {"var": "geldwaesche_aussetzung_laeuft"}}
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "kredwg",
+          "target_norm_id": "s46",
+          "relation": "requires",
+          "xml_anchor": "§ 46 Absatz 1 Satz 2 Nummer 4 bis 6 des Kreditwesengesetzes",
+          "note": "Sechs-Wochen-Moratorium nach § 46 Abs. 1 KWG löst Entschädigungsfall aus."
+        },
+        {
+          "target_law_slug": "wpig",
+          "target_norm_id": "s79",
+          "relation": "requires",
+          "xml_anchor": "§ 79 Absatz 1 Satz 2 Nummer 4 bis 6 des Wertpapierinstitutsgesetzes",
+          "note": "Entsprechende Maßnahme nach § 79 WpIG."
+        },
+        {
+          "target_law_slug": "kagb",
+          "target_norm_id": "s42",
+          "relation": "requires",
+          "xml_anchor": "§ 42 des Kapitalanlagegesetzbuchs",
+          "note": "Entsprechende Maßnahme nach § 42 KAGB."
+        }
+      ],
+      "defeater_note": "Encodes 21-day BaFin determination window, 1-week data delivery, 1-year claim filing cutoff with faultless-delay carve-out, 3+3 month payout cap, and money-laundering stay.",
+      "seats": [
+        {
+          "party_id": "glaeubiger",
+          "role_de": "Anmeldender Gläubiger",
+          "role_en": "Filing creditor",
+          "questions": {
+            "feststellung_unverzueglich_tage": {"de": "Wurde der Entschädigungsfall innerhalb von 21 Tagen festgestellt?", "en": "Was the compensation event determined within 21 days?"},
+            "institut_unterlagen_unverzueglich_woche": {"de": "Hat die Einrichtung nach Datenübermittlung geeignete Auszahlungsschritte ergriffen?", "en": "Did the scheme take suitable payout steps after receiving records?"},
+            "anmeldung_monate_nach_unterrichtung": {"de": "Habe ich meinen Anspruch binnen zwölf Monaten schriftlich angemeldet?", "en": "Did I file my claim in writing within twelve months?"},
+            "fristversaeumnis_nicht_zu_vertreten": {"de": "War ich an einer früheren Anmeldung schuldlos verhindert?", "en": "Was I prevented from filing earlier without fault?"},
+            "auszahlung_monate_nach_pruefung": {"de": "Erfolgt die Auszahlung spätestens drei bzw. sechs Monate nach Feststellung?", "en": "Does payout occur within three or six months of verification?"},
+            "geldwaesche_aussetzung_laeuft": {"de": "Liegt kein laufendes Geldwäsche-Ermittlungsverfahren gegen mich vor?", "en": "Is no money-laundering probe pending against me?"}
+          }
+        },
+        {
+          "party_id": "entschaedigungseinrichtung",
+          "role_de": "BaFin / Entschädigungseinrichtung",
+          "role_en": "BaFin / Compensation scheme",
+          "questions": {
+            "feststellung_unverzueglich_tage": {"de": "Blieb die Prüffrist seit Kenntnis innerhalb von 21 Tagen?", "en": "Did assessment remain within 21 days from knowledge?"},
+            "institut_unterlagen_unverzueglich_woche": {"de": "Übermittelte das Institut alle erforderlichen Gläubigerdaten binnen einer Woche?", "en": "Did the institution transmit all required creditor data within one week?"},
+            "anmeldung_monate_nach_unterrichtung": {"de": "Ging die schriftliche Anmeldung erst nach Ablauf eines Jahres ein?", "en": "Did written filing arrive only after one year expired?"},
+            "fristversaeumnis_nicht_zu_vertreten": {"de": "Hatte der Gläubiger die Fristversäumnis selbst zu vertreten?", "en": "Was the missed deadline attributable to the creditor?"},
+            "auszahlung_monate_nach_pruefung": {"de": "Wurde mit BaFin-Zustimmung eine Verlängerung auf höchstens sechs Monate gewährt?", "en": "Was an extension up to six months granted with BaFin approval?"},
+            "geldwaesche_aussetzung_laeuft": {"de": "Steht der Auszahlung eine Aussetzung nach Absatz 8 wegen Geldwäscheermittlungen entgegen?", "en": "Does a § 5(8) money-laundering stay block payout?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s7",
+      "enbez": "§ 7",
+      "unit_slug": "s7_beliehene_entschaedigungseinrichtung",
+      "citation": "EAEG § 7 Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 21705,
+      "byte_end": 23915,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die privatrechtliche juristische Person erfüllt die Voraussetzungen für die Beleihung als Entschädigungseinrichtung unter BaFin-Aufsicht.",
+        "consequence_en": "The private-law legal entity meets the requirements for entrustment as a compensation scheme under BaFin supervision."
+      },
+      "elements": [
+        {
+          "id": "bereitschaft_und_organe_zuverlaessig_geeignet",
+          "kind": "BOOL",
+          "label_de": "Übernahmebereitschaft und zuverlässige sowie geeignete Geschäftsführung/Vertretung (§ 7 Abs. 1 Nr. 1)",
+          "label_en": "Willingness to assume tasks and reliable, suitable management/representation (§ 7(1) no. 1)",
+          "xml_anchor": "zuverlässig und geeignet sind",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "ausstattung_organisation_notwendig",
+          "kind": "BOOL",
+          "label_de": "Notwendige Ausstattung und Organisation für Beitragseinziehung, Mittelverwaltung und Auszahlung (§ 7 Abs. 1 Nr. 2)",
+          "label_en": "Necessary equipment and organization for contribution collection, fund management, and payouts (§ 7(1) no. 2)",
+          "xml_anchor": "notwendige Ausstattung und Organisation",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "eigenmittel_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Vorgehaltene eigene Mittel in Cent (>= 100.000.000 Cent = 1 Mio. Euro, § 7 Abs. 1 Nr. 2)",
+          "label_en": "Own funds held in cents (>= 100,000,000 cents = 1M EUR, § 7(1) no. 2)",
+          "xml_anchor": "eigene Mittel im Gegenwert von mindestens 1 Million Euro vorhält",
+          "min": 0,
+          "max": 500000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ordnungsgemaesse_durchfuehrung_gesichert",
+          "kind": "BOOL",
+          "label_de": "Ordnungsgemäße Durchführung unter BaFin-Aufsicht ohne Missstände oder Befolgung erforderlicher Anordnungen (§ 7 Abs. 3)",
+          "label_en": "Proper execution under BaFin supervision without irregularities or compliance with necessary orders (§ 7(3))",
+          "xml_anchor": "ordnungsgemäße Durchführung der Entschädigung",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "gt": [{"var": "eigenmittel_cents"}, {"int": 0}]
+      },
+      "holds": {
+        "all": [
+          {"var": "bereitschaft_und_organe_zuverlaessig_geeignet"},
+          {"var": "ausstattung_organisation_notwendig"},
+          {"ge": [{"var": "eigenmittel_cents"}, {"int": 100000000}]},
+          {"var": "ordnungsgemaesse_durchfuehrung_gesichert"}
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "kredwg",
+          "target_norm_id": "s44",
+          "relation": "requires",
+          "xml_anchor": "§ 44 Absatz 1 des Kreditwesengesetzes",
+          "note": "Auskunfts- und Prüfungsrechte der BaFin nach § 44 Abs. 1 KWG."
+        }
+      ],
+      "defeater_note": "Encodes reliable/suitable management, necessary organization, >= 1M EUR own funds threshold, and BaFin supervision compliance.",
+      "seats": [
+        {
+          "party_id": "traeger_juristische_person",
+          "role_de": "Beliehene Entschädigungseinrichtung",
+          "role_en": "Entrusted compensation entity",
+          "questions": {
+            "bereitschaft_und_organe_zuverlaessig_geeignet": {"de": "Sind alle Geschäftsführer und Vertreter zuverlässig und fachlich geeignet?", "en": "Are all managing directors and representatives reliable and suitable?"},
+            "ausstattung_organisation_notwendig": {"de": "Verfügen wir über die notwendige Organisation für Einzug und Auszahlung?", "en": "Do we possess the necessary organization for collection and payout?"},
+            "eigenmittel_cents": {"de": "Wie hoch sind unsere vorgehaltenen eigenen Mittel in Cent?", "en": "What are our maintained own funds in cents?"},
+            "ordnungsgemaesse_durchfuehrung_gesichert": {"de": "Sind etwaige BaFin-Anordnungen zur Missstandsbeseitigung umgesetzt?", "en": "Have any BaFin orders to remedy irregularities been implemented?"}
+          }
+        },
+        {
+          "party_id": "bmf_bafin",
+          "role_de": "BMF / BaFin",
+          "role_en": "Finance Ministry / BaFin",
+          "questions": {
+            "bereitschaft_und_organe_zuverlaessig_geeignet": {"de": "Bestehen Zweifel an Zuverlässigkeit oder Eignung der Leitungspersonen?", "en": "Are there doubts about reliability or suitability of management?"},
+            "ausstattung_organisation_notwendig": {"de": "Reichen Personal- und IT-Ausstattung für Massenentschädigungen aus?", "en": "Are staffing and IT equipment sufficient for mass compensation?"},
+            "eigenmittel_cents": {"de": "Erreichen die freien Eigenmittel mindestens 1 Million Euro?", "en": "Do unencumbered own funds reach at least 1 million EUR?"},
+            "ordnungsgemaesse_durchfuehrung_gesichert": {"de": "Gefährden Missstände das angesammelte Entschädigungsvermögen?", "en": "Do irregularities endanger the accumulated compensation assets?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s8",
+      "enbez": "§ 8",
+      "unit_slug": "s8_mittel_und_beitraege_entschaedigungseinrichtung",
+      "citation": "EAEG § 8 Abs. 1–11",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 24204,
+      "byte_end": 34352,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Erhebung von Jahresbeiträgen, Sonderbeiträgen und Sonderzahlungen hält die Fünf- bzw. Zweifach-Deckelung und Fälligkeitsfristen des § 8 EAEG ein.",
+        "consequence_en": "Collection of annual contributions, special contributions, and special payments complies with the 5x/2x caps and due dates under § 8 EAEG."
+      },
+      "elements": [
+        {
+          "id": "institut_zugeordnet_zu_beginn",
+          "kind": "BOOL",
+          "label_de": "Institut war zu Beginn des Abrechnungsjahres zugeordnet und nicht vor Feststellung ausgeschieden (§ 8 Abs. 6)",
+          "label_en": "Institution was assigned at start of accounting year and did not exit before event (§ 8(6))",
+          "xml_anchor": "zu Beginn des Abrechnungsjahres, in dem ein Sonderbeitrag oder eine Sonderzahlung erhoben wird, zugeordnet waren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jahresbeitrag_basis_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Zuletzt fälliger voller Jahresbeitrag (bzw. einmalige Zahlung / fiktiver Jahresbeitrag) in Cent (§ 8 Abs. 7 S. 1–4)",
+          "label_en": "Last due full annual contribution (or initial/fictitious annual fee) in cents (§ 8(7) s. 1–4)",
+          "xml_anchor": "Verhältnis des zuletzt fälligen vollen Jahresbeitrags des einzelnen Instituts",
+          "min": 0,
+          "max": 500000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sonderbeitrag_erhoben_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Im Abrechnungsjahr erhobene Sonderbeiträge und Sonderzahlungen in Cent (§ 8 Abs. 3–5, 7)",
+          "label_en": "Special contributions and special payments levied in accounting year in cents (§ 8(3)–(5), (7))",
+          "xml_anchor": "das Fünffache des für ein Institut zuletzt fälligen Jahresbeitrags nicht übersteigen",
+          "min": 0,
+          "max": 2500000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "drei_vorjahre_sonderbeitrag_gezahlt",
+          "kind": "BOOL",
+          "label_de": "Institut hat drei aufeinanderfolgende Jahre Sonderbeiträge/Sonderzahlungen geleistet (Deckel sinkt auf 2x Jahresbeitrag, § 8 Abs. 7 S. 7)",
+          "label_en": "Institution paid special levies for three consecutive years (cap drops to 2x annual fee, § 8(7) s. 7)",
+          "xml_anchor": "das Zweifache des für ein Institut zuletzt fälligen Jahresbeitrags nicht übersteigen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sonderzahlung_vorlauf_tage",
+          "kind": "DAYS",
+          "label_de": "Tage nach Bekanntgabe des Sonderzahlungsbescheids bis Fälligkeit (mindestens 14 Tage = 2 Wochen, § 8 Abs. 5 S. 3)",
+          "label_en": "Days from special-payment notice until due date (at least 14 days = 2 weeks, § 8(5) s. 3)",
+          "xml_anchor": "frühestens jedoch zwei Wochen nach der Bekanntgabe der Sonderzahlungsbescheide",
+          "min": 0,
+          "max": 90,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "glaeubigergefahr_befreiung_bafin",
+          "kind": "BOOL",
+          "label_de": "Befreiung durch Einrichtung mit BaFin-Zustimmung wegen Gefahr für Gläubigerpflichten (§ 8 Abs. 7 S. 8)",
+          "label_en": "Exemption granted by scheme with BaFin consent due to creditor-fulfillment risk (§ 8(7) s. 8)",
+          "xml_anchor": "Gefahr für die Erfüllung der Verpflichtungen dieses Instituts gegenüber seinen Gläubigern",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "institut_zugeordnet_zu_beginn"
+      },
+      "holds": {
+        "all": [
+          {"var": "institut_zugeordnet_zu_beginn"},
+          {"not": {"var": "glaeubigergefahr_befreiung_bafin"}},
+          {"ge": [{"var": "sonderzahlung_vorlauf_tage"}, {"int": 14}]},
+          {
+            "any": [
+              {"all": [{"not": {"var": "drei_vorjahre_sonderbeitrag_gezahlt"}}, {"le": [{"var": "sonderbeitrag_erhoben_cents"}, {"mul": [{"var": "jahresbeitrag_basis_cents"}, {"int": 5}]}]}]},
+              {"all": [{"var": "drei_vorjahre_sonderbeitrag_gezahlt"}, {"le": [{"var": "sonderbeitrag_erhoben_cents"}, {"mul": [{"var": "jahresbeitrag_basis_cents"}, {"int": 2}]}]}]}
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "sonderbeitrag_hoechstgrenze_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gesetzliche Jahreshöchstgrenze für Sonderbeiträge/Sonderzahlungen in Cent (§ 8 Abs. 7 EAEG)",
+          "label_en": "Statutory annual ceiling for special contributions/payments in cents (§ 8(7) EAEG)",
+          "xml_anchor": "Fünffache des für ein Institut zuletzt fälligen Jahresbeitrags",
+          "when_holds": {
+            "min": [
+              {"mul": [{"var": "jahresbeitrag_basis_cents"}, {"int": 5}]},
+              {"var": "sonderbeitrag_erhoben_cents"}
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "eaeg",
+          "target_norm_id": "s5",
+          "relation": "requires",
+          "xml_anchor": "nach § 5 Absatz 3 Satz 2",
+          "note": "Sonderbeitragsfeststellung knüpft an die BaFin-Unterrichtung nach § 5 Abs. 3 an."
+        },
+        {
+          "target_law_slug": "hgb",
+          "target_norm_id": "s340g",
+          "relation": "modifies",
+          "xml_anchor": "§ 340g des Handelsgesetzbuchs",
+          "note": "Hälftige Berücksichtigung über § 340e Abs. 4 HGB hinausgehender Sonderposten nach § 340g HGB."
+        }
+      ],
+      "defeater_note": "Encodes member assignment (Abs. 6), 2-week (14-day) notice floor (Abs. 5), 5x vs 2x annual contribution caps (Abs. 7), and creditor-jeopardy exemption.",
+      "seats": [
+        {
+          "party_id": "entschaedigungseinrichtung",
+          "role_de": "Entschädigungseinrichtung",
+          "role_en": "Compensation scheme",
+          "questions": {
+            "institut_zugeordnet_zu_beginn": {"de": "War das Institut zu Beginn des Abrechnungsjahres der Einrichtung zugeordnet?", "en": "Was the institution assigned to the scheme at the accounting year start?"},
+            "jahresbeitrag_basis_cents": {"de": "Wie hoch war der zuletzt fällige volle Jahresbeitrag in Cent?", "en": "What was the last due full annual contribution in cents?"},
+            "sonderbeitrag_erhoben_cents": {"de": "Welcher Gesamtbetrag an Sonderbeiträgen/Sonderzahlungen wird im Jahr erhoben?", "en": "What total special contributions/payments are levied in the year?"},
+            "drei_vorjahre_sonderbeitrag_gezahlt": {"de": "Greift nach drei Vorjahren mit Sonderzahlungen der zweifache Deckel?", "en": "Does the 2x cap apply after three prior years of special levies?"},
+            "sonderzahlung_vorlauf_tage": {"de": "Liegen zwischen Bescheidbekanntgabe und Fälligkeit mindestens 14 Tage?", "en": "Are at least 14 days allowed between notice and due date?"},
+            "glaeubigergefahr_befreiung_bafin": {"de": "Liegt eine BaFin-genehmigte Befreiung wegen Gläubigergefährdung vor?", "en": "Is a BaFin-approved exemption for creditor risk in force?"}
+          }
+        },
+        {
+          "party_id": "beitragspflichtiges_institut",
+          "role_de": "Beitragspflichtiges Institut",
+          "role_en": "Contributing institution",
+          "questions": {
+            "institut_zugeordnet_zu_beginn": {"de": "Sind wir schon vor Feststellung des Entschädigungsfalls ausgeschieden?", "en": "Did we exit before determination of the compensation event?"},
+            "jahresbeitrag_basis_cents": {"de": "Wurde bei fehlendem Vorjahresbeitrag die einmalige Zahlung oder ein fiktiver Beitrag angesetzt?", "en": "Was the initial payment or fictitious annual contribution used absent prior dues?"},
+            "sonderbeitrag_erhoben_cents": {"de": "Überschreitet die Gesamtforderung das Fünf- bzw. Zweifache unseres Jahresbeitrags?", "en": "Does the total levy exceed 5x or 2x our annual contribution?"},
+            "drei_vorjahre_sonderbeitrag_gezahlt": {"de": "Haben wir bereits drei Jahre in Folge Sonderbeiträge gezahlt?", "en": "Have we already paid special contributions for three consecutive years?"},
+            "sonderzahlung_vorlauf_tage": {"de": "Wurde eine Zahlungsfrist von unter zwei Wochen gesetzt?", "en": "Was a payment deadline shorter than two weeks imposed?"},
+            "glaeubigergefahr_befreiung_bafin": {"de": "Gefährdet die Beitragszahlung die Erfüllung unserer Gläubigerverbindlichkeiten?", "en": "Does contribution payment endanger fulfilling obligations to our creditors?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s10",
+      "enbez": "§ 10",
+      "unit_slug": "s10_pruefung_der_entschaedigungseinrichtung",
+      "citation": "EAEG § 10 Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 40000,
+      "byte_end": 42180,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Geschäftsbericht, unabhängige Abschlussprüfung, Einreichungsfristen gegenüber BaFin und Bundesbank sowie Prüfung durch den Bundesrechnungshof sind eingehalten.",
+        "consequence_en": "Annual report, independent audit, BaFin/Bundesbank filing deadlines, and Federal Court of Auditors oversight are complied with."
+      },
+      "elements": [
+        {
+          "id": "geschaeftsbericht_und_pruefer_bestellt",
+          "kind": "BOOL",
+          "label_de": "Jährlicher Geschäftsbericht mit Pflichtangaben erstellt und unabhängigen Wirtschaftsprüfer bestellt (§ 10 Abs. 1 S. 1, 4)",
+          "label_en": "Annual report with required items prepared and independent auditor appointed (§ 10(1) s. 1, 4)",
+          "xml_anchor": "einen Geschäftsbericht aufzustellen und einen unabhängigen Wirtschaftsprüfer",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "pruefer_unverzueglich_angezeigt",
+          "kind": "BOOL",
+          "label_de": "Unverzügliche Anzeige des Prüfers und Beachtung eines BaFin-Ersetzungsverlangens binnen 1 Monat (§ 10 Abs. 1 S. 2–3)",
+          "label_en": "Prompt notice of auditor and compliance with any BaFin replacement demand within 1 month (§ 10(1) s. 2–3)",
+          "xml_anchor": "bestellten Prüfer unverzüglich nach der Bestellung anzuzeigen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "einreichungsfrist_monate_nach_jahresende",
+          "kind": "MONTHS",
+          "label_de": "Monate nach Kalenderjahresende bis Einreichung bei BaFin und Bundesbank (bis 31. Mai = 5 Monate, § 10 Abs. 2 S. 1)",
+          "label_en": "Months after calendar year-end until filing with BaFin and Bundesbank (by 31 May = 5 months, § 10(2) s. 1)",
+          "xml_anchor": "jeweils bis zum 31. Mai den aufgestellten Geschäftsbericht einzureichen",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ordnungsgemaesse_haushaltsfuehrung_brh",
+          "kind": "BOOL",
+          "label_de": "Ordnungsgemäße Haushalts- und Wirtschaftsführung beim Beliehenen (§ 7) und unverzügliche BRH-Unterrichtung (§ 10 Abs. 3)",
+          "label_en": "Proper budget and financial management of entrusted entity (§ 7) and prompt Court of Auditors notice (§ 10(3))",
+          "xml_anchor": "im Hinblick auf eine ordnungsgemäße Haushalts- und Wirtschaftsführung",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "geschaeftsbericht_und_pruefer_bestellt"
+      },
+      "holds": {
+        "all": [
+          {"var": "geschaeftsbericht_und_pruefer_bestellt"},
+          {"var": "pruefer_unverzueglich_angezeigt"},
+          {"le": [{"var": "einreichungsfrist_monate_nach_jahresende"}, {"int": 5}]},
+          {"var": "ordnungsgemaesse_haushaltsfuehrung_brh"}
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "eaeg",
+          "target_norm_id": "s7",
+          "relation": "requires",
+          "xml_anchor": "nach § 7 einem Beliehenen",
+          "note": "Prüfungsrecht des Bundesrechnungshofs bei Beleihung nach § 7 EAEG."
+        },
+        {
+          "target_law_slug": "kredwg",
+          "target_norm_id": "s9",
+          "relation": "requires",
+          "xml_anchor": "§ 9 des Kreditwesengesetzes ist entsprechend anzuwenden",
+          "note": "Verschwiegenheitspflicht gemäß § 9 KWG."
+        },
+        {
+          "target_law_slug": "bho",
+          "target_norm_id": "s89",
+          "relation": "requires",
+          "xml_anchor": "Die §§ 89, 90, 92 bis 100 der Bundeshaushaltsordnung",
+          "note": "Prüfungsbefugnisse des BRH nach §§ 89 ff. BHO."
+        }
+      ],
+      "defeater_note": "Encodes auditor appointment, prompt notice with 1-month BaFin replacement window, May 31 (5-month) filing limit, and BRH oversight.",
+      "seats": [
+        {
+          "party_id": "entschaedigungseinrichtung",
+          "role_de": "Entschädigungseinrichtung",
+          "role_en": "Compensation scheme",
+          "questions": {
+            "geschaeftsbericht_und_pruefer_bestellt": {"de": "Enthält der Bericht alle Finanz- und Beitragsangaben und wurde ein unabhängiger Prüfer bestellt?", "en": "Does the report include all financial/fee details and was an independent auditor appointed?"},
+            "pruefer_unverzueglich_angezeigt": {"de": "Haben wir den Wirtschaftsprüfer unverzüglich der BaFin angezeigt?", "en": "Did we promptly notify BaFin of the appointed auditor?"},
+            "einreichungsfrist_monate_nach_jahresende": {"de": "Wurde der Geschäftsbericht bis zum 31. Mai (5 Monate) eingereicht?", "en": "Was the annual report filed by 31 May (5 months)?"},
+            "ordnungsgemaesse_haushaltsfuehrung_brh": {"de": "Erfüllt die Haushalts- und Wirtschaftsführung die Anforderungen des Bundesrechnungshofs?", "en": "Does budget and financial management meet Court of Auditors standards?"}
+          }
+        },
+        {
+          "party_id": "bafin_brh",
+          "role_de": "BaFin / Bundesrechnungshof",
+          "role_en": "BaFin / Court of Auditors",
+          "questions": {
+            "geschaeftsbericht_und_pruefer_bestellt": {"de": "Fehlen im Geschäftsbericht Angaben zu Mitteln, Anlage oder Verwaltungskosten?", "en": "Does the report omit figures on assets, investments, or admin costs?"},
+            "pruefer_unverzueglich_angezeigt": {"de": "Wurde ein von der BaFin binnen Monatsfrist geforderter Prüferwechsel ignoriert?", "en": "Was a BaFin auditor-replacement demand within one month ignored?"},
+            "einreichungsfrist_monate_nach_jahresende": {"de": "Ging der Bericht bei BaFin und Bundesbank nach dem 31. Mai ein?", "en": "Did the report reach BaFin and Bundesbank after 31 May?"},
+            "ordnungsgemaesse_haushaltsfuehrung_brh": {"de": "Beanstandet der Bundesrechnungshof Mängel der Haushaltsführung?", "en": "Does the Court of Auditors object to budget-management defects?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s11",
+      "enbez": "§ 11",
+      "unit_slug": "s11_ausschluss_aus_entschaedigungseinrichtung",
+      "citation": "EAEG § 11 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 42478,
+      "byte_end": 43618,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Das säumige Institut wird nach Ablauf der Zwölf-Monats-Ankündigungsfrist aus der Entschädigungseinrichtung ausgeschlossen, sodass die Haftung für spätere Verbindlichkeiten entfällt.",
+        "consequence_en": "The defaulting institution is excluded from the compensation scheme after the twelve-month notice period, terminating liability for subsequent obligations."
+      },
+      "elements": [
+        {
+          "id": "pflichtverletzung_s8_s9_und_unterrichtung",
+          "kind": "BOOL",
+          "label_de": "Beitrags- oder Mitwirkungspflichtverletzung nach §§ 8/9 und Unterrichtung von BaFin und Bundesbank (§ 11 Abs. 1 S. 1)",
+          "label_en": "Breach of §§ 8/9 fee or cooperation duties and notice to BaFin and Bundesbank (§ 11(1) s. 1)",
+          "xml_anchor": "Beitrags- oder Mitwirkungspflichten nach § 8 oder § 9",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nachfrist_bafin_monate_abgelaufen",
+          "kind": "MONTHS",
+          "label_de": "Monate seit BaFin-Aufforderung ohne Erfüllung vor Ausschlussankündigung (mindestens 1 Monat, § 11 Abs. 1 S. 2)",
+          "label_en": "Months since BaFin demand without compliance before exclusion notice (at least 1 month, § 11(1) s. 2)",
+          "xml_anchor": "innerhalb eines Monats nach Aufforderung durch die Bundesanstalt",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ankuendigungsfrist_monate_abgelaufen",
+          "kind": "MONTHS",
+          "label_de": "Abgelaufene Ankündigungsfrist des Ausschlusses in Monaten (>= 12 Monate ohne Erfüllung, § 11 Abs. 1 S. 2–3)",
+          "label_en": "Elapsed exclusion notice period in months (>= 12 months without compliance, § 11(1) s. 2–3)",
+          "xml_anchor": "mit einer Frist von zwölf Monaten den Ausschluss",
+          "min": 0,
+          "max": 36,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zustimmung_bafin_erteilt",
+          "kind": "BOOL",
+          "label_de": "Zustimmung der BaFin zum Ausschluss des Instituts liegt vor (§ 11 Abs. 1 S. 3)",
+          "label_en": "BaFin consent to exclusion of the institution is granted (§ 11(1) s. 3)",
+          "xml_anchor": "mit Zustimmung der Bundesanstalt nach Ablauf dieser Frist das Institut von der Entschädigungseinrichtung ausschließen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erlaubniswegfall_altverbindlichkeit",
+          "kind": "BOOL",
+          "label_de": "Wegfall der Erlaubnis für Wertpapiergeschäfte nach § 1 Abs. 2 (beschränkt Haftung auf Vorher-Verbindlichkeiten, § 11 Abs. 2)",
+          "label_en": "Lapse of securities-business license under § 1(2) (limits liability to prior obligations, § 11(2))",
+          "xml_anchor": "Fällt die Erlaubnis zum Betreiben von Wertpapiergeschäften gemäß § 1 Absatz 2 weg",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {"var": "pflichtverletzung_s8_s9_und_unterrichtung"},
+          {"var": "erlaubniswegfall_altverbindlichkeit"}
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {"var": "pflichtverletzung_s8_s9_und_unterrichtung"},
+              {"ge": [{"var": "nachfrist_bafin_monate_abgelaufen"}, {"int": 1}]},
+              {"ge": [{"var": "ankuendigungsfrist_monate_abgelaufen"}, {"int": 12}]},
+              {"var": "zustimmung_bafin_erteilt"}
+            ]
+          },
+          {"var": "erlaubniswegfall_altverbindlichkeit"}
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "eaeg",
+          "target_norm_id": "s8",
+          "relation": "requires",
+          "xml_anchor": "nach § 8 oder § 9",
+          "note": "Verletzung von Beitragspflichten nach § 8 EAEG als Ausschlussgrund."
+        },
+        {
+          "target_law_slug": "eaeg",
+          "target_norm_id": "s1",
+          "relation": "requires",
+          "xml_anchor": "gemäß § 1 Absatz 2",
+          "note": "Wegfall der Wertpapiergeschäftserlaubnis nach § 1 Abs. 2 EAEG."
+        }
+      ],
+      "defeater_note": "Encodes 1-month BaFin cure demand, 12-month exclusion notice period, BaFin consent, and post-exclusion/post-lapse liability cutoff.",
+      "seats": [
+        {
+          "party_id": "entschaedigungseinrichtung",
+          "role_de": "Entschädigungseinrichtung / BaFin",
+          "role_en": "Compensation scheme / BaFin",
+          "questions": {
+            "pflichtverletzung_s8_s9_und_unterrichtung": {"de": "Verletzte das Institut Beiträge oder Mitwirkung und wurden BaFin/Bundesbank unterrichtet?", "en": "Did the institution breach fees/cooperation and were BaFin/Bundesbank notified?"},
+            "nachfrist_bafin_monate_abgelaufen": {"de": "Blieb die einmonatige BaFin-Aufforderungsfrist fruchtlos?", "en": "Did the one-month BaFin cure demand expire without compliance?"},
+            "ankuendigungsfrist_monate_abgelaufen": {"de": "Sind seit Ausschlussankündigung mindestens zwölf Monate ohne Erfüllung verstrichen?", "en": "Have at least twelve months elapsed since exclusion notice without cure?"},
+            "zustimmung_bafin_erteilt": {"de": "Hat die BaFin dem Ausschluss ausdrücklich zugestimmt?", "en": "Did BaFin expressly consent to the exclusion?"},
+            "erlaubniswegfall_altverbindlichkeit": {"de": "Ist die Wertpapiergeschäftserlaubnis nach § 1 Absatz 2 entfallen?", "en": "Has the securities-business license under § 1(2) lapsed?"}
+          }
+        },
+        {
+          "party_id": "institut",
+          "role_de": "Betroffenes Institut",
+          "role_en": "Affected institution",
+          "questions": {
+            "pflichtverletzung_s8_s9_und_unterrichtung": {"de": "Haben wir alle Beitrags- und Auskunftspflichten vollständig erfüllt?", "en": "Did we fully satisfy all contribution and reporting obligations?"},
+            "nachfrist_bafin_monate_abgelaufen": {"de": "Haben wir innerhalb des Monats nach BaFin-Aufforderung nacherfüllt?", "en": "Did we cure within one month of BaFin's demand?"},
+            "ankuendigungsfrist_monate_abgelaufen": {"de": "Läuft die zwölfmonatige Ankündigungsfrist noch oder wurde rechtzeitig erfüllt?", "en": "Is the twelve-month notice period still running or did we cure in time?"},
+            "zustimmung_bafin_erteilt": {"de": "Fehlt es an der erforderlichen Zustimmung der BaFin zum Ausschluss?", "en": "Is BaFin's required consent to exclusion missing?"},
+            "erlaubniswegfall_altverbindlichkeit": {"de": "Besteht unsere Erlaubnis nach § 1 Absatz 2 weiterhin fort?", "en": "Does our license under § 1(2) still remain in force?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s12",
+      "enbez": "§ 12",
+      "unit_slug": "s12_zweigniederlassungen_ewr_unternehmen",
+      "citation": "EAEG § 12 Abs. 1–5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 43974,
+      "byte_end": 46448,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3, 4, 5],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die EWR-Zweigniederlassung hat Anspruch auf aufstockende Einbeziehung in die deutsche Entschädigungseinrichtung (außer Devisen/Rechnungseinheiten) vorbehaltlich des Ausschlusses bei Pflichtverletzung.",
+        "consequence_en": "The EEA branch is entitled to top-up participation in the German compensation scheme (excluding FX/crypto-units) subject to exclusion upon breach."
+      },
+      "elements": [
+        {
+          "id": "ewr_zweig_mit_herkunftsstaaterlaubnis",
+          "kind": "BOOL",
+          "label_de": "Zweigniederlassung eines § 73 WpIG-Unternehmens mit Wertpapierinstituts-Erlaubnis im Herkunftsstaat (§ 12 Abs. 1)",
+          "label_en": "Branch of a § 73 WpIG firm holding investment-firm license in home Member State (§ 12(1))",
+          "xml_anchor": "Erlaubnis zum Betreiben der Geschäfte eines Wertpapierinstituts im Sinne des § 2 Absatz 1 des Wertpapierinstitutsgesetzes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "deutsche_deckung_uebersteigt_herkunftsstaat",
+          "kind": "BOOL",
+          "label_de": "Deutsche Entschädigung übersteigt Sicherung im Herkunftsstaat nach Höhe oder Umfang (Aufstockungsanteil, § 12 Abs. 1–2)",
+          "label_en": "German compensation exceeds home-state coverage in amount or scope (top-up share, § 12(1)–(2))",
+          "xml_anchor": "nach Höhe oder Umfang die Sicherung im Herkunftsstaat des Unternehmens übersteigt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geschaeft_mit_devisen_oder_rechnungseinheiten",
+          "kind": "BOOL",
+          "label_de": "Geschäfte mit Devisen oder Rechnungseinheiten (von der Aufstockung ausgeschlossen, § 12 Abs. 2 S. 2)",
+          "label_en": "Transactions in foreign exchange or units of account (excluded from top-up, § 12(2) s. 2)",
+          "xml_anchor": "mit Devisen oder Rechnungseinheiten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "pflichten_erfuellt_oder_erforderliche_massnahmen_wirksam",
+          "kind": "BOOL",
+          "label_de": "Verpflichtungen erfüllt oder erforderliche gemeinsame Maßnahmen von BaFin/Herkunftsbehörde innerhalb 12 Monaten wirksam (§ 12 Abs. 3–4)",
+          "label_en": "Obligations met or necessary joint BaFin/home-state measures effective within 12 months (§ 12(3)–(4))",
+          "xml_anchor": "alle erforderlichen Maßnahmen, um sicherzustellen, dass die Zweigniederlassung ihre Verpflichtungen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "ausschlussfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Laufende Ausschlussfrist nach Herkunftsstaats-Zustimmung in Monaten (< 12 Monate Ausschluss noch nicht wirksam, § 12 Abs. 4)",
+          "label_en": "Running exclusion notice period after home-state consent in months (< 12 months exclusion not yet effective, § 12(4))",
+          "xml_anchor": "mit einer Frist von zwölf Monaten von der Entschädigungseinrichtung ausschließen",
+          "min": 0,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "ewr_zweig_mit_herkunftsstaaterlaubnis"
+      },
+      "holds": {
+        "all": [
+          {"var": "ewr_zweig_mit_herkunftsstaaterlaubnis"},
+          {"var": "deutsche_deckung_uebersteigt_herkunftsstaat"},
+          {"not": {"var": "geschaeft_mit_devisen_oder_rechnungseinheiten"}},
+          {"var": "pflichten_erfuellt_oder_erforderliche_massnahmen_wirksam"},
+          {"lt": [{"var": "ausschlussfrist_monate"}, {"int": 12}]}
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "wpig",
+          "target_norm_id": "s73",
+          "relation": "requires",
+          "xml_anchor": "§ 73 des Wertpapierinstitutsgesetzes",
+          "note": "EWR-Zweigniederlassung gemäß § 73 WpIG."
+        },
+        {
+          "target_law_slug": "wpig",
+          "target_norm_id": "s2",
+          "relation": "requires",
+          "xml_anchor": "§ 2 Absatz 1 des Wertpapierinstitutsgesetzes",
+          "note": "Erlaubnispflichtige Wertpapierinstitutsgeschäfte nach § 2 Abs. 1 WpIG."
+        }
+      ],
+      "defeater_note": "Encodes EEA branch top-up claim, FX/crypto-unit exclusion (Abs. 2 s. 2), joint BaFin/home-state measures (Abs. 3), and 12-month exclusion window (Abs. 4).",
+      "seats": [
+        {
+          "party_id": "zweigniederlassung",
+          "role_de": "EWR-Zweigniederlassung",
+          "role_en": "EEA branch",
+          "questions": {
+            "ewr_zweig_mit_herkunftsstaaterlaubnis": {"de": "Verfügt unser Unternehmen über die Wertpapierinstitutserlaubnis im Herkunftsstaat?", "en": "Does our firm hold an investment-firm license in its home state?"},
+            "deutsche_deckung_uebersteigt_herkunftsstaat": {"de": "Gewährt das EAEG eine höhere oder weitergehende Deckung als unser Heimatstaat?", "en": "Does EAEG provide higher or broader protection than our home state?"},
+            "geschaeft_mit_devisen_oder_rechnungseinheiten": {"de": "Betrifft die Einbeziehung Wertpapiergeschäfte außerhalb von Devisen und Rechnungseinheiten?", "en": "Does participation cover securities business outside FX and units of account?"},
+            "pflichten_erfuellt_oder_erforderliche_massnahmen_wirksam": {"de": "Erfüllen wir alle Mitwirkungs- und Beitragspflichten ordnungsgemäß?", "en": "Do we properly fulfill all cooperation and contribution duties?"},
+            "ausschlussfrist_monate": {"de": "Sind seit einer etwaigen Ausschlussankündigung weniger als zwölf Monate vergangen?", "en": "Have fewer than twelve months elapsed since any exclusion notice?"}
+          }
+        },
+        {
+          "party_id": "entschaedigungseinrichtung",
+          "role_de": "Entschädigungseinrichtung / BaFin",
+          "role_en": "Compensation scheme / BaFin",
+          "questions": {
+            "ewr_zweig_mit_herkunftsstaaterlaubnis": {"de": "Liegt eine Erlaubnis nach § 2 Absatz 1 WpIG im Herkunftsstaat vor?", "en": "Does a § 2(1) WpIG-equivalent license exist in the home state?"},
+            "deutsche_deckung_uebersteigt_herkunftsstaat": {"de": "Übersteigt die inländische Sicherung tatsächlich das Herkunftsstaatsniveau?", "en": "Does domestic protection actually exceed the home-state level?"},
+            "geschaeft_mit_devisen_oder_rechnungseinheiten": {"de": "Beziehen sich die Ansprüche auf ausgeschlossene Devisen oder Rechnungseinheiten?", "en": "Do claims relate to excluded FX or units of account?"},
+            "pflichten_erfuellt_oder_erforderliche_massnahmen_wirksam": {"de": "Erwiesen sich gemeinsame Maßnahmen mit der Herkunftsbehörde als unzureichend?", "en": "Did joint measures with the home authority prove insufficient?"},
+            "ausschlussfrist_monate": {"de": "Ist die zwölfmonatige Ausschlussfrist mit Zustimmung der Herkunftsbehörde abgelaufen?", "en": "Has the 12-month exclusion period with home-authority consent expired?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s16",
+      "enbez": "§ 16",
+      "unit_slug": "s16_zwangsmittel_zwangsgeld",
+      "citation": "EAEG § 16 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 52806,
+      "byte_end": 53278,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Entschädigungseinrichtung kann ihre gesetzlichen Verfügungen mit Zwangsgeld bis zu 50.000 Euro bzw. 100.000 Euro durchsetzen.",
+        "consequence_en": "The compensation scheme may enforce its statutory orders via coercive fines up to 50,000 EUR or 100,000 EUR."
+      },
+      "elements": [
+        {
+          "id": "verfuegung_innerhalb_befugnisse",
+          "kind": "BOOL",
+          "label_de": "Rechtmäßige Verfügung innerhalb gesetzlicher Befugnisse nach VwVG (§ 16 Abs. 1)",
+          "label_en": "Lawful order within statutory powers under Administrative Enforcement Act (§ 16(1))",
+          "xml_anchor": "Verfügungen, die sie innerhalb ihrer gesetzlichen Befugnisse trifft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "massnahme_beitrag_auskunft_50k",
+          "kind": "BOOL",
+          "label_de": "Maßnahme nach § 8 Abs. 1/2 S. 1 oder § 9 Abs. 2 S. 1/3/6 S. 1–2 (Zwangsgeld bis 50.000 Euro, § 16 Abs. 2)",
+          "label_en": "Measure under § 8(1)/(2) s. 1 or § 9(2) s. 1/(3)/(6) s. 1–2 (fine up to 50,000 EUR, § 16(2))",
+          "xml_anchor": "bis zu 50 000 Euro",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "massnahme_jahresabschluss_100k",
+          "kind": "BOOL",
+          "label_de": "Maßnahme nach § 9 Abs. 1 S. 1 (Zwangsgeld bis 100.000 Euro, § 16 Abs. 2)",
+          "label_en": "Measure under § 9(1) s. 1 (fine up to 100,000 EUR, § 16(2))",
+          "xml_anchor": "bis zu 100 000 Euro",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zwangsgeld_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Festgesetztes Zwangsgeld in Cent (<= 5.000.000 Cent bzw. <= 10.000.000 Cent, § 16 Abs. 2)",
+          "label_en": "Assessed coercive fine in cents (<= 5,000,000 cents or <= 10,000,000 cents, § 16(2))",
+          "xml_anchor": "Höhe des Zwangsgeldes beträgt",
+          "min": 0,
+          "max": 20000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "verfuegung_innerhalb_befugnisse"
+      },
+      "holds": {
+        "all": [
+          {"var": "verfuegung_innerhalb_befugnisse"},
+          {"gt": [{"var": "zwangsgeld_cents"}, {"int": 0}]},
+          {
+            "any": [
+              {"all": [{"var": "massnahme_beitrag_auskunft_50k"}, {"le": [{"var": "zwangsgeld_cents"}, {"int": 5000000}]}]},
+              {"all": [{"var": "massnahme_jahresabschluss_100k"}, {"le": [{"var": "zwangsgeld_cents"}, {"int": 10000000}]}]}
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "zwangsgeld_betrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Zulässiges Zwangsgeld innerhalb des § 16 Abs. 2 EAEG-Rahmens (Cent)",
+          "label_en": "Permissible coercive fine within § 16(2) EAEG cap (cents)",
+          "xml_anchor": "mit Zwangsmitteln nach den Bestimmungen des Verwaltungsvollstreckungsgesetzes",
+          "when_holds": {
+            "var": "zwangsgeld_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "eaeg",
+          "target_norm_id": "s8",
+          "relation": "requires",
+          "xml_anchor": "§ 8 Absatz 1, 2 Satz 1",
+          "note": "Durchsetzung der Beitragspflichten nach § 8 EAEG."
+        },
+        {
+          "target_law_slug": "eaeg",
+          "target_norm_id": "s9",
+          "relation": "requires",
+          "xml_anchor": "§ 9 Absatz 1 Satz 1",
+          "note": "Durchsetzung der Jahresabschluss- und Prüfpflichten nach § 9 EAEG."
+        }
+      ],
+      "defeater_note": "Encodes both coercive-fine ceilings (50,000 EUR vs 100,000 EUR) tied to their statutory predicate sections.",
+      "seats": [
+        {
+          "party_id": "entschaedigungseinrichtung",
+          "role_de": "Entschädigungseinrichtung",
+          "role_en": "Compensation scheme",
+          "questions": {
+            "verfuegung_innerhalb_befugnisse": {"de": "Liegt eine vollziehbare Verfügung innerhalb unserer gesetzlichen Befugnisse vor?", "en": "Is there an enforceable order within our statutory authority?"},
+            "massnahme_beitrag_auskunft_50k": {"de": "Betrifft die Verfügung eine Maßnahme nach § 8 oder § 9 Absatz 2, 3 oder 6?", "en": "Does the order concern a measure under § 8 or § 9(2), (3), or (6)?"},
+            "massnahme_jahresabschluss_100k": {"de": "Betrifft die Verfügung eine Jahresabschluss-Vorlage nach § 9 Absatz 1 Satz 1?", "en": "Does the order concern annual financial statements under § 9(1) s. 1?"},
+            "zwangsgeld_cents": {"de": "Welches Zwangsgeld in Cent wahrt die Obergrenze von 50.000 bzw. 100.000 Euro?", "en": "What coercive fine in cents respects the 50,000 or 100,000 EUR cap?"}
+          }
+        },
+        {
+          "party_id": "institut",
+          "role_de": "Betroffenes Institut",
+          "role_en": "Subject institution",
+          "questions": {
+            "verfuegung_innerhalb_befugnisse": {"de": "Überschreitet die Verfügung die gesetzlichen Kompetenzen der Einrichtung?", "en": "Does the order exceed the scheme's statutory competence?"},
+            "massnahme_beitrag_auskunft_50k": {"de": "Gilt für diesen Mitwirkungsverstoß nur der niedrigere 50.000-Euro-Rahmen?", "en": "Does only the lower 50,000 EUR cap apply to this cooperation breach?"},
+            "massnahme_jahresabschluss_100k": {"de": "Handelt es sich gerade nicht um eine Anordnung nach § 9 Absatz 1 Satz 1?", "en": "Is this specifically not an order under § 9(1) s. 1?"},
+            "zwangsgeld_cents": {"de": "Übersteigt das angedrohte Zwangsgeld die gesetzliche Höchstgrenze?", "en": "Does the threatened coercive fine exceed the statutory ceiling?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s18",
+      "enbez": "§ 18",
+      "unit_slug": "s18_anwendungsbestimmung_uebergangsregelung",
+      "citation": "EAEG § 18 Abs. 1–5",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 54389,
+      "byte_end": 56212,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3, 4, 5],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die zeitlichen Anwendungs- und Übergangsbestimmungen des § 18 EAEG (Alt-Verfahren, Altkredite, Alt-KAG und Rechnungseinheiten vor 2020) finden Anwendung.",
+        "consequence_en": "The temporal application and transitional rules of § 18 EAEG (legacy procedures, prior credits, legacy KAGs, pre-2020 units of account) apply."
+      },
+      "elements": [
+        {
+          "id": "stichtag_vorgang_iso",
+          "kind": "ISO_DATE",
+          "label_de": "Maßgebliches Stichtagsdatum des Vorgangs (20090629 / 20101231 / 20200101, § 18 Abs. 1–5)",
+          "label_en": "Relevant cutoff date of transaction/event (20090629 / 20101231 / 20200101, § 18(1)–(5))",
+          "xml_anchor": "vor dem 1. Januar 2020 abgeschlossen worden sind",
+          "min": 19000101,
+          "max": 21001231,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausgeschieden_vor_20090630",
+          "kind": "BOOL",
+          "label_de": "Institut vor dem 30. Juni 2009 ausgeschieden (keine Heranziehung zu Entschädigungsfällen, § 18 Abs. 2)",
+          "label_en": "Institution exited before 30 June 2009 (no contribution liability for compensation events, § 18(2))",
+          "xml_anchor": "vor dem 30. Juni 2009 aus einer Entschädigungseinrichtung ausgeschieden sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kredit_vor_20090630_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Kredit vor 30. Juni 2009 deckt Mittelbedarf bei Altfall (§ 18 Abs. 3 Nr. 2)",
+          "label_en": "Pre-30.6.2009 credit covers funding need for legacy case (§ 18(3) no. 2)",
+          "xml_anchor": "vor dem 30. Juni 2009 einen Kredit aufgenommen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kag_nichtgebrauch_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate Nichtgebrauchs der KAG-Erlaubnis vor dem 29. Juni 2009 (> 12 Monate = 1 Jahr kein Institut bis 29.9.2009, § 18 Abs. 4)",
+          "label_en": "Months of non-use of KAG license before 29 June 2009 (> 12 months = 1 year non-institution until 29.9.2009, § 18(4))",
+          "xml_anchor": "länger als ein Jahr keinen Gebrauch gemacht haben",
+          "min": 0,
+          "max": 36,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "le": [{"var": "stichtag_vorgang_iso"}, {"int": 20200101}]
+      },
+      "holds": {
+        "all": [
+          {"lt": [{"var": "stichtag_vorgang_iso"}, {"int": 20200101}]},
+          {"not": {"var": "ausgeschieden_vor_20090630"}},
+          {"any": [{"var": "kredit_vor_20090630_vorhanden"}, {"gt": [{"var": "kag_nichtgebrauch_monate"}, {"int": 12}]}]}
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "eaeg",
+          "target_norm_id": "s8",
+          "relation": "modifies",
+          "xml_anchor": "§ 8 Abs. 3 bis 10",
+          "note": "Übergangsfassung für § 8 Abs. 3–10 bei Altfällen vor dem 30.6.2009."
+        },
+        {
+          "target_law_slug": "kredwg",
+          "target_norm_id": "s1",
+          "relation": "requires",
+          "xml_anchor": "§ 1 Absatz 11 Nummer 7 des Kreditwesengesetzes",
+          "note": "Vor 1.1.2020 abgeschlossene Geschäfte mit Rechnungseinheiten i.S.d. § 1 Abs. 11 Nr. 7 KWG."
+        }
+      ],
+      "defeater_note": "Encodes ISO_DATE cutoffs (2020-01-01 / 2009-06-30), pre-2009-exit immunity (Abs. 2), pre-2009-credit carve-out (Abs. 3), and >12-month unused KAG rule (Abs. 4).",
+      "seats": [
+        {
+          "party_id": "institut_beteiligter",
+          "role_de": "Institut / Wertpapierkunde",
+          "role_en": "Institution / Securities client",
+          "questions": {
+            "stichtag_vorgang_iso": {"de": "Wurde das betreffende Geschäft vor dem 1. Januar 2020 (JJJJMMTT) abgeschlossen?", "en": "Was the transaction concluded before 1 January 2020 (YYYYMMDD)?"},
+            "ausgeschieden_vor_20090630": {"de": "Sind wir bereits vor dem 30. Juni 2009 aus der Einrichtung ausgeschieden?", "en": "Did we already exit the scheme before 30 June 2009?"},
+            "kredit_vor_20090630_vorhanden": {"de": "Deckte ein vor dem 30. Juni 2009 aufgenommener Kredit den Altfall-Bedarf?", "en": "Did a credit raised before 30 June 2009 cover the legacy funding need?"},
+            "kag_nichtgebrauch_monate": {"de": "Hatte die Kapitalanlagegesellschaft ihre Erlaubnis länger als zwölf Monate ungenutzt gelassen?", "en": "Had the investment firm left its license unused for more than twelve months?"}
+          }
+        },
+        {
+          "party_id": "entschaedigungseinrichtung",
+          "role_de": "Entschädigungseinrichtung",
+          "role_en": "Compensation scheme",
+          "questions": {
+            "stichtag_vorgang_iso": {"de": "Fiel der Abschluss des Rechnungseinheiten-Geschäfts erst ab 2020 an?", "en": "Did the unit-of-account transaction conclude only from 2020 onward?"},
+            "ausgeschieden_vor_20090630": {"de": "Bestand trotz frühem Ausscheiden eine Althaftung?", "en": "Did legacy liability persist despite early exit?"},
+            "kredit_vor_20090630_vorhanden": {"de": "Entfällt wegen des Kredits die Sonderbeitragspflicht nach § 8 Absatz 3?", "en": "Is the § 8(3) special-contribution duty waived due to the prior credit?"},
+            "kag_nichtgebrauch_monate": {"de": "Blieb die Nichtnutzung der Erlaubnis bis zum 29. Juni 2009 unter einem Jahr?", "en": "Did non-use of the license up to 29 June 2009 stay under one year?"}
+          }
+        }
+      ]
+    }
+  ]
+}
