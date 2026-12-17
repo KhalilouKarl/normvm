@@ -1,0 +1,1020 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "kbv_2002",
+  "jurabk": "KBV 2002",
+  "batch_id": "kbv_2002_w1",
+  "wave": 1,
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4e380899d93ac06b1a3378217ad3a0ec8f1c5b4283b136130fff704bef60998c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [],
+  "norms": [
+    {
+      "norm_id": "s1",
+      "enbez": "§ 1",
+      "unit_slug": "s1_anderung_oder_berichtigung_steuerfestsetzungen",
+      "citation": "KBV 2002 § 1",
+      "byte_start": 1353,
+      "byte_end": 3021,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die einschlägige Kleinbetragsgrenze ist erreicht.",
+        "consequence_en": "The applicable minimum deviation has been reached."
+      },
+      "elements": [
+        {
+          "id": "amend",
+          "kind": "BOOL",
+          "label_de": "geändert oder berichtigt",
+          "label_en": "Amend",
+          "xml_anchor": "geändert oder berichtigt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "reassess",
+          "kind": "BOOL",
+          "label_de": "abweichend festgesetzt",
+          "label_en": "Reassess",
+          "xml_anchor": "abweichend festgesetzt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "category",
+          "kind": "ENUM",
+          "label_de": "1 ESt, 2 KSt, 3 Erb- oder Schenkungsteuer, 4 GrESt, 5 Rennwett- und Lotteriesteuer, 6 USt-Vorauszahlung, 7 Jahres-USt, 8 Feuerschutzsteuer, 9 Versicherungsteuer, 10 Lohnsteuer",
+          "label_en": "Category",
+          "xml_anchor": "Steuerpflichtigen",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 10
+        },
+        {
+          "id": "net",
+          "kind": "BOOL",
+          "label_de": "Beide Steuerschulden nach Anrechnung verglichen",
+          "label_en": "Net",
+          "xml_anchor": "Steuerabzugsbeträgen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "authority",
+          "kind": "BOOL",
+          "label_de": "Finanzbehörde",
+          "label_en": "Authority",
+          "xml_anchor": "Finanzbehörde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "notice",
+          "kind": "BOOL",
+          "label_de": "Durch Bescheid festgesetzt",
+          "label_en": "Notice",
+          "xml_anchor": "Steuerbescheid",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "declared",
+          "kind": "BOOL",
+          "label_de": "Steuer angemeldet",
+          "label_en": "Declared",
+          "xml_anchor": "angemeldet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "final",
+          "kind": "BOOL",
+          "label_de": "Festsetzung durch Lohnsteuer-Anmeldung unanfechtbar",
+          "label_en": "Final",
+          "xml_anchor": "unanfechtbar",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "favorable",
+          "kind": "BOOL",
+          "label_de": "Zugunsten, sonst zuungunsten",
+          "label_en": "Favorable",
+          "xml_anchor": "zugunsten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "delta",
+          "kind": "EUR_CENTS",
+          "label_de": "Abweichung von bisheriger Festsetzung oder Anmeldung in Cent",
+          "label_en": "Delta",
+          "xml_anchor": "Abweichung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "amend"
+          },
+          {
+            "var": "reassess"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "le": [
+                      {
+                        "var": "category"
+                      },
+                      {
+                        "int": 5
+                      }
+                    ]
+                  },
+                  {
+                    "var": "amend"
+                  },
+                  {
+                    "any": [
+                      {
+                        "ge": [
+                          {
+                            "var": "category"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      },
+                      {
+                        "var": "net"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "ge": [
+                      {
+                        "var": "category"
+                      },
+                      {
+                        "int": 6
+                      }
+                    ]
+                  },
+                  {
+                    "var": "authority"
+                  },
+                  {
+                    "any": [
+                      {
+                        "var": "notice"
+                      },
+                      {
+                        "all": [
+                          {
+                            "var": "declared"
+                          },
+                          {
+                            "any": [
+                              {
+                                "le": [
+                                  {
+                                    "var": "category"
+                                  },
+                                  {
+                                    "int": 9
+                                  }
+                                ]
+                              },
+                              {
+                                "var": "final"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "favorable"
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "delta"
+                      },
+                      {
+                        "int": 1000
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "favorable"
+                    }
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "delta"
+                      },
+                      {
+                        "int": 2500
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "amend": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (geändert oder berichtigt)?",
+              "en": "Which documents substantiate this part of your submission (Amend)?"
+            },
+            "reassess": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (abweichend festgesetzt)?",
+              "en": "Which documents substantiate this part of your submission (Reassess)?"
+            },
+            "category": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (1 ESt, 2 KSt, 3 Erb- oder Schenkungsteuer, 4 GrESt, 5 Rennwett- und Lotteriesteuer, 6 USt-Vorauszahlung, 7 Jahres-USt, 8 Feuerschutzsteuer, 9 Versicherungsteuer, 10 Lohnsteuer)?",
+              "en": "Which documents substantiate this part of your submission (Category)?"
+            },
+            "net": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Beide Steuerschulden nach Anrechnung verglichen)?",
+              "en": "Which documents substantiate this part of your submission (Net)?"
+            },
+            "authority": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Finanzbehörde)?",
+              "en": "Which documents substantiate this part of your submission (Authority)?"
+            },
+            "notice": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Durch Bescheid festgesetzt)?",
+              "en": "Which documents substantiate this part of your submission (Notice)?"
+            },
+            "declared": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Steuer angemeldet)?",
+              "en": "Which documents substantiate this part of your submission (Declared)?"
+            },
+            "final": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Festsetzung durch Lohnsteuer-Anmeldung unanfechtbar)?",
+              "en": "Which documents substantiate this part of your submission (Final)?"
+            },
+            "favorable": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Zugunsten, sonst zuungunsten)?",
+              "en": "Which documents substantiate this part of your submission (Favorable)?"
+            },
+            "delta": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Abweichung von bisheriger Festsetzung oder Anmeldung in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Delta)?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "amend": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (geändert oder berichtigt)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Amend?"
+            },
+            "reassess": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (abweichend festgesetzt)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Reassess?"
+            },
+            "category": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (1 ESt, 2 KSt, 3 Erb- oder Schenkungsteuer, 4 GrESt, 5 Rennwett- und Lotteriesteuer, 6 USt-Vorauszahlung, 7 Jahres-USt, 8 Feuerschutzsteuer, 9 Versicherungsteuer, 10 Lohnsteuer)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Category?"
+            },
+            "net": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Beide Steuerschulden nach Anrechnung verglichen)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Net?"
+            },
+            "authority": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Finanzbehörde)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Authority?"
+            },
+            "notice": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Durch Bescheid festgesetzt)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Notice?"
+            },
+            "declared": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Steuer angemeldet)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Declared?"
+            },
+            "final": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Festsetzung durch Lohnsteuer-Anmeldung unanfechtbar)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Final?"
+            },
+            "favorable": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Zugunsten, sonst zuungunsten)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Favorable?"
+            },
+            "delta": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Abweichung von bisheriger Festsetzung oder Anmeldung in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Delta?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s2",
+      "enbez": "§ 2",
+      "unit_slug": "s2_anderung_oder_berichtigung_festsetzung",
+      "citation": "KBV 2002 § 2",
+      "byte_start": 3328,
+      "byte_end": 3680,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Grenze für die Änderung oder Berichtigung des Gewerbesteuermessbetrags ist erreicht.",
+        "consequence_en": "The trade tax base amount deviation meets the threshold."
+      },
+      "elements": [
+        {
+          "id": "assessment",
+          "kind": "BOOL",
+          "label_de": "Gewerbesteuermessbetrages",
+          "label_en": "Assessment",
+          "xml_anchor": "Gewerbesteuermessbetrages",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "amend",
+          "kind": "BOOL",
+          "label_de": "geändert oder berichtigt",
+          "label_en": "Amend",
+          "xml_anchor": "geändert oder berichtigt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "favorable",
+          "kind": "BOOL",
+          "label_de": "Zugunsten, sonst zuungunsten",
+          "label_en": "Favorable",
+          "xml_anchor": "zugunsten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "delta",
+          "kind": "EUR_CENTS",
+          "label_de": "Abweichung von bisheriger Festsetzung in Cent",
+          "label_en": "Delta",
+          "xml_anchor": "Abweichung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "assessment"
+          },
+          {
+            "var": "amend"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "var": "favorable"
+              },
+              {
+                "ge": [
+                  {
+                    "var": "delta"
+                  },
+                  {
+                    "int": 200
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "favorable"
+                }
+              },
+              {
+                "ge": [
+                  {
+                    "var": "delta"
+                  },
+                  {
+                    "int": 500
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "assessment": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Gewerbesteuermessbetrages)?",
+              "en": "Which documents substantiate this part of your submission (Assessment)?"
+            },
+            "amend": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (geändert oder berichtigt)?",
+              "en": "Which documents substantiate this part of your submission (Amend)?"
+            },
+            "favorable": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Zugunsten, sonst zuungunsten)?",
+              "en": "Which documents substantiate this part of your submission (Favorable)?"
+            },
+            "delta": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Abweichung von bisheriger Festsetzung in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Delta)?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "assessment": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Gewerbesteuermessbetrages)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Assessment?"
+            },
+            "amend": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (geändert oder berichtigt)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Amend?"
+            },
+            "favorable": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Zugunsten, sonst zuungunsten)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Favorable?"
+            },
+            "delta": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Abweichung von bisheriger Festsetzung in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Delta?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "unit_slug": "s3_anderung_oder_berichtigung_gesonderten",
+      "citation": "KBV 2002 § 3",
+      "byte_start": 3984,
+      "byte_end": 4542,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Änderung oder Berichtigung der Einkünfte erreicht die maßgebliche Grenze.",
+        "consequence_en": "The separate income determination change reaches the threshold."
+      },
+      "elements": [
+        {
+          "id": "separate",
+          "kind": "BOOL",
+          "label_de": "gesonderten Feststellungen",
+          "label_en": "Separate",
+          "xml_anchor": "gesonderten Feststellungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "amend",
+          "kind": "BOOL",
+          "label_de": "Höhe der Einkünfte",
+          "label_en": "Amend",
+          "xml_anchor": "geändert oder berichtigt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "article",
+          "kind": "BOOL",
+          "label_de": "§ 180 I 1 Nr. 2 b AO",
+          "label_en": "Article",
+          "xml_anchor": "Absatz",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "joint",
+          "kind": "BOOL",
+          "label_de": "Gesondert und einheitlich",
+          "label_en": "Joint",
+          "xml_anchor": "einheitlichen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "participants",
+          "kind": "COUNT",
+          "label_de": "Anzahl Beteiligter",
+          "label_en": "Participants",
+          "xml_anchor": "Beteiligten",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000
+        },
+        {
+          "id": "maximum",
+          "kind": "EUR_CENTS",
+          "label_de": "Größte absolute Erhöhung oder Ermäßigung eines Beteiligten in Cent",
+          "label_en": "Maximum",
+          "xml_anchor": "mindestens einem Beteiligten",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "delta",
+          "kind": "EUR_CENTS",
+          "label_de": "Absolute Erhöhung oder Ermäßigung in Cent",
+          "label_en": "Delta",
+          "xml_anchor": "Einkünfte",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "separate"
+          },
+          {
+            "var": "amend"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "var": "joint"
+              },
+              {
+                "ge": [
+                  {
+                    "var": "participants"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "ge": [
+                  {
+                    "var": "maximum"
+                  },
+                  {
+                    "int": 2500
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "joint"
+                }
+              },
+              {
+                "var": "article"
+              },
+              {
+                "ge": [
+                  {
+                    "var": "delta"
+                  },
+                  {
+                    "int": 2500
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "separate": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (gesonderten Feststellungen)?",
+              "en": "Which documents substantiate this part of your submission (Separate)?"
+            },
+            "amend": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Höhe der Einkünfte)?",
+              "en": "Which documents substantiate this part of your submission (Amend)?"
+            },
+            "article": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (§ 180 I 1 Nr. 2 b AO)?",
+              "en": "Which documents substantiate this part of your submission (Article)?"
+            },
+            "joint": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Gesondert und einheitlich)?",
+              "en": "Which documents substantiate this part of your submission (Joint)?"
+            },
+            "participants": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Anzahl Beteiligter)?",
+              "en": "Which documents substantiate this part of your submission (Participants)?"
+            },
+            "maximum": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Größte absolute Erhöhung oder Ermäßigung eines Beteiligten in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Maximum)?"
+            },
+            "delta": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Absolute Erhöhung oder Ermäßigung in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Delta)?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "separate": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (gesonderten Feststellungen)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Separate?"
+            },
+            "amend": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Höhe der Einkünfte)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Amend?"
+            },
+            "article": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (§ 180 I 1 Nr. 2 b AO)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Article?"
+            },
+            "joint": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Gesondert und einheitlich)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Joint?"
+            },
+            "participants": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Anzahl Beteiligter)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Participants?"
+            },
+            "maximum": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Größte absolute Erhöhung oder Ermäßigung eines Beteiligten in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Maximum?"
+            },
+            "delta": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Absolute Erhöhung oder Ermäßigung in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Delta?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "unit_slug": "s4_rueckforderung_wohnungsbaupraemien",
+      "citation": "KBV 2002 § 4",
+      "byte_start": 4812,
+      "byte_end": 4939,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Rückforderung erreicht die Mindesthöhe.",
+        "consequence_en": "Recovery reaches the statutory minimum."
+      },
+      "elements": [
+        {
+          "id": "premium",
+          "kind": "BOOL",
+          "label_de": "Wohnungsbauprämien",
+          "label_en": "Premium",
+          "xml_anchor": "Wohnungsbauprämien",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "amount",
+          "kind": "EUR_CENTS",
+          "label_de": "Rückforderungsbetrag in Cent",
+          "label_en": "Amount",
+          "xml_anchor": "Rückforderung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        }
+      ],
+      "trigger": {
+        "var": "premium"
+      },
+      "holds": {
+        "ge": [
+          {
+            "var": "amount"
+          },
+          {
+            "int": 2500
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "premium": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Wohnungsbauprämien)?",
+              "en": "Which documents substantiate this part of your submission (Premium)?"
+            },
+            "amount": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Rückforderungsbetrag in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Amount)?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "premium": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Wohnungsbauprämien)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Premium?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Rückforderungsbetrag in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Amount?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s5",
+      "enbez": "§ 5",
+      "unit_slug": "s5_kraftfahrzeugsteuer_beendigung_steuerpflicht",
+      "citation": "KBV 2002 § 5",
+      "byte_start": 5223,
+      "byte_end": 5623,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Nullfestsetzung entspricht der Kleinbetragsregel.",
+        "consequence_en": "A zero assessment is consistent with the de minimis rule."
+      },
+      "elements": [
+        {
+          "id": "ended",
+          "kind": "BOOL",
+          "label_de": "Beendigung der Kraftfahrzeugsteuerpflicht",
+          "label_en": "Ended",
+          "xml_anchor": "Beendigung der Kraftfahrzeugsteuerpflicht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "period",
+          "kind": "BOOL",
+          "label_de": "Zeitraum des Endes",
+          "label_en": "Period",
+          "xml_anchor": "Entrichtungszeitraum",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "amount",
+          "kind": "EUR_CENTS",
+          "label_de": "Rechnerischer Betrag in Cent",
+          "label_en": "Amount",
+          "xml_anchor": "neu festzusetzende Betrag",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "simultaneous",
+          "kind": "BOOL",
+          "label_de": "gleichzeitig",
+          "label_en": "Simultaneous",
+          "xml_anchor": "gleichzeitig",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vehicle",
+          "kind": "BOOL",
+          "label_de": "dasselbe Fahrzeug",
+          "label_en": "Vehicle",
+          "xml_anchor": "dasselbe Fahrzeug",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "debtor",
+          "kind": "BOOL",
+          "label_de": "denselben Steuerschuldner",
+          "label_en": "Debtor",
+          "xml_anchor": "denselben Steuerschuldner",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "changed",
+          "kind": "BOOL",
+          "label_de": "Neufestsetzung mit geänderter Höhe",
+          "label_en": "Changed",
+          "xml_anchor": "geänderter Höhe",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "assessed",
+          "kind": "EUR_CENTS",
+          "label_de": "Festgesetzte Steuer in Cent",
+          "label_en": "Assessed",
+          "xml_anchor": "null Euro",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "ended"
+          },
+          {
+            "var": "period"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "lt": [
+              {
+                "var": "amount"
+              },
+              {
+                "int": 500
+              }
+            ]
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "var": "simultaneous"
+                },
+                {
+                  "var": "vehicle"
+                },
+                {
+                  "var": "debtor"
+                },
+                {
+                  "var": "changed"
+                }
+              ]
+            }
+          },
+          {
+            "eq": [
+              {
+                "var": "assessed"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "ended": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Beendigung der Kraftfahrzeugsteuerpflicht)?",
+              "en": "Which documents substantiate this part of your submission (Ended)?"
+            },
+            "period": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Zeitraum des Endes)?",
+              "en": "Which documents substantiate this part of your submission (Period)?"
+            },
+            "amount": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Rechnerischer Betrag in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Amount)?"
+            },
+            "simultaneous": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (gleichzeitig)?",
+              "en": "Which documents substantiate this part of your submission (Simultaneous)?"
+            },
+            "vehicle": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (dasselbe Fahrzeug)?",
+              "en": "Which documents substantiate this part of your submission (Vehicle)?"
+            },
+            "debtor": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (denselben Steuerschuldner)?",
+              "en": "Which documents substantiate this part of your submission (Debtor)?"
+            },
+            "changed": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Neufestsetzung mit geänderter Höhe)?",
+              "en": "Which documents substantiate this part of your submission (Changed)?"
+            },
+            "assessed": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Festgesetzte Steuer in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Assessed)?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "ended": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Beendigung der Kraftfahrzeugsteuerpflicht)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Ended?"
+            },
+            "period": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Zeitraum des Endes)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Period?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Rechnerischer Betrag in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Amount?"
+            },
+            "simultaneous": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (gleichzeitig)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Simultaneous?"
+            },
+            "vehicle": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (dasselbe Fahrzeug)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Vehicle?"
+            },
+            "debtor": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (denselben Steuerschuldner)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Debtor?"
+            },
+            "changed": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Neufestsetzung mit geänderter Höhe)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Changed?"
+            },
+            "assessed": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Festgesetzte Steuer in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Assessed?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
