@@ -1,0 +1,980 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "kstdv_1977",
+  "jurabk": "KStDV 1977",
+  "batch_id": "kstdv_1977_w1",
+  "wave": 1,
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "3f7a5df179222fbd146bd048d9ae348aa4893f5846539b70cddeea1bb1e23b21",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "reason": "procedural_housekeeping"
+    }
+  ],
+  "norms": [
+    {
+      "norm_id": "s2",
+      "enbez": "§ 2",
+      "unit_slug": "s2_kassen_rechtsanspruch_leistungsempfaenger",
+      "citation": "KStDV 1977 § 2",
+      "byte_start": 3338,
+      "byte_end": 6963,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Anspruch und Fallquoten der Pensions- oder Sterbekasse innerhalb der gesetzlichen Grenzen",
+        "consequence_en": "Benefit amount and fund case proportions comply with statutory limits"
+      },
+      "elements": [
+        {
+          "id": "case",
+          "kind": "BOOL",
+          "label_de": "Anspruch und Fallquoten der Pensions- oder Sterbekasse innerhalb der gesetzlichen Grenzen",
+          "label_en": "Benefit amount and fund case proportions comply with statutory limits",
+          "xml_anchor": "Rechtsansprüche",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fund",
+          "kind": "BOOL",
+          "label_de": "rechtsfähigen Pensions- oder Sterbekassen",
+          "label_en": "Fund",
+          "xml_anchor": "rechtsfähigen Pensions- oder Sterbekassen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "entitled",
+          "kind": "BOOL",
+          "label_de": "Rechtsanspruch gewähren",
+          "label_en": "Entitled",
+          "xml_anchor": "Rechtsanspruch gewähren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kind",
+          "kind": "ENUM",
+          "label_de": "1 Pension, 2 Witwengeld, 3 je Halbwaise, 4 je Vollwaise, 5 Sterbegeld",
+          "label_en": "Kind",
+          "xml_anchor": "Leistungsempfänger",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 5
+        },
+        {
+          "id": "amount",
+          "kind": "EUR_CENTS",
+          "label_de": "Jahresbetrag in Cent, Sterbegeld als Gesamtleistung",
+          "label_en": "Amount",
+          "xml_anchor": "jeweils erreichten Rechtsansprüche",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000
+        },
+        {
+          "id": "total",
+          "kind": "COUNT",
+          "label_de": "Gesamtzahl Fälle",
+          "label_en": "Total",
+          "xml_anchor": "aller Fälle",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "higher",
+          "kind": "COUNT",
+          "label_de": "Fälle über Grundgrenze ohne Sterbegeld",
+          "label_en": "Higher",
+          "xml_anchor": "12 vom Hundert",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "unrestricted",
+          "kind": "COUNT",
+          "label_de": "Davon Fälle über erhöhter Grenze",
+          "label_en": "Unrestricted",
+          "xml_anchor": "4 vom Hundert",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "case"
+          },
+          {
+            "var": "fund"
+          },
+          {
+            "var": "entitled"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "gt": [
+              {
+                "var": "total"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "higher"
+              },
+              {
+                "var": "total"
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "unrestricted"
+              },
+              {
+                "var": "higher"
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "mul": [
+                  {
+                    "var": "higher"
+                  },
+                  {
+                    "int": 100
+                  }
+                ]
+              },
+              {
+                "mul": [
+                  {
+                    "var": "total"
+                  },
+                  {
+                    "int": 12
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "mul": [
+                  {
+                    "var": "unrestricted"
+                  },
+                  {
+                    "int": 100
+                  }
+                ]
+              },
+              {
+                "mul": [
+                  {
+                    "var": "total"
+                  },
+                  {
+                    "int": 4
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "kind"
+                      },
+                      {
+                        "int": 5
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "amount"
+                      },
+                      {
+                        "int": 766900
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "le": [
+                      {
+                        "var": "kind"
+                      },
+                      {
+                        "int": 4
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "all": [
+                              {
+                                "eq": [
+                                  {
+                                    "var": "kind"
+                                  },
+                                  {
+                                    "int": 1
+                                  }
+                                ]
+                              },
+                              {
+                                "le": [
+                                  {
+                                    "var": "amount"
+                                  },
+                                  {
+                                    "int": 2576900
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "all": [
+                              {
+                                "eq": [
+                                  {
+                                    "var": "kind"
+                                  },
+                                  {
+                                    "int": 2
+                                  }
+                                ]
+                              },
+                              {
+                                "le": [
+                                  {
+                                    "var": "amount"
+                                  },
+                                  {
+                                    "int": 1717900
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "all": [
+                              {
+                                "eq": [
+                                  {
+                                    "var": "kind"
+                                  },
+                                  {
+                                    "int": 3
+                                  }
+                                ]
+                              },
+                              {
+                                "le": [
+                                  {
+                                    "var": "amount"
+                                  },
+                                  {
+                                    "int": 515400
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "all": [
+                              {
+                                "eq": [
+                                  {
+                                    "var": "kind"
+                                  },
+                                  {
+                                    "int": 4
+                                  }
+                                ]
+                              },
+                              {
+                                "le": [
+                                  {
+                                    "var": "amount"
+                                  },
+                                  {
+                                    "int": 1030800
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "gt": [
+                              {
+                                "var": "higher"
+                              },
+                              {
+                                "int": 0
+                              }
+                            ]
+                          },
+                          {
+                            "any": [
+                              {
+                                "all": [
+                                  {
+                                    "gt": [
+                                      {
+                                        "var": "higher"
+                                      },
+                                      {
+                                        "var": "unrestricted"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "any": [
+                                      {
+                                        "all": [
+                                          {
+                                            "eq": [
+                                              {
+                                                "var": "kind"
+                                              },
+                                              {
+                                                "int": 1
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "le": [
+                                              {
+                                                "var": "amount"
+                                              },
+                                              {
+                                                "int": 3865400
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "all": [
+                                          {
+                                            "eq": [
+                                              {
+                                                "var": "kind"
+                                              },
+                                              {
+                                                "int": 2
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "le": [
+                                              {
+                                                "var": "amount"
+                                              },
+                                              {
+                                                "int": 2576900
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "all": [
+                                          {
+                                            "eq": [
+                                              {
+                                                "var": "kind"
+                                              },
+                                              {
+                                                "int": 3
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "le": [
+                                              {
+                                                "var": "amount"
+                                              },
+                                              {
+                                                "int": 773100
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "all": [
+                                          {
+                                            "eq": [
+                                              {
+                                                "var": "kind"
+                                              },
+                                              {
+                                                "int": 4
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "le": [
+                                              {
+                                                "var": "amount"
+                                              },
+                                              {
+                                                "int": 1546100
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "all": [
+                                  {
+                                    "gt": [
+                                      {
+                                        "var": "unrestricted"
+                                      },
+                                      {
+                                        "int": 0
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "any": [
+                                      {
+                                        "all": [
+                                          {
+                                            "eq": [
+                                              {
+                                                "var": "kind"
+                                              },
+                                              {
+                                                "int": 1
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "gt": [
+                                              {
+                                                "var": "amount"
+                                              },
+                                              {
+                                                "int": 3865400
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "all": [
+                                          {
+                                            "eq": [
+                                              {
+                                                "var": "kind"
+                                              },
+                                              {
+                                                "int": 2
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "gt": [
+                                              {
+                                                "var": "amount"
+                                              },
+                                              {
+                                                "int": 2576900
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "all": [
+                                          {
+                                            "eq": [
+                                              {
+                                                "var": "kind"
+                                              },
+                                              {
+                                                "int": 3
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "gt": [
+                                              {
+                                                "var": "amount"
+                                              },
+                                              {
+                                                "int": 773100
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "all": [
+                                          {
+                                            "eq": [
+                                              {
+                                                "var": "kind"
+                                              },
+                                              {
+                                                "int": 4
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "gt": [
+                                              {
+                                                "var": "amount"
+                                              },
+                                              {
+                                                "int": 1546100
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "betroffene",
+          "role_de": "Betroffene Person",
+          "role_en": "Affected party",
+          "questions": {
+            "case": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Anspruch und Fallquoten der Pensions- oder Sterbekasse innerhalb der gesetzlichen Grenzen)?",
+              "en": "What evidence supports your account of this point (Benefit amount and fund case proportions comply with statutory limits)?"
+            },
+            "fund": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (rechtsfähigen Pensions- oder Sterbekassen)?",
+              "en": "What evidence supports your account of this point (Fund)?"
+            },
+            "entitled": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Rechtsanspruch gewähren)?",
+              "en": "What evidence supports your account of this point (Entitled)?"
+            },
+            "kind": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (1 Pension, 2 Witwengeld, 3 je Halbwaise, 4 je Vollwaise, 5 Sterbegeld)?",
+              "en": "What evidence supports your account of this point (Kind)?"
+            },
+            "amount": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Jahresbetrag in Cent, Sterbegeld als Gesamtleistung)?",
+              "en": "What evidence supports your account of this point (Amount)?"
+            },
+            "total": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Gesamtzahl Fälle)?",
+              "en": "What evidence supports your account of this point (Total)?"
+            },
+            "higher": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Fälle über Grundgrenze ohne Sterbegeld)?",
+              "en": "What evidence supports your account of this point (Higher)?"
+            },
+            "unrestricted": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Davon Fälle über erhöhter Grenze)?",
+              "en": "What evidence supports your account of this point (Unrestricted)?"
+            }
+          }
+        },
+        {
+          "party_id": "pruefer",
+          "role_de": "Prüfstelle",
+          "role_en": "Reviewing authority",
+          "questions": {
+            "case": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Anspruch und Fallquoten der Pensions- oder Sterbekasse innerhalb der gesetzlichen Grenzen)?",
+              "en": "What contrary findings do the official records contain about this point (Benefit amount and fund case proportions comply with statutory limits)?"
+            },
+            "fund": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (rechtsfähigen Pensions- oder Sterbekassen)?",
+              "en": "What contrary findings do the official records contain about this point (Fund)?"
+            },
+            "entitled": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Rechtsanspruch gewähren)?",
+              "en": "What contrary findings do the official records contain about this point (Entitled)?"
+            },
+            "kind": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (1 Pension, 2 Witwengeld, 3 je Halbwaise, 4 je Vollwaise, 5 Sterbegeld)?",
+              "en": "What contrary findings do the official records contain about this point (Kind)?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Jahresbetrag in Cent, Sterbegeld als Gesamtleistung)?",
+              "en": "What contrary findings do the official records contain about this point (Amount)?"
+            },
+            "total": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Gesamtzahl Fälle)?",
+              "en": "What contrary findings do the official records contain about this point (Total)?"
+            },
+            "higher": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Fälle über Grundgrenze ohne Sterbegeld)?",
+              "en": "What contrary findings do the official records contain about this point (Higher)?"
+            },
+            "unrestricted": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Davon Fälle über erhöhter Grenze)?",
+              "en": "What contrary findings do the official records contain about this point (Unrestricted)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "unit_slug": "s4_kleinere_versicherungsvereine",
+      "citation": "KStDV 1977 § 4",
+      "byte_start": 8810,
+      "byte_end": 9781,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Kleinerer Versicherungsverein auf Gegenseitigkeit körperschaftsteuerbefreit",
+        "consequence_en": "Small mutual insurer qualifies for corporate tax exemption"
+      },
+      "elements": [
+        {
+          "id": "case",
+          "kind": "BOOL",
+          "label_de": "Kleinerer Versicherungsverein auf Gegenseitigkeit körperschaftsteuerbefreit",
+          "label_en": "Small mutual insurer qualifies for corporate tax exemption",
+          "xml_anchor": "Versicherungsvereine auf Gegenseitigkeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "small",
+          "kind": "BOOL",
+          "label_de": "Kleinerer VVaG nach § 210 VAG",
+          "label_en": "Small",
+          "xml_anchor": "§ 210",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "life",
+          "kind": "BOOL",
+          "label_de": "Lebensversicherung",
+          "label_en": "Life",
+          "xml_anchor": "Lebensversicherung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "health",
+          "kind": "BOOL",
+          "label_de": "Krankenversicherung",
+          "label_en": "Health",
+          "xml_anchor": "Krankenversicherung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "current",
+          "kind": "EUR_CENTS",
+          "label_de": "Beitragseinnahmen des im Veranlagungszeitraum endenden Jahres in Cent",
+          "label_en": "Current",
+          "xml_anchor": "im Veranlagungszeitraum endenden Wirtschaftsjahrs",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000
+        },
+        {
+          "id": "prior",
+          "kind": "EUR_CENTS",
+          "label_de": "Beitragseinnahmen Vorjahr in Cent",
+          "label_en": "Prior",
+          "xml_anchor": "letzten drei Wirtschaftsjahre",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000
+        },
+        {
+          "id": "earlier",
+          "kind": "EUR_CENTS",
+          "label_de": "Beitragseinnahmen Vorvorjahr in Cent",
+          "label_en": "Earlier",
+          "xml_anchor": "letzten drei Wirtschaftsjahre",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000
+        },
+        {
+          "id": "funeral",
+          "kind": "BOOL",
+          "label_de": "Sterbegeldversicherung beschränkt",
+          "label_en": "Funeral",
+          "xml_anchor": "Sterbegeldversicherung beschränkt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "section",
+          "kind": "BOOL",
+          "label_de": "Voraussetzungen des § 1",
+          "label_en": "Section",
+          "xml_anchor": "Voraussetzungen des § 1",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "case"
+          },
+          {
+            "var": "small"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "var": "life"
+                  },
+                  {
+                    "var": "health"
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "add": [
+                      {
+                        "add": [
+                          {
+                            "var": "current"
+                          },
+                          {
+                            "var": "prior"
+                          }
+                        ]
+                      },
+                      {
+                        "var": "earlier"
+                      }
+                    ]
+                  },
+                  {
+                    "mul": [
+                      {
+                        "int": 3
+                      },
+                      {
+                        "int": 79761500
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "life"
+                }
+              },
+              {
+                "not": {
+                  "var": "health"
+                }
+              },
+              {
+                "le": [
+                  {
+                    "add": [
+                      {
+                        "add": [
+                          {
+                            "var": "current"
+                          },
+                          {
+                            "var": "prior"
+                          }
+                        ]
+                      },
+                      {
+                        "var": "earlier"
+                      }
+                    ]
+                  },
+                  {
+                    "mul": [
+                      {
+                        "int": 3
+                      },
+                      {
+                        "int": 30677500
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "funeral"
+              },
+              {
+                "var": "section"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "betroffene",
+          "role_de": "Betroffene Person",
+          "role_en": "Affected party",
+          "questions": {
+            "case": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Kleinerer Versicherungsverein auf Gegenseitigkeit körperschaftsteuerbefreit)?",
+              "en": "What evidence supports your account of this point (Small mutual insurer qualifies for corporate tax exemption)?"
+            },
+            "small": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Kleinerer VVaG nach § 210 VAG)?",
+              "en": "What evidence supports your account of this point (Small)?"
+            },
+            "life": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Lebensversicherung)?",
+              "en": "What evidence supports your account of this point (Life)?"
+            },
+            "health": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Krankenversicherung)?",
+              "en": "What evidence supports your account of this point (Health)?"
+            },
+            "current": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Beitragseinnahmen des im Veranlagungszeitraum endenden Jahres in Cent)?",
+              "en": "What evidence supports your account of this point (Current)?"
+            },
+            "prior": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Beitragseinnahmen Vorjahr in Cent)?",
+              "en": "What evidence supports your account of this point (Prior)?"
+            },
+            "earlier": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Beitragseinnahmen Vorvorjahr in Cent)?",
+              "en": "What evidence supports your account of this point (Earlier)?"
+            },
+            "funeral": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Sterbegeldversicherung beschränkt)?",
+              "en": "What evidence supports your account of this point (Funeral)?"
+            },
+            "section": {
+              "de": "Welche Belege stützen Ihre Angaben zu diesem Punkt (Voraussetzungen des § 1)?",
+              "en": "What evidence supports your account of this point (Section)?"
+            }
+          }
+        },
+        {
+          "party_id": "pruefer",
+          "role_de": "Prüfstelle",
+          "role_en": "Reviewing authority",
+          "questions": {
+            "case": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Kleinerer Versicherungsverein auf Gegenseitigkeit körperschaftsteuerbefreit)?",
+              "en": "What contrary findings do the official records contain about this point (Small mutual insurer qualifies for corporate tax exemption)?"
+            },
+            "small": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Kleinerer VVaG nach § 210 VAG)?",
+              "en": "What contrary findings do the official records contain about this point (Small)?"
+            },
+            "life": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Lebensversicherung)?",
+              "en": "What contrary findings do the official records contain about this point (Life)?"
+            },
+            "health": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Krankenversicherung)?",
+              "en": "What contrary findings do the official records contain about this point (Health)?"
+            },
+            "current": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Beitragseinnahmen des im Veranlagungszeitraum endenden Jahres in Cent)?",
+              "en": "What contrary findings do the official records contain about this point (Current)?"
+            },
+            "prior": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Beitragseinnahmen Vorjahr in Cent)?",
+              "en": "What contrary findings do the official records contain about this point (Prior)?"
+            },
+            "earlier": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Beitragseinnahmen Vorvorjahr in Cent)?",
+              "en": "What contrary findings do the official records contain about this point (Earlier)?"
+            },
+            "funeral": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Sterbegeldversicherung beschränkt)?",
+              "en": "What contrary findings do the official records contain about this point (Funeral)?"
+            },
+            "section": {
+              "de": "Welche abweichenden Feststellungen enthalten die Akten dazu (Voraussetzungen des § 1)?",
+              "en": "What contrary findings do the official records contain about this point (Section)?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
