@@ -1,0 +1,1192 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "grdstvg",
+  "jurabk": "GrdstVG",
+  "batch_id": "grdstvg_w1",
+  "domain_id": "civil_commercial",
+  "wave": 1,
+  "xml_sha256": "a99d24897acdb29055ad45d0220e0dc3cc61b33c0dfdac550f93f1be4df458e3",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s6",
+      "enbez": "§ 6",
+      "unit_slug": "s6_genehmigungsfrist_zwischenbescheid_fiktion_zeugnis_grdstvg",
+      "citation": "GrdstVG § 6",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 7295,
+      "byte_end": 8468,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Über die Grundstücksverkehrs-Genehmigung ist binnen eines Monats nach Antrag und Urkundeneingang zu entscheiden (bei rechtzeitigem Zwischenbescheid zwei Monate, bei Herbeiführung der § 12-Vorkaufsrechtserklärung drei Monate); bei Fristablauf ohne Zustellung nach § 9 oder § 7 S. 2 RSiedlG gilt die Genehmigung als erteilt und auf Antrag ist ein Unanfechtbarkeitszeugnis auszustellen (§ 6 GrdstVG).",
+        "consequence_en": "Approval must be decided within one month after receipt of application and deed (extended to two months by timely interim notice, or three months if § 12 preemption declaration is required); absent service under § 9 or § 7 s. 2 RSiedlG within deadline, approval is deemed granted and an uncontestability certificate issues upon request (§ 6 GrdstVG)."
+      },
+      "elements": [
+        {
+          "id": "antrag_und_urkunde_eingegangen",
+          "kind": "BOOL",
+          "label_de": "Eingang von Genehmigungsantrag und Urkunde über das Rechtsgeschäft bei der örtlich zuständigen Genehmigungsbehörde (§ 6 Abs. 1 S. 1)",
+          "label_en": "Receipt of approval application and deed of transaction by locally competent approval authority (§ 6(1) s. 1)",
+          "xml_anchor": "nach Eingang des Antrags und der Urkunde über das zu genehmigende Rechtsgeschäft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "entscheidungsfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Verstrichene Frist seit Antragseingang in Monaten (1 Monat Grundfrist; 2 Monate mit Zwischenbescheid; 3 Monate bei § 12-Vorkaufsrecht, § 6 Abs. 1–2)",
+          "label_en": "Months elapsed since receipt (1 month base; 2 months on interim notice; 3 months for § 12 preemption declaration, § 6(1)–(2))",
+          "xml_anchor": "binnen einem Monat nach Eingang des Antrags",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zwischenbescheid_rechtzeitig_erteilt",
+          "kind": "BOOL",
+          "label_de": "Vor Fristablauf dem Veräußerer erteilter Zwischenbescheid bei nicht abschließbarer Prüfung oder Herbeiführung einer § 12-Vorkaufsrechtserklärung sowie ggf. Zeugnispflicht nach Abs. 3 (§ 6 Abs. 1 S. 2, Abs. 3)",
+          "label_en": "Timely interim notice issued to alienator before expiry where review cannot conclude or § 12 preemption declaration is sought, plus § 6(3) certificate duty (§ 6(1) s. 2, (3))",
+          "xml_anchor": "vor Ablauf der Frist dem Veräußerer ein Zwischenbescheid zu erteilen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "genehmigung_oder_fiktion_wirksam",
+          "kind": "BOOL",
+          "label_de": "Ausdrückliche Erteilung oder Eintritt der Genehmigungsfiktion mangels rechtzeitiger Zustellung nach § 9 bzw. § 7 S. 2 RSiedlG (§ 6 Abs. 2, 3)",
+          "label_en": "Express approval or statutory deemed approval absent timely service under § 9 or § 7 s. 2 RSiedlG (§ 6(2), (3))",
+          "xml_anchor": "Die Genehmigung gilt als erteilt, falls nicht binnen der in Absatz 1 genannten Frist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "antrag_und_urkunde_eingegangen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "antrag_und_urkunde_eingegangen"
+          },
+          {
+            "var": "genehmigung_oder_fiktion_wirksam"
+          },
+          {
+            "any": [
+              {
+                "le": [
+                  {
+                    "var": "entscheidungsfrist_monate"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "zwischenbescheid_rechtzeitig_erteilt"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "entscheidungsfrist_monate"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "regel_entscheidungsfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Regel-Entscheidungsfrist ab Antrag und Urkundeneingang in Monaten (1 Monat, § 6 Abs. 1 S. 1)",
+          "label_en": "Base decision deadline after application and deed receipt in months (1 month, § 6(1) s. 1)",
+          "xml_anchor": "binnen einem Monat",
+          "when_holds": {
+            "int": 1
+          }
+        },
+        {
+          "id": "zwischenbescheid_frist_monate",
+          "kind": "MONTHS",
+          "label_de": "Verlängerte Entscheidungsfrist durch Zwischenbescheid in Monaten (2 Monate, § 6 Abs. 1 S. 2)",
+          "label_en": "Extended decision deadline via interim notice in months (2 months, § 6(1) s. 2)",
+          "xml_anchor": "auf zwei Monate",
+          "when_holds": {
+            "int": 2
+          }
+        },
+        {
+          "id": "vorkaufsrecht_frist_monate",
+          "kind": "MONTHS",
+          "label_de": "Verlängerte Entscheidungsfrist bei § 12-Vorkaufsrechtsprüfung in Monaten (3 Monate, § 6 Abs. 1 S. 2)",
+          "label_en": "Extended decision deadline for § 12 preemption declaration in months (3 months, § 6(1) s. 2)",
+          "xml_anchor": "auf drei Monate",
+          "when_holds": {
+            "int": 3
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "grdstvg",
+          "target_norm_id": "s12",
+          "relation": "requires",
+          "xml_anchor": "Erklärung über die Ausübung des Vorkaufsrechts nach § 12"
+        },
+        {
+          "target_law_slug": "grdstvg",
+          "target_norm_id": "s9",
+          "relation": "requires",
+          "xml_anchor": "eine Entscheidung nach § 9"
+        },
+        {
+          "target_law_slug": "rsiedlg",
+          "target_norm_id": "s7",
+          "relation": "requires",
+          "xml_anchor": "§ 7 Satz 2 des Reichssiedlungsgesetzes"
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "veraeusserer_antragsteller_s6",
+          "role_de": "Veräußerer / Erwerber (Antragsteller)",
+          "role_en": "Alienator / Acquirer (Applicant)",
+          "questions": {
+            "antrag_und_urkunde_eingegangen": {
+              "de": "Sind Antrag und Vertragsurkunde vollständig bei der Genehmigungsbehörde eingegangen?",
+              "en": "Were both application and deed received by the approval authority?"
+            },
+            "entscheidungsfrist_monate": {
+              "de": "Ist die Ein-, Zwei- oder Dreimonatsfrist bereits abgelaufen?",
+              "en": "Has the one-, two-, or three-month deadline expired?"
+            },
+            "zwischenbescheid_rechtzeitig_erteilt": {
+              "de": "Wurde vor Fristablauf ein wirksamer Zwischenbescheid an den Veräußerer erteilt?",
+              "en": "Was a valid interim notice served on the alienator before expiry?"
+            },
+            "genehmigung_oder_fiktion_wirksam": {
+              "de": "Besteht Anspruch auf ein Zeugnis über die Unanfechtbarkeit der Fiktion nach Abs. 3?",
+              "en": "Is there an entitlement to a certificate of deemed uncontestability under (3)?"
+            }
+          }
+        },
+        {
+          "party_id": "genehmigungsbehoerde_s6",
+          "role_de": "Genehmigungsbehörde",
+          "role_en": "Approval Authority",
+          "questions": {
+            "antrag_und_urkunde_eingegangen": {
+              "de": "Fehlte der eingereichten Urkunde noch ein wesentlicher Vertragsbestandteil?",
+              "en": "Did the submitted deed omit an essential part of the transaction?"
+            },
+            "entscheidungsfrist_monate": {
+              "de": "War innerhalb der Frist die Erklärung des Vorkaufsberechtigten nach § 12 einzuholen?",
+              "en": "Was a § 12 preemption declaration required within the period?"
+            },
+            "zwischenbescheid_rechtzeitig_erteilt": {
+              "de": "Rechtfertigte der Prüfungsaufwand die Verlängerung durch Zwischenbescheid?",
+              "en": "Did review complexity prevent completion within one month?"
+            },
+            "genehmigung_oder_fiktion_wirksam": {
+              "de": "Wurde eine § 9-Entscheidung oder RSiedlG-Fristverlängerungsmitteilung rechtzeitig zugestellt?",
+              "en": "Was a § 9 decision or RSiedlG extension notice served in time?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s8",
+      "enbez": "§ 8",
+      "unit_slug": "s8_genehmigungsanspruch_katalog_gemeinde_hof_tausch_ersatzland_grdstvg",
+      "citation": "GrdstVG § 8",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 10062,
+      "byte_end": 12872,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Genehmigung ist gebunden zu erteilen, wenn einer der gesetzlichen Katalogtatbestände vorliegt: Gemeinde-Bauleitplan nach § 1 Abs. 2 BauGB, geschlossene Betriebs-/Nießbrauchsübertragung an nahe Angehörige (bis 3. Grad Seitenlinie / 2. Grad Schwägerschaft), gemischter Kleinbetrieb, Grenzverbesserung, Landtausch mit Geldausgleich <= 1/4 des höheren Grundstückswerts, Enteignungsvermeidung/gesetzliche Übernahmepflicht oder qualifiziertes Ersatzland (§ 8 GrdstVG).",
+        "consequence_en": "Approval must be granted mandatorily where one of the statutory catalog grounds applies: municipal BauGB § 1(2) plan, closed farm/usufruct transfer to close relatives (up to 3rd collateral / 2nd in-law degree), non-viable mixed farm, boundary improvement, land swap with cash equalization <= 25% of higher plot value, expropriation avoidance/statutory takeover, or qualifying replacement land (§ 8 GrdstVG)."
+      },
+      "elements": [
+        {
+          "id": "rechtsgeschaeft_genehmigungsbeduerftig",
+          "kind": "BOOL",
+          "label_de": "Genehmigungsbedürftiges Rechtsgeschäft über land- oder forstwirtschaftliches Grundstück nach § 8 (§ 8 Nr. 1–7)",
+          "label_en": "Transaction requiring approval involving agricultural or forestry land (§ 8 nr. 1–7)",
+          "xml_anchor": "Die Genehmigung ist zu erteilen, wenn",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "katalogtatbestand_nr_1_4_6_7",
+          "kind": "BOOL",
+          "label_de": "Vorliegen eines gebundenen Tatbestands nach Nr. 1–4, 6 oder 7: Gemeinde mit § 1 Abs. 2 BauGB-Bauleitplan, geschlossener Hof/vorweggenommene Erbfolge/Nießbrauch an Ehegatten oder Verwandte/Verschwägerte (gerade Linie, 3. Grad Seitenlinie, 2. Grad Schwägerschaft), nicht selbständig existenzfähiger Mischbetrieb, Grenzverbesserung, Enteignungs-/Grundabtretungsvermeidung oder Ersatzland zur Existenz-/Aufgabensicherung (§ 8 Nr. 1–4, 6, 7)",
+          "label_en": "Qualifying ground under nr. 1–4, 6, or 7: municipality w/ § 1(2) BauGB plan, closed farm/usufruct to spouse or relatives (3rd collateral / 2nd in-law degree), non-viable mixed farm, boundary improvement, expropriation avoidance, or qualifying replacement land (§ 8 nr. 1–4, 6, 7)",
+          "xml_anchor": "zur Sicherung seiner Existenz oder zur Aufrechterhaltung seines persönlich bewirtschafteten Betriebes",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "grundstueckstausch_nr5",
+          "kind": "BOOL",
+          "label_de": "Grundstückstausch zur Verbesserung der Landbewirtschaftung oder aus sonstigen volkswirtschaftlich gerechtfertigten Gründen (§ 8 Nr. 5)",
+          "label_en": "Land swap to improve farming or for other macroeconomically justified reasons (§ 8 nr. 5)",
+          "xml_anchor": "Grundstücke zur Verbesserung der Landbewirtschaftung oder aus anderen volkswirtschaftlich gerechtfertigten Gründen getauscht werden",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "geldausgleich_anteil_bps",
+          "kind": "COUNT",
+          "label_de": "Anteil eines etwaigen Geldausgleichs am höheren Grundstückswert beim Tausch in Basispunkten (<= 2500 = 1/4, § 8 Nr. 5)",
+          "label_en": "Cash equalization share of higher plot value in basis points for land swap (<= 2500 = one quarter, § 8 nr. 5)",
+          "xml_anchor": "Geldausgleich nicht mehr als ein Viertel des höheren Grundstückwertes ausmacht",
+          "min": 0,
+          "max": 10000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "rechtsgeschaeft_genehmigungsbeduerftig"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "rechtsgeschaeft_genehmigungsbeduerftig"
+          },
+          {
+            "any": [
+              {
+                "var": "katalogtatbestand_nr_1_4_6_7"
+              },
+              {
+                "all": [
+                  {
+                    "var": "grundstueckstausch_nr5"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "geldausgleich_anteil_bps"
+                      },
+                      {
+                        "int": 2500
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "tausch_geldausgleich_max_bps",
+          "kind": "BPS",
+          "label_de": "Maximal zulässiger Geldausgleich beim Grundstückstausch in Basispunkten des höheren Werts (25% / ein Viertel, § 8 Nr. 5)",
+          "label_en": "Maximum cash equalization in land swap in basis points of higher plot value (25% / one quarter, § 8 nr. 5)",
+          "xml_anchor": "nicht mehr als ein Viertel",
+          "when_holds": {
+            "int": 2500
+          }
+        },
+        {
+          "id": "seitenlinie_verwandtschaft_max_grad",
+          "kind": "COUNT",
+          "label_de": "Maximaler Verwandtschaftsgrad in der Seitenlinie bei Betriebsübertragung/Nießbrauch (3. Grad, § 8 Nr. 2)",
+          "label_en": "Maximum collateral kinship degree for closed-farm/usufruct transfer (3rd degree, § 8 nr. 2)",
+          "xml_anchor": "bis zum dritten Grad in der Seitenlinie verwandt",
+          "when_holds": {
+            "int": 3
+          }
+        },
+        {
+          "id": "schwaegerschaft_max_grad",
+          "kind": "COUNT",
+          "label_de": "Maximaler Schwägerschaftsgrad bei Betriebsübertragung/Nießbrauch (2. Grad, § 8 Nr. 2)",
+          "label_en": "Maximum affinity degree for closed-farm/usufruct transfer (2nd degree, § 8 nr. 2)",
+          "xml_anchor": "bis zum zweiten Grad verschwägert",
+          "when_holds": {
+            "int": 2
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bbaug",
+          "target_norm_id": "s1",
+          "relation": "requires",
+          "xml_anchor": "Bauleitplan im Sinne des § 1 Abs. 2 des Baugesetzbuchs"
+        },
+        {
+          "target_law_slug": "grdstvg",
+          "target_norm_id": "s1",
+          "relation": "requires",
+          "xml_anchor": "für andere als die in § 1 bezeichneten Zwecke"
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "antragsteller_s8",
+          "role_de": "Erwerber / Veräußerer",
+          "role_en": "Acquirer / Alienator",
+          "questions": {
+            "rechtsgeschaeft_genehmigungsbeduerftig": {
+              "de": "Besteht ein gebundener Genehmigungsanspruch wegen Vorliegens eines Katalogtatbestands?",
+              "en": "Is approval mandatory under one of the statutory catalog grounds?"
+            },
+            "katalogtatbestand_nr_1_4_6_7": {
+              "de": "Liegt eine geschlossene Betriebsübertragung an nahe Angehörige oder Existenz-Ersatzland vor?",
+              "en": "Is this a closed-farm family transfer or subsistence replacement-land acquisition?"
+            },
+            "grundstueckstausch_nr5": {
+              "de": "Verbessert der Grundstückstausch die Landbewirtschaftung?",
+              "en": "Does the land swap improve agricultural management?"
+            },
+            "geldausgleich_anteil_bps": {
+              "de": "Beträgt ein etwaiger Geldausgleich höchstens ein Viertel des höheren Grundstückswerts?",
+              "en": "Does cash equalization stay at or below one quarter of the higher plot value?"
+            }
+          }
+        },
+        {
+          "party_id": "genehmigungsbehoerde_s8",
+          "role_de": "Genehmigungsbehörde",
+          "role_en": "Approval Authority",
+          "questions": {
+            "rechtsgeschaeft_genehmigungsbeduerftig": {
+              "de": "Greift einer der Katalogtatbestände der Nr. 1–7 vollständig nach allen Tatbestandsmerkmalen?",
+              "en": "Are all elements of nr. 1–7 fully satisfied?"
+            },
+            "katalogtatbestand_nr_1_4_6_7": {
+              "de": "Bietet beim Mischbetrieb die Agrarfläche doch eine Grundlage für eine selbständige Existenz?",
+              "en": "Does agricultural land in a mixed business actually support an independent livelihood?"
+            },
+            "grundstueckstausch_nr5": {
+              "de": "Sind für den Tausch sonstige volkswirtschaftlich gerechtfertigte Gründe dargetan?",
+              "en": "Are other macroeconomically justified reasons substantiated for the swap?"
+            },
+            "geldausgleich_anteil_bps": {
+              "de": "Übersteigt der Geldausgleich 25% des höheren Grundstückswerts?",
+              "en": "Does cash equalization exceed 25% of the higher plot value?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s17",
+      "enbez": "§ 17",
+      "unit_slug": "s17_miterbenabfindung_15jahre_erheblicher_gewinn_verjaehrung_grdstvg",
+      "citation": "GrdstVG § 17",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 26159,
+      "byte_end": 27390,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Zieht der Erwerber (oder sein Erbfolge-/vorweggenommener Rechtsnachfolger) binnen 15 Jahren nach dem § 13 Abs. 2-Erwerb durch zweckfremde Veräußerung oder Nutzung erhebliche Gewinne, hat er nach Billigkeit die Miterben auf Verlangen so zu stellen, als wäre der Gegenstand damals verkauft und der Erlös nach Erbteilen verteilt worden; der Anspruch verjährt in 2 Jahren ab Jahresschluss der Kenntnis bzw. in 5 Jahren kenntnisunabhängig (§ 17 GrdstVG).",
+        "consequence_en": "If the acquirer (or heir/anticipated-succession transferee) derives substantial purpose-alien profits from the assigned farm within 15 years after § 13(2) acquisition, co-heirs may demand equitable equalization as if sold at acquisition and split by inheritance shares; claims expire in 2 years from year-end of knowledge or 5 years absolute (§ 17 GrdstVG)."
+      },
+      "elements": [
+        {
+          "id": "zweckfremde_veraeusserung_nach_zuweisung",
+          "kind": "BOOL",
+          "label_de": "Zuweisungserwerb nach § 13 Abs. 2 (oder Nachfolge durch Erbfolge/vorweggenommene Erbfolge) sowie Gewinnerzielung durch Veräußerung oder sonst den Zuweisungszwecken fremde Weise (§ 17 Abs. 1)",
+          "label_en": "Judicial assignment under § 13(2) (or succession via inheritance/anticipated succession) plus profit realization via sale or purpose-alien use (§ 17(1))",
+          "xml_anchor": "durch Veräußerung oder auf andere Weise, die den Zwecken der Zuweisung fremd ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "erwerb_bis_gewinn_jahre",
+          "kind": "YEARS",
+          "label_de": "Zeitraum zwischen § 13 Abs. 2-Erwerb und Gewinnziehung in Jahren (<= 15 Jahre, § 17 Abs. 1)",
+          "label_en": "Years elapsed between § 13(2) acquisition and profit realization (<= 15 years, § 17(1))",
+          "xml_anchor": "binnen fünfzehn Jahren nach dem Erwerb",
+          "min": 0,
+          "max": 30,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erhebliche_gewinne_und_billigkeit",
+          "kind": "BOOL",
+          "label_de": "Erheblichkeit des erzielten Gewinns sowie Entsprechung der Billigkeit bei Verlangen der Miterben auf anteilige Ausgleichung (§ 17 Abs. 1)",
+          "label_en": "Substantiality of profits realized and equitable fairness upon co-heirs' demand for pro-rata equalization (§ 17(1))",
+          "xml_anchor": "erhebliche Gewinne, so hat er, soweit es der Billigkeit entspricht, die Miterben auf Verlangen so zu stellen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "verjaehrung_kenntnis_jahre",
+          "kind": "YEARS",
+          "label_de": "Jahre seit Schluss des Kenntnisjahres bis zur Geltendmachung (<= 2 Jahre, § 17 Abs. 2 S. 2)",
+          "label_en": "Years elapsed since end of year of knowledge (<= 2 years, § 17(2) s. 2)",
+          "xml_anchor": "verjähren in zwei Jahren nach dem Schluß des Jahres, in dem der Berechtigte von dem Eintritt der Voraussetzungen seines Anspruchs Kenntnis erlangt",
+          "min": 0,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verjaehrung_absolut_jahre",
+          "kind": "YEARS",
+          "label_de": "Jahre seit Schluss des Anspruchserfüllungsjahres ohne Rücksicht auf Kenntnis (<= 5 Jahre, § 17 Abs. 2 S. 2)",
+          "label_en": "Years elapsed since end of year conditions were met regardless of knowledge (<= 5 years, § 17(2) s. 2)",
+          "xml_anchor": "ohne Rücksicht auf diese Kenntnis in fünf Jahren nach dem Schluß des Jahres",
+          "min": 0,
+          "max": 15,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "zweckfremde_veraeusserung_nach_zuweisung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "zweckfremde_veraeusserung_nach_zuweisung"
+          },
+          {
+            "le": [
+              {
+                "var": "erwerb_bis_gewinn_jahre"
+              },
+              {
+                "int": 15
+              }
+            ]
+          },
+          {
+            "var": "erhebliche_gewinne_und_billigkeit"
+          },
+          {
+            "le": [
+              {
+                "var": "verjaehrung_kenntnis_jahre"
+              },
+              {
+                "int": 2
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "verjaehrung_absolut_jahre"
+              },
+              {
+                "int": 5
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "gewinnabfuehrung_beobachtungsfrist_jahre",
+          "kind": "YEARS",
+          "label_de": "Bindungsfrist nach § 13 Abs. 2-Erwerb für Ausgleichsansprüche in Jahren (15 Jahre, § 17 Abs. 1)",
+          "label_en": "Post-assignment clawback window in years (15 years, § 17(1))",
+          "xml_anchor": "binnen fünfzehn Jahren",
+          "when_holds": {
+            "int": 15
+          }
+        },
+        {
+          "id": "verjaehrung_ab_kenntnis_jahre",
+          "kind": "YEARS",
+          "label_de": "Kenntnisabhängige Verjährungsfrist ab Jahresschluss in Jahren (2 Jahre, § 17 Abs. 2 S. 2)",
+          "label_en": "Knowledge-based limitation period from year-end in years (2 years, § 17(2) s. 2)",
+          "xml_anchor": "in zwei Jahren",
+          "when_holds": {
+            "int": 2
+          }
+        },
+        {
+          "id": "verjaehrung_ohne_kenntnis_jahre",
+          "kind": "YEARS",
+          "label_de": "Kenntnisunabhängige Höchstverjährungsfrist ab Jahresschluss in Jahren (5 Jahre, § 17 Abs. 2 S. 2)",
+          "label_en": "Absolute limitation period from year-end in years (5 years, § 17(2) s. 2)",
+          "xml_anchor": "in fünf Jahren",
+          "when_holds": {
+            "int": 5
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "grdstvg",
+          "target_norm_id": "s13",
+          "relation": "requires",
+          "xml_anchor": "nach dem Erwerb (§ 13 Abs. 2)"
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "miterbe_anspruchsteller_s17",
+          "role_de": "Miterbe / Rechtsnachfolger (Anspruchsteller)",
+          "role_en": "Co-Heir / Assignee (Claimant)",
+          "questions": {
+            "zweckfremde_veraeusserung_nach_zuweisung": {
+              "de": "Wurde der zugewiesene Gegenstand zweckfremd veräußert oder anderweitig verwertet?",
+              "en": "Was the assigned property sold or exploited contrary to assignment purposes?"
+            },
+            "erwerb_bis_gewinn_jahre": {
+              "de": "Erfolgte die zweckfremde Gewinnziehung innerhalb von fünfzehn Jahren nach dem § 13 Abs. 2-Erwerb?",
+              "en": "Did profit realization occur within 15 years after § 13(2) acquisition?"
+            },
+            "erhebliche_gewinne_und_billigkeit": {
+              "de": "Sind die erzielten Gewinne erheblich und entspricht eine Abfindung nach Erbteilen der Billigkeit?",
+              "en": "Are profits substantial and does fractional equalization accord with equity?"
+            },
+            "verjaehrung_kenntnis_jahre": {
+              "de": "Wurde der Anspruch binnen zwei Jahren ab Jahresschluss der Kenntniserlangung erhoben?",
+              "en": "Was claim brought within two years after year-end of knowledge?"
+            },
+            "verjaehrung_absolut_jahre": {
+              "de": "Liegt die Anspruchserfüllung höchstens fünf Jahre ab Jahresschluss zurück?",
+              "en": "Are claim conditions within five years from year-end?"
+            }
+          }
+        },
+        {
+          "party_id": "betriebserwerber_s17",
+          "role_de": "Zuweisungserwerber / Erbfolger",
+          "role_en": "Assignment Acquirer / Successor",
+          "questions": {
+            "zweckfremde_veraeusserung_nach_zuweisung": {
+              "de": "Diente die Maßnahme nicht doch der Aufrechterhaltung des zugewiesenen landwirtschaftlichen Betriebs?",
+              "en": "Did the disposition still serve maintenance of the assigned farm?"
+            },
+            "erwerb_bis_gewinn_jahre": {
+              "de": "Traten die Gewinne erst nach Ablauf von 15 Jahren seit § 13 Abs. 2 ein?",
+              "en": "Did profits arise only after 15 years from § 13(2) expired?"
+            },
+            "erhebliche_gewinne_und_billigkeit": {
+              "de": "Stehen der Billigkeit Investitionen oder Reinvestitionen in den Hof entgegen?",
+              "en": "Do farm reinvestments negate equity or substantiality of profit?"
+            },
+            "verjaehrung_kenntnis_jahre": {
+              "de": "Ist Verjährung zwei Jahre nach Jahresschluss der Kenntnis eingetreten?",
+              "en": "Did the two-year limitation from year-end of knowledge expire?"
+            },
+            "verjaehrung_absolut_jahre": {
+              "de": "Greift bereits die fünfjährige absolute Verjährung nach Abs. 2 S. 2?",
+              "en": "Has the five-year absolute limitation under (2) s. 2 already run?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s18",
+      "enbez": "§ 18",
+      "unit_slug": "s18_oertliche_zustaendigkeit_abgabe_1monat_fiktion_grdstvg",
+      "citation": "GrdstVG § 18",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 27961,
+      "byte_end": 28786,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Örtlich zuständig ist die Genehmigungsbehörde des Bezirks der Hofstelle bzw. ohne Hofstelle des ganz oder zum größten Teil belegenen Grundstücksbezirks; bei Unzuständigkeit ist unverzüglich, spätestens binnen eines Monats nach Antragseingang, bindend und unanfechtbar abzugeben und der Antragsteller zu benachrichtigen, widrigenfalls die Genehmigung als erteilt gilt (§ 18 GrdstVG).",
+        "consequence_en": "Territorial jurisdiction lies with the authority of the farmstead's district (or where land lies wholly or mostly); an incompetent authority must refer the matter without delay and notify the applicant within one month of receipt (binding and unappealable), otherwise approval is deemed granted (§ 18 GrdstVG)."
+      },
+      "elements": [
+        {
+          "id": "hofstelle_oder_groesster_grundstuecksteil",
+          "kind": "BOOL",
+          "label_de": "Bestimmung der örtlichen Zuständigkeit nach dem Bezirk der Hofstelle des Betriebs bzw. mangels Hofstelle des Bezirks, in dem die Grundstücke ganz oder zum größten Teil liegen (§ 18 Abs. 1)",
+          "label_en": "Territorial competence anchored at farmstead district, or absent farmstead where land lies wholly or predominantly (§ 18(1))",
+          "xml_anchor": "in deren Bezirk die Hofstelle des Betriebes liegt, zu dem das Grundstück gehört",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "abgabe_und_benachrichtigung_erfolgt",
+          "kind": "BOOL",
+          "label_de": "Bei angenommener Unzuständigkeit: unverzügliche Abgabe an die zuständige Genehmigungsbehörde (bindend und unanfechtbar) sowie Zustellung der Benachrichtigung an den Antragsteller (§ 18 Abs. 2)",
+          "label_en": "Where locally incompetent: prompt binding/unappealable referral to competent authority and service of notification on applicant (§ 18(2))",
+          "xml_anchor": "unverzüglich, spätestens vor Ablauf eines Monats nach Eingang des Antrags, an die zuständige Genehmigungsbehörde abzugeben",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "abgabe_benachrichtigung_monate",
+          "kind": "MONTHS",
+          "label_de": "Frist ab Antragseingang bis zur Zustellung der Abgabebenachrichtigung in Monaten (<= 1 Monat, sonst Genehmigungsfiktion, § 18 Abs. 2 S. 1–2)",
+          "label_en": "Months from application receipt until service of referral notification (<= 1 month, else deemed approval, § 18(2) s. 1–2)",
+          "xml_anchor": "vor Ablauf eines Monats nach Eingang des Antrags",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "abgabe_und_benachrichtigung_erfolgt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "hofstelle_oder_groesster_grundstuecksteil"
+          },
+          {
+            "var": "abgabe_und_benachrichtigung_erfolgt"
+          },
+          {
+            "le": [
+              {
+                "var": "abgabe_benachrichtigung_monate"
+              },
+              {
+                "int": 1
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "abgabe_benachrichtigungsfrist_max_monate",
+          "kind": "MONTHS",
+          "label_de": "Späteste Zustellungsfrist für Abgabebenachrichtigung vor Eintritt der Genehmigungsfiktion in Monaten (1 Monat, § 18 Abs. 2 S. 1–2)",
+          "label_en": "Latest service deadline for referral notification before deemed approval in months (1 month, § 18(2) s. 1–2)",
+          "xml_anchor": "vor Ablauf eines Monats",
+          "when_holds": {
+            "int": 1
+          }
+        }
+      ],
+      "norm_refs": [],
+      "seats": [
+        {
+          "party_id": "antragsteller_s18",
+          "role_de": "Antragsteller",
+          "role_en": "Applicant",
+          "questions": {
+            "hofstelle_oder_groesster_grundstuecksteil": {
+              "de": "Liegt die Hofstelle oder der größte Grundstücksanteil im Bezirk der angerufenen Behörde?",
+              "en": "Is the farmstead or largest land share within the addressed authority's district?"
+            },
+            "abgabe_und_benachrichtigung_erfolgt": {
+              "de": "Wurde der Antragsteller ordnungsgemäß über die Abgabe benachrichtigt?",
+              "en": "Was the applicant properly served with notice of the referral?"
+            },
+            "abgabe_benachrichtigung_monate": {
+              "de": "Wurde die Abgabebenachrichtigung binnen eines Monats nach Antragseingang zugestellt?",
+              "en": "Was referral notification served within one month of application receipt?"
+            }
+          }
+        },
+        {
+          "party_id": "genehmigungsbehoerde_s18",
+          "role_de": "Abgebende / Zuständige Genehmigungsbehörde",
+          "role_en": "Referring / Competent Approval Authority",
+          "questions": {
+            "hofstelle_oder_groesster_grundstuecksteil": {
+              "de": "Ist der Betrieb einer Hofstelle in einem anderen Behördenbezirk zugeordnet?",
+              "en": "Is the farmstead assigned to another authority's district?"
+            },
+            "abgabe_und_benachrichtigung_erfolgt": {
+              "de": "Bindet die unanfechtbare Abgabeverfügung die empfangende Genehmigungsbehörde nach Abs. 2 S. 3?",
+              "en": "Does the unappealable referral bind the receiving authority under (2) s. 3?"
+            },
+            "abgabe_benachrichtigung_monate": {
+              "de": "Trat bei verspäteter Zustellung der Benachrichtigung Genehmigungsfiktion ein?",
+              "en": "Did deemed approval take effect upon late service of notification?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s20",
+      "enbez": "§ 20",
+      "unit_slug": "s20_begruendung_zustellung_rechtsbehelfsbelehrung_5monate_grdstvg",
+      "citation": "GrdstVG § 20",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 29502,
+      "byte_end": 29992,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Anfechtbare Entscheidungen der Genehmigungsbehörde sind zu begründen, zuzustellen und mit Rechtsbehelfsbelehrung (Zulässigkeit, Stelle, Form und Frist) zu versehen; die Antragsfrist beginnt nicht vor Belehrung, spätestens jedoch fünf Monate nach Zustellung der Entscheidung (§ 20 GrdstVG).",
+        "consequence_en": "Reviewable decisions of the approval authority must state reasons, be served, and include legal-remedy instruction (admissibility, forum, form, deadline); the filing period does not start before instruction, but at latest five months after service of the decision (§ 20 GrdstVG)."
+      },
+      "elements": [
+        {
+          "id": "anfechtbare_entscheidung_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Vorliegen einer Entscheidung, gegen die ein Antrag auf gerichtliche Entscheidung zulässig ist (§ 20 S. 1)",
+          "label_en": "Existence of a decision against which an application for judicial decision is admissible (§ 20 s. 1)",
+          "xml_anchor": "Entscheidungen, gegen die ein Antrag auf gerichtliche Entscheidung zulässig ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "begruendung_zustellung_belehrung_vollstaendig",
+          "kind": "BOOL",
+          "label_de": "Begründung, Zustellung sowie Belehrung über Zulässigkeit, Antragsstelle, Form und Frist des gerichtlichen Antrags (§ 20 S. 1–2)",
+          "label_en": "Statement of reasons, service, and instruction on admissibility, filing office, form, and deadline (§ 20 s. 1–2)",
+          "xml_anchor": "sind zu begründen und zuzustellen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "antragsfrist_beginn_spaetestens_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate seit Zustellung der Entscheidung bis zum spätesten Beginn der Antragsfrist auch ohne Belehrung (<= 5 Monate, § 20 S. 3)",
+          "label_en": "Months after decision service by which filing deadline begins even absent instruction (<= 5 months, § 20 s. 3)",
+          "xml_anchor": "spätestens aber fünf Monate nach der Zustellung der Entscheidung",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "anfechtbare_entscheidung_vorhanden"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "anfechtbare_entscheidung_vorhanden"
+          },
+          {
+            "var": "begruendung_zustellung_belehrung_vollstaendig"
+          },
+          {
+            "le": [
+              {
+                "var": "antragsfrist_beginn_spaetestens_monate"
+              },
+              {
+                "int": 5
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "antragsfrist_beginn_hoechstgrenze_monate",
+          "kind": "MONTHS",
+          "label_de": "Spätester Fristbeginn nach Zustellung ohne ordnungsgemäße Rechtsbehelfsbelehrung in Monaten (5 Monate, § 20 S. 3)",
+          "label_en": "Latest deadline start after service without proper legal-remedy notice in months (5 months, § 20 s. 3)",
+          "xml_anchor": "fünf Monate",
+          "when_holds": {
+            "int": 5
+          }
+        }
+      ],
+      "norm_refs": [],
+      "seats": [
+        {
+          "party_id": "beteiligter_s20",
+          "role_de": "Beteiligter (Veräußerer / Erwerber)",
+          "role_en": "Party (Alienator / Acquirer)",
+          "questions": {
+            "anfechtbare_entscheidung_vorhanden": {
+              "de": "Liegt eine mit gerichtlichem Antrag angreifbare Behördenentscheidung vor?",
+              "en": "Is there a decision reviewable by judicial application?"
+            },
+            "begruendung_zustellung_belehrung_vollstaendig": {
+              "de": "Enthielt die Zustellung eine vollständige Belehrung über Stelle, Form und Frist?",
+              "en": "Did service include complete instruction on forum, form, and deadline?"
+            },
+            "antragsfrist_beginn_spaetestens_monate": {
+              "de": "Begann die Frist mangels Belehrung erst fünf Monate nach Zustellung zu laufen?",
+              "en": "Did the deadline start running only five months after service due to missing notice?"
+            }
+          }
+        },
+        {
+          "party_id": "genehmigungsbehoerde_s20",
+          "role_de": "Genehmigungsbehörde",
+          "role_en": "Approval Authority",
+          "questions": {
+            "anfechtbare_entscheidung_vorhanden": {
+              "de": "War die Maßnahme eine förmlich zu begründende Entscheidung im Sinne von Satz 1?",
+              "en": "Was the measure a formal decision requiring reasons under s. 1?"
+            },
+            "begruendung_zustellung_belehrung_vollstaendig": {
+              "de": "Wurden Begründung und Rechtsbehelfsbelehrung wirksam zugestellt?",
+              "en": "Were reasoning and remedy notice properly served?"
+            },
+            "antragsfrist_beginn_spaetestens_monate": {
+              "de": "Ist die Fünfmonats-Höchstgrenze nach Satz 3 inzwischen abgelaufen?",
+              "en": "Has the five-month outer cap under s. 3 already elapsed?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s22",
+      "enbez": "§ 22",
+      "unit_slug": "s22_antrag_gerichtliche_entscheidung_2wochen_auflagenaenderung_grdstvg",
+      "citation": "GrdstVG § 22",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 31106,
+      "byte_end": 32510,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Gegen Versagung, Auflage/Bedingung oder Verweigerung eines Zeugnisses (§ 5, § 6 Abs. 3) bzw. einer Bescheinigung (§ 11 Abs. 2) können Beteiligte binnen zwei Wochen nach Zustellung schriftlich (bei Behörde oder Gericht) bzw. zur Niederschrift Antrag auf Entscheidung durch das Landwirtschaftsgericht stellen (§§ 17–19 FamFG entsprechend); bei wesentlicher Änderung maßgeblicher Umstände kann Aufhebung/Änderung einer Auflage beantragt werden (§ 22 GrdstVG).",
+        "consequence_en": "Against denial, condition/obligation, or refusal of a § 5/§ 6(3) certificate or § 11(2) attestation, parties may file within two weeks of service in writing (with authority or court) or court-registry protocol for judicial decision by the agricultural court (§§ 17–19 FamFG analog); on material change of circumstances, modification/lifting of an obligation may be sought (§ 22 GrdstVG)."
+      },
+      "elements": [
+        {
+          "id": "beschwer_versagung_oder_auflage",
+          "kind": "BOOL",
+          "label_de": "Versagung der Genehmigung, Erteilung unter Auflagen/Bedingungen oder Verweigerung eines Zeugnisses (§ 5, § 6 Abs. 3) bzw. einer Bescheinigung (§ 11 Abs. 2) (§ 22 Abs. 1, 4)",
+          "label_en": "Denial, conditional/obligated approval, or refusal of § 5/§ 6(3) certificate or § 11(2) attestation (§ 22(1), (4))",
+          "xml_anchor": "eine Genehmigung versagt oder unter Auflagen oder Bedingungen erteilt, ein Zeugnis nach § 5 oder § 6 Abs. 3 oder eine Bescheinigung nach § 11 Abs. 2 verweigert",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "antragsfrist_tage",
+          "kind": "DAYS",
+          "label_de": "Antragsfrist nach Zustellung in Tagen (<= 14 Tage = binnen zwei Wochen nach Zustellung, § 22 Abs. 1)",
+          "label_en": "Application deadline after service in days (<= 14 days = within two weeks after service, § 22(1))",
+          "xml_anchor": "binnen zwei Wochen nach Zustellung Antrag auf Entscheidung",
+          "min": 0,
+          "max": 60,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "formgerecht_und_umstandsaenderung",
+          "kind": "BOOL",
+          "label_de": "Schriftliche Einreichung bei Genehmigungsbehörde/Gericht bzw. zur Niederschrift der Geschäftsstelle (§§ 17–19 FamFG entsprechend) sowie bei Abs. 4 wesentliche Änderung maßgeblicher Umstände (§ 22 Abs. 2–4)",
+          "label_en": "Written filing with authority/court or registry protocol (§§ 17–19 FamFG analog), and for (4) material change of governing circumstances (§ 22(2)–(4))",
+          "xml_anchor": "Umstände, die für die Erteilung der Auflage maßgebend waren, wesentlich geändert",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "beschwer_versagung_oder_auflage"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "beschwer_versagung_oder_auflage"
+          },
+          {
+            "le": [
+              {
+                "var": "antragsfrist_tage"
+              },
+              {
+                "int": 14
+              }
+            ]
+          },
+          {
+            "var": "formgerecht_und_umstandsaenderung"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "gerichtsantrag_frist_tage",
+          "kind": "DAYS",
+          "label_de": "Frist für den Antrag auf gerichtliche Entscheidung ab Zustellung in Tagen (14 Tage / zwei Wochen, § 22 Abs. 1)",
+          "label_en": "Deadline for judicial-review application from service in days (14 days / two weeks, § 22(1))",
+          "xml_anchor": "binnen zwei Wochen",
+          "when_holds": {
+            "int": 14
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "grdstvg",
+          "target_norm_id": "s5",
+          "relation": "requires",
+          "xml_anchor": "Zeugnis nach § 5"
+        },
+        {
+          "target_law_slug": "grdstvg",
+          "target_norm_id": "s6",
+          "relation": "requires",
+          "xml_anchor": "§ 6 Abs. 3"
+        },
+        {
+          "target_law_slug": "grdstvg",
+          "target_norm_id": "s11",
+          "relation": "requires",
+          "xml_anchor": "Bescheinigung nach § 11 Abs. 2"
+        },
+        {
+          "target_law_slug": "famfg",
+          "target_norm_id": "s17",
+          "relation": "requires",
+          "xml_anchor": "§§ 17 bis 19 des Gesetzes über das Verfahren in Familiensachen"
+        },
+        {
+          "target_law_slug": "famfg",
+          "target_norm_id": "s18",
+          "relation": "requires",
+          "xml_anchor": "§§ 17 bis 19 des Gesetzes über das Verfahren in Familiensachen"
+        },
+        {
+          "target_law_slug": "famfg",
+          "target_norm_id": "s19",
+          "relation": "requires",
+          "xml_anchor": "§§ 17 bis 19 des Gesetzes über das Verfahren in Familiensachen"
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "antragsteller_beteiligter_s22",
+          "role_de": "Beschwerter Beteiligter (Antragsteller)",
+          "role_en": "Aggrieved Party (Applicant)",
+          "questions": {
+            "beschwer_versagung_oder_auflage": {
+              "de": "Liegt eine Versagung, Auflage oder Zeugnis-/Bescheinigungsverweigerung vor?",
+              "en": "Was approval denied, burdened by an obligation, or certificate/attestation refused?"
+            },
+            "antragsfrist_tage": {
+              "de": "Wurde der Antrag binnen zwei Wochen (14 Tagen) nach Zustellung gestellt?",
+              "en": "Was the application filed within two weeks (14 days) after service?"
+            },
+            "formgerecht_und_umstandsaenderung": {
+              "de": "Haben sich die für eine Auflage maßgeblichen Umstände wesentlich geändert?",
+              "en": "Have the circumstances governing an imposed obligation materially changed?"
+            }
+          }
+        },
+        {
+          "party_id": "genehmigungsbehoerde_s22",
+          "role_de": "Genehmigungsbehörde",
+          "role_en": "Approval Authority",
+          "questions": {
+            "beschwer_versagung_oder_auflage": {
+              "de": "Darf das Landwirtschaftsgericht nach Abs. 3 anstelle der Behörde entscheiden?",
+              "en": "May the agricultural court render the substitute authority decision under (3)?"
+            },
+            "antragsfrist_tage": {
+              "de": "Ist Wiedereinsetzung nach §§ 17–19 FamFG bei Fristüberschreitung ausgeschlossen?",
+              "en": "Is restoration under §§ 17–19 FamFG unavailable after deadline expiry?"
+            },
+            "formgerecht_und_umstandsaenderung": {
+              "de": "Wurde der Antrag formgerecht schriftlich oder zur Niederschrift der Geschäftsstelle gestellt?",
+              "en": "Was the filing properly submitted in writing or to the court registry protocol?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s33",
+      "enbez": "§ 33",
+      "unit_slug": "s33_uebergangsvorschrift_zuweisung_erbengemeinschaft_3monate_grdstvg",
+      "citation": "GrdstVG § 33",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 37318,
+      "byte_end": 39315,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Für vor Inkrafttreten auf eine Erbengemeinschaft übergegangene landwirtschaftliche Betriebe gelten §§ 13–17 in HH, NI, NW, SH unmittelbar (mit Gerichtskostenfreiheit bei Rücknahme/Erledigung binnen 3 Monaten), in übrigen Ländern nur mangels schriftlichen/protokollierten Miterben-Widerspruchs binnen angemessener Gerichtsfrist; § 17 gilt nicht bei früherem Zuweisungserwerb (§ 33 GrdstVG).",
+        "consequence_en": "For agricultural businesses devolved onto a community of heirs prior to commencement, §§ 13–17 apply directly in HH, NI, NW, SH (court-fee exempt on withdrawal/settlement within 3 months), and in other states only absent any co-heir's written/recorded objection within the court-set reasonable period; § 17 is disapplied for prior judicial-assignment acquirers (§ 33 GrdstVG)."
+      },
+      "elements": [
+        {
+          "id": "altfall_erbengemeinschaft_uebergang",
+          "kind": "BOOL",
+          "label_de": "Übergang des landwirtschaftlichen Betriebs auf eine Erbengemeinschaft vor Inkrafttreten des GrdstVG ohne vorheriges Zuweisungsverfahren bzw. als anhängiger Altantrag (§ 33 Abs. 1–3)",
+          "label_en": "Agricultural business devolved onto community of heirs before commencement without prior assignment or as pending legacy request (§ 33(1)–(3))",
+          "xml_anchor": "vor dem Inkrafttreten dieses Gesetzes auf eine Erbengemeinschaft übergegangen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "laender_oder_widerspruchsfreiheit",
+          "kind": "BOOL",
+          "label_de": "Belegenheit in HH/NI/NW/SH (§ 33 Abs. 2) oder in anderen Ländern ohne schriftlichen bzw. zur Niederschrift erklärten Miterben-Widerspruch binnen angemessener Gerichtsfrist nach Hinweis (§§ 17–19 FamFG entsprechend, § 33 Abs. 3)",
+          "label_en": "Located in HH/NI/NW/SH ((2)), or in other states without any co-heir's written/protocolled objection within court-set reasonable period after notice (§§ 17–19 FamFG analog, (3))",
+          "xml_anchor": "wenn keiner der Miterben der Einleitung des Zuweisungsverfahrens binnen einer angemessenen Frist widerspricht",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "altantrag_ruecknahmefrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Frist für Rücknahme oder Erledigterklärung eines Altantrags in Abs. 2 S. 3 zwecks Gerichtskostenbefreiung in Monaten (<= 3 Monate nach Inkrafttreten, § 33 Abs. 2 S. 3)",
+          "label_en": "Withdrawal/settlement deadline for pending legacy proceedings under (2) s. 3 for court-fee exemption in months (<= 3 months after entry into force, § 33(2) s. 3)",
+          "xml_anchor": "bis zum Ablauf von drei Monaten nach dem Inkrafttreten dieses Gesetzes zurück",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kein_frueherer_zuweisungserwerb_abs4",
+          "kind": "BOOL",
+          "label_de": "Kein Erwerb durch gerichtliche Zuweisung bereits vor Inkrafttreten (Ausschluss von § 17 nach Abs. 4 beachtet)",
+          "label_en": "Business not already acquired via judicial assignment prior to entry into force (§ 17 exclusion under (4) observed)",
+          "xml_anchor": "§ 17 ist nicht anzuwenden, wenn der Erwerber den Betrieb vor dem Inkrafttreten dieses Gesetzes durch gerichtliche Zuweisung erworben hat",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "altfall_erbengemeinschaft_uebergang"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "altfall_erbengemeinschaft_uebergang"
+          },
+          {
+            "var": "laender_oder_widerspruchsfreiheit"
+          },
+          {
+            "le": [
+              {
+                "var": "altantrag_ruecknahmefrist_monate"
+              },
+              {
+                "int": 3
+              }
+            ]
+          },
+          {
+            "var": "kein_frueherer_zuweisungserwerb_abs4"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "ruecknahmefrist_kostenprivileg_max_monate",
+          "kind": "MONTHS",
+          "label_de": "Frist zur gerichtskostenfreien Rücknahme oder Erledigterklärung anhängiger Altzusweisungsanträge in Monaten (3 Monate, § 33 Abs. 2 S. 3)",
+          "label_en": "Court-fee-free withdrawal/settlement window for pending legacy assignment proceedings in months (3 months, § 33(2) s. 3)",
+          "xml_anchor": "drei Monaten",
+          "when_holds": {
+            "int": 3
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "grdstvg",
+          "target_norm_id": "s13",
+          "relation": "requires",
+          "xml_anchor": "so sind die §§ 13 bis 17 anzuwenden"
+        },
+        {
+          "target_law_slug": "grdstvg",
+          "target_norm_id": "s17",
+          "relation": "excludes",
+          "xml_anchor": "§ 17 ist nicht anzuwenden"
+        },
+        {
+          "target_law_slug": "famfg",
+          "target_norm_id": "s17",
+          "relation": "requires",
+          "xml_anchor": "§§ 17 bis 19 des Gesetzes über das Verfahren in Familiensachen"
+        },
+        {
+          "target_law_slug": "famfg",
+          "target_norm_id": "s18",
+          "relation": "requires",
+          "xml_anchor": "§§ 17 bis 19 des Gesetzes über das Verfahren in Familiensachen"
+        },
+        {
+          "target_law_slug": "famfg",
+          "target_norm_id": "s19",
+          "relation": "requires",
+          "xml_anchor": "§§ 17 bis 19 des Gesetzes über das Verfahren in Familiensachen"
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "zuweisungsantragsteller_s33",
+          "role_de": "Zuweisungsantragsteller (Miterbe)",
+          "role_en": "Assignment Applicant (Co-Heir)",
+          "questions": {
+            "altfall_erbengemeinschaft_uebergang": {
+              "de": "Ging der landwirtschaftliche Betrieb vor Inkrafttreten auf die Erbengemeinschaft über?",
+              "en": "Did the agricultural business devolve onto the co-heirs before entry into force?"
+            },
+            "laender_oder_widerspruchsfreiheit": {
+              "de": "Liegt der Betrieb in HH, NI, NW oder SH bzw. blieb der Antrag in anderen Ländern widerspruchsfrei?",
+              "en": "Is the farm in HH, NI, NW, or SH, or unopposed in another state?"
+            },
+            "altantrag_ruecknahmefrist_monate": {
+              "de": "Wurde ein Altantrag zur Kostenbefreiung rechtzeitig bis zum Ablauf von drei Monaten zurückgenommen?",
+              "en": "Was a legacy request withdrawn within three months for fee exemption?"
+            },
+            "kein_frueherer_zuweisungserwerb_abs4": {
+              "de": "Bestand vor Inkrafttreten noch keine rechtskräftige gerichtliche Zuweisung?",
+              "en": "Had no prior judicial assignment occurred before entry into force?"
+            }
+          }
+        },
+        {
+          "party_id": "widersprechender_miterbe_s33",
+          "role_de": "Miterbe / Antragsgegner",
+          "role_en": "Co-Heir / Respondent",
+          "questions": {
+            "altfall_erbengemeinschaft_uebergang": {
+              "de": "War über einen altrechtlichen Zuweisungsantrag bereits rechtskräftig entschieden?",
+              "en": "Had a legacy assignment request already been finally adjudicated?"
+            },
+            "laender_oder_widerspruchsfreiheit": {
+              "de": "Hat ein Miterbe nach Belehrung fristgerecht schriftlich oder zu Protokoll widersprochen?",
+              "en": "Did any co-heir file a timely written or recorded objection after notice?"
+            },
+            "altantrag_ruecknahmefrist_monate": {
+              "de": "Endete die mündliche Verhandlung erst nach der Dreimonatsfrist?",
+              "en": "Did the hearing conclude only after the three-month deadline?"
+            },
+            "kein_frueherer_zuweisungserwerb_abs4": {
+              "de": "Schließt ein Vorerwerb durch gerichtliche Zuweisung Nachforderungen aus § 17 nach Abs. 4 aus?",
+              "en": "Does prior judicial assignment exclude § 17 clawback claims under (4)?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
