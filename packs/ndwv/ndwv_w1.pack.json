@@ -1,0 +1,689 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "ndwv",
+  "jurabk": "NDWV",
+  "batch_id": "ndwv_w1",
+  "wave": 1,
+  "domain_id": "admin_data_env",
+  "xml_sha256": "8a041b120df4ae8bf85b9439f4f6e3d1345296e858de43670b8345f1c8c4a0e0",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [],
+  "norms": [
+    {
+      "norm_id": "s2",
+      "enbez": "§ 2",
+      "unit_slug": "s2_aufforderung_aufenthalt_gebaeuden",
+      "citation": "NDWV § 2",
+      "byte_start": 3294,
+      "byte_end": 4003,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das radiologische Kriterium zur Beurteilung einer Aufforderung zum Aufenthalt in Gebäuden ist erreicht.",
+        "consequence_en": "The statutory radiological criterion for assessing a shelter notice is met."
+      },
+      "elements": [
+        {
+          "id": "assessment",
+          "kind": "BOOL",
+          "label_de": "Aufenthalt in Gebäuden, Prüfung des radiologischen Kriteriums im Notfall nach § 1",
+          "label_en": "Assessment",
+          "xml_anchor": "Radiologisches Kriterium",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "outdoor",
+          "kind": "BOOL",
+          "label_de": "Annahme durchgehenden Aufenthalts im Freien",
+          "label_en": "Outdoor",
+          "xml_anchor": "Daueraufenthalt im Freien",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unprotected",
+          "kind": "BOOL",
+          "label_de": "Keine Schutzmaßnahmen berücksichtigt",
+          "label_en": "Unprotected",
+          "xml_anchor": "ohne Schutzmaßnahmen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "days",
+          "kind": "DAYS",
+          "label_de": "Tage des gesetzlichen Prognosezeitraums",
+          "label_en": "Days",
+          "xml_anchor": "sieben Tagen",
+          "epistemic": "tier2_penumbra",
+          "min": 0,
+          "max": 60000
+        },
+        {
+          "id": "other",
+          "kind": "BOOL",
+          "label_de": "Sonstige Schutzfaktoren berücksichtigt",
+          "label_en": "Other",
+          "xml_anchor": "sonstiger Schutzfaktoren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "external",
+          "kind": "COUNT",
+          "label_de": "Erwartete effektive Dosis durch äußere Exposition in Mikrosievert",
+          "label_en": "External",
+          "xml_anchor": "äußere Exposition",
+          "epistemic": "tier2_penumbra",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "inhaled",
+          "kind": "COUNT",
+          "label_de": "Erwartete effektive Folgedosis durch inhalierte Radionuklide in Mikrosievert",
+          "label_en": "Inhaled",
+          "xml_anchor": "inhalierte Radionuklide",
+          "epistemic": "tier2_penumbra",
+          "min": 0,
+          "max": 100000000
+        }
+      ],
+      "trigger": {
+        "var": "assessment"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "outdoor"
+          },
+          {
+            "var": "unprotected"
+          },
+          {
+            "eq": [
+              {
+                "var": "days"
+              },
+              {
+                "int": 7
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "other"
+            }
+          },
+          {
+            "ge": [
+              {
+                "add": [
+                  {
+                    "var": "external"
+                  },
+                  {
+                    "var": "inhaled"
+                  }
+                ]
+              },
+              {
+                "int": 10000
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligter",
+          "role_de": "Betroffene Person",
+          "role_en": "Affected person",
+          "questions": {
+            "assessment": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Aufenthalt in Gebäuden, Prüfung des radiologischen Kriteriums im Notfall nach § 1“?",
+              "en": "What do your records show concerning Assessment?"
+            },
+            "outdoor": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Annahme durchgehenden Aufenthalts im Freien“?",
+              "en": "What do your records show concerning Outdoor?"
+            },
+            "unprotected": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Keine Schutzmaßnahmen berücksichtigt“?",
+              "en": "What do your records show concerning Unprotected?"
+            },
+            "days": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Tage des gesetzlichen Prognosezeitraums“?",
+              "en": "What do your records show concerning Days?"
+            },
+            "other": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Sonstige Schutzfaktoren berücksichtigt“?",
+              "en": "What do your records show concerning Other?"
+            },
+            "external": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Erwartete effektive Dosis durch äußere Exposition in Mikrosievert“?",
+              "en": "What do your records show concerning External?"
+            },
+            "inhaled": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Erwartete effektive Folgedosis durch inhalierte Radionuklide in Mikrosievert“?",
+              "en": "What do your records show concerning Inhaled?"
+            }
+          }
+        },
+        {
+          "party_id": "pruefung",
+          "role_de": "Zuständige Behörde",
+          "role_en": "Competent authority",
+          "questions": {
+            "assessment": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Aufenthalt in Gebäuden, Prüfung des radiologischen Kriteriums im Notfall nach § 1“?",
+              "en": "What findings does the review file contain regarding Assessment?"
+            },
+            "outdoor": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Annahme durchgehenden Aufenthalts im Freien“?",
+              "en": "What findings does the review file contain regarding Outdoor?"
+            },
+            "unprotected": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Keine Schutzmaßnahmen berücksichtigt“?",
+              "en": "What findings does the review file contain regarding Unprotected?"
+            },
+            "days": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Tage des gesetzlichen Prognosezeitraums“?",
+              "en": "What findings does the review file contain regarding Days?"
+            },
+            "other": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Sonstige Schutzfaktoren berücksichtigt“?",
+              "en": "What findings does the review file contain regarding Other?"
+            },
+            "external": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Erwartete effektive Dosis durch äußere Exposition in Mikrosievert“?",
+              "en": "What findings does the review file contain regarding External?"
+            },
+            "inhaled": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Erwartete effektive Folgedosis durch inhalierte Radionuklide in Mikrosievert“?",
+              "en": "What findings does the review file contain regarding Inhaled?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "unit_slug": "s3_aufforderung_einnahme_jodtabletten",
+      "citation": "NDWV § 3",
+      "byte_start": 4261,
+      "byte_end": 5318,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das gesetzliche radiologische Kriterium für die in § 3 bezeichnete Aufforderung ist erreicht.",
+        "consequence_en": "The statutory radiological criterion for the notice described in section 3 is met."
+      },
+      "elements": [
+        {
+          "id": "assessment",
+          "kind": "BOOL",
+          "label_de": "Prüfung des radiologischen Kriteriums im Notfall nach § 1",
+          "label_en": "Assessment",
+          "xml_anchor": "Radiologisches Kriterium",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "outdoor",
+          "kind": "BOOL",
+          "label_de": "Annahme durchgehenden Aufenthalts im Freien",
+          "label_en": "Outdoor",
+          "xml_anchor": "Daueraufenthalt im Freien",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unprotected",
+          "kind": "BOOL",
+          "label_de": "Keine Schutzmaßnahmen berücksichtigt",
+          "label_en": "Unprotected",
+          "xml_anchor": "ohne Schutzmaßnahmen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "days",
+          "kind": "DAYS",
+          "label_de": "Tage des gesetzlichen Prognosezeitraums",
+          "label_en": "Days",
+          "xml_anchor": "sieben Tagen",
+          "epistemic": "tier2_penumbra",
+          "min": 0,
+          "max": 60000
+        },
+        {
+          "id": "other",
+          "kind": "BOOL",
+          "label_de": "Sonstige Schutzfaktoren berücksichtigt",
+          "label_en": "Other",
+          "xml_anchor": "sonstiger Schutzfaktoren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "age",
+          "kind": "YEARS",
+          "label_de": "Vollendete Lebensjahre der betroffenen Person",
+          "label_en": "Age",
+          "xml_anchor": "Alter",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 130
+        },
+        {
+          "id": "pregnant",
+          "kind": "BOOL",
+          "label_de": "Schwangerschaft",
+          "label_en": "Pregnant",
+          "xml_anchor": "Schwangere",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "thyroid",
+          "kind": "COUNT",
+          "label_de": "Erwartete Folge-Organ-Äquivalentdosis der Schilddrüse durch inhaliertes Radiojodid in Mikrosievert",
+          "label_en": "Thyroid",
+          "xml_anchor": "inhaliertes Radiojodid",
+          "epistemic": "tier2_penumbra",
+          "min": 0,
+          "max": 100000000
+        }
+      ],
+      "trigger": {
+        "var": "assessment"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "outdoor"
+          },
+          {
+            "var": "unprotected"
+          },
+          {
+            "eq": [
+              {
+                "var": "days"
+              },
+              {
+                "int": 7
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "other"
+            }
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "lt": [
+                          {
+                            "var": "age"
+                          },
+                          {
+                            "int": 18
+                          }
+                        ]
+                      },
+                      {
+                        "var": "pregnant"
+                      }
+                    ]
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "thyroid"
+                      },
+                      {
+                        "int": 50000
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "ge": [
+                      {
+                        "var": "age"
+                      },
+                      {
+                        "int": 18
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "age"
+                      },
+                      {
+                        "int": 45
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "var": "pregnant"
+                    }
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "thyroid"
+                      },
+                      {
+                        "int": 250000
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligter",
+          "role_de": "Betroffene Person",
+          "role_en": "Affected person",
+          "questions": {
+            "assessment": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Prüfung des radiologischen Kriteriums im Notfall nach § 1“?",
+              "en": "What do your records show concerning Assessment?"
+            },
+            "outdoor": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Annahme durchgehenden Aufenthalts im Freien“?",
+              "en": "What do your records show concerning Outdoor?"
+            },
+            "unprotected": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Keine Schutzmaßnahmen berücksichtigt“?",
+              "en": "What do your records show concerning Unprotected?"
+            },
+            "days": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Tage des gesetzlichen Prognosezeitraums“?",
+              "en": "What do your records show concerning Days?"
+            },
+            "other": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Sonstige Schutzfaktoren berücksichtigt“?",
+              "en": "What do your records show concerning Other?"
+            },
+            "age": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Vollendete Lebensjahre der betroffenen Person“?",
+              "en": "What do your records show concerning Age?"
+            },
+            "pregnant": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Schwangerschaft“?",
+              "en": "What do your records show concerning Pregnant?"
+            },
+            "thyroid": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Erwartete Folge-Organ-Äquivalentdosis der Schilddrüse durch inhaliertes Radiojodid in Mikrosievert“?",
+              "en": "What do your records show concerning Thyroid?"
+            }
+          }
+        },
+        {
+          "party_id": "pruefung",
+          "role_de": "Zuständige Behörde",
+          "role_en": "Competent authority",
+          "questions": {
+            "assessment": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Prüfung des radiologischen Kriteriums im Notfall nach § 1“?",
+              "en": "What findings does the review file contain regarding Assessment?"
+            },
+            "outdoor": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Annahme durchgehenden Aufenthalts im Freien“?",
+              "en": "What findings does the review file contain regarding Outdoor?"
+            },
+            "unprotected": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Keine Schutzmaßnahmen berücksichtigt“?",
+              "en": "What findings does the review file contain regarding Unprotected?"
+            },
+            "days": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Tage des gesetzlichen Prognosezeitraums“?",
+              "en": "What findings does the review file contain regarding Days?"
+            },
+            "other": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Sonstige Schutzfaktoren berücksichtigt“?",
+              "en": "What findings does the review file contain regarding Other?"
+            },
+            "age": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Vollendete Lebensjahre der betroffenen Person“?",
+              "en": "What findings does the review file contain regarding Age?"
+            },
+            "pregnant": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Schwangerschaft“?",
+              "en": "What findings does the review file contain regarding Pregnant?"
+            },
+            "thyroid": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Erwartete Folge-Organ-Äquivalentdosis der Schilddrüse durch inhaliertes Radiojodid in Mikrosievert“?",
+              "en": "What findings does the review file contain regarding Thyroid?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "unit_slug": "s4_evakuierung",
+      "citation": "NDWV § 4",
+      "byte_start": 5545,
+      "byte_end": 6209,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das radiologische Kriterium zur Beurteilung einer Evakuierung ist erreicht.",
+        "consequence_en": "The statutory radiological criterion for assessing evacuation is met."
+      },
+      "elements": [
+        {
+          "id": "assessment",
+          "kind": "BOOL",
+          "label_de": "Evakuierung, Prüfung des radiologischen Kriteriums im Notfall nach § 1",
+          "label_en": "Assessment",
+          "xml_anchor": "Radiologisches Kriterium",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "outdoor",
+          "kind": "BOOL",
+          "label_de": "Annahme durchgehenden Aufenthalts im Freien",
+          "label_en": "Outdoor",
+          "xml_anchor": "Daueraufenthalt im Freien",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unprotected",
+          "kind": "BOOL",
+          "label_de": "Keine Schutzmaßnahmen berücksichtigt",
+          "label_en": "Unprotected",
+          "xml_anchor": "ohne Schutzmaßnahmen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "days",
+          "kind": "DAYS",
+          "label_de": "Tage des gesetzlichen Prognosezeitraums",
+          "label_en": "Days",
+          "xml_anchor": "sieben Tagen",
+          "epistemic": "tier2_penumbra",
+          "min": 0,
+          "max": 60000
+        },
+        {
+          "id": "other",
+          "kind": "BOOL",
+          "label_de": "Sonstige Schutzfaktoren berücksichtigt",
+          "label_en": "Other",
+          "xml_anchor": "sonstiger Schutzfaktoren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "external",
+          "kind": "COUNT",
+          "label_de": "Für die Evakuierungsprüfung erwartete effektive Dosis durch äußere Exposition in Mikrosievert",
+          "label_en": "External",
+          "xml_anchor": "äußere Exposition",
+          "epistemic": "tier2_penumbra",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "inhaled",
+          "kind": "COUNT",
+          "label_de": "Für die Evakuierungsprüfung erwartete effektive Folgedosis durch inhalierte Radionuklide in Mikrosievert",
+          "label_en": "Inhaled",
+          "xml_anchor": "inhalierte Radionuklide",
+          "epistemic": "tier2_penumbra",
+          "min": 0,
+          "max": 100000000
+        }
+      ],
+      "trigger": {
+        "var": "assessment"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "outdoor"
+          },
+          {
+            "var": "unprotected"
+          },
+          {
+            "eq": [
+              {
+                "var": "days"
+              },
+              {
+                "int": 7
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "other"
+            }
+          },
+          {
+            "ge": [
+              {
+                "add": [
+                  {
+                    "var": "external"
+                  },
+                  {
+                    "var": "inhaled"
+                  }
+                ]
+              },
+              {
+                "int": 100000
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligter",
+          "role_de": "Betroffene Person",
+          "role_en": "Affected person",
+          "questions": {
+            "assessment": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Evakuierung, Prüfung des radiologischen Kriteriums im Notfall nach § 1“?",
+              "en": "What do your records show concerning Assessment?"
+            },
+            "outdoor": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Annahme durchgehenden Aufenthalts im Freien“?",
+              "en": "What do your records show concerning Outdoor?"
+            },
+            "unprotected": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Keine Schutzmaßnahmen berücksichtigt“?",
+              "en": "What do your records show concerning Unprotected?"
+            },
+            "days": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Tage des gesetzlichen Prognosezeitraums“?",
+              "en": "What do your records show concerning Days?"
+            },
+            "other": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Sonstige Schutzfaktoren berücksichtigt“?",
+              "en": "What do your records show concerning Other?"
+            },
+            "external": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Für die Evakuierungsprüfung erwartete effektive Dosis durch äußere Exposition in Mikrosievert“?",
+              "en": "What do your records show concerning External?"
+            },
+            "inhaled": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Für die Evakuierungsprüfung erwartete effektive Folgedosis durch inhalierte Radionuklide in Mikrosievert“?",
+              "en": "What do your records show concerning Inhaled?"
+            }
+          }
+        },
+        {
+          "party_id": "pruefung",
+          "role_de": "Zuständige Behörde",
+          "role_en": "Competent authority",
+          "questions": {
+            "assessment": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Evakuierung, Prüfung des radiologischen Kriteriums im Notfall nach § 1“?",
+              "en": "What findings does the review file contain regarding Assessment?"
+            },
+            "outdoor": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Annahme durchgehenden Aufenthalts im Freien“?",
+              "en": "What findings does the review file contain regarding Outdoor?"
+            },
+            "unprotected": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Keine Schutzmaßnahmen berücksichtigt“?",
+              "en": "What findings does the review file contain regarding Unprotected?"
+            },
+            "days": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Tage des gesetzlichen Prognosezeitraums“?",
+              "en": "What findings does the review file contain regarding Days?"
+            },
+            "other": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Sonstige Schutzfaktoren berücksichtigt“?",
+              "en": "What findings does the review file contain regarding Other?"
+            },
+            "external": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Für die Evakuierungsprüfung erwartete effektive Dosis durch äußere Exposition in Mikrosievert“?",
+              "en": "What findings does the review file contain regarding External?"
+            },
+            "inhaled": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Für die Evakuierungsprüfung erwartete effektive Folgedosis durch inhalierte Radionuklide in Mikrosievert“?",
+              "en": "What findings does the review file contain regarding Inhaled?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
